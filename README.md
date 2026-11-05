@@ -1,6 +1,7 @@
 # cs-study
 
 - 개인 CS 공부 메모용 깃헙
+- 블로그: https://blog.fruitworld.dev/
 - 면접 질문 리스트는 여기로 이사갔어요
 
 [면접 질문 리스트](https://github.com/fru1tworld/cs-basic/blob/main/interview/interview.md)
