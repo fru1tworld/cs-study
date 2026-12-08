@@ -578,7 +578,7 @@ const post = {
 <BlogPost @click="console.log(1)" v-bind="{ onClick: () => console.log(2) }" />
 ```
 
-- **`class`와 `style`**은 이와 유사한 병합 전략을 따릅니다([`class`와 `style` 병합](03_components_and_reusability.md#guide-components-attrs-class-and-style-merging) 참고).
+- **`class`와 `style`은** 이와 유사한 병합 전략을 따릅니다([`class`와 `style` 병합](03_components_and_reusability.md#guide-components-attrs-class-and-style-merging) 참고).
 
 **참고**
 전체 병합 규칙은 [`mergeProps()`](08_component_and_advanced_apis.md#api-render-function-mergeprops) API 레퍼런스에 설명되어 있습니다.

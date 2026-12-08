@@ -4865,7 +4865,7 @@ ref<ComponentExposed<typeof genericComponent>>();
 <a id="api-sfc-script-setup-restrictions"></a>
 
 ### 제약 사항
-- 모듈 실행 방식의 차이로 인해, `<script setup>` 내부 코드는 SFC의 컨텍스트에 의존합니다. 외부 `.js` 또는 `.ts` 파일로 이동하면 개발자와 도구 모두에게 혼란을 초래할 수 있습니다. 따라서 **`<script setup>`**은 `src` 속성과 함께 사용할 수 없습니다.
+- 모듈 실행 방식의 차이로 인해, `<script setup>` 내부 코드는 SFC의 컨텍스트에 의존합니다. 외부 `.js` 또는 `.ts` 파일로 이동하면 개발자와 도구 모두에게 혼란을 초래할 수 있습니다. 따라서 **`<script setup>`은** `src` 속성과 함께 사용할 수 없습니다.
 - `<script setup>`은 In-DOM 루트 컴포넌트 템플릿을 지원하지 않습니다.([관련 논의](https://github.com/vuejs/core/issues/8391))
 
 ---
@@ -4929,7 +4929,7 @@ export default {
 
 - 스크립트는 ES 모듈로 실행됩니다.
 
-- **기본 내보내기(default export)**는 Vue 컴포넌트 옵션 객체여야 하며, 일반 객체이거나 [defineComponent](07_composition_and_reactivity_apis.md#api-general-definecomponent)의 반환값일 수 있습니다.
+- **기본 내보내기**(default export)는 Vue 컴포넌트 옵션 객체여야 하며, 일반 객체이거나 [defineComponent](07_composition_and_reactivity_apis.md#api-general-definecomponent)의 반환값일 수 있습니다.
 
 <a id="api-sfc-spec-script-setup"></a>
 

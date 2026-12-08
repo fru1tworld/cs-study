@@ -32,7 +32,7 @@
 <a id="guide-essentials-application-the-application-instance"></a>
 
 ### 애플리케이션 인스턴스
-모든 Vue 애플리케이션은 [`createApp`](07_composition_and_reactivity_apis.md#api-application-createapp) 함수로 새로운 **애플리케이션 인스턴스(instance)**를 생성하는 것에서 시작합니다:
+모든 Vue 애플리케이션은 [`createApp`](07_composition_and_reactivity_apis.md#api-application-createapp) 함수로 새로운 **애플리케이션 인스턴스**(instance)를 생성하는 것에서 시작합니다:
 
 ```js
 import { createApp } from 'vue'
@@ -1197,7 +1197,7 @@ const author = reactive({
 
 이 표현식은 `author.books`를 읽어 책이 있는지 계산합니다. 같은 결과를 여러 곳에 표시하려면 템플릿마다 계산식을 반복해야 하고, 표현식만 보고는 계산의 의도도 바로 드러나지 않습니다.
 
-이런 이유로, 반응형 데이터를 포함하는 복잡한 로직에는 **계산된 속성(computed property)**을 사용하는 것이 권장됩니다. 다음은 동일한 예제를 리팩토링한 것입니다:
+이런 이유로, 반응형 데이터를 포함하는 복잡한 로직에는 **계산된 속성**(computed property)을 사용하는 것이 권장됩니다. 다음은 동일한 예제를 리팩토링한 것입니다:
 
 
 **옵션 API**
@@ -4878,7 +4878,7 @@ import ButtonCounter from './ButtonCounter.vue'
 [Playground에서 실행해보기](https://play.vuejs.org/#eNqVj91KAzEQhV/lmJsqlY3eSlr8ufEVhNys6ZQGNz8kE0GWfXez2SJUsdCLuZiZM9+ZM4qnGLvPQuJBqGySjYxMXOJWe+tiSIznwhz8SyieKWGfgsOqkyfTGbDSXsmFUG9rw+Ti0DPNHavD/faVEqGv5Xr/BXOwww4mVBNPnvOVklXTtKeO8qKhkj++4lb8+fL/mCMS7TEdAy6BtDfBZ65fVgA2s+L67uZMUEC9N0s8msGaj40W7Xa91qKtgbdQ0Ha0gyOM45E+TWDrKHeNIhfMr0DTN4U0me8=)
 
 
-각 버튼을 클릭해 보면 `count` 값이 서로 독립적으로 바뀝니다. 컴포넌트를 사용할 때마다 별도의 **인스턴스(instance)**가 생성되기 때문입니다.
+각 버튼을 클릭해 보면 `count` 값이 서로 독립적으로 바뀝니다. 컴포넌트를 사용할 때마다 별도의 **인스턴스**(instance)가 생성되기 때문입니다.
 
 SFC에서는 자식 컴포넌트의 태그 이름에 `PascalCase`를 사용하는 것이 권장됩니다. 이는 네이티브 HTML 요소와 구분하기 위함입니다. 네이티브 HTML 태그 이름은 대소문자를 구분하지 않지만, Vue SFC는 컴파일된 포맷이므로 대소문자를 구분하는 태그 이름을 사용할 수 있습니다. 또한 태그를 `/>`로 닫을 수도 있습니다.
 

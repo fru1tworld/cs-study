@@ -1712,7 +1712,7 @@ setup() {
 
 
 
-`<script setup>`이나 `setup()`이 실행될 때는 요소가 아직 없으므로 ref의 초기값은 `null`입니다. 컴포넌트가 **마운트(mount)**된 뒤에 템플릿 ref로 요소에 접근할 수 있습니다.
+`<script setup>`이나 `setup()`이 실행될 때는 요소가 아직 없으므로 ref의 초기값은 `null`입니다. 컴포넌트가 **마운트**(mount)된 뒤에 템플릿 ref로 요소에 접근할 수 있습니다.
 
 마운트 후에 코드를 실행하려면 `onMounted()` 함수를 사용할 수 있습니다:
 
@@ -1781,7 +1781,7 @@ createApp({
 
 
 
-이처럼 컴포넌트의 특정 시점에 콜백을 등록하는 API를 **라이프사이클 훅(hook)**이라고 부릅니다. 옵션 API의 `created`, `updated`와 컴포지션 API의 `onUpdated`, `onUnmounted`도 다른 시점에 실행되는 훅입니다. 각 시점은 [라이프사이클 다이어그램](02_essentials.md#guide-essentials-lifecycle-lifecycle-diagram)에서 확인할 수 있습니다.
+이처럼 컴포넌트의 특정 시점에 콜백을 등록하는 API를 **라이프사이클 훅**(hook)이라고 부릅니다. 옵션 API의 `created`, `updated`와 컴포지션 API의 `onUpdated`, `onUnmounted`도 다른 시점에 실행되는 훅입니다. 각 시점은 [라이프사이클 다이어그램](02_essentials.md#guide-essentials-lifecycle-lifecycle-diagram)에서 확인할 수 있습니다.
 
 이제 마운트 훅에서 `<p>`의 `textContent`를 바꿔 보세요. 옵션 API에서는 `mounted` 안에서 `this.$refs.pElementRef`로, 컴포지션 API에서는 `onMounted` 안에서 `pElementRef.value`로 요소에 접근합니다.
 
