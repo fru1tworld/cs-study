@@ -17,25 +17,12 @@ jepsen/
 | 날짜 | 제목 | 파일명 |
 |------|------|--------|
 | 2025-12-07 | NATS 2.12.1 | 2025-12-08-nats-2.12.1.md |
-| 2025-12-01 | Jepsen 0.3.10 | 2025-12-02-jepsen-0.3.10.md |
-| 2025-10-19 | 분산 시스템 신뢰성 용어집 | 2025-10-20-distsys-glossary.md |
-| 2025-08-17 | Jepsen 18: Serializable Mom | 2025-08-18-jepsen-18-serializable-mom.md |
 | 2025-08-06 | Capela dda5892 | 2025-08-07-capela-dda5892.md |
-| 2025-08-05 | The GeekNarrator 팟캐스트 | 2025-08-06-geeknarrator-podcast.md |
-| 2025-08-04 | Jepsen 17: ACID Jazz | 2025-08-05-jepsen-17-talk.md |
-| 2025-07-14 | 분산 시스템 용어집 | 2025-07-15-distributed-systems-glossary.md |
 | 2025-06-05 | TigerBeetle 0.16.11 | 2025-06-06-tigerbeetle-0.16.11.md |
 | 2025-04-28 | Amazon RDS for PostgreSQL 17.4 | 2025-04-29-amazon-rds-for-postgresql-17.4.md |
-| 2025-03-03 | 예정된 이벤트 | 2025-03-04-upcoming-events.md |
-| 2024-11-26 | Antithesis & Bufstream 웨비나 | 2024-11-27-antithesis-bufstream-webinar.md |
 | 2024-10-24 | Bufstream 0.1.0 | 2024-11-12-bufstream-0.1.0.md |
 | 2024-10-24 | MariaDB 스냅샷 격리 | 2024-11-07-mariadb-snapshot-isolation.md |
-| 2024-10-24 | 분산 시스템 기초 - 공개 세션 | 2024-10-25-distributed-systems-class.md |
-| 2024-10-17 | Jepsen 0.3.6 | 2024-10-18-jepsen-0.3.6.md |
-| 2024-08-28 | Jepsen 16 - Systems Distributed 2024 | 2024-08-29-jepsen-16.md |
 | 2024-08-07 | jetcd 0.8.2 | 2024-08-08-jetcd.md |
-| 2024-07-22 | GOTO Chicago 2024 | 2024-07-23-goto-chicago.md |
-| 2024-07-16 | 윤리 정책 업데이트 | 2024-07-17-ethics-update.md |
 | 2024-05-14 | Datomic Pro 1.0.7075 | 2024-05-15-datomic-pro-1.0.7075.md |
 | 2024-01-30 | RavenDB 6.0.2 | 2024-01-31-ravendb-6.0.2.md |
 | 2023-12-18 | MySQL 8.0.34 | 2023-12-19-mysql-8.0.34.md |

@@ -1,9 +1,9 @@
 # Arrow 커뮤니티 글과 발표 자료
 
 - 수집일: 2026-09-08.
-- 범위: [공식 블로그 사이트맵](https://arrow-kt.io/sitemap.xml)에 등록된 날짜별 게시물 116개.
-- 기간: 2017-09-17부터 2026-06-04까지.
-- 유형: 글 58개, 영상 50개, 튜토리얼 4개, 발표 자료 4개. 공식 사이트의 category 기준임.
+- 범위: [공식 블로그 사이트맵](https://arrow-kt.io/sitemap.xml)에 등록된 날짜별 게시물 103개.
+- 기간: 2017-09-17부터 2025-11-01까지.
+- 유형: 글 45개, 영상 50개, 튜토리얼 4개, 발표 자료 4개. 공식 사이트의 category 기준임.
 - 각 파일에 한국어 소개, 공식 게시물 본문, 외부 원문 링크를 수록함. 외부 글 전문과 영상 자막은 수록 범위에 포함되지 않음.
 - 같은 주제의 글, 슬라이드, 영상이 각각 등록된 경우 공식 게시물 단위로 유지함.
 - 외부 링크는 공식 게시물에 등록된 주소이며, 모든 외부 사이트의 현재 접근 가능 여부를 확인한 것은 아님.
@@ -102,7 +102,6 @@
 - 2021-02-12, 영상: [Hands-on Arrow](2021-02-12-hands-on-arrow.md)
 - 2021-02-19, 글: [Advanced FP for the Enterprise Bee: State](2021-02-19-advanced-fp-enterprise-bee-state.md)
 - 2021-02-26, 글: [Advanced FP for the Enterprise Bee: Shiny Things](2021-02-26-advanced-fp-enterprise-bee-shiny-things.md)
-- 2021-04-01, 글: [Arrow 0.12.0 & 0.13.1 are now available](2021-04-01-arrow-0-12-0-0-13-1-release.md)
 - 2021-04-11, 글: [Functional Domain Modeling in Kotlin](2021-04-11-functional-domain-modeling-kotlin.md)
 - 2021-04-11, 글: [Your own custom Spring Data repository](2021-04-11-your-own-custom-spring-data-repository.md)
 - 2021-04-13, 글: [Functional Domain Modeling in Kotlin - Validation](2021-04-13-functional-domain-modeling-kotlin-validation.md)
@@ -112,7 +111,6 @@
 
 ## 2022년
 
-- 2022-02-02, 글: [Announcing Arrow Analysis - a Kotlin compiler plug-in](2022-02-02-announcing-arrow-analysis.md)
 - 2022-02-22, 글: [Domain Model Validation In Kotlin: Part 1](2022-02-22-domain-model-validation-in-kotlin-part-1.md)
 - 2022-03-03, 글: [Domain Model Validation In Kotlin: Part 2](2022-03-03-domain-model-validation-in-kotlin-part-2.md)
 - 2022-03-10, 글: [Domain Model Validation In Kotlin: Part 3](2022-03-10-domain-model-validation-in-kotlin-part-3.md)
@@ -134,30 +132,17 @@
 
 - 2023-01-03, 영상: [CodelyTV Interview with Raul Raja](2023-01-03-codelytv-interview.md)
 - 2023-02-04, 발표 자료: [Functional Fun in Kotlin](2023-02-04-functional-fun-kotlin.md)
-- 2023-04-04, 글: [Arrow 1.2.0-RC Release Summary](2023-04-04-arrow-1-2-0-rc-summary.md)
 - 2023-04-16, 발표 자료: [Arrow 2.0's Trajectory](2023-04-16-arrow-2-0-trajectory.md)
 - 2023-04-17, 글: [Typed Error Handling in Kotlin](2023-04-17-typed-error-handling-in-kotlin.md)
 - 2023-05-04, 영상: [Arrow 2.0's Trajectory - Video](2023-05-04-arrow-trajectory-kotlinconf.md)
 - 2023-05-04, 영상: [Nicer data transformation with KopyKat and Optics](2023-05-04-data-transformation-kotlinconf.md)
-- 2023-07-12, 글: [Arrow releases stable 1.2.0 version](2023-07-12-arrow-1-2-0.md)
 
 ## 2024년
 
-- 2024-02-28, 글: [Arrow 1.2.3 release](2024-02-28-arrow-1-2-3.md)
-- 2024-06-01, 글: [Arrow plug-in for IntelliJ 0.1 is here!](2024-06-01-intellij-plugin.md)
 - 2024-10-03, 글: [Arrow Open Space @ Lambda World](2024-10-03-arrow-open-space.md)
-- 2024-12-05, 글: [Arrow 2.0 release](2024-12-05-arrow-2-0.md)
 
 ## 2025년
 
 - 2025-02-15, 글: [Work on more integration](2025-02-15-integration.md)
-- 2025-04-21, 글: [Arrow 2.1.0](2025-04-21-arrow-2-1.md)
-- 2025-04-22, 글: [Arrow plug-in for IntelliJ 0.3](2025-04-22-arrow-intellij-0-3.md)
-- 2025-11-01, 글: [Arrow 2.2.0](2025-11-01-arrow-2-2.md)
 - 2025-11-01, 글: [Arrow Optics for Gradle in beta](2025-11-01-arrow-optics-gradle.md)
-- 2025-12-17, 글: [Arrow 2.2.1.1](2025-12-17-arrow-2-2-1.md)
 
-## 2026년
-
-- 2026-03-04, 글: [Arrow 2.2.2](2026-03-04-arrow-2-2-2.md)
-- 2026-06-04, 글: [Arrow 2.2.3](2026-06-04-arrow-2-2-3.md)
