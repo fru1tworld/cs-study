@@ -2073,3 +2073,1133 @@ git -C "$(brew --repository voidzero-dev/vite-plus)" switch main
 brew update
 brew reinstall voidzero-dev/vite-plus/vp
 ```
+
+## 환경 관리 (Environment)
+
+> 원문: https://viteplus.dev/guide/env
+
+`vp env`는 Node.js 런타임 하나와 선택된 패키지 매니저 하나로 이루어진 JavaScript 환경 전체를 관리한다. npm, pnpm, Yarn, Bun은 대등한 패키지 매니저 패밀리다. 전역 CLI에 속하며 프로젝트 로컬 `vite-plus` 패키지에는 포함되지 않는다.
+
+### 개요
+
+프로젝트 환경은 독립적으로 선택되는 두 구성 요소로 본다.
+
+- Node.js: JavaScript 도구와 스크립트를 실행하는 런타임. 프로젝트마다 필요한 버전을 선언할 수 있음
+- 패키지 매니저: 의존성을 설치하고 관리함. 프로젝트마다 npm, pnpm, Yarn, Bun 중 하나와 그 버전을 선언할 수 있음
+
+예를 들어 Node.js 24와 pnpm 10을 쓰는 프로젝트에서 Node.js 버전을 바꿔도 패키지 매니저 선택은 바뀌지 않고, 그 반대도 마찬가지다. Vite+는 명령을 실행할 때 두 구성 요소를 모두 해석하므로 도구를 직접 전환하지 않고 프로젝트를 오갈 수 있다.
+
+- Vite+는 심(shim)으로 이 선택을 셸에 연결함. 심은 `node`, `npm`, `pnpm`, `yarn`, `bun`과 그 별칭 이름의 작은 런처임
+- 관리 모드에서 심은 현재 프로젝트에 맞는 도구를 해석해 실행함
+- `vp install` 같은 명령은 프로젝트가 선택한 패키지 매니저를 쓰지만, `pnpm`을 직접 호출하면 다른 매니저를 선택한 프로젝트에서도 항상 pnpm을 실행함
+- 관리 모드가 기본이며, 새 설치 프로그램은 사용자가 환경 관리를 켜면 npm, pnpm, Yarn, Bun에 관리 모드를 기록함
+- 대부분의 명령은 선택자가 없으면 두 구성 요소 모두에 작동하고, `node`, `pm`, `npm`, `pnpm`, `yarn`, `bun`을 붙여 범위를 좁힘. `pm`은 목록과 정리에서는 네 패밀리 전체, 프로젝트 작업에서는 선택된 단일 패키지 매니저를 뜻함
+
+호환성을 위해 한정자 없는 버전은 Node.js 버전으로 해석된다.
+
+```bash
+vp env pin 22.0.0               # Node.js만
+vp env pin pnpm@10.18.0         # pnpm만
+vp env pin node@24 pnpm@12      # 두 구성 요소 모두
+vp env pin 22.0.0 pnpm@10.18.0  # 역시 두 구성 요소 모두
+```
+
+- 프로젝트 버전 저장은 `vp env pin`, 폴백 버전 설정은 `vp env default`, 현재 셸 재정의는 `vp env use`, 해석된 환경 확인은 `vp env current`를 씀
+
+### Node.js 선택
+
+현재 디렉터리부터 상위로 올라가며 지원되는 선언이 있는 가장 가까운 디렉터리를 쓴다. 각 디렉터리 안에서는 다음 순서로 확인한다.
+
+1. `.node-version` 파일
+2. `package.json`의 `devEngines.runtime`(devEngines 표준)
+3. `package.json`의 `engines.node`
+4. `.nvmrc` 파일
+
+어느 디렉터리도 버전을 선언하지 않으면 전역 기본값(`vp env default`), 그다음 최신 LTS를 쓴다.
+
+- `lts` 별칭은 최신 LTS, `latest` 별칭은 LTS 여부와 관계없이 최신 안정 릴리스를 고르며 `27.0.0-alpha.0.0.0` 같은 프리릴리스는 건너뜀. 프리릴리스는 정확한 버전으로 지정해야 함
+- `devEngines.runtime`은 개발 환경 요구사항을 선언하고 `engines.node`는 소비자 대상 지원 범위이므로 `devEngines.runtime`이 우선함. 선언 출처가 충돌하면 `vp env doctor`가 경고함
+- `devEngines.runtime.version`은 npm, pnpm처럼 semver 버전과 범위만 받음. `lts/*`, `latest` 같은 별칭은 `.node-version`, `.nvmrc`, CLI 인자에서만 동작함
+  - 이 필드가 버전을 고를 때 별칭이 있으면 기본 `onFail`(`error`)이나 `download`에서는 명령이 실패하고, `warn`이나 `ignore`에서는 그 항목을 건너뛰고 다음 출처를 확인함
+  - 같은 디렉터리의 유효한 `.node-version`이 버전을 고르면 이 필드의 별칭은 경고만 내고, `onFail`이 `ignore`면 경고도 없음
+  - 여기에 현재 LTS를 고정하려면 `vp env pin lts`를 실행함
+
+pnpm도 `devEngines.runtime`에 선언된 런타임을 관리할 수 있다. pnpm과 Vite+가 모두 Node.js를 관리하면 같은 버전을 따로 내려받거나 다른 버전을 골라 명령마다 동작이 달라질 수 있다. Vite+로 Node.js와 pnpm 버전을 관리한다면 프로젝트의 `pnpm-workspace.yaml`(pnpm 11+)에 다음을 추가하고 커밋한다.
+
+```yaml
+runtimeOnFail: ignore
+pmOnFail: ignore
+```
+
+- `runtimeOnFail`은 선언된 런타임에 대한 pnpm의 자동 관리를 끄고, `pmOnFail`은 pnpm이 `package.json`에 선언된 패키지 매니저 버전으로 전환하는 것을 막음
+- `runtimeOnFail: ignore`는 Bun, Deno 같은 다른 선언 런타임에도 영향을 줌. 기존 프로젝트를 이 정책으로 바꾸면 다음 설치에서 `pnpm-lock.yaml`의 런타임 항목이 바뀔 수 있으므로 함께 검토하고 커밋함
+
+### 패키지 매니저 선택
+
+패키지 매니저 선택 우선순위는 다음과 같다.
+
+1. 명시적 명령 오버라이드
+2. `VP_PACKAGE_MANAGER`
+3. 최상위 `packageManager`
+4. `devEngines.packageManager`
+5. lockfile이나 매니저별 설정
+6. 해당 패키지 매니저의 전역 기본 버전
+7. 해당 심의 최신 릴리스(`npm`은 Node.js 번들 버전)
+
+`VP_PACKAGE_MANAGER`는 `vp install` 같은 명령의 매니저와 버전을 고른다. 패키지 매니저 심을 직접 호출하면 이 변수를 무시하고 별도의 버전 오버라이드를 쓴다.
+
+| 변수 | 심 |
+| --- | --- |
+| `VP_NPM_VERSION` | `npm`, `npx` |
+| `VP_PNPM_VERSION` | `pnpm`, `pnpx`, `pn`, `pnx` |
+| `VP_YARN_VERSION` | `yarn`, `yarnpkg` |
+| `VP_BUN_VERSION` | `bun`, `bunx` |
+
+```bash
+VP_PACKAGE_MANAGER=pnpm@10.18.0 vp install
+VP_PNPM_VERSION=10.20.0 pnpm --version
+```
+
+- 이 변수들은 `10.18.0`, `10`, `latest`, `latest-10` 같은 버전, 범위, npm dist-tag를 받고 해당 심의 프로젝트, 기본 버전을 재정의함. `vp install`이 고르는 매니저나 버전은 바꾸지 않음
+- `vp env use pnpm@10.20.0`은 `vp env use node@22`가 `VP_NODE_VERSION`을 설정하듯 현재 셸에 `VP_PNPM_VERSION`을 설정함. 매니저마다 오버라이드가 따로라 Yarn을 바꿔도 pnpm 오버라이드는 남고, `vp env use`는 `VP_PACKAGE_MANAGER`를 건드리지 않음
+- 직접 심은 해당 환경 변수 → (셸 래퍼가 없을 때) 해당 세션 파일 → 프로젝트 설정 → 패밀리 기본값 순으로 버전을 해석함. `vp env current pnpm`, `vp env which pnpm`은 이 심 선택을, `vp env current pm`은 vp 명령에 선택된 매니저를 보여 줌
+- 오버라이드는 관리 모드에서 적용됨. 패키지 매니저는 Vite+가 실행한 뒤 스스로 버전을 바꿀 수도 있음. 예를 들어 pnpm 11+의 `pmOnFail` 기본값은 `download`라 `package.json`의 버전으로 되돌아갈 수 있으므로 `pmOnFail: ignore`를 설정함. pnpm 10의 대응 설정은 `managePackageManagerVersions`임
+- 프로젝트 선택은 일치하는 심에만 적용됨. pnpm은 `pnpm`, `pnpx`, `pn`, `pnx`를 제어하고 `npm`은 독립적으로 해석됨. 일치하는 프로젝트 선택이 없으면 설정된 기본 버전, 없으면 프롬프트 없이 최신 릴리스를 씀. npm 심은 Node 번들 npm으로 폴백하며, `vp env use npm`은 프로젝트 버전이나 전역 기본값이 없을 때 독립 npm의 최신 릴리스를 현재 셸에 선택함
+- 패키지 매니저 명세는 npm 순서대로 정확한 버전, semver 범위, dist-tag로 해석함. `default`는 `latest`의 별칭이지만 npm에서는 `PATH`의 npm을 고름
+- `latest`, `latest-10` 같은 dist-tag 해석 결과는 1시간 캐시되고, 레지스트리에 접근할 수 없으면 만료된 캐시도 씀. `.npmrc`에 자격 증명이 있는 `https://registry.npmjs.org` 외 레지스트리는 사용자마다 응답이 다를 수 있어 매번 조회함
+- `pn`은 `pnpm`과, `pnx`는 `pnpx`(`pnpm dlx`)와 같은 관리 바이너리를 실행하며 v11 미만 관리 pnpm에서도 동작함
+
+### 환경 모드
+
+관리 모드가 기본이다. Node.js와 설정된 패키지 매니저 심이 Vite+를 통해 해석되어 현재 프로젝트에 맞는 버전을 고른다.
+
+```bash
+vp env on       # 두 구성 요소 모두 관리 모드
+
+vp env on node  # 구성 요소나 패밀리 단위로도 변경 가능
+vp env off pm
+vp env off pnpm
+vp env on bun
+
+vp env off      # 두 구성 요소 모두 시스템 우선 모드
+```
+
+- 시스템 우선 모드에서는 시스템 도구를 우선하고 관리형 설치로 폴백함
+- 혼합 구성도 가능함. `PATH`로 Node.js를 찾는 패키지 매니저 런처는 Node 모드가 고른 런타임을 받음
+- `pm`은 현재 지원되는 모든 패키지 매니저에 모드를 기록해 개별 선택을 대체하고, 범위 없는 `on`/`off`는 Node.js까지 함께 바꿈
+
+### 명령: 설정 (Setup)
+
+| 명령 | 설명 |
+| --- | --- |
+| `vp env setup` | 도구 심을 만들고 셸 설정 스크립트를 씀 |
+| `vp env setup --refresh` | 저장된 선호로 Vite+ 심을 다시 만들고 셸 설정 스크립트를 재생성함 |
+| `vp env on` / `vp env off` | 관리 모드와 시스템 우선 모드 전환. `node`, `pm`, `npm`, `pnpm`, `yarn`, `bun`으로 범위를 좁힘 |
+| `vp env print` | 두 구성 요소의 PATH 설정을 출력함. 선택자로 하나만 출력 가능함 |
+
+- 업그레이드는 설정을 자동으로 갱신하므로 이후 새 터미널을 열거나 셸 설정 스크립트를 다시 로드함
+- PowerShell에서 `vp env use`가 현재 셸 세션에만 작용하려면 생성된 설정 스크립트를 현재 셸에서 dot-source해야 함. 이전 Vite+ 설치가 `%USERPROFILE%\.vite-plus`를 쓰면 그 디렉터리의 `env.ps1`을 씀
+
+```powershell
+. "$env:APPDATA\vite-plus\env.ps1"
+```
+
+- 이 줄을 PowerShell `$PROFILE` 끝에 추가하면 새 셸에 자동 적용되며 관리자 권한은 필요 없음
+
+```powershell
+# 프로필 파일이 없으면 생성
+if (-not (Test-Path $PROFILE)) { New-Item $PROFILE -Force }
+
+# 프로필 파일 편집
+Invoke-Item $PROFILE
+```
+
+- Windows 명령 프롬프트(`cmd.exe`)는 `vp env use`에 필요한 래퍼 함수를 정의할 수 없으므로 생성된 `vp-use.cmd`를 씀. 이 대체 명령은 `vp env use`에만 필요하며, `vp env setup`이 Windows bin 디렉터리에 만듦
+
+```batch
+vp-use 20
+node --version
+vp-use --unset
+```
+
+- CI에서는 셸 초기화 없이 `vp env use`를 실행할 수 있음. 해석된 state 디렉터리에 런타임이나 패키지 매니저별 임시 세션 파일(`.session-node-version`, `.session-pnpm-version` 등)을 쓰고, 같은 작업의 이후 심 호출이 이 파일로 같은 환경을 해석함
+
+#### 셸 자동 완성
+
+전역 CLI는 Bash, Zsh, Fish, Nushell, PowerShell에서 Tab 자동 완성을 지원한다. `vp env setup` 후 출력된 셸 설정 안내를 따르면 켜지며, 명령과 `vp run`, `vpr` 뒤의 프로젝트 태스크 이름을 완성한다.
+
+- Zsh: 셸이 자동 완성을 초기화하지 않았다면 설정 스크립트를 로드하기 전에 `autoload -Uz compinit; compinit`을 실행함
+- Nushell: `PATH`에 `fish`가 필요하고 Nushell 0.112.1 이상을 씀
+
+### 명령: 관리 (Manage)
+
+- `vp env default`
+  - 전역 Node.js 기본값과 설정된 각 패키지 매니저 버전을 보여 줌
+  - 한정자 없는 버전은 Node.js를, `pnpm@10.18.0` 같은 한정 명세는 Bun, Yarn, npm 기본값을 바꾸지 않고 해당 패키지 매니저 심 기본값을 설정함
+  - `--unset`은 범위를 지정하지 않으면 모든 기본값을 지움
+  - `vp env default <lts|latest>`와 `pnpm@latest`, `pnpm@latest-10` 같은 dist-tag는 사용할 때마다 다시 해석되어 `latest`는 새 major까지 따라감. `24`, `pnpm@10` 같은 다른 버전과 범위는 설정 시점에 정확한 버전으로 해석됨
+- `vp env pin`
+  - 프로젝트 고정을 보여 주거나 씀. Node.js 고정은 현재 디렉터리를, 패키지 매니저 고정은 워크스페이스 루트 `package.json`(워크스페이스 밖이면 현재 프로젝트 `package.json`)을 씀. 둘 다 고정하면 서로 다른 두 파일이 바뀔 수 있음
+  - 호환성을 위해 기존 `.node-version`과 최상위 `packageManager` 필드는 계속 갱신함. 기존 `.nvmrc`는 현재 디렉터리의 유효 Node 출처일 때 갱신하며 주석과 기타 내용은 보존함. 그 밖에는 해당 `devEngines` 항목을 씀
+  - `--target node-version`, `--target nvmrc`, `--target dev-engines`, `--target package-manager`로 고정 출처를 명시할 수 있음(프로젝트 디렉터리는 바뀌지 않음)
+  - 하위 디렉터리에서 고정해도 상속된 `.nvmrc`는 수정하지 않음
+- `vp env unpin`(`vp env pin --unpin`의 별칭)
+  - 기본적으로 두 유효 고정을 모두 제거하고, 선택자로 하나만 제거함. 범위 규칙은 `pin`과 같고 `--target`으로 출처를 고름
+  - 출력은 제거된 패키지 매니저 필드나, 일치하는 고정이 없을 때 확인한 필드를 알려 줌. 우선순위가 낮은 선언은 지우지 않음
+- `vp env use`: 프로젝트 환경 전체를 활성화함. 명시적 명세는 선택된 구성 요소를 재정의하고, `--unset`은 범위가 없으면 둘 다 지움
+- `vp env install`: 해석된 환경 전체, 선택한 구성 요소, 또는 명시적 명세를 설치함
+- `vp env uninstall`: `22`나 `lts` 같은 버전이나 선택자로 해석된 Node.js 버전을 제거함. 패키지 매니저는 `pnpm@10.18.0`처럼 한정된 정확한 버전이 필요함
+- `vp env clean`: 사용하지 않는 설치를 제거함. `clean node`, `clean pm`, 구체적 매니저로 범위를 지정함. 현재 버전과 설정된 기본 버전은 보존되고, Node.js 정리는 중단된 설치의 부분 다운로드도 제거함
+- `vp env exec`: 해석된 환경에서 명령을 실행함. `--node`, `--package-manager`를 쓰며 `--npm`은 `--package-manager npm@…`의 별칭임
+- `vp node`: 해석된 Node.js 런타임을 쓰고 선택된 패키지 매니저 경로를 자식 프로세스에 노출함. Node.js를 그대로 실행하므로 TypeScript 파일은 Node.js 타입 제거만 받음. 완전한 TypeScript 지원은 `vpx <file>`을 씀
+
+### 명령: 확인 (Inspect)
+
+| 명령 | 설명 |
+| --- | --- |
+| `vp env current` | 현재 해석된 환경 표시 |
+| `vp env doctor` | 환경 진단. `node`, `pm`(모든 패키지 매니저), `npm`, `pnpm`, `yarn`, `bun`으로 범위를 좁힘 |
+| `vp env which` | 사용될 도구 경로 표시 |
+| `vp env list` | Node.js, npm, pnpm, Yarn, Bun 섹션을 따로 표시, 선택자로 좁힘 |
+| `vp env list-remote` | Node.js와 네 PM 레지스트리를 동시에 조회, 선택자로 네트워크 작업을 줄임. `--lts`는 암묵적으로 Node.js를 선택함 |
+
+프로젝트 설정은 `vp env pin`으로 버전을 고정하고 `vp install`, `vp dev`, `vp build`를 평소처럼 쓰면 Vite+가 프로젝트에 맞는 런타임을 고른다.
+
+### 예시
+
+```bash
+# 설정
+vp env setup                  # Node.js와 패키지 매니저 심 생성
+vp env on                     # Node.js와 패키지 매니저 관리
+vp env off pm                 # 패키지 매니저만 시스템 우선
+vp env off pnpm               # pnpm만 시스템 우선
+vp env print                  # 두 구성 요소의 PATH 설정 출력
+
+# 관리
+vp env pin lts                # Node.js만 정확한 버전으로 고정
+vp env pin node@26            # Node.js 26을 정확한 버전으로 고정
+vp env pin lts pnpm@10        # 두 구성 요소를 정확한 버전으로 고정
+vp env pin pnpm@latest-10     # pnpm을 latest-10 dist-tag 버전으로 고정
+vp env install                # 해석된 환경 전체 설치
+vp env use 20 pnpm@10         # 이 셸에서 두 구성 요소 재정의
+vp env use --unset pnpm       # pnpm 세션 버전만 제거
+vp env use --unset pm         # 모든 패키지 매니저 세션 버전 제거
+
+# 관리(전역)
+vp env default lts            # 새 major를 포함해 항상 최신 LTS 사용
+vp env default node@24        # Node.js 기본값을 정확한 버전으로 고정
+vp env default pnpm@10        # pnpm 기본값을 정확한 버전으로 고정
+vp env clean                  # 쓰지 않는 관리형 Node.js, 패키지 매니저 버전 제거
+
+# 확인
+vp env current                # 현재 해석된 환경
+vp env current --json         # 자동화용 JSON 출력
+vp env which node             # 사용될 node 바이너리
+vp env which npx              # packageManager가 일치하면 고정된 패키지 매니저 별칭 표시
+vp env list                   # 로컬에 설치된 모든 구성 요소
+vp env list node              # Node.js 설치만
+vp env list-remote --lts      # Node.js LTS 버전만
+
+# 실행
+vp env exec --node lts --package-manager pnpm@10 pnpm install
+vp env exec node -v           # 자동 버전 해석을 쓰는 심 모드
+vp node script.js             # 해석된 버전으로 Node.js 스크립트 실행
+vp node -e "console.log(1+1)" # node 플래그나 인자를 그대로 전달
+```
+
+### JSON 출력
+
+`current`, `list`, `list-remote`의 JSON 출력은 구성 요소별로 구성된다. `current --json`은 형제 객체 `node`와 `package_manager`를 반환한다.
+
+```json
+{
+  "node": {
+    "version": "22.0.0",
+    "source": "devEngines.runtime",
+    "source_path": "/project/package.json",
+    "project_root": "/project",
+    "bin_path": "/home/.local/share/vite-plus/js_runtime/node/22.0.0/bin/node",
+    "installed": true,
+    "mode": "managed"
+  },
+  "package_manager": {
+    "name": "pnpm",
+    "version": "10.18.0",
+    "source": "packageManager",
+    "source_path": "/project/package.json",
+    "project_root": "/project",
+    "bin_paths": {
+      "pnpm": "/home/.local/share/vite-plus/package_manager/pnpm/10.18.0/pnpm/bin/pnpm",
+      "pnpx": "/home/.local/share/vite-plus/package_manager/pnpm/10.18.0/pnpm/bin/pnpx"
+    },
+    "installed": true,
+    "mode": "managed"
+  }
+}
+```
+
+`list --json`과 `list-remote --json`은 구성 요소 배열을 묶는다.
+
+```json
+{
+  "node": [],
+  "package_managers": {
+    "npm": [],
+    "pnpm": [],
+    "yarn": [],
+    "bun": []
+  }
+}
+```
+
+- 선택자를 주면 선택하지 않은 최상위 필드나 PM 패밀리를 생략함
+- 레지스트리 목록은 전부 아니면 오류임. 선택한 레지스트리 요청 하나라도 실패하면 부분 결과를 출력하지 않음
+
+### 커스텀 Node.js 미러
+
+`VP_NODE_DIST_MIRROR`로 Node.js 버전 조회와 다운로드에 미러를 쓴다. 기본 URL은 macOS, Windows, glibc Linux에서 `https://nodejs.org/dist`, musl Linux에서 `https://unofficial-builds.nodejs.org/download/release`다.
+
+```bash
+# 커스텀 미러에서 특정 버전 설치
+VP_NODE_DIST_MIRROR=https://my-mirror.example.com/nodejs/dist vp env install 22
+
+# 커스텀 미러로 전역 기본 버전 설정
+VP_NODE_DIST_MIRROR=https://my-mirror.example.com/nodejs/dist vp env default lts
+
+# 셸 프로필에 영구 설정
+echo 'export VP_NODE_DIST_MIRROR=https://my-mirror.example.com/nodejs/dist' >> ~/.zshrc
+```
+
+### Node.js 서명 검증
+
+공식 `nodejs.org` 배포에서 Node.js를 설치할 때는 PGP 서명된 `SHASUMS256.txt.asc`를 내려받아 번들된 Node.js 릴리스 키로 검증한 뒤에야 체크섬을 신뢰한다. 변조된 `SHASUMS256.txt`와 그에 맞춘 악성 아카이브 조합을 막기 위해서다. 이후 내려받은 아카이브의 SHA-256 체크섬은 항상 검증한다.
+
+- 프록시 차단 등으로 `SHASUMS256.txt.asc` 다운로드가 실패하면 같은 릴리스 디렉터리의 `SHASUMS256.txt`와 분리 서명 `SHASUMS256.txt.sig`를 받아 같은 키로 검증함
+- 두 서명 파일 모두 받지 못하면 설치를 멈추고 실패한 파일별 HTTP 상태나 네트워크 오류를 나열함. 프록시 규칙에서 이 파일을 허용하거나 신뢰할 수 있는 미러를 `VP_NODE_DIST_MIRROR`로 지정함
+- 잘못된 서명은 즉시 설치를 멈추며, 다른 파일을 시도하거나 체크섬 전용 검증으로 폴백하지 않음
+- 일반 `SHASUMS256.txt`만 게시하는 커스텀 미러는 체크섬 전용 검증으로 폴백함. `.asc`를 게시하는 미러는 서명을 검증하고 잘못된 서명은 치명적 오류임
+- 향후 키링이나 인증서 문제로 다운로드가 막히면 `VP_NODE_SKIP_SIGNATURE_VERIFY`로 PGP 검증을 일시적으로 우회할 수 있음. SHA-256 체크섬은 여전히 검증되고 경고가 출력됨
+
+```bash
+VP_NODE_SKIP_SIGNATURE_VERIFY=1 vp env install 22
+```
+
+### nvm, fnm 대체
+
+`vp env`는 Node.js 버전 관리에서 nvm과 fnm을 대체할 수 있다. 그 도구들이 쓰는 버전 파일을 읽으므로 기존 프로젝트를 바꿀 필요가 없다. `vp env` 명령은 Node.js를 직접 실행하지 않으므로 Node.js 16, 18 같은 이전 릴리스를 쓰는 프로젝트도 동작한다.
+
+- `.nvmrc`, `.node-version`이 그대로 동작하고, `package.json`의 `engines.node`, `devEngines.runtime`도 읽음
+- `.nvmrc`에는 `18.20.8`/`v18.20.8` 같은 정확한 버전, `18` 같은 major, `lts/*`/`lts/hydrogen` 같은 LTS 별칭, 최신 릴리스를 뜻하는 `node`를 쓸 수 있음. `system`, `default`, `iojs`는 무시하고 다음 출처를 확인함
+- `fnm env --use-on-cd`나 nvm auto-use 스크립트 같은 디렉터리 변경 훅이 필요 없음. `node`, `npm`, `npx` 심이 실행될 때마다 현재 디렉터리의 버전을 고르므로, 심 디렉터리가 `PATH`에 있으면 에디터나 스크립트도 같은 버전을 씀
+- 심이 설치되지 않은 버전을 필요로 하면 Vite+가 설치함. 미리 설치하려면 `vp env install`을 씀
+
+| 작업 | nvm | fnm | Vite+ |
+| --- | --- | --- | --- |
+| 버전 설치 | `nvm install 18` | `fnm install 18` | `vp env install 18` |
+| 현재 셸에서 버전 사용 | `nvm use 18` | `fnm use 18` | `vp env use 18` |
+| 기본 버전 설정 | `nvm alias default 18` | `fnm default 18` | `vp env default 18` |
+| 프로젝트 버전 고정 | `.nvmrc` 편집 | `.node-version` 편집 | `vp env pin 18` |
+| 현재 버전 표시 | `nvm current` | `fnm current` | `vp env current` |
+| 설치된 버전 목록 | `nvm ls` | `fnm list` | `vp env list node` |
+| 설치 가능한 버전 목록 | `nvm ls-remote` | `fnm list-remote` | `vp env list-remote node` |
+| 특정 버전으로 명령 실행 | `nvm exec 18 node app.js` | `fnm exec --using=18 node app.js` | `vp env exec --node 18 node app.js` |
+| `node` 경로 표시 | `nvm which current` | | `vp env which node` |
+| 버전 제거 | `nvm uninstall 16.20.2` | `fnm uninstall 16.20.2` | `vp env uninstall 16.20.2` |
+
+- `vp env use`는 현재 셸만 바꾸며 `vp env setup`의 셸 설정이 필요함. 명령 프롬프트에서는 `vp-use`를 씀
+- `vp env pin`은 기존 `.nvmrc`나 `.node-version` 파일을 갱신함
+
+#### nvm, fnm에서 이전하기
+
+1. Vite+ 전역 CLI를 설치함
+2. Vite+가 Node.js를 관리하게 함
+
+```bash
+vp env on node
+```
+
+3. `~/.zshrc`, `~/.bashrc`, PowerShell `$PROFILE` 같은 셸 프로필에서 nvm이나 fnm을 로드하는 줄을 제거함. 이 줄들이 `PATH`에서 nvm, fnm의 `node`를 Vite+ 심보다 앞에 둠
+
+```bash
+# nvm
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# fnm
+eval "$(fnm env --use-on-cd)"
+```
+
+4. 새 터미널에서 `vp env doctor node`를 실행함. `PATH` 섹션의 `node` 줄이 Vite+ 심이어야 하며, `node ~/.nvm/... (not vp shim)` 같은 경고는 다른 `node`가 아직 앞에 있다는 뜻임
+5. 각 프로젝트에서 `node -v`로 선택된 버전을 확인함
+6. 필요한 전역 명령줄 도구를 `vp install -g`로 다시 설치함. nvm, fnm 아래에서 `npm install -g`로 설치한 패키지는 그 도구의 디렉터리에 남음
+7. 프로젝트를 확인한 뒤 nvm이나 fnm을 제거함
+
+- `vp env`는 Node.js 프로젝트가 해당 OS와 CPU 아키텍처용 바이너리를 게시한 릴리스라면 오래된 버전도 설치할 수 있음. 다만 실행하는 패키지 매니저와 다른 도구는 자체 Node.js 요구사항을 가짐
+
+## Vite+ 업그레이드 (Upgrading Vite+)
+
+> 원문: https://viteplus.dev/guide/upgrade
+
+전역 `vp` 바이너리는 `vp upgrade`로, Homebrew가 소유한 설치는 Homebrew로 업데이트한다. 업그레이드 대상은 머신에 설치된 전역 `vp` 명령과 개별 프로젝트가 쓰는 로컬 `vite-plus` 패키지 두 가지이며 서로 독립적으로 올릴 수 있다.
+
+### 툴체인 확인
+
+`vp toolchain`은 현재 디렉터리의 구성 요소를 보여 준다. 프로젝트에 로컬 `vite-plus`가 있으면 그것을 기준으로 하고, `--global`이나 `-g`를 주면 전역 `vp`의 릴리스를 보여 준다.
+
+```bash
+vp toolchain
+vp toolchain vite
+vp toolchain vite rolldown oxc
+vp toolchain --json
+vp toolchain --global
+```
+
+- `vp why <package>`는 패키지 매니저의 의존성 그래프를 보여 줄 뿐, `@voidzero-dev/vite-plus-core`에 번들된 코드나 Vite+에 컴파일된 엔진은 보여 주지 못함. 그 버전과 관계는 `vp toolchain`으로 확인함
+
+### 전역 `vp`
+
+```bash
+vp upgrade                        # 최신 버전으로 업그레이드
+vp upgrade --check                # 설치하지 않고 업데이트 확인
+vp upgrade <version>              # 특정 버전 설치
+vp upgrade --registry <registry>  # 커스텀 npm 레지스트리 사용
+```
+
+#### 자동 업데이트 확인
+
+- 전역 CLI는 일반 터미널 사용 중 백그라운드로 업데이트를 확인하고 결과를 24시간 캐시함
+- 새 버전이 있으면 설치하지 않고 stderr에 안내만 출력함
+- `VP_NO_UPDATE_CHECK=1`로 끌 수 있고, CI와 Homebrew 설치에서는 꺼져 있음
+
+#### 기존 설치를 분할 디렉터리 레이아웃으로 옮기기
+
+Vite+ 0.3.0이 분할 디렉터리 레이아웃을 지원하는 첫 릴리스다. 0.2.x 이하는 새 설치와 업그레이드 모두 단일 루트 레이아웃을 쓴다.
+
+- `vp upgrade`는 Unix의 `~/.vite-plus`, Windows의 `%USERPROFILE%\.vite-plus`에 있는 기존 기본 설치를 그 자리에서 업그레이드할 뿐 분할 플랫폼 디렉터리로 옮기지 않으며, 기존 레이아웃을 계속 써도 됨
+- 분할 레이아웃을 쓰려면 기존 설치를 제거하고 다시 설치함. 현재 설치를 쓰는 셸에서 `vp implode`를 실행하면 생성된 환경 파일과 셸 프로필 항목이 제거되지만 현재 셸의 디렉터리 변수는 해제되지 않으므로, 설치 전에 Vite+ 디렉터리 변수를 모두 해제하거나 새 셸에서 설치함
+- `vp implode`는 Vite+가 관리하는 Node.js 런타임, 전역 패키지, 설정, 캐시를 모두 지우므로, 그 데이터를 다시 만들고 싶지 않으면 기존 레이아웃을 유지함
+
+```bash
+vp implode
+unset VP_HOME VP_DATA_DIR VP_BIN_DIR VP_CACHE_DIR
+curl -fsSL https://vite.plus | bash
+```
+
+```powershell
+vp implode
+Remove-Item Env:\VP_HOME, Env:\VP_DATA_DIR, Env:\VP_BIN_DIR, Env:\VP_CACHE_DIR -ErrorAction SilentlyContinue
+irm https://vite.plus/ps1 | iex
+```
+
+- 셸 프로필이나 시스템 환경의 `VP_HOME`, `VP_DATA_DIR`, `VP_BIN_DIR`, `VP_CACHE_DIR` 영구 정의도 제거함. 새 설치는 남아 있는 `VP_HOME`이나 완전한 `VP_*_DIR` 그룹을 쓰고, `VP_HOME`은 단일 루트 레이아웃을 선택함
+
+#### 롤백
+
+Vite+는 최근 3개 버전을 설치해 두어 빠르게 되돌릴 수 있다.
+
+```bash
+vp upgrade --rollback
+```
+
+- 업그레이드마다 더 오래된 버전은 자동으로 정리되지만, 활성 버전과 직전 버전은 항상 유지되어 롤백 대상이 지워지지 않음
+
+#### Homebrew
+
+```bash
+brew upgrade voidzero-dev/vite-plus/vp
+```
+
+- `vp upgrade`는 설치된 formula를 감지하고 다른 버전을 내려받지 않고 Homebrew 업그레이드 명령을 보여 줌. `--force`, 특정 버전, `--rollback`도 마찬가지이며 스크립트 설치의 롤백과 자동 정리는 Homebrew 설치에 적용되지 않음
+- 업그레이드 후 `vp`를 실행해 새 버전의 의존성을 사용자 데이터 디렉터리에 설치함
+- tap 설치에서 `vp upgrade --check`는 `brew outdated voidzero-dev/vite-plus/vp`를 안내함
+
+### 프리뷰 빌드
+
+일부 Vite+ PR은 npm 릴리스 전에 테스트용 임시 패키지를 게시한다. 특정 수정이나 업스트림 의존성 업데이트를 검증할 때 쓰는 nightly 성격의 빌드이며, 평소에는 게시된 `latest` 릴리스를 쓰는 것이 좋다.
+
+- 적격 PR의 각 커밋이 레지스트리 브리지(https://registry-bridge.viteplus.dev/)에 게시됨. 브리지는 이 빌드를 `0.0.0-commit.<sha>` 형식의 일반 npm 버전으로 제공하고 나머지 패키지는 npm 레지스트리로 프록시함. 변경 가능한 URL 대신 일반 버전 명세로 설치하므로 CI에서도 같은 버전이 해석됨
+- `vite-plus`와 `@voidzero-dev/vite-plus-core`가 같은 `0.0.0-commit.<sha>` 버전으로 게시되고, 각 PR에 최신 커밋의 정확한 버전과 설치 방법이 댓글로 달림
+- 업스트림 의존성을 자동 업데이트하는 PR에서도 프리뷰 빌드를 찾을 수 있음
+- PR 번호나 커밋 SHA로 지정하는 것이지 안정 버전 범위가 아니므로, 메인테이너가 요청하지 않는 한 오래 사는 브랜치에 남겨 두지 않음
+
+#### 전역 `vp` 프리뷰
+
+Homebrew 설치는 tap 프리뷰 방법을 따른다. 그 밖에는 설치 프로그램에 `VP_PR_VERSION`으로 PR 번호나 커밋 SHA를 넘긴다.
+
+```bash
+curl -fsSL https://vite.plus | VP_PR_VERSION=<pr-or-sha> bash
+```
+
+```powershell
+$env:VP_PR_VERSION = "<pr-or-sha>"
+irm https://vite.plus/ps1 | iex
+Remove-Item Env:\VP_PR_VERSION
+```
+
+- 설치 프로그램이 레지스트리 브리지로 참조를 `0.0.0-commit.<sha>` 빌드로 해석해 일반 버전처럼 설치함
+- `vp toolchain --global`로 활성 빌드와 도구 버전을 확인하고, 테스트 후 `vp upgrade --force`나 `VP_PR_VERSION` 없는 설치 프로그램으로 게시 릴리스를 복원함
+- 프로젝트에서 같은 프리뷰를 쓰려면 앞의 "프로젝트의 Vite+ 업데이트 > 프리뷰 빌드"를 따름
+
+## Vite+ 제거 (Removing Vite+)
+
+> 원문: https://viteplus.dev/guide/implode
+
+`vp implode`는 Vite+가 관리하는 전역 `vp` 설치와 관련 사용자 데이터를 머신에서 제거한다. Vite+가 런타임, 패키지 매니저, 관련 로컬 도구 상태를 더 이상 관리하지 않기를 원할 때 쓴다. 프로젝트의 `vite-plus` 의존성이나 Homebrew가 소유한 패키지는 제거하지 않는다.
+
+```bash
+vp implode
+```
+
+- 명령이 나열하는 디렉터리와 셸 프로필을 검토한 뒤 `boom`을 입력해야 제거됨. 다른 입력은 취소함
+- 확인 프롬프트는 `vp implode --yes`로 건너뜀
+
+공식 Homebrew tap 설치는 먼저 `vp implode`로 Vite+가 관리하는 런타임, 전역 패키지, 설정, 심, 셸 항목을 지운 뒤 Homebrew 패키지를 제거한다.
+
+```bash
+vp implode
+brew uninstall voidzero-dev/vite-plus/vp
+```
+
+- 확인 프롬프트는 Homebrew 패키지가 남는다는 점을 설명하고, 정리 후 소유 formula의 제거 명령을 보여 줌
+- 설치 방식을 바꾸면서 데이터를 유지하려면 `vp implode` 대신 Homebrew 전환 절차를 따름
+- `vp`를 다시 실행하기 전에 터미널을 재시작함. Bash에서는 `hash -r`로 캐시된 명령 경로를 지울 수 있음. Homebrew 패키지가 남아 있으면 다음 `vp` 명령이 첫 실행 설정을 다시 시작함
+
+## IDE 통합 (IDE Integration)
+
+> 원문: https://viteplus.dev/guide/ide-integration
+
+Vite+는 VS Code, Zed, JetBrains IDE를 지원한다. `vp create`와 `vp migrate`가 에디터별 설정을 프로젝트에 자동으로 써 줄 수 있으며, 생성이나 마이그레이션 중에 어떤 에디터 설정을 쓸지 묻는다.
+
+### VS Code
+
+Vite Plus Extension Pack(`VoidZero.vite-plus-extension-pack`)을 설치한다. 현재 포함된 확장은 다음과 같다.
+
+- `Oxc`: `vp check`로 포맷과 린트
+- `Vitest`: `vp test`로 테스트 실행
+
+수동으로 설정하려면 다음 파일을 만든다.
+
+```json
+// .vscode/extensions.json
+{
+  "recommendations": ["VoidZero.vite-plus-extension-pack"]
+}
+```
+
+```json
+// .vscode/settings.json
+{
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "oxc.disableNestedConfig": true,
+  "oxc.fmt.disableNestedConfig": true,
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.oxc": "explicit"
+  }
+}
+```
+
+- 프로젝트가 공유하는 기본 포매터를 지정하고 저장 시 Oxc 기반 수정 액션을 켬
+- `[javascript]`, `[typescript]` 같은 언어별 블록이 필요한 이유: VS Code는 사용자 수준 `[language]` 설정을 워크스페이스 수준 `editor.defaultFormatter`보다 우선하므로, 없으면 전역 Prettier 설정이 조용히 이김
+- `oxc.disableNestedConfig`, `oxc.fmt.disableNestedConfig`는 중첩된 Oxlint, Oxfmt 설정이 루트 Vite+ 설정과 어긋나지 않게 함
+- Oxfmt가 부분 포맷을 지원하지 않으므로 `formatOnSaveMode: "file"`을 씀
+
+`vp`가 `PATH`에 있고 VS Code의 NPM Scripts 패널이 `vp run`을 쓰게 하려면 사용자 설정이나 `.vscode/settings.json`에 스크립트 러너를 지정한다.
+
+```json
+{
+  "npm.scriptRunner": "vp"
+}
+```
+
+### Zed
+
+Zed 확장 마켓플레이스에서 `oxc-zed` 확장을 설치하면 `vp check`로 포맷과 린트를 제공한다. 수동 설정은 다음과 같다.
+
+```json
+// .zed/settings.json
+{
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "run": "onType",
+          "fixKind": "safe_fix"
+        }
+      }
+    },
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.configPath": "./vite.config.ts",
+          "run": "onSave"
+        }
+      }
+    }
+  },
+  "languages": {
+    "JavaScript": {
+      "format_on_save": "on",
+      "prettier": { "allowed": false },
+      "formatter": [
+        { "language_server": { "name": "oxfmt" } },
+        { "code_action": "source.fixAll.oxc" }
+      ]
+    },
+    "JSX": {
+      "format_on_save": "on",
+      "prettier": { "allowed": false },
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "TypeScript": {
+      "format_on_save": "on",
+      "prettier": { "allowed": false },
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "TSX": {
+      "format_on_save": "on",
+      "prettier": { "allowed": false },
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "Vue.js": {
+      "format_on_save": "on",
+      "prettier": { "allowed": false },
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    }
+  }
+}
+```
+
+- `oxfmt`의 `fmt.configPath`를 `./vite.config.ts`로 두면 에디터의 저장 시 포맷이 Vite+ 설정의 `fmt` 블록과 일치함
+- 자동 생성되는 전체 설정은 CSS, HTML, JSON, Markdown 등 추가 언어도 포함하므로 `vp create`나 `vp migrate`로 받는 것이 좋음
+
+### JetBrains (IntelliJ, WebStorm 등)
+
+JetBrains 마켓플레이스에서 Oxc 플러그인을 설치한다. XML 파일 병합이 복잡해서, 파일이 이미 있으면 Vite+는 병합하지 않고 교체할지 묻는다. 수동 설정은 다음과 같다.
+
+```xml
+<!-- .idea/externalDependencies.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalDependencies">
+    <plugin id="com.github.oxc.project.oxcintellijplugin" />
+  </component>
+</project>
+```
+
+```xml
+<!-- .idea/workspace.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <!-- other settings... -->
+  <component name="PropertiesComponent">
+    <![CDATA[{
+      "keyToString": {
+        // other settings
+        "javascript.nodejs.core.library.configured.version": "24.18.0", // 선택한 Node.js 버전으로 교체
+        "javascript.nodejs.core.library.typings.version": "24.13.3", // 런타임에 맞는 @types/node 버전(원하지 않으면 생략)
+        "javascript.preferred.runtime.type.id": "node",
+        "nodejs_package_manager_path": "pnpm" // 사용할 패키지 매니저로 교체
+      }
+    }]]>
+  </component>
+</project>
+```
+
+```xml
+<!-- .idea/OxfmtSettings.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="OxfmtSettings">
+    <option name="preferOxfmtCodeStyleSettings" value="true" />
+  </component>
+</project>
+```
+
+`.idea` 폴더는 보통 gitignore되므로, 워크스페이스에 쓸 플러그인을 알려 주는 `externalDependencies.xml`이 포함되도록 메인 `.gitignore`에 다음 줄을 추가한다.
+
+```gitignore
+!.idea/externalDependencies.xml
+```
+
+## CI (Continuous Integration)
+
+> 원문: https://viteplus.dev/guide/ci
+
+### 개요
+
+`voidzero-dev/setup-vp`로 CI 환경에서 Vite+를 쓴다. GitHub Actions, GitLab CI/CD, Azure Pipelines 통합을 제공한다.
+
+- 세 통합 모두 Vite+를 설치하고, 프로젝트의 Node.js 버전을 고르고, 프로젝트 의존성을 설치할 수 있음
+- GitHub Action과 Azure Pipelines 템플릿은 패키지 매니저 데이터를 자동으로 캐시할 수 있음
+- GitLab CI/CD는 작업의 네이티브 캐시 설정을 쓰고, 설정 런타임을 시작하려면 Node.js가 필요함
+
+### setup-vp 버전 관리
+
+- 예시의 `<setup-vp-version>`은 `setup-vp` 릴리스 페이지의 정확한 버전이나 커밋 SHA로 설정함
+- `v1` 태그는 더 이상 업데이트되지 않으므로 쓰지 않음
+- `vp migrate`는 `.github` 아래 워크플로와 composite action의 정확한 `voidzero-dev/setup-vp@v1` 참조를 해당 Vite+ 버전이 아는 최신 정확한 릴리스로 바꾸고, 기존 정확한 버전과 커밋 SHA는 그대로 둠
+
+### 설치 중 Node.js
+
+설치 프로그램은 기본적으로 Vite+ 저장소의 `.node-version`에 고정된 Node.js 버전을 쓴다. `VP_SETUP_NODE_VERSION`을 지원하는 버전에서는 `setup-vp`가 설치에도 프로젝트 버전을 쓰게 해, 그 버전이 전역 CLI와 고정 `pnpm`을 모두 지원하면 두 번째 Node.js 다운로드를 피한다.
+
+- `setup-vp`는 설치 프로그램을 시작하기 전에 버전을 고름. 명시적 Node.js 버전이 버전 파일 입력보다 우선하고, 둘 다 없으면 프로젝트 선언 순서로 작업 디렉터리와 상위를 확인함
+- 선택한 값은 `VP_SETUP_NODE_VERSION`으로 넘기며, 설치 프로그램 자체는 프로젝트 선언을 읽지 않음
+- 선택이 없거나, Node.js 관리가 꺼져 있거나, 선택한 버전이 호환되지 않으면 내장 기본값을 씀. 이전 설치 프로그램은 기존 동작을 유지함
+- 자동 프로젝트 탐색은 세션 오버라이드를 만들지 않으므로 이후 명령은 일반 디렉터리 기반 선택을 유지함
+- GitHub Actions와 GitLab CI/CD는 `node-version`이나 `node-version-file`, Azure Pipelines는 `nodeVersion`이나 `nodeVersionFile`로 설정함
+
+### GitHub Actions
+
+GitHub Action이 Vite+, 필요한 Node.js 버전, 패키지 매니저를 설정하므로 보통 `setup-node`, 패키지 매니저 설정, 의존성 설치, 수동 의존성 캐싱 단계가 따로 필요 없다.
+
+```yaml
+# .github/workflows/ci.yml
+- uses: voidzero-dev/setup-vp@<setup-vp-version>
+  with:
+    node-version: '24'
+    cache: true
+- run: vp check
+- run: vp test
+- run: vp build
+```
+
+- `setup-vp`는 기본적으로 `vp install`을 실행함. `run-install: false`로 끄면 다른 명령 전에 `vp install` 단계를 추가해야 함
+- `cache: true`면 의존성 캐싱을 자동으로 처리함
+- `setup-vp`가 캐시하는 것은 패키지 매니저 데이터이고, CI 실행 간 Vite Task 결과를 재사용하려면 GitHub Actions Cache나 원격 캐싱을 씀
+
+### GitLab CI/CD
+
+재사용 가능한 `setup-vp` 원격 템플릿을 쓴다. 원격 URL과 `setup-ref`는 같은 릴리스 태그나 커밋 SHA로 설정한다.
+
+```yaml
+# .gitlab-ci.yml
+include:
+  - remote: 'https://raw.githubusercontent.com/voidzero-dev/setup-vp/<setup-vp-version>/gitlab/setup-vp.yml'
+    inputs:
+      setup-ref: '<setup-vp-version>'
+
+test:
+  extends: .setup-vp
+  image: node:24
+  script:
+    - vp check
+    - vp test
+    - vp build
+```
+
+- 템플릿은 설정 런타임을 시작하려고 Node.js가 필요하므로 Node.js 이미지를 쓰거나 작업에 Node.js를 제공함. `node-version`이나 `node-version-file`로 `vp env use`를 통해 관리형 프로젝트 런타임을 고름
+- 의존성 캐싱은 작업의 GitLab `cache` 키워드로 설정함
+- Bash와 `curl` 또는 `wget`이 있는 Unix 계열 러너 환경이 필요함
+
+### Azure Pipelines
+
+GitHub 서비스 연결을 `github`라는 이름으로 만들고 `setup-vp` 저장소의 스텝 템플릿을 참조한다.
+
+```yaml
+# azure-pipelines.yml
+resources:
+  repositories:
+    - repository: setupVp
+      type: github
+      endpoint: github
+      name: voidzero-dev/setup-vp
+      ref: refs/tags/<setup-vp-version>
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+  - template: azure/setup-vp.yml@setupVp
+    parameters:
+      setupRef: '<setup-vp-version>'
+      nodeVersion: 24.x
+      cache: true
+      runInstall: true
+  - script: vp check
+  - script: vp test
+  - script: vp build
+```
+
+- 엄격한 재현성을 위해 `ref`와 `setupRef`를 같은 태그나 커밋 SHA로 고정함
+- Microsoft 호스팅 Linux, macOS, Windows 에이전트를 지원함
+- `UseNode@1`이 `bootstrapNodeVersion`으로 설정 런타임용 Node.js를 제공하고, `nodeVersion`, `nodeVersionFile`이 `vp env use`로 관리형 프로젝트 런타임을 고르며, `Cache@2`가 패키지 매니저 데이터를 캐시함
+
+### 자동 버전 업데이트
+
+Dependabot과 Renovate는 GitHub Actions 워크플로의 정확한 버전을 업데이트할 수 있다.
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+- Dependabot은 매주 `.github/workflows`의 `uses:` 항목을 확인함
+- Renovate의 GitHub Actions 매니저는 기본적으로 `uses:` 항목을 감지하므로 `setup-vp`용 패키지 규칙이 필요 없음
+- 커밋 SHA를 쓰면 정확한 릴리스 태그를 주석으로 남겨야 Renovate가 업데이트를 찾음
+
+```yaml
+- uses: voidzero-dev/setup-vp@<commit-sha> # <setup-vp-version>
+```
+
+- 이 설정은 GitHub Actions에만 적용되며, GitLab CI/CD와 Azure Pipelines에서는 두 버전 값을 함께 갱신해야 함
+
+### 기존 워크플로 단순화
+
+기존 GitHub Actions 워크플로를 옮길 때는 Node, 패키지 매니저, 캐시 설정 블록을 `setup-vp` 단계 하나로 대체할 수 있는 경우가 많다.
+
+```yaml
+# Before
+- uses: pnpm/action-setup@v6
+  with:
+    version: 11
+
+- uses: actions/setup-node@v6
+  with:
+    node-version: '24'
+    cache: pnpm
+
+- run: pnpm ci && pnpm dev:setup
+- run: pnpm check
+- run: pnpm test
+```
+
+```yaml
+# After
+- uses: voidzero-dev/setup-vp@<setup-vp-version>
+  with:
+    node-version: '24'
+    cache: true
+
+- run: vp run dev:setup
+- run: vp check
+- run: vp test
+```
+
+### 사설 레지스트리를 쓰는 오프라인 CI
+
+공용 인터넷 없이 Verdaccio 같은 사설 npm 레지스트리에서 프로젝트 로컬 CLI를 설치할 수 있다. Node.js가 이미 설치되어 있으면 Node.js 다운로드 미러가 필요 없고, `vp env`도 필요하면 전역 CLI의 사설 미러 설치를 따른다.
+
+```ini
+# .npmrc
+registry=https://npm.corp.example/
+```
+
+- 패키지를 직접 미러링하면 `pnpm list --lockfile-only --depth Infinity --json`으로 잠긴 의존성을 나열함. 개발 의존성을 포함하고, `pnpm-lock.yaml`의 `os`, `cpu`, `libc` 필드로 플랫폼별 선택적 네이티브 패키지를 고름
+- `vite-plus` `1.6.x`, `1.7.x`에서는 `vp` 실행 전에 `VP_ENV_FORBIDDEN=1`을 설정해 고정된 패키지 매니저 다운로드를 막음. 이 설정은 Node.js와 패키지 매니저 관리를 끄며, 이 릴리스의 `vp install`은 관리형 패키지 매니저가 필요하므로 `pnpm install`을 직접 실행함
+- `1.8.0`부터는 프로젝트 로컬 CLI만 쓰면 이 변수를 생략할 수 있고, `PATH`의 패키지 매니저를 씀
+
+```powershell
+$env:VP_ENV_FORBIDDEN = '1'
+```
+
+Windows에서는 `vite-plus`를 선언한 패키지에서, 프로젝트에 고정된 pnpm이 `PATH`에 있고 `pnpm-lock.yaml`이 커밋된 상태로 실행한다.
+
+```powershell
+pnpm install --frozen-lockfile
+.\node_modules\.bin\vp.cmd check
+.\node_modules\.bin\vp.cmd test
+```
+
+### 네트워크를 쓸 수 있는 명령
+
+- `vp lint`, `vp fmt --check`, `vp check`, `vp test`는 설치된 도구를 씀. 테스트 환경, 커버리지 프로바이더, 브라우저 바이너리는 미리 설치해야 하며, 프로젝트 설정, 플러그인, 테스트가 자체 요청을 보낼 수 있음
+- `vp run`은 로컬 캐시에서 태스크를 재생할 수 있음. 캐시 미스면 태스크 자체 명령이 실행되어 네트워크를 쓸 수 있고, 원격 캐시를 설정했다면 네트워크가 필요함
+- `vp install`, `vp add`, `vp dlx`는 패키지를 가져올 수 있고 `vp migrate`는 의존성을 설치할 수 있음. `vp create`는 템플릿에 따라 다름. 예를 들어 `vite:application`은 레지스트리의 `create-vite@latest`를 쓰고 `vite:library`는 GitHub에서 템플릿을 내려받음
+
+## Docker
+
+> 원문: https://viteplus.dev/guide/docker
+
+Vite+는 `vp` CLI가 미리 설치된 공식 Docker 이미지 `ghcr.io/voidzero-dev/vite-plus`를 게시한다. 빌드, CI, devcontainer용이며 프로덕션 런타임 이미지로 쓰는 용도는 아니다.
+
+- `vp`가 프로젝트의 `.node-version`, `devEngines.runtime`, `engines.node`에서 Node.js 버전을 해석해 install/build 중 그 정확한 버전을 내려받으므로 Node 버전별 태그가 필요 없음
+- 프로덕션에는 멀티 스테이지 빌드를 씀. Vite+ 이미지로 빌드한 뒤 해석된 Node.js 바이너리, 빌드 출력, 프로덕션 의존성만 더 작은 런타임 이미지로 복사함
+
+### 이미지 태그
+
+| 태그 | 의미 |
+| --- | --- |
+| `ghcr.io/voidzero-dev/vite-plus:latest` | 최신 릴리스 |
+| `ghcr.io/voidzero-dev/vite-plus:<major>` | 최신 major |
+| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>` | 최신 minor |
+| `ghcr.io/voidzero-dev/vite-plus:<major>.<minor>.<patch>` | 정확한 버전 |
+
+- 예시는 `:latest`를 쓰지만 재현 가능한 빌드가 필요하면 정확한 태그나 digest로 고정함
+- `linux/amd64`, `linux/arm64`로 게시되고 기본적으로 root가 아닌 `vp` 사용자로 실행됨. 이 사용자는 비밀번호 없는 `sudo`가 있어 추가 apt 패키지나 `playwright install --with-deps`처럼 root가 필요한 빌드/CI 단계도 이미지 사용자를 바꾸지 않고 동작함
+
+### 프로덕션: SSR / Node.js 서버 앱
+
+SvelteKit, Nuxt, 커스텀 Vite SSR 서버처럼 프로덕션에서 Node.js를 실행하는 앱은 툴체인 이미지로 빌드하고, 해석된 Node.js와 빌드된 앱을 슬림 런타임 스테이지로 복사한다.
+
+```dockerfile
+# syntax=docker/dockerfile:1
+
+# --- build stage: the official Vite+ toolchain image ---
+FROM ghcr.io/voidzero-dev/vite-plus:latest AS build
+WORKDIR /app
+
+# Install dependencies first so this layer is cached across source changes.
+COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version* ./
+RUN vp install --frozen-lockfile
+
+# Build. vp reads .node-version and provisions that exact Node.js automatically.
+COPY --chown=vp:vp . .
+RUN vp build
+
+# Export the exact resolved Node.js binary for the runtime stage.
+RUN cp "$(vp env which node | head -1)" /tmp/node
+
+# --- deps stage: production-only dependencies ---
+FROM ghcr.io/voidzero-dev/vite-plus:latest AS deps
+WORKDIR /app
+COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version* ./
+RUN vp install --frozen-lockfile --prod
+
+# --- runtime stage: small, glibc, no vp ---
+FROM debian:bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Official Node.js Linux builds started loading libatomic.so.1 in 25.0.0,
+# and Debian slim images do not include it. Harmless for Node.js 24 and older.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libatomic1 \
+  && rm -rf /var/lib/apt/lists/*
+
+# The exact Node.js from .node-version (official, signature-verified build).
+COPY --from=build /tmp/node /usr/local/bin/node
+# Fail the build if this image cannot start Node.js (a missing shared library).
+RUN node --version
+
+COPY --from=build /app/dist ./dist
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./
+
+USER nobody
+EXPOSE 3000
+CMD ["node", "dist/server.js"]
+```
+
+- 배포 이미지에는 `.node-version`과 정확히 일치하는 Node.js, 앱, 프로덕션 의존성만 들어가 기본 `node:*` 이미지보다 훨씬 작음
+- 프로덕션 의존성은 반드시 별도 `deps` 스테이지에서 새로 `--prod` 설치함. 같은 스테이지에서 전체 `vp install` 후 `vp install --prod`를 실행하면 이미 설치된 devDependencies가 지워지지 않아 `vite-plus` 툴체인이 런타임 이미지로 복사됨
+- 서버 번들이 완전히 자체 포함(번들되지 않은 런타임 의존성이 없음)이면 `node_modules` 복사를 생략할 수 있음
+
+셸 없고 CVE가 최소인 런타임을 원하면 distroless(`gcr.io/distroless/cc-debian13`)를 런타임 베이스로 쓴다. glibc 기반이라 복사한 Node.js 바이너리와 호환되지만 셸과 패키지 매니저가 없어 `apt-get` 단계를 실행할 수 없다. 런타임 스테이지의 `FROM`부터 `node --version` 검사까지를 다음으로 바꾸고 나머지는 유지한다.
+
+```dockerfile
+FROM gcr.io/distroless/cc-debian13 AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+
+# distroless has no apt-get, so take libatomic.so.1 from the build stage.
+# The wildcard matches the x86_64 or aarch64 library directory.
+COPY --from=build /usr/lib/*-linux-gnu/libatomic.so.1 /usr/lib/
+
+# The exact Node.js from .node-version (official, signature-verified build).
+COPY --from=build /tmp/node /usr/local/bin/node
+# Exec form, because the image has no shell.
+RUN ["/usr/local/bin/node", "--version"]
+```
+
+- 툴체인 이미지에 `libatomic.so.1`이 있어 빌드 스테이지가 공급할 수 있고, `CMD`는 이미 셸 없는 이미지에 필요한 exec 형식임
+
+### 프로덕션: 정적 SPA / SSG
+
+정적 사이트는 런타임에 Node.js가 필요 없으므로 아무 정적 서버로 빌드 출력을 제공한다.
+
+```dockerfile
+FROM ghcr.io/voidzero-dev/vite-plus:latest AS build
+WORKDIR /app
+COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version* ./
+RUN vp install --frozen-lockfile
+COPY --chown=vp:vp . .
+RUN vp build
+
+FROM nginx:alpine AS runtime
+COPY --from=build /app/dist /usr/share/nginx/html
+```
+
+### CI
+
+GitLab CI, Buildkite, CircleCI, Jenkins 같은 컨테이너 기반 CI에서 이미지를 바로 쓴다. GitHub Actions에서는 이미지보다 `setup-vp`를 권장한다.
+
+```yaml
+# .gitlab-ci.yml
+build:
+  image: ghcr.io/voidzero-dev/vite-plus:latest
+  script:
+    - vp install --frozen-lockfile
+    - vp check
+    - vp test
+    - vp build
+```
+
+### 브라우저 모드 테스트 (Vitest / Playwright)
+
+브라우저에는 root가 아닌 `vp` 사용자로 실행하는 것이 맞다. 브라우저를 root로 실행하면 Chromium 샌드박스가 꺼지기 때문이다. 브라우저와 시스템 라이브러리는 작업에서 설치하며, `playwright install --with-deps`는 `apt-get install`에 root가 필요하므로 `vp` 사용자의 비밀번호 없는 `sudo`를 쓴다.
+
+```yaml
+# .gitlab-ci.yml
+test:
+  image: ghcr.io/voidzero-dev/vite-plus:latest
+  script:
+    - vp install --frozen-lockfile
+    - vp exec playwright install --with-deps chromium
+    - vp test
+```
+
+- `vp exec`는 lockfile에 있는 프로젝트 자체 Playwright를 실행해 테스트가 기대하는 브라우저 리비전을 설치함. `vpx playwright install`은 최신 Playwright를 내려받아 다른 브라우저 리비전을 가져올 수 있으므로 피함
+- 매번 설치하지 않고 파생 이미지에 굽고 싶으면 먼저 프로젝트 의존성을 설치해 lockfile과 맞춘 뒤 프로젝트의 Playwright로 설치함
+
+```dockerfile
+FROM ghcr.io/voidzero-dev/vite-plus:latest
+WORKDIR /app
+COPY --chown=vp:vp package.json pnpm-lock.yaml pnpm-workspace.yaml .node-version* ./
+RUN vp install --frozen-lockfile
+RUN vp exec playwright install --with-deps chromium
+```
+
+- CI에서 부하로 Chromium이 충돌하면 `--ipc=host`로 컨테이너 공유 메모리를 늘림
+
+### Devcontainer와 일회성 사용
+
+```jsonc
+// .devcontainer/devcontainer.json
+{
+  "image": "ghcr.io/voidzero-dev/vite-plus:latest",
+}
+```
+
+머신에 vp를 설치하지 않고 프로젝트에 대해 아무 `vp` 명령이나 실행할 수 있다.
+
+```bash
+docker run --rm -it -v "$PWD:/app" -w /app ghcr.io/voidzero-dev/vite-plus vp build
+```
+
+### 참고 사항
+
+- Node.js 버전: 빌드 시 `.node-version`, `engines.node`, `devEngines.runtime`에서 준비되므로 Node.js 전용 이미지 태그가 없음. 의존성 `COPY`가 `.node-version*` glob을 써서 파일이 선택 사항이 됨
+- root가 아닌 사용자: 소스는 `COPY --chown=vp:vp ...`로 복사함. 그렇지 않으면 `COPY`가 root 소유 파일을 써서 `vp install`이 갱신하지 못함(permission denied). 프로덕션 런타임 스테이지는 vp 없는 별도 베이스 이미지라 `sudo` 편의는 배포 이미지에 들어가지 않음
+- 네이티브 애드온: C/C++ 빌드 툴체인(`build-essential`, `python3`)이 포함되어 `better-sqlite3` 같은 네이티브 의존성이 `vp install` 중 컴파일됨
+- glibc: 공식 서명 검증 Node.js 빌드를 쓰려고 glibc 기반임
+- libatomic: 공식 Node.js Linux 빌드는 25.0.0부터 `libatomic.so.1`을 로드함. 없는 베이스 이미지에서는 `node`가 `error while loading shared libraries: libatomic.so.1`로 종료됨. 툴체인 이미지는 포함하고 런타임 스테이지는 설치하며, Node.js 24 이하는 로드하지 않음. 필요 여부는 해당 단계를 빼 보면 `node --version` 검사가 알려 줌
+- 커스텀 베이스 이미지: 자체 베이스 이미지에 `vp`를 추가하려면 `curl -fsSL https://vite.plus | bash`를 실행함(`VP_VERSION`으로 버전 고정). `libatomic`이 없으면 Debian, Ubuntu는 `libatomic1`, Fedora, RHEL은 `libatomic`도 설치함. 설치 프로그램은 없어도 완료되지만 Node.js 25 이상은 시작하지 못함
+
+## 문제 해결 (Troubleshooting)
+
+> 원문: https://viteplus.dev/guide/troubleshooting
+
+Vite+가 기대와 다르게 동작할 때 확인할 항목이다. Vite+ 1.0이 출시되었고 계속 개선 중이다.
+
+### 지원 도구 버전
+
+자동 마이그레이션은 기존 Vite와 Vitest 의존성에 다음 최소 버전을 요구한다. 더 오래된 버전에 의존하면 Vite+를 도입하기 전에 먼저 올린다.
+
+- Vite 7 이상
+- Vitest 4 이상
+
+로컬 Vite+ 패키지의 버전은 `vp toolchain`, 전역 Vite+ 릴리스의 버전은 `vp toolchain --global`로 확인한다.
+
+### `vp check`가 타입 인식 린트 규칙이나 타입 체크를 실행하지 않음
+
+- `vite.config.ts`에서 `lint.options.typeAware`와 `lint.options.typeCheck`가 켜져 있는지 확인함
+- `tsconfig.json`이 아직 `compilerOptions.baseUrl`을 쓰는지 확인함
+- Oxlint가 쓰는 `tsrs` 타입 체커는 `baseUrl`을 지원하지 않음. `vp migrate`와 `vp lint --init`은 타입 인식 린트를 켜기 전에 `vp dlx @andrewbranch/ts5to6 --fixBaseUrl <tsconfig path>` 수정을 시도하고, 실패하거나 거절하면 `typeAware`와 `typeCheck`를 건너뜀
+
+### 중첩된 lint, format 설정이 적용되지 않음
+
+`vp lint`, `vp fmt`, `vp check`를 실행할 때 하위 디렉터리의 설정은 개별 파일 설정을 재정의하지 않는다.
+
+- `vp lint`와 `vp fmt`는 Oxlint와 Oxfmt가 작업 디렉터리에서 설정을 찾게 하므로, 패키지 설정의 `lint`나 `fmt` 블록은 그 패키지에서 실행할 때 적용됨(권장하지 않음)
+- `vp check`는 워크스페이스 루트의 `lint`, `fmt` 블록이 있으면 그것을 고름
+- `vp lint`나 `vp fmt`에 `-c <path>` 또는 `--config <path>`로 다른 설정을 명시할 수 있음
+- lint와 format 설정은 루트 `vite.config.ts`에 두고, 파일이나 패키지별 설정은 `lint.overrides`, `fmt.overrides`를 씀. 설정 객체를 루트 설정에 import해 파일을 나눌 수도 있음
+- 에디터의 린트와 포맷도 워크스페이스 루트 `vite.config.ts`를 쓰도록 설정함
+
+개별 파일에 중첩 설정을 적용하는 기능은 보류 중이다. 암묵적 설정 탐색이 린트와 포맷의 예측 가능성에 주는 영향, AI 에이전트가 적용되는 설정을 이해하는 데 필요한 맥락, 여러 설정을 찾고 로드하는 성능 비용을 고려하고 있으며, 패키지별 맥락을 코드 가까이 두는 이점도 인정한다. 지금까지의 사용 사례가 그 의미론을 확정할 만큼 강하지 않아 기다리는 중이며, 루트 수준 오버라이드로 부족한 경우의 사용 사례를 GitHub Discussions에서 받고 있다.
+
+### VS Code 확장이 `vite.config.ts`를 읽지 않음
+
+VS Code에 여러 폴더가 열려 있으면 공유 Oxc 언어 서버가 예상과 다른 워크스페이스를 고를 수 있어 `vite.config.ts` 지원이 없는 것처럼 보일 수 있다. 확장이 의도한 워크스페이스를 쓰는지 확인한다.
+
+### `vp dev`나 `vp build`가 내 스크립트를 실행하지 않음
+
+패키지 매니저와 달리 내장 명령은 덮어쓸 수 없다. `package.json` 스크립트를 실행하려면 `vp run <script>`를 쓴다.
+
+- `vp dev`는 항상 내장 Vite 개발 서버를 시작함
+- `vp build`는 항상 내장 Vite 빌드를 실행함
+- `vp test`는 항상 내장 Vitest 명령을 실행함
+- `vp run dev`, `vp run build`, `vp run test`는 대응하는 `package.json` 스크립트를 실행함
+- `vite.config.ts`에 정의한 커스텀 태스크를 실행해 `package.json` 스크립트에서 완전히 벗어날 수도 있음
+
+### staged 검사와 커밋 훅
+
+`vp staged`가 실패하거나 pre-commit 훅이 실행되지 않으면 다음을 확인한다.
+
+- `vite.config.ts`에 `staged` 블록이 있는지 확인함
+- 프로젝트 소유 pre-commit 훅(예: `.vite-hooks/pre-commit`)이 `vp staged`를 실행하는지 확인함
+- `vp hooks status`로 선호, `core.hooksPath`, 디스패처 설치 여부를 확인함
+- `vp hooks enable`(또는 `vp config`)로 훅 디스패처를 설치함
+- 상태가 `Preference: disabled (local)`이면 `vp hooks enable`로 다시 켬
+- `VP_GIT_HOOKS=0`으로 의도적으로 훅을 건너뛰었는지 확인함
+- 프로젝트 정책 파일을 지우지 않고 이 클론에서만 훅을 멈추려면 `vp hooks disable`을 실행함
+
+```ts
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  staged: {
+    '*': 'vp check --fix',
+  },
+});
+```
+
+### 무거운 플러그인 때문에 설정 로딩이 느림
+
+`vite.config.ts`가 최상위에서 플러그인을 import하면 `vp lint`, `vp fmt`, 에디터 통합, 오래 사는 백그라운드 프로세스를 포함한 모든 명령에서 플러그인이 평가된다. 설정 로딩이 느려지고 파일 읽기, 감시자 시작, 서비스 연결 같은 플러그인 설정 부수 효과가 생길 수 있다.
+
+최상위 `plugins` 배열에 `lazyPlugins`를 쓰면 설정 파일에서 설정만 읽는 명령에서는 플러그인 설정을 건너뛴다. `vp dev`, `vp build`, `vp test`, `vp preview` 같은 명령은 여전히 플러그인을 로드한다.
+
+```ts
+import myPlugin from 'vite-plugin-foo';
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig({
+  plugins: lazyPlugins(() => [myPlugin()]),
+});
+```
+
+- `vp pack`은 기본적으로 이 최상위 플러그인을 건너뛰지만 `pack.plugins`의 lazy 플러그인은 로드함. 두 집합을 모두 로드하려면 `vp pack --from-vite`를 씀
+- import 자체를 미루려면 콜백 안에서 동적 `import()`를 씀
+
+```ts
+import { defineConfig, lazyPlugins } from 'vite-plus';
+
+export default defineConfig({
+  plugins: lazyPlugins(async () => {
+    const { default: heavyPlugin } = await import('vite-plugin-heavy');
+    return [heavyPlugin()];
+  }),
+});
+```
+
+- 콜백 안에서는 플러그인 패키지를 직접 import해야 함. `await import('./vite.plugins.ts')`처럼 로컬 모듈을 동적 import하면 Vite가 설정을 로드하기 전에 번들하면서 로컬 파일의 동적 import를 따라가므로, 콜백이 실행되지 않아도 그 모듈과 그 모듈이 import하는 패키지가 매 명령마다 처리됨
+
+### 도움 요청
+
+- Discord: 실시간 토론과 문제 해결
+- GitHub(voidzero-dev/vite-plus): 이슈, 토론, 버그 보고
+- 문제를 보고할 때는 `vp env current`, `vp --version`, `vp toolchain`의 전체 출력, 프로젝트가 쓰는 패키지 매니저, 정확한 재현 단계와 `vite.config.ts`, 최소 재현 저장소나 실행 가능한 샌드박스를 포함함

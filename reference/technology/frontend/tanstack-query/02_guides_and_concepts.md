@@ -2700,3 +2700,1448 @@ queryClient.setQueryData(['todos'], todos)
 
 - 페칭 전에 쿼리 캐시에 데이터를 넣는 방법은 TkDodo의 "Seeding the Query Cache" 글을 참고함
 - 서버 측 라우터/프레임워크와의 통합도 거의 같으며, 데이터를 서버에서 클라이언트로 넘겨 캐시에 hydrate하는 단계가 추가됨
+
+## 서버 렌더링과 하이드레이션 (Server Rendering & Hydration)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/ssr
+
+React Query를 서버 렌더링과 함께 쓰는 방법을 다룬다. TanStack Start를 쓴다면 요청 단위 QueryClient 설정과 뮤테이션 무효화 예시를 담은 Start 전용 가이드를 따른다. 스트리밍, Server Components, Next.js app router 같은 고급 패턴은 고급 서버 렌더링 절에서 다룬다.
+
+### 서버 렌더링과 React Query
+
+서버 렌더링은 초기 HTML을 서버에서 생성해 페이지가 로드되자마자 사용자가 볼 콘텐츠를 주는 것이다. 페이지 요청 시 즉석에서 할 수도 있고(SSR), 이전 요청이 캐시되었거나 빌드 시점에 미리 할 수도 있다(SSG).
+
+클라이언트 렌더링 앱에서는 화면에 콘텐츠를 보여 주기까지 최소 3번의 서버 왕복이 필요하다.
+
+```
+1. |-> Markup (without content)
+2.   |-> JS
+3.     |-> Query
+```
+
+서버 렌더링은 이를 다음과 같이 바꾼다.
+
+```
+1. |-> Markup (with content AND initial data)
+2.   |-> JS
+```
+
+1단계가 끝나면 사용자가 콘텐츠를 볼 수 있고, 2단계가 끝나면 페이지가 상호작용 가능해진다. 마크업에 필요한 초기 데이터가 들어 있으므로 데이터를 재검증하고 싶어지기 전까지 3단계는 클라이언트에서 실행할 필요가 없다.
+
+서버와 클라이언트에서 해야 할 일은 세 단계다.
+
+- 서버: 마크업을 생성/렌더링하기 전에 데이터를 프리페칭(prefetch)함
+- 서버: 데이터를 마크업에 넣을 수 있는 직렬화 가능한 형식으로 dehydrate함
+- 클라이언트: 그 데이터를 React Query 캐시로 hydrate해 클라이언트에서 다시 페칭하지 않게 함
+
+### Suspense에 대한 참고
+
+이 가이드는 일반 `useQuery` API를 쓴다. 권장하지는 않지만 항상 모든 쿼리를 프리페칭한다면 `useSuspenseQuery`로 바꿔 클라이언트에서 `<Suspense>`로 로딩 상태를 처리할 수 있다.
+
+- `useSuspenseQuery`를 쓰면서 쿼리 프리페칭을 잊으면 결과는 프레임워크마다 다름
+- 어떤 경우에는 서버에서 suspend되어 페칭되지만 클라이언트로 hydrate되지 않아 다시 페칭하게 되고, 서버와 클라이언트가 다른 것을 렌더링하려 해 마크업 hydration 불일치가 발생함
+
+### 초기 설정
+
+React Query를 쓰는 첫 단계는 언제나 `queryClient`를 만들고 앱을 `<QueryClientProvider>`로 감싸는 것이다. 서버 렌더링에서는 `queryClient` 인스턴스를 앱 안에서, React state(인스턴스 ref도 가능)로 만드는 것이 중요하다. 그래야 컴포넌트 생명주기당 한 번만 만들면서도 서로 다른 사용자와 요청 사이에 데이터가 공유되지 않는다.
+
+```tsx
+// _app.tsx (Next.js pages router)
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+// 절대 이렇게 하지 말 것
+// const queryClient = new QueryClient()
+//
+// 파일 최상위에서 queryClient를 만들면 모든 요청이 캐시를 공유해
+// 모든 데이터가 모든 사용자에게 전달됨
+// 성능에도 나쁘고 민감한 데이터가 유출됨
+
+export default function MyApp({ Component, pageProps }) {
+  // 대신 이렇게 해서 요청마다 고유한 캐시를 갖게 함
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            // SSR에서는 클라이언트에서 즉시 리페칭하지 않도록
+            // 보통 기본 staleTime을 0보다 크게 설정함
+            staleTime: 60 * 1000,
+          },
+        },
+      }),
+  )
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Component {...pageProps} />
+    </QueryClientProvider>
+  )
+}
+```
+
+- Remix에서도 `app/root.tsx`에서 같은 방식으로 `useState`로 만들고 `<Outlet />`을 감쌈
+
+### `initialData`로 빠르게 시작하기
+
+가장 빠른 방법은 프리페칭에 React Query를 아예 관여시키지 않고 `dehydrate`/`hydrate` API도 쓰지 않는 것이다. 원시 데이터를 `useQuery`의 `initialData` 옵션으로 넘긴다.
+
+```tsx
+// Next.js pages router
+export async function getServerSideProps() {
+  const posts = await getPosts()
+  return { props: { posts } }
+}
+
+function Posts(props) {
+  const { data } = useQuery({
+    queryKey: ['posts'],
+    queryFn: getPosts,
+    initialData: props.posts,
+  })
+
+  // ...
+}
+```
+
+```tsx
+// Remix
+export async function loader() {
+  const posts = await getPosts()
+  return json({ posts })
+}
+
+function Posts() {
+  const { posts } = useLoaderData<typeof loader>()
+
+  const { data } = useQuery({
+    queryKey: ['posts'],
+    queryFn: getPosts,
+    initialData: posts,
+  })
+
+  // ...
+}
+```
+
+- `getStaticProps`, `getInitialProps` 등 다른 프레임워크의 동등한 함수에도 같은 패턴을 적용할 수 있음
+
+설정이 최소한이라 빠른 해결책이 될 수 있지만 전체 방식에 비해 트레이드오프가 있다.
+
+- 트리 깊은 곳의 컴포넌트에서 `useQuery`를 호출한다면 `initialData`를 그곳까지 내려보내야 함
+- 같은 쿼리를 여러 곳에서 호출할 때 한 곳에만 `initialData`를 주면 앱이 바뀔 때 깨지기 쉬움. 그 컴포넌트를 옮기거나 지우면 더 깊은 `useQuery`에 데이터가 없을 수 있음. 모든 곳에 넘기는 것도 번거로움
+- 서버에서 언제 쿼리를 가져왔는지 알 수 없어 `dataUpdatedAt`과 리페칭 판단이 페이지 로드 시점을 기준으로 함
+- 캐시에 이미 데이터가 있으면 새 데이터가 더 최신이라도 `initialData`가 덮어쓰지 않음
+  - 예를 들어 페이지를 여러 번 오가면 `getServerSideProps`가 매번 새 데이터를 가져오지만 클라이언트 캐시는 갱신되지 않음
+
+전체 hydration 방식은 설정이 간단하고 이런 단점이 없으므로 이후 내용은 이 방식에 집중한다.
+
+### Hydration API 사용
+
+약간의 설정만 더하면 `queryClient`로 사전 로딩 단계에서 쿼리를 프리페칭하고, 직렬화된 `queryClient`를 앱의 렌더링 부분에 넘겨 재사용할 수 있다.
+
+- 프레임워크 로더 함수에서 `const queryClient = new QueryClient(options)`를 만듦
+- 로더 함수에서 프리페칭할 쿼리마다 `await queryClient.query(...)`를 호출함
+  - 가능하면 `await Promise.all(...)`로 병렬 페칭함
+  - 프리페칭하지 않은 쿼리가 있어도 괜찮음. 서버 렌더링되지 않고 앱이 상호작용 가능해진 뒤 클라이언트에서 페칭됨. 사용자 상호작용 후에만 보이거나 페이지 아래쪽에 있는 콘텐츠에 좋음
+- 로더에서 `dehydrate(queryClient)`를 반환함 (반환 문법은 프레임워크마다 다름)
+- 트리를 `<HydrationBoundary state={dehydratedState}>`로 감쌈. `dehydratedState`는 프레임워크 로더에서 옴
+  - 라우트마다 하거나, 보일러플레이트를 줄이려고 앱 최상위에서 할 수 있음
+
+실제로는 `queryClient`가 세 개 관여한다.
+
+- 프레임워크 로더는 렌더링 전 "사전 로딩" 단계이며, 프리페칭을 하는 자체 `queryClient`가 있음
+- 이 단계의 dehydrate 결과는 서버 렌더링 과정과 클라이언트 렌더링 과정 모두에 전달되며, 각자 자체 `queryClient`를 가짐
+- 그래서 둘 다 같은 데이터로 시작해 같은 마크업을 반환함
+- Server Components도 React 컴포넌트 트리 일부를 사전 렌더링할 수 있는 또 다른 "사전 로딩" 단계임
+
+#### Next.js pages router 전체 예제
+
+초기 설정은 위 `_app.tsx`와 같다. 각 라우트는 다음과 같다.
+
+```tsx
+// pages/posts.tsx
+import {
+  dehydrate,
+  HydrationBoundary,
+  noop,
+  QueryClient,
+  useQuery,
+} from '@tanstack/react-query'
+
+// getServerSideProps여도 됨
+export async function getStaticProps() {
+  const queryClient = new QueryClient()
+
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: getPosts,
+    })
+    .catch(noop)
+
+  return {
+    props: {
+      dehydratedState: dehydrate(queryClient),
+    },
+  }
+}
+
+function Posts() {
+  // 이 useQuery는 <PostsRoute>의 더 깊은 자식에 있어도 되며,
+  // 어느 쪽이든 데이터를 즉시 쓸 수 있음
+  const { data } = useQuery({ queryKey: ['posts'], queryFn: getPosts })
+
+  // 이 쿼리는 서버에서 프리페칭하지 않았으므로 클라이언트에서
+  // 페칭을 시작함. 두 패턴을 섞어 써도 괜찮음
+  const { data: commentsData } = useQuery({
+    queryKey: ['posts-comments'],
+    queryFn: getComments,
+  })
+
+  // ...
+}
+
+export default function PostsRoute({ dehydratedState }) {
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+#### Remix 전체 예제
+
+중첩 라우트에서도 똑같이 할 수 있다.
+
+```tsx
+// app/routes/posts.tsx
+import { json } from '@remix-run/node'
+import {
+  dehydrate,
+  HydrationBoundary,
+  noop,
+  QueryClient,
+  useQuery,
+} from '@tanstack/react-query'
+
+export async function loader() {
+  const queryClient = new QueryClient()
+
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: getPosts,
+    })
+    .catch(noop)
+
+  return json({ dehydratedState: dehydrate(queryClient) })
+}
+
+function Posts() {
+  const { data } = useQuery({ queryKey: ['posts'], queryFn: getPosts })
+  // ...
+}
+
+export default function PostsRoute() {
+  const { dehydratedState } = useLoaderData<typeof loader>()
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+### 선택: 보일러플레이트 제거
+
+라우트마다 `HydrationBoundary`로 감싸는 것이 번거롭다면 Next.js에서는 `_app.tsx`에서 한 번에 처리할 수 있다.
+
+```tsx
+// _app.tsx
+import {
+  HydrationBoundary,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
+
+export default function MyApp({ Component, pageProps }) {
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 60 * 1000,
+          },
+        },
+      }),
+  )
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <HydrationBoundary state={pageProps.dehydratedState}>
+        <Component {...pageProps} />
+      </HydrationBoundary>
+    </QueryClientProvider>
+  )
+}
+
+// pages/posts.tsx
+// HydrationBoundary를 가진 PostsRoute를 지우고 Posts를 바로 export
+export default function Posts() { ... }
+```
+
+- Remix에서는 조금 더 복잡하므로 `use-dehydrated-state` 패키지를 권장함
+
+### 의존 쿼리 프리페칭
+
+의존 쿼리 절의 `user` → `projects` 예시를 서버 렌더링하려면 로더에서 다음과 같이 프리페칭한다.
+
+```tsx
+// Remix라면 loader로 이름을 바꿈
+export async function getServerSideProps() {
+  const queryClient = new QueryClient()
+
+  const user = await queryClient.query({
+    queryKey: ['user', email],
+    queryFn: getUserByEmail,
+  })
+
+  if (user?.id) {
+    await queryClient.query({
+      queryKey: ['projects', user.id],
+      queryFn: getProjectsByUser,
+    })
+  }
+
+  // Remix:
+  // return json({ dehydratedState: dehydrate(queryClient) })
+  return { props: { dehydratedState: dehydrate(queryClient) } }
+}
+```
+
+- 로더 함수는 그냥 JavaScript이므로 언어의 모든 기능으로 로직을 구성할 수 있음
+- 서버 렌더링하고 싶은 쿼리는 모두 프리페칭해야 함
+
+### 에러 처리
+
+React Query의 기본 전략은 우아한 성능 저하(graceful degradation)다.
+
+- `dehydrate(...)`는 성공한 쿼리만 포함하고 실패한 쿼리는 포함하지 않음
+- `void queryClient.query(...)`의 Promise를 의도적으로 무시하고 `.catch(noop)`으로 에러를 삼키면 주변 로더 코드는 쿼리 에러를 보지 않음
+- 그 결과 실패한 쿼리는 클라이언트에서 재시도되고, 서버 렌더링 결과에는 전체 콘텐츠 대신 로딩 상태가 들어감
+
+중요한 콘텐츠가 없으면 상황에 따라 404나 500으로 응답하고 싶을 수 있다. 이때는 noop catch 없이 `await queryClient.query(...)`를 써서 실패 시 에러가 throw되게 한다.
+
+```tsx
+let result
+
+try {
+  result = await queryClient.query(...)
+} catch (error) {
+  // 에러 처리. 프레임워크 문서 참고
+}
+
+// 유효하지 않은 `result`도 여기서 확인하고 처리할 수 있음
+```
+
+재시도를 피하려고 실패한 쿼리도 dehydrate 상태에 넣고 싶다면 `shouldDehydrateQuery` 옵션으로 기본 함수를 덮어쓴다.
+
+```tsx
+dehydrate(queryClient, {
+  shouldDehydrateQuery: (query) => {
+    // 실패한 쿼리를 포함해 모든 쿼리를 넣음
+    // `query`를 검사해 직접 로직을 구현할 수도 있음
+    return true
+  },
+})
+```
+
+### 직렬화
+
+Next.js의 `return { props: { dehydratedState: dehydrate(queryClient) } }`나 Remix의 `return json({ dehydratedState: dehydrate(queryClient) })`는 프레임워크가 `dehydratedState`를 직렬화해 마크업에 넣고 클라이언트로 전송한다.
+
+- 이런 프레임워크는 기본적으로 안전하게 직렬화/파싱할 수 있는 값만 지원하므로 `undefined`, `Error`, `Date`, `Map`, `Set`, `BigInt`, `Infinity`, `NaN`, `-0`, 정규식 등은 지원하지 않음
+- 따라서 쿼리에서도 이런 값을 반환할 수 없음. 필요하면 superjson 같은 패키지를 씀
+- 커스텀 SSR 설정이라면 직접 처리해야 함. `JSON.stringify(dehydratedState)`는 `<script>alert('Oh no..')</script>` 같은 것을 이스케이프하지 않아 XSS 취약점으로 이어지기 쉬움
+- superjson도 값을 이스케이프하지 않으므로 별도 이스케이프 단계 없이 커스텀 SSR에 단독으로 쓰면 안전하지 않음
+- 기본으로 XSS 주입에 안전한 Serialize JavaScript나 devalue 같은 라이브러리를 권장함
+
+### 요청 워터폴에 대한 참고
+
+워터폴 가이드의 코드 분할 예시(`<Feed>` 안의 `<GraphFeedItem>`)는 클라이언트 렌더링에서 다음 워터폴을 만든다.
+
+```
+1. |> Markup (without content)
+2.   |> JS for <Feed>
+3.     |> getFeed()
+4.       |> JS for <GraphFeedItem>
+5.         |> getGraphDataById()
+```
+
+서버 렌더링은 이를 다음과 같이 바꾼다.
+
+```
+1. |> Markup (with content AND initial data)
+2.   |> JS for <Feed>
+2.   |> JS for <GraphFeedItem>
+```
+
+- 쿼리는 더 이상 클라이언트에서 페칭되지 않고 데이터가 마크업에 포함됨
+- `<GraphFeedItem>`이 서버에서 렌더링되었으므로 클라이언트에서도 이 JS가 필요함을 알고 마크업에 해당 청크의 script 태그를 넣을 수 있어 JS를 병렬로 불러옴
+- 서버에서는 여전히 `getFeed()` → `getGraphDataById()` 워터폴이 있음. 피드를 가져오기 전에는 그래프 데이터가 필요한지 알 수 없는 의존 쿼리이기 때문임. 하지만 서버는 지연 시간이 낮고 안정적이라 대개 큰 문제가 아님
+
+다만 함정이 있다. 주소창에 `/feed`를 직접 입력하면 서버 렌더링의 이점을 모두 얻지만, `/posts`에서 링크를 클릭해 `/feed`로 이동하면 다시 다음과 같아진다.
+
+```
+1. |> JS for <Feed>
+2.   |> getFeed()
+3.     |> JS for <GraphFeedItem>
+4.       |> getGraphDataById()
+```
+
+SPA에서 서버 렌더링은 첫 페이지 로드에만 동작하고 이후 내비게이션에는 동작하지 않기 때문이다. 현대 프레임워크는 초기 코드와 데이터를 병렬로 가져와 이를 해결하려 하므로, 이 가이드의 프리페칭 패턴을 Next.js나 Remix에 적용하면 다음과 같다.
+
+```
+1. |> JS for <Feed>
+1. |> getFeed() + getGraphDataById()
+2.   |> JS for <GraphFeedItem>
+```
+
+Server Components를 쓰면 이를 단일 왕복으로 더 평평하게 만들 수 있다.
+
+### 팁과 주의 사항
+
+#### staleness는 서버에서 쿼리를 가져온 시점부터 측정함
+
+- 쿼리가 stale인지는 `dataUpdatedAt` 기준으로 판단함. 서버 시간이 정확해야 하지만 UTC를 쓰므로 시간대는 영향이 없음
+- `staleTime` 기본값이 `0`이라 기본적으로 페이지 로드 시 백그라운드 리페칭이 일어남. 마크업을 캐시하지 않는다면 이중 페칭을 피하기 위해 더 높은 `staleTime`을 쓰는 것이 좋음
+- 이 리페칭은 CDN에서 마크업을 캐시할 때 오히려 잘 맞음. 페이지 캐시 시간은 길게 두어 서버 재렌더링을 피하고, 쿼리 `staleTime`은 짧게 두어 사용자가 방문하면 백그라운드에서 데이터를 리페칭하게 함 (예: 페이지는 일주일 캐시, 데이터는 하루보다 오래되면 페이지 로드 시 리페칭)
+
+#### 서버의 높은 메모리 사용
+
+- 서버에서 `gcTime` 기본값은 `Infinity`임. 이 경우 가비지 컬렉션 타이머를 예약하지 않으며, 요청이 끝나면 캐시가 `QueryClient`와 함께 메모리에서 해제됨
+- 유한한 `gcTime`은 쿼리마다 타이머를 예약하고, 타이머가 실행될 때까지 쿼리를 메모리에 유지함
+- Node.js에서 타이머는 자신이 생성된 `AsyncLocalStorage` 컨텍스트도 살려 두는데, Next.js 같은 프레임워크는 요청 전체를 이 컨텍스트에 저장함. 따라서 유한한 `gcTime`이면 응답을 보낸 뒤에도 타이머가 실행될 때까지 요청이 메모리에 남음
+- `defaultOptions`의 `gcTime`은 서버에도 적용되므로 클라이언트용 값이 서버의 `Infinity`를 대체하기 쉬움
+
+```tsx
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // 서버에도 적용됨
+      gcTime: 1000 * 60,
+    },
+  },
+})
+```
+
+브라우저에서만 커스텀 `gcTime`을 쓰려면 서버에서는 `Infinity`를 유지한다.
+
+```tsx
+import { environmentManager, QueryClient } from '@tanstack/react-query'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      gcTime: environmentManager.isServer() ? Infinity : 1000 * 60,
+    },
+  },
+})
+```
+
+- `gcTime`을 `0`으로 설정하면 hydration 에러가 날 수 있으므로 피함. `HydrationBoundary`가 렌더링에 필요한 데이터를 캐시에 넣는데, 렌더링이 끝나기 전에 가비지 컬렉터가 지우면 문제가 생김
+- 짧은 유한 값도 같은 위험이 있음. 일찍 끝난 프리페칭 쿼리가 느린 쿼리를 프리페칭하는 동안, `dehydrate`가 실행되기 전에 `gcTime`이 지나 제거될 수 있음. 가능하면 서버에서는 `Infinity`를 유지함
+- 서버에서 유한한 `gcTime`을 설정했다면 dehydrate나 렌더링을 마친 뒤처럼 클라이언트가 더 필요 없을 때 `queryClient.clear()`를 호출함. 캐시의 모든 쿼리를 제거하고 대기 중인 페칭과 가비지 컬렉션 타이머를 취소함
+
+#### Next.js rewrites 주의 사항
+
+Next.js의 rewrites 기능을 Automatic Static Optimization이나 `getStaticProps`와 함께 쓰면 React Query가 두 번째 hydration을 일으킨다. Next.js가 클라이언트에서 rewrites를 파싱하고 hydration 후 파라미터를 수집해 `router.query`에 제공해야 하기 때문이다. 그 결과 모든 hydration 데이터의 참조 동등성이 깨져, 데이터를 컴포넌트 props나 `useEffect`/`useMemo` 의존성 배열에 쓰는 곳마다 영향을 준다.
+
+## 고급 서버 렌더링 (Advanced Server Rendering)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr
+
+스트리밍, Server Components, Next.js app router와 함께 React Query를 쓰는 방법을 다룬다. SSR 가이드의 `initialData` 방식도 Server Components에서 동작하지만 여기서는 hydration API에 집중한다.
+
+### Server Components와 Next.js app router
+
+Server Components는 초기 페이지 뷰뿐 아니라 페이지 전환에서도 서버에서만 실행이 보장되는 컴포넌트다. 항상 서버에서 실행된다는 점에서 Next.js의 `getServerSideProps`/`getStaticProps`나 Remix의 `loader`와 비슷하지만, 이들은 데이터만 반환할 수 있는 반면 Server Components는 훨씬 많은 일을 할 수 있다. React Query 관점에서 핵심은 데이터 부분이다.
+
+SSR 가이드의 "프레임워크 로더에서 프리페칭한 데이터를 앱에 넘기는 방법"을 적용하려면 Server Components를 "또 하나의 프레임워크 로더"로 생각하면 된다.
+
+#### 용어에 대한 참고
+
+지금까지 말한 서버/클라이언트는 Server Components/Client Components와 1:1로 대응하지 않는다.
+
+- Server Components는 서버에서만 실행이 보장됨
+- Client Components는 초기 서버 렌더링 단계에서도 렌더링되므로 양쪽에서 실행될 수 있음
+- Server Components도 렌더링을 하지만 항상 서버에서 일어나는 "로더 단계"에 속하고, Client Components는 "애플리케이션 단계"에 속한다고 보면 됨. 애플리케이션 단계는 SSR 중 서버와 브라우저 모두에서 실행될 수 있으며 프레임워크마다 다를 수 있음
+
+### 초기 설정
+
+`QueryClientProvider`는 내부적으로 `useContext`를 쓰므로 파일 상단에 `'use client'`를 둔다.
+
+```tsx
+// Next.js에서는 app/providers.tsx
+'use client'
+
+import {
+  environmentManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
+
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        // SSR에서는 클라이언트에서 즉시 리페칭하지 않도록
+        // 보통 기본 staleTime을 0보다 크게 설정함
+        staleTime: 60 * 1000,
+      },
+    },
+  })
+}
+
+let browserQueryClient: QueryClient | undefined = undefined
+
+function getQueryClient() {
+  if (environmentManager.isServer()) {
+    // 서버: 항상 새 query client 생성
+    return makeQueryClient()
+  } else {
+    // 브라우저: 아직 없을 때만 새로 생성
+    // 초기 렌더링 중 React가 suspend해도 클라이언트를 다시 만들지 않도록 하는 것이 매우 중요함
+    // query client 생성 위치 아래에 suspense 경계가 있다면 필요 없을 수도 있음
+    if (!browserQueryClient) browserQueryClient = makeQueryClient()
+    return browserQueryClient
+  }
+}
+
+export default function Providers({ children }: { children: React.ReactNode }) {
+  // 주의: 이 컴포넌트와 suspend할 수 있는 코드 사이에 suspense 경계가 없다면
+  // query client 초기화에 useState를 쓰지 말 것
+  // 초기 렌더링에서 suspend되고 경계가 없으면 React가 클라이언트를 버림
+  const queryClient = getQueryClient()
+
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  )
+}
+```
+
+```tsx
+// Next.js에서는 app/layout.tsx
+import Providers from './providers'
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <head />
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  )
+}
+```
+
+### 프리페칭과 dehydrate/hydrate
+
+pages router에서 `getStaticProps`로 하던 일을 app router로 옮기면, 먼저 Server Component에서 프리페칭을 한다.
+
+```tsx
+// app/posts/page.tsx
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
+import Posts from './posts'
+
+export default async function PostsPage() {
+  const queryClient = new QueryClient()
+
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: getPosts,
+    })
+    .catch(noop)
+
+  return (
+    // 이제 직렬화가 props 전달만큼 쉬움
+    // HydrationBoundary는 Client Component이므로 hydration은 그곳에서 일어남
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+Client Component는 다음과 같다.
+
+```tsx
+// app/posts/posts.tsx
+'use client'
+
+export default function Posts() {
+  // 이 useQuery는 <Posts>의 더 깊은 자식에 있어도 되며,
+  // 어느 쪽이든 데이터를 즉시 쓸 수 있음
+  const { data } = useQuery({
+    queryKey: ['posts'],
+    queryFn: () => getPosts(),
+  })
+
+  // 서버에서 프리페칭하지 않은 쿼리는 클라이언트에서 페칭을 시작함
+  const { data: commentsData } = useQuery({
+    queryKey: ['posts-comments'],
+    queryFn: getComments,
+  })
+
+  // ...
+}
+```
+
+- 여기서 `useSuspenseQuery` 대신 `useQuery`를 쓰는 이유: 데이터가 이미 프리페칭되어 컴포넌트에서 suspend할 필요가 없음. 프리페칭을 잊거나 지우면 `useQuery`는 클라이언트에서 페칭할 뿐이지만 `useSuspenseQuery`는 더 나쁜 부작용을 낳음
+- Next.js에 특화된 부분은 파일 이름뿐이고, Server Components를 지원하는 다른 프레임워크에서도 같은 모습임
+- SSR 가이드처럼 라우트마다 `<HydrationBoundary>`를 두는 보일러플레이트를 없애는 것은 Server Components에서는 불가능함
+- TypeScript 5.1.3 미만, `@types/react` 18.2.8 미만에서 async Server Components 사용 시 타입 에러가 나면 둘 다 최신으로 올림. 임시로 `{/* @ts-expect-error Server Component */}`를 쓸 수도 있음
+
+Next.js Server Actions로 `queryFn`에서 데이터를 가져오는 것은 권장하지 않는다.
+
+- 클라이언트에서 호출한 Server Actions는 병렬이 아니라 직렬로 실행되어 React Query의 페칭/리페칭 방식과 충돌함
+- 쿼리가 pending 상태에 갇히거나 액션이 아예 실행되지 않을 수 있음
+- Server Action 참조를 `queryFn`에 그대로 넘기면 `Only plain objects, and a few built-ins, can be passed to Server Actions...` 에러가 날 수 있음. 참조로 넘기지 말고 액션을 호출해야 함
+- 클라이언트 데이터 페칭에는 API 라우트에 `fetch`하거나 tRPC 같은 RPC 계층을 씀
+- Server Actions는 뮤테이션(`useMutation`)에는 여전히 잘 맞음
+
+### Server Components 중첩
+
+Server Components는 React 트리의 여러 수준에 중첩될 수 있어서 앱 최상위가 아니라 실제로 쓰이는 곳 가까이에서 프리페칭할 수 있다(Remix loader와 비슷함).
+
+```tsx
+// app/posts/page.tsx
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
+import CommentsServerComponent from './comments-server'
+import Posts from './posts'
+
+export default async function PostsPage() {
+  const queryClient = new QueryClient()
+
+  await queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: getPosts,
+    })
+    .catch(noop)
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Posts />
+      <CommentsServerComponent />
+    </HydrationBoundary>
+  )
+}
+
+// app/posts/comments-server.tsx
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
+import Comments from './comments'
+
+export default async function CommentsServerComponent() {
+  const queryClient = new QueryClient()
+
+  await queryClient
+    .query({
+      queryKey: ['posts-comments'],
+      queryFn: getComments,
+    })
+    .catch(noop)
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Comments />
+    </HydrationBoundary>
+  )
+}
+```
+
+- `<HydrationBoundary>`를 여러 곳에 쓰고 프리페칭용 `queryClient`를 여러 개 만들어 dehydrate해도 괜찮음
+- `CommentsServerComponent`를 렌더링하기 전에 `getPosts`를 기다리므로 서버 측 워터폴(`getPosts()` → `getComments()`)이 생김. 서버의 데이터 지연 시간이 낮다면 큰 문제가 아닐 수 있음
+- Next.js에서는 `page.tsx`뿐 아니라 `layout.tsx`와 parallel routes에서도 프리페칭할 수 있고, 모두 라우팅의 일부이므로 Next.js가 병렬로 가져옴. 위 `CommentsServerComponent`를 parallel route로 표현하면 워터폴이 자동으로 평평해짐
+
+### 대안: 프리페칭에 `queryClient` 하나만 쓰기
+
+위 예에서는 데이터를 가져오는 Server Component마다 새 `queryClient`를 만들었고, 이것이 권장 방식이다. 원하면 모든 Server Components에서 재사용하는 클라이언트 하나를 만들 수도 있다.
+
+```tsx
+// app/getQueryClient.tsx
+import { QueryClient } from '@tanstack/react-query'
+import { cache } from 'react'
+
+// cache()는 요청 단위로 스코프되므로 요청 사이에 데이터가 새지 않음
+const getQueryClient = cache(() => new QueryClient())
+export default getQueryClient
+```
+
+- 장점: 유틸리티 함수를 포함해 Server Component에서 호출되는 어디서든 `getQueryClient()`로 클라이언트를 얻을 수 있음
+- 단점: `dehydrate(getQueryClient())`를 호출할 때마다 이미 직렬화했거나 현재 Server Component와 무관한 쿼리까지 `queryClient` 전체를 직렬화하는 불필요한 오버헤드가 생김
+- Next.js는 `fetch()` 요청을 이미 중복 제거하지만, `queryFn`에서 다른 것을 쓰거나 자동 중복 제거가 없는 프레임워크라면 중복 직렬화를 감수하고 단일 `queryClient`를 쓰는 것이 합리적일 수 있음
+
+### 데이터 소유권과 재검증
+
+Server Components에서는 데이터 소유권과 재검증을 고려해야 한다.
+
+```tsx
+// app/posts/page.tsx
+export default async function PostsPage() {
+  const queryClient = new QueryClient()
+
+  // query의 결과를 받아 옴
+  const posts = await queryClient.query({
+    queryKey: ['posts'],
+    queryFn: getPosts,
+  })
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      {/* 새로 추가한 부분 */}
+      <div>Nr of posts: {posts.length}</div>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+`getPosts` 쿼리 데이터를 Server Component와 Client Component 양쪽에서 렌더링하고 있다. 초기 렌더링은 괜찮지만, `staleTime`이 지나 클라이언트에서 쿼리가 재검증되면 문제가 된다.
+
+- React Query는 Server Component를 재검증하는 방법을 모름
+- 클라이언트에서 리페칭해 게시글 목록이 다시 렌더링되면 `Nr of posts: {posts.length}`는 동기화가 어긋남
+- `staleTime: Infinity`로 재검증을 막으면 괜찮지만, 그럴 거라면 React Query를 쓰는 의미가 적음
+
+React Query와 Server Components를 함께 쓰는 것이 가장 합리적인 경우는 다음과 같다.
+
+- React Query를 쓰는 앱을 데이터 페칭을 전부 다시 쓰지 않고 Server Components로 옮기고 싶을 때
+- 익숙한 프로그래밍 패러다임을 유지하면서 가장 의미 있는 곳에만 Server Components의 이점을 더하고 싶을 때
+- 선택한 프레임워크가 다루지 않는 사용 사례를 React Query가 다룰 때
+
+새 Server Components 앱을 막 시작한다면 프레임워크가 제공하는 데이터 페칭 도구로 시작하고, 정말 필요해질 때까지 React Query를 들이지 않을 것을 권한다. 끝까지 필요 없을 수도 있으며 그래도 괜찮다.
+
+- 쓴다면 `queryClient.query`의 결과를 서버에서 렌더링하거나 다른 컴포넌트(Client Component 포함)에 넘기지 않는 것이 좋은 경험칙임
+- React Query 관점에서 Server Components는 데이터를 프리페칭하는 곳일 뿐임
+- Server Components가 일부 데이터를, Client Components가 다른 데이터를 소유하는 것은 괜찮지만 둘이 어긋나지 않게 해야 함
+
+### Server Components와 스트리밍
+
+Next.js app router는 표시할 준비가 된 부분을 최대한 빨리 브라우저로 스트리밍해, 아직 대기 중인 콘텐츠를 기다리지 않고 완성된 콘텐츠를 즉시 보여 준다. `<Suspense>` 경계를 따라 동작하며, `loading.tsx` 파일을 만들면 내부적으로 `<Suspense>` 경계가 생긴다.
+
+- 위 프리페칭 패턴은 이 스트리밍과 완벽히 호환됨. 각 Suspense 경계의 데이터가 resolve되면 Next.js가 완성된 콘텐츠를 렌더링해 스트리밍함
+- 실제 suspend는 프리페칭을 `await`할 때 일어나므로 `useQuery`를 써도 동작함
+
+v5.40.0부터는 모든 프리페칭을 `await`하지 않아도 된다. `pending` 쿼리도 dehydrate되어 클라이언트로 보낼 수 있기 때문이다. 프리페칭을 최대한 일찍 시작하되 Suspense 경계 전체를 막지 않고, 쿼리가 끝나면 데이터를 클라이언트로 스트리밍한다. 사용자 상호작용 후에만 보이는 콘텐츠를 프리페칭하거나, 무한 쿼리의 첫 페이지는 `await`해 렌더링하고 2페이지는 렌더링을 막지 않고 프리페칭하는 경우에 유용하다.
+
+이를 위해 `queryClient`가 pending 쿼리도 dehydrate하도록 전역으로, 또는 `dehydrate`에 직접 옵션을 넘겨 설정한다. Server Component와 클라이언트 provider 양쪽에서 쓰도록 `getQueryClient()`를 별도 파일로 옮긴다.
+
+```tsx
+// app/get-query-client.ts
+import {
+  environmentManager,
+  QueryClient,
+  defaultShouldDehydrateQuery,
+} from '@tanstack/react-query'
+
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,
+      },
+      dehydrate: {
+        // pending 쿼리도 dehydrate에 포함
+        shouldDehydrateQuery: (query) =>
+          defaultShouldDehydrateQuery(query) ||
+          query.state.status === 'pending',
+        shouldRedactErrors: (error) => {
+          // Next.js는 서버 에러로 동적 페이지를 감지하므로
+          // 이를 가로채 가리면 안 됨
+          // Next.js가 더 나은 digest로 에러를 자동으로 가려 줌
+          return false
+        },
+      },
+    },
+  })
+}
+
+let browserQueryClient: QueryClient | undefined = undefined
+
+export function getQueryClient() {
+  if (environmentManager.isServer()) {
+    return makeQueryClient()
+  } else {
+    if (!browserQueryClient) browserQueryClient = makeQueryClient()
+    return browserQueryClient
+  }
+}
+```
+
+- React가 Client Components로 Promise를 넘길 때 직렬화해 전송할 수 있으므로 Next.js와 Server Components에서 동작함
+
+이제 `HydrationBoundary`만 두면 되고 프리페칭을 `await`할 필요가 없다.
+
+```tsx
+// app/posts/page.tsx
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
+import { getQueryClient } from './get-query-client'
+import Posts from './posts'
+
+// 아무것도 await하지 않으므로 async일 필요가 없음
+export default function PostsPage() {
+  const queryClient = getQueryClient()
+
+  // await 없음
+  void queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: getPosts,
+    })
+    .catch(noop)
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+클라이언트에서는 Promise가 QueryCache에 들어가므로, `Posts`에서 `useSuspenseQuery`로 서버에서 만든 Promise를 "사용"할 수 있다.
+
+```tsx
+// app/posts/posts.tsx
+'use client'
+
+export default function Posts() {
+  const { data } = useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })
+
+  // ...
+}
+```
+
+- `useSuspenseQuery` 대신 `useQuery`를 써도 Promise는 올바르게 인식됨. 하지만 Next.js가 suspend하지 않고 컴포넌트가 `pending` 상태로 렌더링되어 콘텐츠의 서버 렌더링을 포기하게 됨
+
+JSON이 아닌 데이터 타입을 쓰고 서버에서 쿼리 결과를 직렬화한다면, `dehydrate.serializeData`와 `hydrate.deserializeData` 옵션으로 경계 양쪽에서 직렬화/역직렬화해 서버와 클라이언트 캐시의 데이터 형식을 맞춘다.
+
+```tsx
+// app/get-query-client.ts
+import { QueryClient, defaultShouldDehydrateQuery } from '@tanstack/react-query'
+import { deserialize, serialize } from './transformer'
+
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      // ...
+      hydrate: {
+        deserializeData: deserialize,
+      },
+      dehydrate: {
+        serializeData: serialize,
+      },
+    },
+  })
+}
+```
+
+```tsx
+// app/posts/page.tsx
+export default function PostsPage() {
+  const queryClient = getQueryClient()
+
+  void queryClient
+    .query({
+      queryKey: ['posts'],
+      queryFn: () => getPosts().then(serialize), // 서버에서 데이터 직렬화
+    })
+    .catch(noop)
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Posts />
+    </HydrationBoundary>
+  )
+}
+```
+
+- 트랜스포머가 지원한다면 `getPosts`가 `Temporal` 날짜시간 객체 등을 반환해도 클라이언트에서 직렬화/역직렬화됨
+
+#### 스트리밍과 persist 어댑터
+
+pending 쿼리가 dehydrate되어 클라이언트로 스트리밍될 수 있으므로, persist 어댑터를 함께 쓴다면 Promise를 저장소에 저장하지 않도록 성공한 쿼리만 영속화하게 설정한다.
+
+```tsx
+<PersistQueryClientProvider
+  client={queryClient}
+  persistOptions={{
+    persister,
+    // Promise를 저장소에 저장하지 않도록 성공한 쿼리만 영속화
+    dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery },
+  }}
+>
+  {children}
+</PersistQueryClientProvider>
+```
+
+### Next.js에서 프리페칭 없는 실험적 스트리밍
+
+초기 페이지 로드와 이후 내비게이션 모두에서 워터폴을 평평하게 하는 위 프리페칭 방식을 권장하지만, 프리페칭 없이 스트리밍 SSR을 동작시키는 실험적 방법도 있다. `@tanstack/react-query-next-experimental` 패키지다.
+
+- Client Component에서 `useSuspenseQuery`만 호출해도 서버에서 데이터를 가져오고, Suspense 경계가 resolve되는 대로 결과를 서버에서 클라이언트로 스트리밍함
+- `<Suspense>` 경계 없이 `useSuspenseQuery`를 호출하면 페칭이 resolve될 때까지 HTML 응답이 시작되지 않음. 상황에 따라 원하는 동작일 수 있지만 TTFB가 나빠짐
+
+앱을 `ReactQueryStreamedHydration`으로 감싼다. `getQueryClient()`는 앞의 초기 설정과 같다.
+
+```tsx
+// app/providers.tsx
+'use client'
+
+import { QueryClientProvider } from '@tanstack/react-query'
+import { ReactQueryStreamedHydration } from '@tanstack/react-query-next-experimental'
+import * as React from 'react'
+
+export function Providers(props: { children: React.ReactNode }) {
+  const queryClient = getQueryClient()
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ReactQueryStreamedHydration>
+        {props.children}
+      </ReactQueryStreamedHydration>
+    </QueryClientProvider>
+  )
+}
+```
+
+- 장점: SSR을 위해 쿼리를 수동으로 프리페칭할 필요가 없고 결과도 스트리밍됨. 개발 경험이 훌륭하고 코드 복잡도가 낮음
+- 단점: 초기 페이지 로드의 워터폴만 평평하게 하고, 페이지 내비게이션에서는 원래 예시와 같은 깊은 워터폴이 생김
+
+```
+1. |> JS for <Feed>
+2.   |> getFeed()
+3.     |> JS for <GraphFeedItem>
+4.       |> getGraphDataById()
+```
+
+- 데이터와 코드 페칭을 병렬화할 수 있는 `getServerSideProps`/`getStaticProps`보다도 나쁨
+- 성능보다 개발 경험과 출시 속도를 중시하거나, 깊이 중첩된 쿼리가 없거나, `useSuspenseQueries` 등으로 병렬 페칭을 잘 관리하고 있다면 좋은 트레이드오프가 될 수 있음
+- 두 방식을 결합하는 것도 가능할 수 있지만 아직 검증되지 않음
+
+Server Components와 스트리밍은 아직 비교적 새로운 개념이라 React Query가 어떻게 맞물릴지, API를 어떻게 개선할지 계속 탐색 중이다. Server Components를 쓰면서도 React Query가 이득인지는 TkDodo의 "You Might Not Need React Query" 글을 참고한다.
+
+## 캐싱 예시 (Caching Examples)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/caching
+
+이 예시는 중요한 기본값 절을 먼저 읽었다는 전제로, 다음의 생명주기를 보여 준다.
+
+- 캐시 데이터가 있거나 없는 쿼리 인스턴스
+- 백그라운드 리페칭
+- 비활성 쿼리
+- 가비지 컬렉션
+
+기본 `gcTime` 5분, 기본 `staleTime` `0`을 쓴다고 가정한다.
+
+1. `useQuery({ queryKey: ['todos'], queryFn: fetchTodos })`의 새 인스턴스가 마운트됨
+   - `['todos']` 키로 만든 다른 쿼리가 없으므로 하드 로딩 상태를 보여 주고 네트워크 요청을 보냄
+   - 요청이 끝나면 반환된 데이터가 `['todos']` 키 아래에 캐시됨
+   - 데이터는 설정된 `staleTime`(기본 `0`, 즉 즉시) 이후 stale로 표시됨
+2. 다른 곳에서 같은 쿼리의 두 번째 인스턴스가 마운트됨
+   - 캐시에 첫 쿼리의 `['todos']` 데이터가 이미 있으므로 캐시에서 즉시 반환됨
+   - 새 인스턴스는 자신의 쿼리 함수로 새 네트워크 요청을 트리거함
+   - 두 `fetchTodos` 쿼리 함수가 같든 다르든, 쿼리 키가 같으므로 두 쿼리의 `status`(`isFetching`, `isPending` 등 포함)가 모두 갱신됨
+   - 요청이 성공하면 `['todos']` 키의 캐시 데이터가 새 데이터로 갱신되고 두 인스턴스 모두 새 데이터로 갱신됨
+3. 두 인스턴스가 모두 언마운트되어 더는 쓰이지 않음
+   - 활성 인스턴스가 없으므로 `gcTime`(기본 5분)으로 쿼리를 삭제하고 가비지 컬렉션할 타임아웃을 설정함
+4. 캐시 타임아웃(gcTime)이 끝나기 전에 또 다른 인스턴스가 마운트됨
+   - 백그라운드에서 `fetchTodos`가 실행되는 동안 쿼리는 캐시된 데이터를 즉시 반환함
+   - 성공하면 fresh 데이터로 캐시를 채움
+5. 마지막 인스턴스가 언마운트됨
+6. 5분 안에 더 이상 인스턴스가 나타나지 않음
+   - `['todos']` 키의 캐시 데이터가 삭제되고 가비지 컬렉션됨
+
+## 렌더 최적화 (Render Optimizations)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/render-optimizations
+
+React Query는 컴포넌트가 실제로 필요할 때만 리렌더링되도록 몇 가지 최적화를 자동으로 적용한다.
+
+### 구조적 공유 (structural sharing)
+
+리렌더링 사이에 가능한 한 많은 참조를 그대로 유지하는 기법이다. 네트워크로 데이터를 가져오면 보통 응답을 JSON 파싱하면서 완전히 새 참조가 생긴다. React Query는 데이터에 바뀐 것이 없으면 원래 참조를 유지하고, 일부만 바뀌었으면 바뀌지 않은 부분은 유지한 채 바뀐 부분만 교체한다.
+
+- `queryFn`이 JSON 호환 데이터를 반환할 때만 동작함
+- 전역이나 쿼리별로 `structuralSharing: false`를 설정해 끄거나, 함수를 넘겨 직접 구현할 수 있음
+
+#### 참조 동일성 (referential identity)
+
+- `useQuery`, `useInfiniteQuery`, `useMutation`이 반환하는 최상위 객체와 `useQueries`가 반환하는 배열은 참조가 안정적이지 않음. 렌더마다 새 참조임
+- 반면 이 훅들이 반환하는 `data` 프로퍼티는 최대한 안정적으로 유지됨
+
+### 추적 프로퍼티 (tracked properties)
+
+`useQuery`가 반환하는 프로퍼티 중 실제로 "사용된" 것이 바뀔 때만 리렌더링을 트리거한다. [Proxy 객체](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)를 이용한다. `isFetching`이나 `isStale`처럼 자주 바뀌지만 컴포넌트에서 쓰지 않는 프로퍼티 때문에 생기는 불필요한 리렌더링을 많이 줄인다.
+
+- 전역이나 쿼리별로 `notifyOnChangeProps`를 직접 설정해 조정할 수 있음
+- 끄려면 `notifyOnChangeProps: 'all'`로 설정함
+- Proxy의 get 트랩은 구조 분해든 직접 접근이든 프로퍼티에 접근할 때 호출됨. 객체 rest 구조 분해(`...rest`)를 쓰면 이 최적화가 꺼짐. ESLint의 `no-rest-destructuring` 규칙이 이를 막아 줌
+
+### select
+
+`select` 옵션으로 컴포넌트가 구독할 데이터의 일부만 고를 수 있다. 고도로 최적화된 데이터 변환이나 불필요한 리렌더링 방지에 유용하다.
+
+```js
+export const useTodos = (select) => {
+  return useQuery({
+    queryKey: ['todos'],
+    queryFn: fetchTodos,
+    select,
+  })
+}
+
+export const useTodoCount = () => {
+  return useTodos((data) => data.length)
+}
+```
+
+- `useTodoCount`를 쓰는 컴포넌트는 todo 개수가 바뀔 때만 리렌더링되며, todo 이름이 바뀌는 등의 변경에는 리렌더링되지 않음
+- `select`는 성공적으로 캐시된 데이터에 대해 동작하므로 에러를 던지기에 적절한 곳이 아님
+  - 에러의 원천은 `queryFn`임. `select`가 에러를 반환하면 `data`는 `undefined`, `isSuccess`는 `true`가 됨
+  - 잘못된 데이터에 대해 쿼리를 실패시키고 싶다면 `queryFn`에서, 캐싱과 무관한 에러라면 쿼리 훅 밖에서 처리할 것을 권장함
+
+#### 메모이제이션
+
+`select` 함수는 다음 경우에만 다시 실행된다.
+
+- `select` 함수 자체의 참조가 바뀜
+- `data`가 바뀜
+
+위처럼 인라인으로 쓴 `select`는 매 렌더마다 실행된다. 이를 피하려면 `useCallback`으로 감싸거나, 의존성이 없다면 안정적인 함수 참조로 분리한다.
+
+```js
+// useCallback으로 감싸기
+export const useTodoCount = () => {
+  return useTodos(useCallback((data) => data.length, []))
+}
+```
+
+```js
+// 안정적인 함수 참조로 분리
+const selectTodoCount = (data) => data.length
+
+export const useTodoCount = () => {
+  return useTodos(selectTodoCount)
+}
+```
+
+- 참고 글: TkDodo의 "React Query Render Optimizations", "React Query Selectors, Supercharged"
+
+## 기본 쿼리 함수 (Default Query Function)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/default-query-function
+
+앱 전체에서 같은 쿼리 함수를 공유하고 쿼리 키만으로 무엇을 가져올지 식별하고 싶다면, TanStack Query에 기본 쿼리 함수를 제공한다.
+
+```tsx
+// 쿼리 키를 받는 기본 쿼리 함수 정의
+const defaultQueryFn = async ({ queryKey }) => {
+  const { data } = await axios.get(
+    `https://jsonplaceholder.typicode.com${queryKey[0]}`,
+  )
+  return data
+}
+
+// defaultOptions로 앱에 기본 쿼리 함수 제공
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      queryFn: defaultQueryFn,
+    },
+  },
+})
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <YourApp />
+    </QueryClientProvider>
+  )
+}
+
+// 이제 키만 넘기면 됨
+function Posts() {
+  const { status, data, error, isFetching } = useQuery({ queryKey: ['/posts'] })
+
+  // ...
+}
+
+// queryFn을 생략하고 바로 옵션을 넘길 수도 있음
+function Post({ postId }) {
+  const { status, data, error, isFetching } = useQuery({
+    queryKey: [`/posts/${postId}`],
+    enabled: !!postId,
+  })
+
+  // ...
+}
+```
+
+- 기본 queryFn을 덮어쓰려면 평소처럼 직접 `queryFn`을 넘기면 됨
+
+## Suspense
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/suspense
+
+React Query는 React의 데이터 페칭용 Suspense API와 함께 쓸 수 있으며, 이를 위한 전용 훅이 있다.
+
+- `useSuspenseQuery`
+- `useSuspenseInfiniteQuery`
+- `useSuspenseQueries`
+
+suspense 모드에서는 `status` 상태와 `error` 객체가 필요 없고, `React.Suspense` 컴포넌트(`fallback` prop 포함)와 에러를 잡는 React 에러 경계가 그 역할을 대신한다. 뮤테이션도 쿼리처럼 가장 가까운 에러 경계로 에러를 전파하려면 `throwOnError` 옵션을 `true`로 설정한다.
+
+```tsx
+import { useSuspenseQuery } from '@tanstack/react-query'
+
+const { data } = useSuspenseQuery({ queryKey, queryFn })
+```
+
+- 에러와 로딩 상태를 Suspense와 에러 경계가 처리하므로 `data`가 항상 정의되어 있음이 보장되어 TypeScript와 잘 맞음
+- 반대로 쿼리를 조건부로 활성화/비활성화할 수 없음. suspense에서는 한 컴포넌트 안의 쿼리가 모두 직렬로 페칭되므로 의존 쿼리에도 보통 필요 없음
+- `placeholderData`도 없음. 업데이트 중 UI가 fallback으로 바뀌지 않게 하려면 쿼리 키를 바꾸는 업데이트를 `startTransition`으로 감쌈
+
+### throwOnError 기본값
+
+기본적으로 모든 에러를 가장 가까운 에러 경계로 던지지는 않는다. 보여 줄 다른 데이터가 없을 때만 던진다. 즉 쿼리가 한 번이라도 캐시에 데이터를 받았다면 데이터가 stale이어도 컴포넌트가 렌더링된다. 그래서 기본값은 다음과 같다.
+
+```
+throwOnError: (error, query) => typeof query.state.data === 'undefined'
+```
+
+`throwOnError`를 바꾸면 `data`가 `undefined`가 될 수 있으므로 바꿀 수 없다. 모든 에러를 에러 경계에서 처리하려면 직접 throw한다.
+
+```tsx
+import { useSuspenseQuery } from '@tanstack/react-query'
+
+const { data, error, isFetching } = useSuspenseQuery({ queryKey, queryFn })
+
+if (error && !isFetching) {
+  throw error
+}
+
+// data 렌더링 계속
+```
+
+### 에러 경계 리셋
+
+suspense를 쓰든 `throwOnError`를 쓰든, 에러가 난 뒤 다시 렌더링할 때 쿼리가 재시도하도록 알려 줄 방법이 필요하다. `QueryErrorResetBoundary` 컴포넌트나 `useQueryErrorResetBoundary` 훅으로 쿼리 에러를 리셋한다.
+
+컴포넌트를 쓰면 컴포넌트 경계 안의 모든 쿼리 에러를 리셋한다.
+
+```tsx
+import { QueryErrorResetBoundary } from '@tanstack/react-query'
+import { ErrorBoundary } from 'react-error-boundary'
+
+const App = () => (
+  <QueryErrorResetBoundary>
+    {({ reset }) => (
+      <ErrorBoundary
+        onReset={reset}
+        fallbackRender={({ resetErrorBoundary }) => (
+          <div>
+            There was an error!
+            <button onClick={() => resetErrorBoundary()}>Try again</button>
+          </div>
+        )}
+      >
+        <Page />
+      </ErrorBoundary>
+    )}
+  </QueryErrorResetBoundary>
+)
+```
+
+훅을 쓰면 가장 가까운 `QueryErrorResetBoundary` 안의 쿼리 에러를 리셋하며, 경계가 없으면 전역으로 리셋한다.
+
+```tsx
+import { useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { ErrorBoundary } from 'react-error-boundary'
+
+const App = () => {
+  const { reset } = useQueryErrorResetBoundary()
+  return (
+    <ErrorBoundary
+      onReset={reset}
+      fallbackRender={({ resetErrorBoundary }) => (
+        <div>
+          There was an error!
+          <button onClick={() => resetErrorBoundary()}>Try again</button>
+        </div>
+      )}
+    >
+      <Page />
+    </ErrorBoundary>
+  )
+}
+```
+
+### Fetch-on-render와 Render-as-you-fetch
+
+- suspense 모드의 React Query는 추가 설정 없이 Fetch-on-render 방식으로 잘 동작함. 컴포넌트를 임포트하고 마운트하려 할 때 쿼리 페칭을 트리거하고 suspend함
+- Render-as-you-fetch 모델로 가려면 라우팅 콜백이나 사용자 상호작용 이벤트에서 프리페칭을 구현해, 마운트 전에, 가능하면 부모 컴포넌트를 임포트하거나 마운트하기 전에 쿼리 로딩을 시작할 것을 권장함
+
+### 서버에서 스트리밍과 함께 쓰는 Suspense
+
+Next.js라면 실험적 통합 패키지 `@tanstack/react-query-next-experimental`로 컴포넌트에서 `useSuspenseQuery`만 호출해 서버(Client Component 안)에서 데이터를 가져오고, Suspense 경계가 resolve되는 대로 결과를 클라이언트로 스트리밍할 수 있다. 앱을 `ReactQueryStreamedHydration`으로 감싸는 설정은 고급 서버 렌더링 절과 같다.
+
+## 테스트 (Testing)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/testing
+
+React Query는 제공되는 훅이나 이를 감싼 커스텀 훅으로 동작한다. 커스텀 훅 단위 테스트는 `renderHook`을 제공하고 `waitFor` 같은 `@testing-library/dom` 헬퍼를 재export하는 React Testing Library로 작성할 수 있다.
+
+```sh
+npm install @testing-library/react @testing-library/dom --save-dev
+```
+
+### 첫 테스트
+
+```tsx
+export function useCustomHook() {
+  return useQuery({ queryKey: ['customHook'], queryFn: () => 'Hello' })
+}
+```
+
+```tsx
+import { renderHook, waitFor } from '@testing-library/react'
+
+const queryClient = new QueryClient()
+const wrapper = ({ children }) => (
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+)
+
+const { result } = renderHook(() => useCustomHook(), { wrapper })
+
+await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+expect(result.current.data).toEqual('Hello')
+```
+
+- `QueryClient`와 `QueryClientProvider`를 만드는 커스텀 wrapper를 넘겨 테스트를 다른 테스트와 완전히 격리함
+- wrapper를 한 번만 작성할 수도 있지만, 그러면 테스트마다 `QueryClient`를 비우고 테스트를 병렬로 실행하지 않아야 서로 영향을 주지 않음
+
+### 재시도 끄기
+
+기본값이 지수 백오프로 3번 재시도이므로 에러 쿼리를 테스트하면 타임아웃이 나기 쉽다. QueryClientProvider에서 끄는 것이 가장 쉽다.
+
+```tsx
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // 재시도 끄기
+      retry: false,
+    },
+  },
+})
+const wrapper = ({ children }) => (
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+)
+```
+
+- 컴포넌트 트리의 모든 쿼리 기본값이 "재시도 없음"이 됨
+- 실제 `useQuery`에 재시도가 명시되어 있지 않을 때만 동작함. 5번 재시도를 명시한 쿼리라면 그 설정이 우선함. 기본값은 대비책으로만 쓰이기 때문임
+
+### Jest에서 gcTime을 Infinity로
+
+- Jest를 쓴다면 "Jest did not exit one second after the test run completed" 에러를 막기 위해 `gcTime`을 `Infinity`로 설정할 수 있음
+- 서버에서의 기본 동작이며, `gcTime`을 명시적으로 설정한 경우에만 필요함
+
+### 네트워크 호출 테스트
+
+React Query의 주 용도는 네트워크 요청 캐싱이므로 코드가 올바른 네트워크 요청을 보내는지 테스트하는 것이 중요하다. 여기서는 nock을 쓴다.
+
+```tsx
+function useFetchData() {
+  return useQuery({
+    queryKey: ['fetchData'],
+    queryFn: () => request('/api/data'),
+  })
+}
+```
+
+```tsx
+const queryClient = new QueryClient()
+const wrapper = ({ children }) => (
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+)
+
+const expectation = nock('http://example.com').get('/api/data').reply(200, {
+  answer: 42,
+})
+
+const { result } = renderHook(() => useFetchData(), { wrapper })
+
+await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+expect(result.current.data).toEqual({ answer: 42 })
+```
+
+- `waitFor`로 쿼리 상태가 요청 성공을 나타낼 때까지 기다리면 훅이 끝나고 올바른 데이터를 가졌음을 알 수 있음
+
+### 더 보기 / 무한 스크롤 테스트
+
+먼저 API 응답을 모킹하고, nock 설정에서 `uri`(`/api/data?page=1` 등)로 페이지별 응답을 구분한다. 엔드포인트를 여러 번 호출하므로 `.persist()`를 붙인다.
+
+```tsx
+function generateMockedResponse(page) {
+  return {
+    page: page,
+    items: [...]
+  }
+}
+
+const expectation = nock('http://example.com')
+  .persist()
+  .get('/api/data')
+  .query(true)
+  .reply(200, (uri) => {
+    const url = new URL(`http://example.com${uri}`)
+    const { page } = Object.fromEntries(url.searchParams)
+    return generateMockedResponse(Number(page))
+  })
+```
+
+데이터 단언이 통과할 때까지 기다리는 것이 요령이다.
+
+```tsx
+const { result } = renderHook(() => useInfiniteQueryCustomHook(), {
+  wrapper,
+})
+
+await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+expect(result.current.data.pages).toStrictEqual([generateMockedResponse(1)])
+
+result.current.fetchNextPage()
+
+await waitFor(() =>
+  expect(result.current.data.pages).toStrictEqual([
+    generateMockedResponse(1),
+    generateMockedResponse(2),
+  ]),
+)
+
+expectation.done()
+```
+
+- mock-service-worker를 쓰는 대안 설정과 추가 팁은 TkDodo의 "Testing React Query" 글을 참고함
+
+## v5 마이그레이션 요점 (Migrating to TanStack Query v5)
+
+> 원문: https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5
+
+v3, v4 마이그레이션 가이드도 있지만 현재 API를 이해하는 데 필요한 v5 변경 사항만 정리한다.
+
+### 주요 breaking change
+
+| 변경 | 내용 |
+| --- | --- |
+| 단일 시그니처 | `useQuery(key, fn, options)` 같은 오버로드를 없애고 객체 하나만 받음 |
+| 명령형 QueryClient 메서드 | `fetchQuery`, `prefetchQuery`, `ensureQueryData`와 infinite 버전은 `query`/`infiniteQuery` 도입으로 지원 중단되었고 v6에서 제거 예정 |
+| `getQueryData`, `getQueryState` | 인자로 queryKey만 받음 (필터 객체 불가) |
+| 쿼리 콜백 제거 | `useQuery`(와 `QueryObserver`)의 `onSuccess`, `onError`, `onSettled` 제거. 뮤테이션은 그대로 |
+| `refetchInterval` 콜백 | `query`만 인자로 받음 |
+| `remove` 제거 | `useQuery`의 `remove` 메서드 제거 |
+| `isDataEqual` 제거 | `structuralSharing` 함수로 대체 |
+| `cacheTime` → `gcTime` | 이름 변경 |
+| `useErrorBoundary` → `throwOnError` | 이름 변경 |
+| 기본 에러 타입 | `unknown` 대신 `Error` |
+| `keepPreviousData` 옵션 제거 | `placeholderData`에 identity 함수 또는 `keepPreviousData` 헬퍼 사용 |
+| 윈도우 포커스 | `focus` 이벤트 대신 `visibilitychange` 이벤트만 사용 |
+| 네트워크 상태 | Chromium에서 오탐이 많은 `navigator.onLine`을 쓰지 않고 항상 `online: true`로 시작해 `online`/`offline` 이벤트로만 갱신. 서비스 워커로 오프라인에서도 동작하는 앱에서는 오히려 온라인으로 잘못 볼 수 있음 |
+| `context` prop 제거 | 커스텀 `queryClient` 인스턴스를 넘김 |
+| `refetchPage` 제거 | `maxPages`로 대체 |
+| 무한 쿼리 | `initialPageParam` 필수, 수동 모드 제거, `getNextPageParam`/`getPreviousPageParam`이 `null`을 반환해도 다음 페이지 없음을 뜻함 |
+| 서버 재시도 | 서버에서는 재시도 기본 0 |
+| 상태 이름 | `status: 'loading'` → `'pending'`, `isLoading` → `isPending`, `isInitialLoading` → `isLoading` |
+| `hashQueryKey` → `hashKey` | 이름 변경 |
+| 최소 버전 | React 18.0 |
+| `contextSharing` 제거 | QueryClientProvider에서 제거 |
+| 배칭 | React/React Native에서 `unstable_batchedUpdates`를 배칭 함수로 쓰지 않음 |
+
+명령형 메서드는 다음과 같이 바꾼다.
+
+```tsx
+queryClient.fetchQuery(key, fn, options) // 이전
+queryClient.query({ queryKey: key, queryFn: fn, ...options }) // 이후
+
+queryClient.prefetchQuery(key, fn, options) // 이전
+queryClient.query({ queryKey: key, queryFn: fn, ...options }).catch(noop) // 이후
+
+queryClient.ensureQueryData(key, options) // 이전
+queryClient.query({ queryKey: key, ...options, staleTime: 'static' }) // 이후
+
+queryClient.ensureInfiniteQueryData(key, options) // 이전
+queryClient.infiniteQuery({ queryKey: key, ...options, staleTime: 'static' }) // 이후
+```
+
+### Hydration API 변경
+
+- `Hydrate` 컴포넌트가 `HydrationBoundary`로 이름이 바뀌고 `useHydrate` 훅은 제거됨
+- `HydrationBoundary`는 쿼리만 hydrate하고 뮤테이션은 hydrate하지 않음. 뮤테이션은 저수준 `hydrate` API나 `persistQueryClient` 플러그인을 씀
+- 새 쿼리는 SSR이 평소대로 동작하도록 여전히 렌더 단계에서 hydrate되지만, 캐시에 이미 있는 쿼리는 (데이터가 캐시보다 최신일 때) effect에서 hydrate됨. 페이지 전환이 완전히 커밋되기 전에 기존 페이지 콘텐츠를 미리 바꾸지 않기 위함이며, Server Components로 페이지 이동 시 새 데이터를 넘기면 옛 데이터가 잠깐 보였다가 바로 다시 렌더링될 수 있음
+
+```tsx
+import { HydrationBoundary } from '@tanstack/react-query'
+
+<HydrationBoundary state={dehydratedState}>
+  <App />
+</HydrationBoundary>
+```
+
+### 쿼리 기본값 변경
+
+`getQueryDefaults`가 첫 번째로 매칭된 등록만 반환하지 않고 매칭되는 모든 등록을 병합한다. 따라서 `setQueryDefaults`는 가장 일반적인 키에서 가장 구체적인 키 순서로 호출해야 한다.
+
+```ts
+queryClient.setQueryDefaults(['todo'], {
+  retry: false,
+  staleTime: 60 * 1000,
+})
+queryClient.setQueryDefaults(['todo', 'detail'], {
+  // 일반 등록의 retry: false를 상속하지 않도록 명시
+  retry: true,
+  retryDelay: 1000,
+  staleTime: 10 * 1000,
+})
+```
+
+### 새 기능
+
+- 단순화된 낙관적 업데이트: `useMutation`의 `variables`로 UI 갱신
+- `maxPages`로 제한된 무한 쿼리
+- 무한 쿼리에서 여러 페이지 프리페칭 (`pages` 옵션)
+- `useQueries`의 `combine` 옵션
+- 실험적 세밀한 저장소 persister (`experimental_createQueryPersister`)
+- 타입 안전한 쿼리 옵션 생성 (`queryOptions`)
+- suspense 전용 훅 (`useSuspenseQuery`, `useSuspenseInfiniteQuery`, `useSuspenseQueries`)
