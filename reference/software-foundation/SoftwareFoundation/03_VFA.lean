@@ -1,0 +1,17 @@
+import SoftwareFoundation.«03_VFA».ch00_Preface
+import SoftwareFoundation.«03_VFA».ch01_Perm
+import SoftwareFoundation.«03_VFA».ch02_Sort
+import SoftwareFoundation.«03_VFA».ch03_Multiset
+import SoftwareFoundation.«03_VFA».ch04_BagPerm
+import SoftwareFoundation.«03_VFA».ch05_Selection
+import SoftwareFoundation.«03_VFA».ch06_Merge
+import SoftwareFoundation.«03_VFA».ch07_Maps
+import SoftwareFoundation.«03_VFA».ch08_SearchTree
+import SoftwareFoundation.«03_VFA».ch09_ADT
+import SoftwareFoundation.«03_VFA».ch10_Extract
+import SoftwareFoundation.«03_VFA».ch11_Redblack
+import SoftwareFoundation.«03_VFA».ch12_Trie
+import SoftwareFoundation.«03_VFA».ch13_Priqueue
+import SoftwareFoundation.«03_VFA».ch14_Binom
+import SoftwareFoundation.«03_VFA».ch15_Decide
+import SoftwareFoundation.«03_VFA».ch16_Color

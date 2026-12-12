@@ -1,0 +1,137 @@
+-- (** * Preface *)
+-- * 서문
+-- 
+-- (* ################################################################# *)
+-- (** * Formal foundations for program security *)
+-- * 프로그램 보안의 형식적 기초
+-- 
+-- (** This volume uses Rocq to lay down formal foundations for the security of
+--     programs, by (1) setting clear _security goals_, (2) investigating
+--     _enforcement mechanisms_, and (3) _proving_ that the mechanisms achieve
+--     their goals.  In a bit more detail: *)
+-- 이 권에서는 Rocq를 사용해 프로그램 보안의 형식적 기초를 세운다. 이를 위해 (1) 분명한 _보안
+-- 목표_를 정하고, (2) 그 목표를 _강제하는 기법_을 살펴보고, (3) 각 기법이 목표를 달성한다는 것을
+-- _증명_한다.
+-- 
+-- (** (1) We set clear _security goals_ by mathematically defining what it means
+--     for a program to be secure with respect to a precise attacker model.
+--     The security goals we investigate are various information-flow
+--     security properties, formalized as variants of noninterference.
+--     Noninterference precisely expresses what it means for a program
+--     to not leak secrets to attackers with various capabilities.
+--     For instance, we investigate attackers that can observe (part of)
+--     the final result or state of the computation, or explicit program outputs
+--     happening during execution, or side-channel observations
+--     (e.g., the branches and memory addresses accessed by the program,
+--     as assumed by cryptographic constant-time programming discipline).
+--     We also investigate Spectre attackers that can influence the program by
+--     causing speculative execution to take the wrong branch in a conditional. *)
+-- (1) 먼저 공격자가 무엇을 할 수 있는지 정확히 정한 뒤, 그 모델에서 프로그램이 안전하다는 말의
+-- 의미를 수학적으로 정의해 _보안 목표_를 세운다. 여기서 다루는 목표는 여러 정보 흐름 보안
+-- 성질이며, 각각을 비간섭성의 변형으로 형식화한다. 비간섭성을 사용하면 공격자의 능력에 맞춰
+-- 프로그램이 비밀을 유출하지 않는다는 말의 의미를 정확하게 나타낼 수 있다. 예를 들어 계산의 최종
+-- 결과나 상태의 일부만 보는 공격자, 실행 중 명시적 출력을 보는 공격자, 부채널을 관찰하는 공격자를
+-- 다룬다. 암호 연산의 상수 시간 원칙에서는 프로그램이 택한 분기와 접근한 메모리 주소가 그런 관찰
+-- 대상이다. 또한 조건문에서 잘못된 분기를 추측 실행하게 해 프로그램에 영향을 줄 수 있는 Spectre
+-- 공격자도 고려한다.
+-- 
+-- (** (2) We investigate various static and dynamic information-flow control
+--     _enforcement mechanisms_ aimed at achieving specific noninterference
+--     properties. In particular we investigate enforcement via various security
+--     type systems, secure multi-execution, and a program transformation called
+--     Speculative Load Hardening (SLH). *)
+-- (2) 특정 비간섭성 성질을 _강제하는_ 정적·동적 정보 흐름 제어 기법을 살펴본다. 특히 여러 보안
+-- 타입 시스템, 안전한 다중 실행, 추측적 로드 강화(SLH)라는 프로그램 변환을 다룬다.
+-- 
+-- (** (3) Finally, we _prove_ in Rocq that these enforcement mechanisms do indeed
+--     achieve their desired security goal. For instance, we prove that a standard
+--     type system that prevents branch conditions and memory accesses that may
+--     depend on secrets indeed achieves cryptographic constant-time security, and
+--     also that together with the SLH transformation it achieves speculative
+--     constant-time security. *)
+-- (3) 마지막으로 각 기법이 주어진 보안 목표를 달성한다는 것을 Rocq로 _증명_한다. 예를 들어
+-- 비밀값에 의존할 수 있는 분기 조건과 메모리 접근을 막는 표준 타입 시스템이 암호 연산의 상수 시간
+-- 보안을 보장함을 증명한다. 여기에 SLH 변환을 더하면 추측 실행에서도 상수 시간 보안을 보장함을
+-- 보인다.
+-- 
+-- (* ################################################################# *)
+-- (** * Expected audience *)
+-- * 대상 독자
+-- 
+-- (** This volume can be of interest to anyone curious about the security
+--     applications of the concepts from the _Logical Foundations_ volume and, more
+--     generally, those interested in a formal approach to security that is
+--     solidly grounded in fully mechanized Rocq proofs. This volume can also serve
+--     as a start for research in this area, and the [Postscript] presents a
+--     few illustrative security research projects involving machine-checked proofs.
+-- 이 권은 _『논리적 기초』_에서 익힌 개념을 보안 분야에서 어떻게 활용하는지 궁금한 독자, 더 넓게는
+-- Rocq로 전 과정을 검증한 증명에 기반해 보안을 형식적으로 다루고 싶은 독자를 위한 책이다. 이
+-- 분야의 연구를 시작하는 출발점으로 삼아도 좋다. [Postscript]에서는 기계로 검사한 증명을 활용한
+-- 보안 연구 몇 가지를 소개한다.
+-- 
+--     This volume directly builds on the material in the _Logical Foundations_
+--     volume and the two can be used together in a one-semester course.  We try
+--     not to assume prior knowledge in security and would appreciate your feedback
+--     if you find places in the volume where this can be improved. *)
+-- 이 권은 _『논리적 기초』_의 내용을 바탕으로 하며, 두 권을 함께 사용해 한 학기 강의를 구성할 수
+-- 있다. 보안에 관한 사전 지식을 전제하지 않으려 했으므로 설명을 보충하면 좋을 부분이 있다면 의견을
+-- 보내 주기 바란다.
+-- 
+-- (* ################################################################# *)
+-- (** * Further reading *)
+-- * 더 읽을거리
+-- 
+-- (** This volume is intended to be self-contained, but readers looking for a
+--     deeper treatment of particular topics will find some suggestions for further
+--     reading as citations in the technical chapters and in the [Postscript]
+--     chapter. Bibliographic information for all cited works can be found in the
+--     [Bib] file. *)
+-- 다른 책 없이도 읽을 수 있도록 구성했지만, 특정 주제를 더 깊이 살펴보고 싶다면 기술 내용을 다루는
+-- 각 장과 [Postscript]에 인용한 문헌을 참고하라. 인용한 자료의 서지 정보는 [Bib] 파일에 모아
+-- 두었다.
+-- 
+-- (* ################################################################# *)
+-- (** * Recommended citation format *)
+-- * 권장 인용 형식
+-- 
+-- (** If you want to refer to this volume in your own writing,
+--     please do so as follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+-- 
+--     @book            {Hritcu:SF7,
+--     author       =   {  Cătălin Hriţcu and
+--   Yonghyun Kim},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Security Foundations",
+--     series       =   "Software Foundations",
+--     volume       =   "7",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 1.2,
+--                       \URL{http://softwarefoundations.cis.upenn.edu} },
+--     }
+-- *)
+-- 
+-- (* ################################################################# *)
+-- (** * Feedback or any other contribution welcome *)
+-- * 의견과 기여를 기다리며
+-- 
+-- (** We plan to continue improving and expanding this volume, so any feedback on
+--     it or any other contribution would be much appreciated. *)
+-- 이 권의 내용을 계속 개선하고 확장할 계획이다. 의견이나 그 밖의 기여를 보내 주시면 감사하겠다.
+-- 
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+-- 
+-- (** This volume originated from teaching materials for courses we taught at Ruhr
+--     Uni Bochum and we would like to thank the students taking these courses for
+--     putting up with very rough early drafts of these materials.  We also thank
+--     all people who have contributed to this volume (the people we remembered are
+--     listed on the cover page of this volume).  *)
+-- 이 권은 보훔 루르 대학교에서 진행한 강의 자료에서 출발했다. 아직 많이 다듬어지지 않았던 초고로
+-- 함께 공부한 수강생들에게 감사드린다. 또한 이 책에 기여한 모든 분께 감사드리며, 기억나는 분들의
+-- 이름을 표지에 실었다.
+-- 
+-- (* 2026-08-24 10:13 *)
+

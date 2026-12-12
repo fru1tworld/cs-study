@@ -1,0 +1,3472 @@
+import SoftwareFoundation.«07_SECF».ch02_StaticIFC
+
+-- (** * SpecCT: Cryptographic Constant-Time and Speculative Constant-Time *)
+-- * SpecCT: 암호 연산의 상수 시간과 추측 실행의 상수 시간
+-- 
+-- 
+-- Set Warnings "-notation-overridden,-parsing,-deprecated-hint-without-locality".
+-- From Stdlib Require Import Strings.String.
+-- From SECF Require Import Maps.
+-- From Stdlib Require Import Bool.Bool.
+-- From Stdlib Require Import Arith.Arith.
+-- From Stdlib Require Import Arith.EqNat.
+-- From Stdlib Require Import Arith.PeanoNat. Import Nat.
+-- From Stdlib Require Import Lia.
+-- From Stdlib Require Import List. Import ListNotations.
+-- Set Default Goal Selector "!".
+-- Ltac invert H := inversion H; subst; clear H.
+-- 
+-- (** This chapter starts by presenting the cryptographic constant-time
+--     (CCT) discipline, which we statically enforce using a simple type
+--     system. This static discipline is, however, not enough to protect
+--     cryptographic programs against speculative execution attacks, like
+--     Spectre [Kocher et al 2019] (in Bib.v). To secure CCT programs against this more
+--     powerful attacker model we additionally use a program transformation
+--     called _Speculative Load Hardening_ (SLH). We prove formally that CCT
+--     programs protected by SLH achieve speculative constant-time security. *)
+-- 이 장에서는 먼저 간단한 타입 시스템으로 정적으로 강제할 수 있는 암호 연산의 상수 시간(CCT)
+-- 원칙을 소개한다. 이 원칙만으로는 Spectre([Kocher et al 2019], Bib.v 참고)와 같은 추측 실행
+-- 공격까지 막을 수 없다. 더 강력한 이 공격자 모델에서 CCT 프로그램을 보호하기 위해 _추측적 로드
+-- 강화_(SLH)라는 프로그램 변환을 추가로 적용한다. 그리고 SLH를 적용한 CCT 프로그램이 추측 실행
+-- 상수 시간 보안을 만족함을 형식적으로 증명한다.
+-- 
+-- (* ################################################################# *)
+-- (** * Cryptographic constant-time *)
+-- * 암호 연산의 상수 시간
+-- 
+-- (** Cryptographic constant-time (CCT) is a software countermeasure against
+--     timing side-channel attacks that is widely deployed for cryptographic
+--     implementations, for instance to prevent leakage of crypto keys
+--     [Barthe et al 2019] (in Bib.v).
+-- 암호 연산의 상수 시간(CCT)은 타이밍 부채널 공격에 대응하는 소프트웨어 기법이다. 암호 키 유출
+-- 방지 등을 목적으로 실제 암호 구현에 널리 쓰인다([Barthe et al 2019], Bib.v 참고).
+-- 
+--     In the CCT discipline, each program input has to be identified as public or
+--     secret, and intuitively the execution time of the program should not depend
+--     on secret inputs, even on processors with instruction and data caches.
+-- CCT 원칙에서는 프로그램의 각 입력이 공개인지 비밀인지 지정해야 한다. 그 취지는 명령어 캐시와
+-- 데이터 캐시가 있는 프로세서에서도 프로그램의 실행 시간이 비밀 입력에 따라 달라지지 않게 하는
+-- 것이다.
+-- 
+--     We, however, do not want to explicitly model execution time or caches, since
+-- 다만 여기서는 실행 시간이나 캐시를 직접 모델링하지 않는다. 그 이유는 다음과 같다.
+--     - it would be very hard to do right, and
+-- - 정확하게 모델링하기가 매우 어렵다.
+--     - it would bring in too many extremely low-level details of the concrete compiler
+--       (Clang/LLVM 20.1.6) and hardware microarchitecture (Intel Core i7-8650U). *)
+-- - 특정 컴파일러(Clang/LLVM 20.1.6)와 하드웨어 마이크로아키텍처(Intel Core i7-8650U)의 저수준
+-- 세부 사항이 지나치게 많이 들어간다.
+-- 
+-- (** Instead CCT works with a _more abstract leakage model_,
+--     which simply assumes that:
+-- 대신 CCT는 다음 정보가 노출된다고 가정하는 _더 추상적인 누출 모델_을 사용한다.
+--     - _all branches the program takes are leaked_;
+-- - _프로그램이 어떤 분기를 택했는지 모두 노출된다._
+--       - since the path the program takes can greatly
+--         influence how long execution takes
+-- - 어느 경로를 택하느냐에 따라 실행 시간이 크게 달라질 수 있기 때문이다.
+--       - this is exactly like in the Control Flow (CF)
+--         security model from [StaticIFC]
+-- - 이 가정은 [StaticIFC]에서 다룬 제어 흐름(CF) 보안 모델과 정확히 같다.
+--     - _all accessed memory addresses are leaked_;
+-- - _프로그램이 접근한 메모리 주소가 모두 노출된다._
+--       - since timing attacks can also exploit the latency difference between
+--         hits and misses in the data cache
+-- - 데이터 캐시 적중과 실패 사이의 지연 시간 차이도 타이밍 공격에 이용될 수 있기 때문이다.
+--     - _the operands that influence the timing of variable-time operations
+--        are leaked_;
+-- - _실행 시간이 가변적인 연산에서는 실행 시간에 영향을 주는 피연산자가 노출된다._
+--       - as an exercise we will add a division operation that leaks both operands.
+-- - 연습문제에서는 두 피연산자가 모두 노출되는 나눗셈 연산을 추가한다.
+-- *)
+-- 
+-- (** To ensure security against this leakage model, the CCT programming
+--     discipline requires that:
+-- 이 누출 모델에서 보안을 보장하기 위해 CCT 프로그래밍 원칙은 다음을 요구한다.
+-- 
+--     - _the control flow of the program does not depend on secrets_;
+-- - _프로그램의 제어 흐름은 비밀에 의존하지 않아야 한다._
+--       - intuitively this prevents the execution time of different program paths
+--         from directly depending on secrets:
+-- - 이는 서로 다른 실행 경로에서 걸리는 시간이 비밀값에 직접 의존하는 상황을 막는다.
+-- 
+--         if Wsecret then ... slow computation ... else skip
+-- 
+--     - _the accessed memory addresses do not depend on secrets_;
+-- - _접근하는 메모리 주소는 비밀에 의존하지 않아야 한다._
+--       - intuitively this prevents secret addresses from leaking into the data cache:
+-- - 비밀값에 따라 정해진 주소가 데이터 캐시에 흔적을 남기는 일을 막으려는 것이다.
+-- 
+--         Vsecret <- AP[Wsecret]
+-- 
+--     - _the operands leaked by variable-time operations do not depend on secrets_.
+-- - _실행 시간이 가변적인 연산에서 노출되는 피연산자는 비밀에 의존하지 않아야 한다._
+--       - this prevents leaking information about secrets e.g., via division:
+-- - 예를 들어 나눗셈을 통해 비밀에 관한 정보가 노출되는 것을 막는다.
+-- 
+--         Usecret := div Vsecret Wsecret
+-- *)
+-- 
+-- (** To model memory accesses that depend on secrets we will make the Imp
+--     language more realistic by adding arrays. *)
+-- 비밀에 의존하는 메모리 접근을 모델링하기 위해 Imp에 배열을 추가해 언어를 좀 더 현실적으로
+-- 만든다.
+-- 
+-- (** We need such an extension, since
+--     otherwise variable accesses in the original Imp map to memory operations at
+--     constant locations, which thus cannot depend on secrets, so in Imp CCT
+--     trivially holds for all CF well-typed programs. Array indices on the other
+--     hand are computed at runtime, which leads to accessing memory addresses that
+--     can depend on secrets, making CCT non-trivial for Imp with arrays.
+-- 기존 Imp에서 변수 접근은 위치가 고정된 메모리 연산에 대응하므로 접근 주소가 비밀에 따라 달라질
+-- 수 없다. 따라서 CF 타입 검사를 통과하는 모든 Imp 프로그램은 자연히 CCT도 만족한다. 반면 배열
+-- 인덱스는 실행 중에 계산하므로 접근 주소가 비밀값에 의존할 수 있다. 배열이 있는 Imp에서는 CCT를
+-- 별도로 검토해야 하는 이유다.
+-- 
+--     Above we already saw a simple program that is CF secure (since it
+--     does no branches), but not CCT secure (since it accesses memory
+--     based on secret information):
+-- 앞에서 이미 분기가 없어 CF 기준으로는 안전하지만 비밀 정보에 따라 메모리에 접근해서 CCT를
+-- 위반하는 간단한 프로그램을 보았다.
+-- 
+--         Vsecret <- AP[Wsecret]
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** Adding constant-time conditional and refactoring expressions *)
+-- ** 상수 시간 조건식 추가와 식 구조 정리
+-- 
+-- (** But first, we add a conditional expression [b ? e1 : e2] that executes in
+--     constant time (for instance by being compiled to a special constant-time
+--     conditional move instruction). This constant-time conditional can be used to
+--     fix some CCT insecure programs as we will see in the exercises. It will also
+--     be used in our SLH countermeasure later in the chapter. *)
+-- 먼저 상수 시간에 실행되는 조건식 [b ? e1 : e2]를 추가한다. 예를 들어 상수 시간 조건부 이동
+-- 명령어로 컴파일하면 이런 연산을 구현할 수 있다. 연습문제에서는 이 조건식을 사용해 일부 CCT
+-- 위반을 고친다. 장의 후반부에서 다룰 SLH 방어 기법에도 같은 조건식이 쓰인다.
+-- 
+-- (** Technically, adding such conditionals to Imp arithmetic expressions
+--     would make them dependent on boolean expressions. But boolean expressions
+--     are already dependent on arithmetic expressions. *)
+-- 이 조건식을 Imp의 산술식에 추가하면 산술식이 불리언 식에 의존하게 된다. 그런데 불리언 식은 이미
+-- 산술식에 의존하고 있다.
+-- 
+-- (** To avoid making the definitions of arithmetic and boolean expressions
+--     mutually inductive, we drop boolean expressions altogether and encode them
+--     using arithmetic expressions. Our encoding of bools in terms of nats is
+--     similar to that of C, where zero means false, and non-zero means true. *)
+-- 산술식과 불리언 식을 상호 귀납적으로 정의하는 일을 피하기 위해 불리언 식을 별도 문법에서 없애고
+-- 산술식으로 표현한다. C와 비슷하게 자연수 0은 거짓으로, 0이 아닌 수는 모두 참으로 해석한다.
+-- 
+-- (** We also refactor the semantics of binary operators in terms of the
+--     [binop] enumeration below, to avoid the duplication and redundancy in Imp: *)
+-- Imp에 있던 중복을 줄이기 위해 이항 연산자의 의미도 아래의 열거형 [binop]을 중심으로 다시
+-- 정의한다.
+-- 
+-- Inductive binop : Type :=
+--   | BinPlus | BinMinus | BinMult | BinEq | BinLe | BinAnd | BinImpl.
+-- 
+-- (** We define the semantics of [binop]s directly on nats. We are careful to
+--     allow other representations of true (any non-zero number).  *)
+-- [binop] 연산자의 의미는 자연수 위에서 직접 정의한다. 이때 0 이외의 자연수는 어느 것이나 참을
+-- 나타낼 수 있다는 점에 유의한다.
+-- 
+-- Definition not_zero (n : nat) : bool := negb (n =? 0).
+-- Definition bool_to_nat (b : bool) : nat := if b then 1 else 0.
+-- 
+-- Definition eval_binop (o:binop) (n1 n2 : nat) : nat :=
+--   match o with
+--   | BinPlus => n1 + n2
+--   | BinMinus => n1 - n2
+--   | BinMult => n1 * n2
+--   | BinEq => bool_to_nat (n1 =? n2)
+--   | BinLe => bool_to_nat (n1 <=? n2)
+--   | BinAnd => bool_to_nat (not_zero n1 && not_zero n2)
+--   | BinImpl => bool_to_nat (negb (not_zero n1) || not_zero n2)
+--   end.
+-- 
+-- Inductive exp : Type :=
+--   | ANum (n : nat)
+--   | AId (x : string)
+--   | ABin (o : binop) (e1 e2 : exp) (* <--- REFACTORED *)
+--   | ACTIf (b : exp) (e1 e2 : exp). (* <--- NEW *)
+-- 
+-- (** The most important fact about constant-time conditionals is that they are
+--     expressions, so they will not cause any observations. *)
+-- 상수 시간 조건식에서 중요한 점은 이 구문이 식이라는 것이다. 따라서 이 조건식 자체는 관찰값을
+-- 남기지 않는다.
+-- 
+-- (** We encode all the previous arithmetic and boolean operations: *)
+-- 기존의 모든 산술·불리언 연산을 이 표현으로 정의한다.
+-- 
+-- Definition APlus := ABin BinPlus.
+-- Definition AMinus := ABin BinMinus.
+-- Definition AMult := ABin BinMult.
+-- Definition BTrue := ANum 1.
+-- Definition BFalse := ANum 0.
+-- Definition BAnd := ABin BinAnd.
+-- Definition BImpl := ABin BinImpl.
+-- Definition BNot b := BImpl b BFalse.
+-- Definition BOr e1 e2 := BImpl (BNot e1) e2.
+-- Definition BEq := ABin BinEq.
+-- Definition BNeq e1 e2 := BNot (BEq e1 e2).
+-- Definition BLe := ABin BinLe.
+-- Definition BGt e1 e2 := BNot (BLe e1 e2).
+-- Definition BLt e1 e2 := BGt e2 e1.
+-- 
+-- Hint Unfold eval_binop : core.
+-- Hint Unfold APlus AMinus AMult : core.
+-- Hint Unfold BTrue BFalse : core.
+-- Hint Unfold BAnd BImpl BNot BOr BEq BNeq BLe BGt BLt : core.
+-- 
+-- (** The notations we use for expressions are the same as in Imp,
+--     except the notation [be ? e1 : e2] which is new: *)
+-- 식의 표기법은 Imp와 같다. 새로 추가한 조건식 [be ? e1 : e2]만 예외다.
+-- Definition U : string := "U".
+-- Definition V : string := "V".
+-- Definition W : string := "W".
+-- Definition X : string := "X".
+-- Definition Y : string := "Y".
+-- Definition Z : string := "Z".
+-- Definition AP : string := "AP".
+-- Definition AS : string := "AS".
+-- 
+-- Coercion AId : string >-> exp.
+-- Coercion ANum : nat >-> exp.
+-- 
+-- Declare Custom Entry com.
+-- Declare Scope com_scope.
+-- 
+-- Notation "<{ e }>" := e (at level 0, e custom com at level 99) : com_scope.
+-- Notation "( x )" := x (in custom com, x at level 99) : com_scope.
+-- Notation "x" := x (in custom com at level 0, x constr at level 0) : com_scope.
+-- Notation "f x .. y" := (.. (f x) .. y)
+--                   (in custom com at level 0, only parsing,
+--                   f constr at level 0, x constr at level 9,
+--                   y constr at level 9) : com_scope.
+-- Notation "x + y"   := (APlus x y) (in custom com at level 50, left associativity).
+-- Notation "x - y"   := (AMinus x y) (in custom com at level 50, left associativity).
+-- Notation "x * y"   := (AMult x y) (in custom com at level 40, left associativity).
+-- Notation "'true'"  := true (at level 1).
+-- Notation "'true'"  := BTrue (in custom com at level 0).
+-- Notation "'false'" := false (at level 1).
+-- Notation "'false'" := BFalse (in custom com at level 0).
+-- Notation "x <= y"  := (BLe x y) (in custom com at level 70, no associativity).
+-- Notation "x > y"   := (BGt x y) (in custom com at level 70, no associativity).
+-- Notation "x < y"   := (BLt x y) (in custom com at level 70, no associativity).
+-- Notation "x = y"   := (BEq x y) (in custom com at level 70, no associativity).
+-- Notation "x <> y"  := (BNeq x y) (in custom com at level 70, no associativity).
+-- Notation "x && y"  := (BAnd x y) (in custom com at level 80, left associativity).
+-- Notation "'~' b"   := (BNot b) (in custom com at level 75, right associativity).
+-- 
+-- Open Scope com_scope.
+-- 
+-- Notation "be '?' e1 ':' e2"  := (ACTIf be e1 e2) (* <-- NEW *)
+--                  (in custom com at level 85, no associativity).
+-- 
+-- (* ================================================================= *)
+-- (** ** Adding arrays *)
+-- ** 배열 추가
+-- 
+-- (** Now back to adding array loads and stores to commands: *)
+-- 이제 다시 명령으로 돌아가 배열 읽기와 쓰기를 추가하자.
+-- 
+-- Inductive com : Type :=
+--   | Skip
+--   | Asgn (x : string) (e : exp)
+--   | Seq (c1 c2 : com)
+--   | If (be : exp) (c1 c2 : com)
+--   | While (be : exp) (c : com)
+--   | ALoad (x : string) (a : string) (i : exp) (* <--- NEW *)
+--   | AStore (a : string) (i : exp) (e : exp)  (* <--- NEW *).
+-- 
+-- 
+-- Notation "<{{ e }}>" := e (at level 0, e custom com at level 99) : com_scope.
+-- Notation "( x )" := x (in custom com, x at level 99) : com_scope.
+-- Notation "x" := x (in custom com at level 0, x constr at level 0) : com_scope.
+-- Notation "f x .. y" := (.. (f x) .. y)
+--                   (in custom com at level 0, only parsing,
+--                   f constr at level 0, x constr at level 9,
+--                   y constr at level 9) : com_scope.
+-- 
+-- Open Scope com_scope.
+-- 
+-- Notation "'skip'"  :=
+--   Skip (in custom com at level 0) : com_scope.
+-- Notation "x := y"  :=
+--   (Asgn x y)
+--     (in custom com at level 0, x constr at level 0,
+--       y custom com at level 85, no associativity) : com_scope.
+-- Notation "x ; y" :=
+--   (Seq x y)
+--     (in custom com at level 90, right associativity) : com_scope.
+-- Notation "'if' x 'then' y 'else' z 'end'" :=
+--   (If x y z)
+--     (in custom com at level 89, x custom com at level 99,
+--      y at level 99, z at level 99) : com_scope.
+-- Notation "'while' x 'do' y 'end'" :=
+--   (While x y)
+--     (in custom com at level 89, x custom com at level 99, y at level 99) : com_scope.
+-- 
+-- Notation "x '<-' a '[' i ']'" := (ALoad x a i) (* <--- NEW *)
+--      (in custom com at level 0, x constr at level 0,
+--       a constr at level 0, i custom com at level 85,
+--       no associativity) : com_scope.
+-- Notation "a '[' i ']'  '<-' e"  := (AStore a i e) (* <--- NEW *)
+--      (in custom com at level 0, a constr at level 0,
+--       i custom com at level 85, e custom com at level 85,
+--          no associativity) : com_scope.
+-- 
+-- Definition state := total_map nat.
+-- Definition mem := total_map (list nat). (* <--- NEW *)
+-- 
+-- Fixpoint eval (s : state) (e: exp) : nat :=
+--   match e with
+--   | ANum n => n
+--   | AId x => s x
+--   | ABin b e1 e2 => eval_binop b (eval s e1) (eval s e2)
+--   | <{b ? e1 : e2}> => if not_zero (eval s b) then eval s e1
+--                            (* ^- NEW -> *)    else eval s e2
+--   end.
+-- 
+-- (** A couple of obvious lemmas that will be useful in the proofs: *)
+-- 이후 증명에서 사용할 간단한 보조정리 두 개를 먼저 둔다.
+-- 
+-- Lemma not_zero_eval_S : forall b n s,
+--   eval s b = S n ->
+--   not_zero (eval s b) = true.
+-- Proof. intros b n s H. rewrite H. reflexivity. Qed.
+-- 
+-- Lemma not_zero_eval_O : forall b s,
+--   eval s b = O ->
+--   not_zero (eval s b) = false.
+-- Proof. intros b s H. rewrite H. reflexivity. Qed.
+-- 
+-- (** For array loads we will use the [nth] function from the Rocq library, where
+--     the last argument is a default for out of bounds accesses (our semantics
+--     will check to prevent such accesses and will pass [0] as the default): *)
+-- 배열을 읽을 때는 Rocq 라이브러리의 [nth] 함수를 사용한다. 마지막 인자는 인덱스가 범위를 벗어났을
+-- 때의 기본값이다. 여기서 정의할 의미론은 그런 접근을 미리 검사해 차단하므로 기본값으로 [0]을
+-- 넘긴다.
+-- 
+-- Check nth : forall {A : Type}, nat -> list A -> A -> A.
+-- 
+-- (** We also define an array update operation, to be used in the semantics of
+--     array stores below: *)
+-- 아래에서 배열 쓰기의 의미를 정의할 때 사용할 배열 갱신 연산도 정의한다.
+-- 
+-- Fixpoint upd (i:nat) (ns:list nat) (n:nat) : list nat :=
+--   match i, ns with
+--   | 0, _ :: ns' => n :: ns'
+--   | S i', n' :: ns' => n' :: upd i' ns' n
+--   | _, [] => ns
+--   end.
+-- 
+-- (** We introduce familiar-looking notations for reading and updating an array at
+--     a given index: *)
+-- 배열의 특정 인덱스를 읽고 그 위치의 값을 바꾸는 연산에는 익숙한 표기법을 도입한다.
+-- 
+-- Notation "ns '.[' i ']'" := (nth i ns 0)
+--   (at level 2, left associativity, format "ns .[ i ]").
+-- Notation "ns '.[' i '<-' n ']'" := (upd i ns n)
+--   (at level 2, left associativity, format "ns .[ i  <-  n ]").
+-- 
+-- (* ================================================================= *)
+-- (** ** Instrumenting semantics with observations *)
+-- ** 관찰값을 기록하는 의미론
+-- 
+-- (** In addition to the boolean branches, which are observable in the CF security
+--     model, for CCT security also the array and index of array loads and
+--     stores are observable: *)
+-- CF 보안 모델에서 관찰할 수 있었던 불리언 분기에 더해, CCT 보안 모델에서는 배열을 읽거나 쓸 때
+-- 어느 배열의 몇 번째 원소에 접근하는지도 관찰할 수 있다.
+-- 
+-- Inductive observation : Type :=
+--   | OBranch (b : bool)
+--   | OALoad (a : string) (i : nat)
+--   | OAStore (a : string) (i : nat).
+-- 
+-- Definition obs := list observation.
+-- 
+-- (** Intuitively, variables act like machine registers (accesses not observable),
+--     while arrays act like the memory (accessed array+index observable). *)
+-- 변수는 접근이 관찰되지 않는 기계 레지스터처럼, 배열은 어느 배열의 어느 인덱스에 접근했는지가
+-- 관찰되는 메모리처럼 동작한다고 생각하면 된다.
+-- 
+-- (** We define an instrumented operational semantics producing
+--     these observations ([os]):
+-- 이러한 관찰값 [os]를 기록하는 실행 의미론을 정의한다.
+-- 
+--     <(s, m)> =[ c ]=> <(s', m', os)>
+-- 
+--     In addition to _states_ ([s]) that assign [nat] values to variables, this
+--     semantics also has _memories_ ([m]) that assign lists of values to arrays.
+-- 이 의미론에는 변수에 [nat] 값을 대응시키는 _상태_ [s]와 배열에 값의 리스트를 대응시키는 _메모리_
+-- [m]이 있다.
+-- *)
+-- 
+-- (**
+-- 
+--           --------------------------------- (CTE_Skip)
+--           <(s, m)> =[ skip ]=> <(s, m, [])>
+-- 
+--                       eval s e = n
+--       -------------------------------------------- (CTE_Asgn)
+--       <(s, m)> =[ x := e ]=> <(x !-> n; s, m, [])>
+-- 
+--             <(s, m)> =[ c1 ]=> <(s', m', os1)>
+--             <(s', m')> =[ c2 ]=> <(s'', m'', os2)>
+--       ------------------------------------------------- (CTE_Seq)
+--       <(s, m)>  =[ c1 ; c2 ]=> <(s'', m'', os1 ++ os2)>
+-- 
+--    let c := if not_zero (eval s be) then c1 else c2 in
+--         <(s,m)> =[ c ]=> <(s',m',os1)>
+--  ------------------------------------------------------- (CTE_If)
+--   <(s, m)> =[ if be then c1 else c2 end]=>
+--     <(s', m', [OBranch (not_zero (eval s be))] ++ os1)>
+-- *)
+-- 
+-- (**
+-- 
+--   <(s,m)> =[ if be then (c; while be do c end)
+--                    else skip end ]=> <(s',m',os)>
+--   ----------------------------------------------- (CTE_While)
+--     <(s,m)> =[ while be do c end ]=> <(s',m',os)>
+-- 
+--        eval s ie = i       i < length (m a)
+--       --------------------------------------- (CTE_ALoad)
+--       <(s, m)> =[ x <- a[ie] ]=>
+--         <(x!->(m a).[i]; s, m, [OALoad a i])>
+-- 
+--   eval s e = n     eval s ie = i    i < length (m a)
+--   -------------------------------------------------- (CTE_AStore)
+--       <(s, m)> =[ a[ie] <- e ]=>
+--         <(s, a!->(m a).[i <- n]; m, [OAStore a i])>
+-- *)
+-- 
+-- (** This semantics uses two tricks to simplify the proofs in this file:
+-- 이 파일에서 증명을 단순화하기 위해 의미론을 두 가지 방식으로 구성한다.
+--     - We have a single [if] rule (instead of the two ones in Imp) by using a
+--       Rocq [let] and [if-then-else] in the premise.
+-- - 전제에서 Rocq의 [let]과 [if-then-else]를 사용한다. 덕분에 Imp에서 둘로 나뉘었던 [if]의 평가
+-- 규칙을 하나로 쓸 수 있다.
+--     - We have a single [while] rule (instead of the two ones in Imp) by
+--       evaluating the [while be do c end] in terms of its 1-step unrolling: [[
+--       if be then (c; while be do c end) else skip end
+-- - [while be do c end]를 한 단계 펼친 코드로 평가한다. 이렇게 하면 Imp에서 둘로 나뉘었던 [while]
+-- 규칙도 하나가 된다. [[ if be then (c; while be do c end) else skip end
+-- *)
+-- 
+-- (** Formally this looks as follows: *)
+-- 이를 형식적으로 쓰면 다음과 같다.
+-- Reserved Notation
+--          "'<(' s , m ')>' '=[' c ']=>' '<(' s' , m' , os ')>'"
+--          (at level 40, c custom com at level 99,
+--           s constr, m constr, s' constr, m' constr at next level).
+-- 
+-- Inductive cteval : com -> state -> mem -> state -> mem -> obs -> Prop :=
+--   | CTE_Skip : forall s m,
+--       <(s , m)> =[ skip ]=> <(s, m, [])>
+--   | CTE_Asgn  : forall s m e n x,
+--       eval s e = n ->
+--       <(s, m)> =[ x := e ]=> <(x !-> n; s, m, [])>
+--   | CTE_Seq : forall c1 c2 s m s' m' s'' m'' os1 os2,
+--       <(s, m)> =[ c1 ]=> <(s', m', os1)>  ->
+--       <(s', m')> =[ c2 ]=> <(s'', m'', os2)> ->
+--       <(s, m)>  =[ c1 ; c2 ]=> <(s'', m'', os1++os2)>
+--   | CTE_If : forall s m s' m' be c1 c2 os1, (* <- Trick; single if rule *)
+--       let c := if not_zero (eval s be) then c1 else c2 in
+--       <(s, m)> =[ c ]=> <(s', m', os1)> ->
+--       <(s, m)> =[ if be then c1 else c2 end]=>
+--       <(s', m', [OBranch (not_zero (eval s be))] ++ os1)>
+--   | CTE_While : forall b s m s' m' os c,
+--       <(s,m)> =[ if b then (c; while b do c end) else skip end ]=>
+--         <(s', m', os)> -> (* <^- Trick; unroll loop, single while rule *)
+--       <(s,m)> =[ while b do c end ]=> <(s', m', os)>
+--   | CTE_ALoad : forall s m x a ie i,
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       <(s, m)> =[ x <- a[ie] ]=> <(x !-> (m a).[i]; s, m, [OALoad a i])>
+--   | CTE_AStore : forall s m a ie i e n,
+--       eval s e = n ->
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       <(s, m)> =[ a[ie] <- e ]=> <(s, a !-> (m a).[i <- n]; m, [OAStore a i])>
+-- 
+--   where "<( s , m )> =[ c ]=> <( s' , m' , os )>" := (cteval c s m s' m' os).
+-- 
+-- Hint Constructors cteval : core.
+-- 
+-- (* ================================================================= *)
+-- (** ** Constant-time security definition *)
+-- ** 상수 시간 보안의 정의
+-- 
+-- (** To define CCT security we first repeat some definitions from
+--     [Noninterference] and [StaticIFC], generalizing [pub_equiv] so
+--     that it applies to both states and memories.  *)
+-- CCT 보안을 정의하기 위해 [Noninterference]와 [StaticIFC]에서 사용한 정의 몇 가지를 다시
+-- 가져온다. 이때 [pub_equiv]를 일반화해 상태와 메모리 모두에 적용할 수 있게 한다.
+-- 
+-- (** Note that labels are their own inductive type. Use [l1 =? l2] to compare two
+--     labels, and lemmas [label_eqb_eq] and [label_eqb_neq] below to reason about
+--     such comparisons. *)
+-- 라벨은 별도의 귀납적 타입이다. 두 라벨을 비교할 때는 [l1 =? l2]를 사용하고, 그 비교 결과를 다룰
+-- 때는 아래 보조정리 [label_eqb_eq]와 [label_eqb_neq]를 사용한다.
+-- 
+-- Inductive label : Type :=
+--   | public
+--   | secret.
+-- 
+-- Definition label_map := total_map label.
+-- 
+-- Definition label_eqb (l1 l2 : label) : bool :=
+--   match l1, l2 with
+--   | public, public | secret, secret => true
+--   | _, _ => false
+--   end.
+-- 
+-- Declare Scope label_scope.
+-- Infix "=?" := label_eqb : label_scope.
+-- Delimit Scope label_scope with label.
+-- Open Scope label_scope.
+-- 
+-- Lemma label_eqb_refl : forall {l : label}, (l =? l) = true.
+-- Proof. intros [|]; reflexivity. Qed.
+-- 
+-- Lemma label_eqb_eq : forall {l1 l2 : label},
+--   (l1 =? l2) = true <-> l1 = l2.
+-- Proof.
+--   intros [|] [|]; split; intros H; try reflexivity; discriminate H.
+-- Qed.
+-- 
+-- Lemma label_eqb_spec : forall l1 l2 : label,
+--   reflect (l1 = l2) (l1 =? l2).
+-- Proof.
+--   intros [|] [|]; constructor; (reflexivity || discriminate).
+-- Qed.
+-- 
+-- Lemma label_eqb_neq : forall {l1 l2 : label},
+--   (l1 =? l2) = false <-> l1 <> l2.
+-- Proof.
+--   intros l1 l2. destruct (label_eqb_spec l1 l2) as [Heq | Hneq].
+--   - split.
+--     + intros H. discriminate H.
+--     + intros H. exfalso. apply H. apply Heq.
+--   - split.
+--     + intros _. apply Hneq.
+--     + intros _. reflexivity.
+-- Qed.
+-- Definition pub_equiv (L : total_map label) {X:Type} (s1 s2 : total_map X) :=
+--   forall x:string, L x = public -> s1 x = s2 x.
+-- 
+-- Lemma pub_equiv_refl :
+--   forall {X:Type} (L : total_map label) (s : total_map X),
+--   pub_equiv L s s.
+-- Proof. intros X L s x Hx. reflexivity. Qed.
+-- 
+-- Lemma pub_equiv_sym :
+--   forall {X:Type} (L : total_map label) (s1 s2 : total_map X),
+--   pub_equiv L s1 s2 ->
+--   pub_equiv L s2 s1.
+-- Proof.
+--   unfold pub_equiv. intros X L s1 s2 H x Px.
+--   rewrite H; auto.
+-- Qed.
+-- 
+-- Lemma pub_equiv_trans :
+--   forall {X:Type} (L : total_map label) (s1 s2 s3 : total_map X),
+--   pub_equiv L s1 s2 ->
+--   pub_equiv L s2 s3 ->
+--   pub_equiv L s1 s3.
+-- Proof.
+--   unfold pub_equiv. intros X L s1 s2 s3 H12 H23 x Px.
+--   rewrite H12; try rewrite H23; auto.
+-- Qed.
+-- 
+-- Lemma pub_equiv_update_secret :
+--   forall {X: Type} (L : total_map label) (s1 s2 : total_map X)
+--          (x: string) (e1 e2: X),
+--   pub_equiv L s1 s2 ->
+--   L x = secret ->
+--   pub_equiv L (x !-> e1; s1) (x !-> e2; s2).
+-- Proof.
+--   unfold pub_equiv. intros X L s1 s2 x e H Pe Px y Py.
+--   destruct (String.eqb_spec x y) as [Hxy | Hxy]; subst.
+--   - rewrite Px in Py. discriminate.
+--   - repeat rewrite t_update_neq; auto.
+-- Qed.
+-- 
+-- Lemma pub_equiv_update_public :
+--   forall {X: Type} (L : total_map label) (s1 s2 : total_map X)
+--          (x: string) {e1 e2: X},
+--   pub_equiv L s1 s2 ->
+--   e1 = e2 ->
+--   pub_equiv L (x !-> e1; s1) (x !-> e2; s2).
+-- Proof.
+--   unfold pub_equiv. intros X L s1 s2 x e1 e2 H Eq y Py.
+--   destruct (String.eqb_spec x y) as [Hxy | Hxy]; subst.
+--   - repeat rewrite t_update_eq; auto.
+--   - repeat rewrite t_update_neq; auto.
+-- Qed.
+-- 
+-- (** A program is CCT secure if what the attacker observes during execution
+--     does not depend on secrets. We formalize this similarly to CF security: if
+--     the two initial states agree on the variables that [L] labels public, and
+--     the two initial memories agree on the arrays that [LA] labels public, then
+--     both runs have to produce exactly the same observations. *)
+-- 프로그램이 CCT 보안을 만족하려면 공격자가 실행 중에 관찰하는 내용이 비밀값에 의존하지 않아야
+-- 한다. 이를 CF 보안과 비슷하게 형식화한다. 두 초기 상태에서 [L]이 공개로 분류한 변수의 값이 모두
+-- 같고 두 초기 메모리에서 [LA]가 공개로 분류한 배열의 내용이 모두 같다면, 두 실행이 만들어 내는
+-- 관찰값도 순서까지 정확히 일치해야 한다.
+-- 
+-- Definition cct_secure L LA c :=
+--   forall s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--     pub_equiv L s1 s2 ->
+--     pub_equiv LA m1 m2 ->
+--     <(s1, m1)> =[ c ]=> <(s1', m1', os1)> ->
+--     <(s2, m2)> =[ c ]=> <(s2', m2', os2)> ->
+--     os1 = os2.
+-- 
+-- (* ================================================================= *)
+-- (** ** Example CF secure program that is not CCT secure *)
+-- ** CF 보안은 만족하지만 CCT 보안은 위반하는 프로그램
+-- 
+-- (** Assuming that [W] and [V] are secret variables, the following program is
+--     trivially CF secure, because it does not branch at all.
+--     But it is not CCT secure. *)
+-- [W]와 [V]를 비밀 변수라고 하자. 다음 프로그램은 분기를 전혀 하지 않으므로 CF 보안을 자명하게
+-- 만족한다. 그러나 CCT 보안은 만족하지 않는다.
+-- 
+-- Definition cct_insecure_load :=
+--    <{{ V <- AP[W] }}> .
+-- 
+-- (** We prove this below. First, we define the label maps for variables and
+--     arrays, which we will use in this chapter for such examples: *)
+-- 이를 증명하기에 앞서 이 장에서 예제를 다룰 때 사용할 변수 라벨 맵과 배열 라벨 맵을 정의한다.
+-- 
+-- Definition LXYZpub : label_map :=
+--   (X!-> public; Y!-> public; Z!-> public; __ !-> secret).
+-- 
+-- Definition LAPpub : label_map :=
+--   (AP!-> public; __ !-> secret).
+-- 
+-- (** Then a couple of helper lemmas similar to those in previous chapters: *)
+-- 그다음 앞의 장들에서 본 것과 비슷한 보조정리를 몇 개 준비한다.
+-- 
+-- Lemma LXYZpub_public : forall x,
+--   LXYZpub x = public -> x = X \/ x = Y \/ x = Z.
+-- Proof.
+--   unfold LXYZpub. intros x Hxyz.
+--   destruct (String.eqb_spec x X); auto.
+--   rewrite t_update_neq in Hxyz; auto.
+--   destruct (String.eqb_spec x Y); auto.
+--   rewrite t_update_neq in Hxyz; auto.
+--   destruct (String.eqb_spec x Z); auto.
+--   rewrite t_update_neq in Hxyz; auto.
+--   rewrite t_apply_empty in Hxyz. discriminate.
+-- Qed.
+-- 
+-- Lemma LAPpub_public : forall a, LAPpub a = public -> a = AP.
+-- Proof.
+--   unfold LAPpub. intros a Ha.
+--   destruct (String.eqb_spec a AP); auto.
+--   rewrite t_update_neq in Ha; auto. discriminate Ha.
+-- Qed.
+-- 
+-- Lemma LXYZpubXYZ : forall x,
+--   x = X \/ x = Y \/ x = Z -> LXYZpub x = public.
+-- Proof.
+--   intros x Hx.
+--   destruct Hx as [HX | HYZ]; subst.
+--   - reflexivity.
+--   - destruct HYZ as [HY | HZ]; subst; reflexivity.
+-- Qed.
+-- 
+-- (** Finally, we can prove semantically that [cct_insecure_load] is CCT-insecure,
+--     because different [W] values produce different [OALoad] observations: *)
+-- 이제 [W]의 값이 달라지면 [OALoad] 관찰값도 달라짐을 이용해 [cct_insecure_load]가 의미론적으로
+-- CCT를 위반함을 증명할 수 있다.
+-- 
+-- Example cct_insecure_load_is_not_cct_secure :
+--   ~ (cct_secure LXYZpub LAPpub cct_insecure_load).
+-- Proof.
+--   unfold cct_secure, cct_insecure_load; intros CTSEC.
+--   remember (W !-> 1; __ !-> 0) as s1.
+--   remember (W !-> 2; __ !-> 0) as s2.
+--   remember (AP !-> [1;2;3]; __ !-> []) as m.
+--   specialize (CTSEC s1 s2 m m).
+-- 
+--   assert (Contra: [OALoad AP 1] = [OALoad AP 2]).
+--   { eapply CTSEC; subst.
+--     (* public variables equivalent *)
+-- 공개 변수의 값이 일치한다.
+--     - apply pub_equiv_update_secret; auto.
+--       apply pub_equiv_refl.
+--     (* public arrays equivalent *)
+-- 공개 배열의 내용이 일치한다.
+--     - apply pub_equiv_refl.
+--     - eapply CTE_ALoad; simpl; auto.
+--     - eapply CTE_ALoad; simpl; auto. }
+-- 
+--   discriminate.
+-- Qed.
+-- 
+-- (** **** Exercise: 2 stars, standard (cct_insecure_store_is_not_cct_secure)
+-- **** 연습문제: 별 2개, 표준 (cct_insecure_store_is_not_cct_secure)
+-- 
+--     Show that also the following program is not CCT secure,
+--     despite the write going to a secret array. *)
+-- 다음 프로그램이 비밀 배열에 값을 쓰는데도 CCT 보안을 만족하지 않는다는 것을 보여라.
+-- Definition cct_insecure_store :=
+--    <{{ AS[W] <- 42 }}> .
+-- 
+-- Example cct_insecure_store_is_not_cct_secure :
+--   ~ (cct_secure LXYZpub LAPpub cct_insecure_store).
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- 
+-- (* ================================================================= *)
+-- (** ** Type system for cryptographic constant-time programming *)
+-- ** 암호 연산의 상수 시간 프로그래밍을 위한 타입 시스템
+-- 
+-- (** In our CCT type system, the label assigned to the result of a constant-time
+--     conditional expression simply joins the labels of the 3 involved expressions:
+-- CCT 타입 시스템은 상수 시간 조건식을 구성하는 세 식의 라벨을 합쳐 결과에 붙일 라벨을 정한다.
+-- 
+--         L |- be \in l   L |- e1 \in l1    L |- e2 \in l2
+--         ------------------------------------------------- (T_CTIf)
+--              L |- be?e1:e2 \in join l (join l1 l2)
+-- 
+--     The rules for the other expressions are standard, and a lot fewer
+--     because of our refactoring:
+-- 다른 식의 규칙은 표준적이다. 앞서 식의 구조를 정리한 덕분에 필요한 규칙 수도 크게 줄었다.
+-- 
+--             -----------------   (T_Num)
+--             L |- n \in public
+-- 
+--             ----------------   (T_Id)
+--             L |- X \in (L X)
+-- 
+--        L |- e1 \in l1      L |- e2 \in l2
+--       -----------------------------------   (T_Bin)
+--        L |- (e1 `op` e2) \in (join l1 l2)
+-- *)
+-- 
+-- (** We again bring in some definitions from [StaticIFC] that we use in the
+--     formalization below. *)
+-- 아래의 형식화에 사용할 정의 몇 가지를 [StaticIFC]에서 다시 가져온다.
+-- 
+-- Definition join (l1 l2 : label) : label :=
+--   match l1 with
+--   | public => l2
+--   | secret => secret
+--   end.
+-- 
+-- Lemma join_public : forall {l1 l2},
+--   join l1 l2 = public -> l1 = public /\ l2 = public.
+-- Proof. intros [|] [|] H; try discriminate H; auto. Qed.
+-- 
+-- Lemma join_public_l : forall {l},
+--   join public l = l.
+-- Proof. reflexivity. Qed.
+-- 
+-- Definition can_flow (l1 l2 : label) : bool :=
+--   match l1, l2 with
+--   | secret, public => false
+--   | _, _ => true
+--   end.
+-- 
+-- Lemma can_flow_secret_l : forall {l},
+--   can_flow secret l = true -> l = secret.
+-- Proof.
+--   intros l H. destruct l.
+--   - discriminate H.
+--   - reflexivity.
+-- Qed.
+-- 
+-- Lemma can_flow_true_iff : forall {l1 l2},
+--   can_flow l1 l2 = true <-> l1 = public \/ l2 = secret.
+-- Proof.
+--   intros l1 l2. split.
+--   - intros H. destruct l1.
+--     + left. reflexivity.
+--     + right. destruct l2.
+--       * discriminate H.
+--       * reflexivity.
+--   - intros [H | H]; subst.
+--     + reflexivity.
+--     + destruct l1; reflexivity.
+-- Qed.
+-- 
+-- (** Formally the label assignment judgement looks as follows: *)
+-- 식에 라벨을 붙이는 판단을 형식적으로 쓰면 다음과 같다.
+-- 
+-- Reserved Notation "L '|-' a \in l" (at level 40).
+-- 
+-- Inductive exp_has_label (L:label_map) : exp -> label -> Prop :=
+--   | T_Num : forall n,
+--        L |- (ANum n) \in public
+--   | T_Id : forall X,
+--        L |- (AId X) \in (L X)
+--   | T_Bin : forall op e1 l1 e2 l2,
+--        L |- e1 \in l1 ->
+--        L |- e2 \in l2 ->
+--        L |- (ABin op e1 e2) \in (join l1 l2)
+--   | T_CTIf : forall be l e1 l1 e2 l2,
+--        L |- be \in l ->
+--        L |- e1 \in l1 ->
+--        L |- e2 \in l2 ->
+--        L |- <{ be ? e1 : e2 }> \in (join l (join l1 l2))
+-- 
+-- where "L '|-' e '\in' l" := (exp_has_label L e l).
+-- 
+-- Hint Constructors exp_has_label : core.
+-- 
+-- (** Our refactoring gives us a single noninterference theorem for expressions: *)
+-- 식의 구조를 정리했으므로 이제 식에 관한 비간섭성 정리는 하나면 된다.
+-- 
+-- Theorem noninterferent_exp : forall {L s1 s2 e},
+--   pub_equiv L s1 s2 ->
+--   L |- e \in public ->
+--   eval s1 e = eval s2 e.
+-- Proof.
+--   intros L s1 s2 e Heq Ht. remember public as l.
+--   generalize dependent Heql.
+--   induction Ht; simpl; intros.
+--   - reflexivity.
+--   - eapply Heq; auto.
+--   - eapply join_public in Heql.
+--     destruct Heql as [HP1 HP2]. subst.
+--     rewrite IHHt1, IHHt2; reflexivity.
+--   - eapply join_public in Heql.
+--     destruct Heql as [HP HP']. subst.
+--     eapply join_public in HP'.
+--     destruct HP' as [HP1 HP2]. subst.
+--     rewrite IHHt1, IHHt2, IHHt3; reflexivity.
+-- Qed.
+-- 
+-- (** All rules for commands are the same as for [cf_well_typed] (from
+--     [StaticIFC]), except [CCT_ALoad] and [CCT_AStore], which are new. *)
+-- 명령에 대한 규칙은 [StaticIFC]의 [cf_well_typed]와 같다. 배열을 위해 새로 도입한 [CCT_ALoad]와
+-- [CCT_AStore]만 추가된다.
+-- 
+-- (**
+--                          ------------------                 (CCT_Skip)
+--                          L ;; LA |-ct- skip
+-- 
+--              L |- e \in l    can_flow l (L X) = true
+--              -----------------------------------------      (CCT_Asgn)
+--                        L ;; LA |-ct- X := e
+-- 
+--                L ;; LA |-ct- c1    L ;; LA |-ct- c2
+--                ------------------------------------          (CCT_Seq)
+--                        L ;; LA |-ct- c1;c2
+-- *)
+-- (**
+--   L |- be \in public    L ;; LA |-ct- c1    L ;; LA |-ct- c2
+--   ---------------------------------------------------------- (CCT_If)
+--              L ;; LA |-ct- if be then c1 else c2 end
+-- 
+--                 L |- be \in public    L ;; LA |-ct- c
+--                 -------------------------------------       (CCT_While)
+--                   L ;; LA |-ct- while be do c end
+-- 
+--       L |- i \in public   can_flow (LA a) (L x) = true
+--       --------------------------------------------------   (CCT_ALoad)
+--                   L ;; LA |-ct- x <- a[i]
+-- 
+-- L |- i \in public   L |- e \in l   can_flow l (LA a) = true
+-- --------------------------------------------------------------- (CCT_AStore)
+--                    L ;; LA |-ct- a[i] <- e
+-- *)
+-- 
+-- (** Formally this looks as follows: *)
+-- 이를 형식적으로 쓰면 다음과 같다.
+-- Reserved Notation "L ';;' LA '|-ct-' c" (at level 40).
+-- 
+-- Inductive cct_well_typed (L LA:label_map) : com -> Prop :=
+--   | CCT_Skip :
+--       L ;; LA |-ct- <{{ skip }}>
+--   | CCT_Asgn : forall X e l,
+--       L |- e \in l ->
+--       can_flow l (L X) = true ->
+--       L ;; LA |-ct- <{{ X := e }}>
+--   | CCT_Seq : forall c1 c2,
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- c2 ->
+--       L ;; LA |-ct- <{{ c1 ; c2 }}>
+--   | CCT_If : forall b c1 c2,
+--       L |- b \in public ->
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- c2 ->
+--       L ;; LA |-ct- <{{ if b then c1 else c2 end }}>
+--   | CCT_While : forall b c1,
+--       L |- b \in public ->
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- <{{ while b do c1 end }}>
+--   | CCT_ALoad : forall x a i,
+--       L |- i \in public ->
+--       can_flow (LA a) (L x) = true ->
+--       L ;; LA |-ct- <{{ x <- a[i] }}>
+--   | CCT_AStore : forall a i e l,
+--       L |- i \in public ->
+--       L |- e \in l ->
+--       can_flow l (LA a) = true ->
+--       L ;; LA |-ct- <{{ a[i] <- e }}>
+-- 
+-- where "L ;; LA '|-ct-' c" := (cct_well_typed L LA c).
+-- 
+-- Hint Constructors cct_well_typed : core.
+-- 
+-- (* ================================================================= *)
+-- (** ** CCT type-checker *)
+-- ** CCT 타입 검사기
+-- 
+-- (** We also define a type-checker for the CCT type system above, following the
+--     recipe from [StaticIFC]. Expressions are straightforward to label: *)
+-- [StaticIFC]에서 사용한 방법에 따라 위의 CCT 타입 시스템에도 검사기를 정의한다. 식에 라벨을
+-- 붙이는 과정은 간단하다.
+-- 
+-- Fixpoint label_of_exp (L:label_map) (e:exp) : label :=
+--   match e with
+--   | ANum n => public
+--   | AId X => L X
+--   | ABin _ e1 e2 =>  join (label_of_exp L e1) (label_of_exp L e2)
+--   | <{ be ? e1 : e2 }> => join (label_of_exp L be)
+--                                (join (label_of_exp L e1)
+--                                      (label_of_exp L e2))
+--   end.
+-- 
+-- Lemma label_of_exp_sound : forall L e,
+--   L |- e \in label_of_exp L e.
+-- Proof.
+--   intros L e. induction e; constructor; eauto. Qed.
+-- 
+-- Lemma label_of_exp_unique : forall L e l,
+--   L |- e \in l ->
+--   l = label_of_exp L e.
+-- Proof.
+--   intros L e l H.
+--   induction H; simpl in *; subst; auto.
+-- Qed.
+-- 
+-- (** For commands, the only new cases are the two array operations, which check
+--     that the index expression is public and that values flow correctly with
+--     respect to the label [LA a] of the array. *)
+-- 명령에서 새로 처리할 경우는 두 배열 연산뿐이다. 인덱스 식이 공개인지, 배열 라벨 [LA a]가
+-- 허용하는 방향으로 값이 흐르는지 검사한다.
+-- 
+-- Fixpoint cct_typechecker (L LA:label_map) (c:com) : bool :=
+--   match c with
+--   | <{{ skip }}> => true
+--   | <{{ X := e }}> => can_flow (label_of_exp L e) (L X)
+--   | <{{ c1 ; c2 }}> => cct_typechecker L LA c1 && cct_typechecker L LA c2
+--   | <{{ if b then c1 else c2 end }}> =>
+--       (label_of_exp L b =? public) &&
+--       cct_typechecker L LA c1 && cct_typechecker L LA c2
+--   | <{{ while b do c1 end }}> =>
+--       (label_of_exp L b =? public) && cct_typechecker L LA c1
+--   | <{{ X <- a[i] }}> => (label_of_exp L i =? public) &&
+--                            can_flow (LA a) (L X)
+--   | <{{ a[i] <- e }}> => (label_of_exp L i =? public) &&
+--                          can_flow (label_of_exp L e) (LA a)
+--   end.
+-- 
+-- Theorem cct_typechecker_sound : forall L LA c,
+--   cct_typechecker L LA c = true ->
+--   L ;; LA |-ct- c.
+-- Proof.
+--   intros L LA c. induction c; simpl in *; econstructor;
+--     try rewrite andb_true_iff in *; try tauto;
+--     eauto using label_of_exp_sound.
+--   - destruct H as [H1 H2].
+--     rewrite andb_true_iff in H1; try tauto.
+--     destruct H1 as [H11 H12]. apply label_eqb_eq in H11.
+--     rewrite <- H11. apply label_of_exp_sound.
+--   - destruct H as [H1 H2]. rewrite andb_true_iff in H1; tauto.
+--   - destruct H as [H1 H2]. apply label_eqb_eq in H1.
+--     rewrite <- H1. apply label_of_exp_sound.
+--   - destruct H as [H1 H2]. apply label_eqb_eq in H1.
+--     rewrite <- H1. eapply label_of_exp_sound.
+--   - destruct H as [H1 H2]. apply label_eqb_eq in H1.
+--     rewrite <- H1. eapply label_of_exp_sound.
+--   - destruct H as [H1 H2]. auto.
+-- Qed.
+-- 
+-- Theorem cct_typechecker_complete : forall L LA c,
+--   cct_typechecker L LA c = false ->
+--   ~ (L ;; LA |-ct- c).
+-- Proof.
+--   intros L LA c H Hc. induction Hc; simpl in *;
+--     try rewrite andb_false_iff in *;
+--     try tauto; try congruence.
+--   - apply label_of_exp_unique in H0.
+--     subst. congruence.
+--   - destruct H; eauto. rewrite andb_false_iff in H.
+--     destruct H; eauto. rewrite label_eqb_neq in H.
+--     apply label_of_exp_unique in H0. congruence.
+--   - destruct H; eauto. rewrite label_eqb_neq in H.
+--     apply label_of_exp_unique in H0. congruence.
+--   - destruct H; eauto; try congruence.
+--     rewrite label_eqb_neq in H.
+--     apply label_of_exp_unique in H0. congruence.
+--   - destruct H; eauto.
+--     + rewrite label_eqb_neq in H.
+--       apply label_of_exp_unique in H0. congruence.
+--     + apply label_of_exp_unique in H1.
+--       subst. congruence.
+-- Qed.
+-- 
+-- (** Finally, we use the type-checker to show that the [cct_insecure_load] and
+--     [cct_insecure_store] examples above are ill-typed. *)
+-- 마지막으로 타입 검사기를 사용해 앞의 [cct_insecure_load]와 [cct_insecure_store]가 타입 규칙을
+-- 위반함을 보인다.
+-- 
+-- Print LXYZpub. (* [[
+-- = (X!-> public; Y!-> public; Z!-> public; __ !-> secret) ]]
+-- *)
+-- Print cct_insecure_load. (* [[
+-- = <{{ V <- AP[W] }}> ]]
+-- *)
+-- Print cct_insecure_store. (* [[
+-- = <{{ AS[W] <- 42 }}> ]]
+-- *)
+-- 
+-- Theorem cct_insecure_load_ill_typed :
+--   ~(LXYZpub ;; LAPpub |-ct- cct_insecure_load).
+-- Proof. apply cct_typechecker_complete. reflexivity. Qed.
+-- 
+-- Theorem cct_insecure_store_ill_typed :
+--   ~(LXYZpub ;; LAPpub |-ct- cct_insecure_store).
+-- Proof. apply cct_typechecker_complete. reflexivity. Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Noninterference lemma *)
+-- ** 비간섭성 보조정리
+-- 
+-- (** To prove the security of our type system, we first show it ensures
+--     noninterference, which is not that hard, given that branching on secrets is
+--     completely disallowed. *)
+-- 타입 시스템의 보안성을 증명하기 위해 먼저 비간섭성을 보장한다는 것을 보인다. 비밀값에 따른
+-- 분기를 아예 허용하지 않으므로 이 증명은 크게 어렵지 않다.
+-- 
+-- Lemma cct_well_typed_noninterferent :
+--   forall L LA c s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--   L ;; LA |-ct- c ->
+--   pub_equiv L s1 s2 ->
+--   pub_equiv LA m1 m2 ->
+--   <(s1, m1)> =[ c ]=> <(s1', m1', os1)> ->
+--   <(s2, m2)> =[ c ]=> <(s2', m2', os2)> ->
+--   pub_equiv L s1' s2' /\ pub_equiv LA m1' m2'.
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 s1' s2' m1' m2' os1 os2
+--     Hwt Heq Haeq Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2.
+--   induction Heval1;
+--     intros os2' m2 Haeq m2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   (* Most cases are similar as for [cf_well_typed] *)
+-- 대부분의 경우는 [cf_well_typed]에서와 비슷하다.
+--   - split; auto.
+--   - split; auto. destruct l.
+--     + rewrite (noninterferent_exp Heq H10).
+--       eapply pub_equiv_update_public; auto.
+--     + apply can_flow_secret_l in H11.
+--       eapply pub_equiv_update_secret; auto.
+--   - edestruct IHHeval1_2; eauto.
+--     + eapply IHHeval1_1; eauto.
+--     + eapply IHHeval1_1; eauto.
+--   - eapply IHHeval1; eauto.
+--     + subst c. destruct (eval s be); simpl; auto.
+--     + subst c c4.
+--       rewrite (noninterferent_exp Heq H11); eauto.
+--   - eapply IHHeval1; eauto.
+--   - (* NEW CASE: ALoad *)
+-- 새로운 경우: ALoad
+--     split; eauto.
+--     erewrite noninterferent_exp; eauto.
+--     destruct (LA a) eqn:LAa.
+--     + eapply pub_equiv_update_public; auto.
+--       eapply Haeq in LAa. rewrite LAa. reflexivity.
+--     + apply can_flow_secret_l in H15.
+--       eapply pub_equiv_update_secret; auto.
+--   - (* NEW CASE: AStore *)
+-- 새로운 경우: AStore
+--     split; eauto.
+--     destruct (LA a) eqn:LAa; simpl in *.
+--     + eapply Haeq in LAa. rewrite LAa.
+--       destruct l; [|discriminate].
+--       eapply pub_equiv_update_public; auto.
+--       repeat erewrite (noninterferent_exp Heq); auto.
+--     + eapply pub_equiv_update_secret; auto.
+-- Qed.
+-- 
+-- (** The proof above closely follows [cf_well_typed_noninterferent], with
+--     extra cases for the array operations. For array stores we show that the
+--     memories stay publicly equivalent. *)
+-- 위 증명은 [cf_well_typed_noninterferent]를 따르면서 배열 연산에 해당하는 경우를 추가한다. 배열
+-- 쓰기에서는 쓰기를 마친 뒤에도 두 메모리가 공개 관점에서 동치라는 것을 보인다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Theorem: cryptographic constant-time security by typing *)
+-- ** 정리: 타입 규칙이 보장하는 암호 연산의 상수 시간 보안
+-- 
+-- Print cct_secure. (* [[
+-- = fun L LA c =>
+--     forall s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--       pub_equiv L s1 s2 ->
+--       pub_equiv LA m1 m2 ->
+--       <(s1, m1)> =[ c ]=> <(s1', m1', os1)> ->
+--       <(s2, m2)> =[ c ]=> <(s2', m2', os2)> ->
+--       os1 = os2. ]]
+-- *)
+-- 
+-- Theorem cct_well_typed_secure : forall L LA c,
+--   L ;; LA |-ct- c ->
+--   cct_secure L LA c.
+-- Proof.
+--   unfold cct_secure.
+--   intros L LA c Hwt s1 s2 m1 m2 s1' s2' m1' m2' os1 os2
+--     Heq Haeq Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2.
+--   induction Heval1; intros os2' a2 Haeq a2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   - reflexivity.
+--   - reflexivity.
+--   - erewrite IHHeval1_2; [erewrite IHHeval1_1 | | | |];
+--       try reflexivity; try eassumption.
+--     + eapply cct_well_typed_noninterferent with (c:=c1); eauto.
+--     + eapply cct_well_typed_noninterferent with (c:=c1); eauto.
+--   - rewrite (noninterferent_exp Heq H11).
+--     f_equal; auto. eapply IHHeval1; eauto.
+--     + subst c. destruct (eval s be); simpl; auto.
+--     + subst c c4.
+--       rewrite (noninterferent_exp Heq H11); eauto.
+--   - eapply IHHeval1; eauto.
+--   - (* NEW CASE: ALoad *)
+-- 새로운 경우: ALoad
+--     f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   - (* NEW CASE: AStore *)
+-- 새로운 경우: AStore
+--     f_equal. f_equal. eapply noninterferent_exp; eassumption.
+-- Qed.
+-- 
+-- (** Most proof cases are similar to the security proof for [cf_well_typed] from
+--     [StaticIFC]. In particular, [noninterference] is used to prove the
+--     sequence case in both proofs.
+-- 대부분의 경우는 [StaticIFC]에서 [cf_well_typed]의 보안성을 증명할 때와 비슷하다. 특히 두 증명
+-- 모두 순차 합성을 다룰 때 [noninterference]를 사용한다.
+-- 
+--     The only new cases here are for array operations, and they follow
+--     immediately from [noninterferent_exp], since the CCT type system requires
+--     array indices to be public.
+-- 새로운 경우는 배열 연산뿐이다. CCT 타입 시스템이 배열 인덱스의 라벨을 공개로 제한하므로
+-- [noninterferent_exp]에서 결과가 바로 따라온다.
+-- 
+--     So everything we've done for CCT security---the instrumented semantics, the
+--     type system, and its security proof---is just a simple and natural extension
+--     of what we did for CF security, which was itself simple. *)
+-- 결국 CCT 보안을 위해 정의한 관찰값을 기록하는 의미론, 타입 시스템, 보안성 증명은 모두 CF 보안을
+-- 다루던 간단한 구성을 자연스럽게 확장한 것이다.
+-- 
+-- (** Yet this simple type system provides a formalization of the CCT programming
+--     discipline, which is widely used in practice. *)
+-- 이처럼 간단한 타입 시스템으로 실무에서 널리 쓰이는 CCT 프로그래밍 원칙을 형식화할 수 있다.
+-- 
+-- (** The type system of this chapter can also be seen as a simplified
+--     version of the constant-time checker [Shivakumar et al 2022] (in Bib.v)
+--     implemented by the Jasmin language for high-assurance cryptography
+--     [Jasmin] (in Bib.v): there too, branch conditions and array indices must be
+--     public, and operators get the join of their arguments' labels. The main
+--     difference is that Jasmin's type system is _flow-sensitive_: variables do
+--     not have fixed labels; instead each assignment changes the label of the
+--     assigned variable to the label of the assigned expression. Jasmin's type
+--     system additionally supports declassification, label inference, and functions.
+--     Their type system also has a variant [Shivakumar et al 2023b] (in Bib.v) enforcing
+--     speculative constant-time for code manually hardened with SLH, a property we
+--     study later in this chapter for automatically SLH-hardened code. *)
+-- 이 장의 타입 시스템은 높은 신뢰성이 필요한 암호 구현용 언어 Jasmin([Jasmin], Bib.v 참고)의 상수
+-- 시간 검사기([Shivakumar et al 2022], Bib.v 참고)를 단순화한 것으로 볼 수도 있다. Jasmin에서도
+-- 분기 조건과 배열 인덱스는 공개여야 하며 연산 결과에는 피연산자들의 라벨을 합친 라벨이 붙는다.
+-- 가장 큰 차이는 Jasmin 타입 시스템이 _흐름 민감_하다는 점이다. 변수마다 고정된 라벨을 붙이지 않고
+-- 대입할 때마다 변수의 라벨을 대입하는 식의 라벨로 바꾼다. Jasmin은 비밀 해제, 라벨 추론, 함수도
+-- 지원한다. 또 개발자가 직접 SLH로 강화한 코드의 추측 실행 상수 시간 성질을 강제하는 변형이 있다([Shivakumar et al 2023b],
+-- Bib.v 참고). 이 장의 뒷부분에서는 SLH를 자동 적용한 코드에 대해 같은 성질을 살펴본다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Exercises: Fixing CCT violations *)
+-- ** 연습문제: CCT 위반 고치기
+-- 
+-- (** The type-checker _detects_ CCT violations, but often we can also
+--     _fix_ the insecure programs: the constant-time conditional
+--     [be ? e1 : e2] lets us turn secret-dependent control flow and
+--     memory accesses into secret-dependent _data flow_, which produces
+--     no observations at all. *)
+-- 타입 검사기는 CCT 위반을 _찾아내지만_, 많은 경우 안전하지 않은 프로그램을 _고칠_ 수도 있다. 상수
+-- 시간 조건식 [be ? e1 : e2]를 사용하면 비밀값에 의존하는 제어 흐름과 메모리 접근을 비밀값에
+-- 의존하는 _데이터 흐름_으로 바꿀 수 있다. 이런 데이터 흐름은 관찰값을 남기지 않는다.
+-- 
+-- (** Consider first the following program, which branches on the secret
+--     variable [W]: *)
+-- 먼저 비밀 변수 [W]에 따라 분기하는 다음 프로그램을 살펴보자.
+-- 
+-- Definition cct_insecure_branch : com :=
+--   <{{ if W = 0 then V := 42 else skip end }}>.
+-- 
+-- (** This program is not CCT secure: the branching immediately leaks
+--     the secret condition [W = 0] to the attacker via the [OBranch]
+--     observation. Accordingly, the type-checker rejects this program: *)
+-- 이 프로그램은 CCT 보안을 위반한다. 분기하는 순간 [OBranch] 관찰값을 통해 [W = 0]인지가
+-- 공격자에게 드러난다. 타입 검사기도 이 프로그램을 거부한다.
+-- 
+-- Theorem cct_insecure_branch_ill_typed :
+--   ~(LXYZpub ;; LAPpub |-ct- cct_insecure_branch).
+-- Proof. apply cct_typechecker_complete. reflexivity. Qed.
+-- 
+-- (** **** Exercise: 3 stars, standard (fixing_cct_insecure_branch)
+-- **** 연습문제: 별 3개, 표준 (fixing_cct_insecure_branch)
+-- 
+--     Fix this program: define a functionally equivalent program that does not
+--     branch on the secret, by instead assigning to [V] a constant-time
+--     conditional expression. *)
+-- 이 프로그램을 고쳐라. [V]에 상수 시간 조건식의 값을 대입해, 비밀값으로 분기하지 않으면서 원래
+-- 프로그램과 기능적으로 동치인 프로그램을 정의하라.
+-- 
+-- Definition cct_fixed_branch : com
+--   (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+-- 이 줄을 ":= _your_definition_ ."으로 바꾼다.
+-- 
+-- (** Show that your program is accepted by the type-checker: *)
+-- 작성한 프로그램이 타입 검사를 통과한다는 것을 보여라.
+-- 
+-- Lemma cct_fixed_branch_well_typed :
+--   cct_typechecker LXYZpub LAPpub cct_fixed_branch = true.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- 
+-- (** Security then follows for free from the soundness of the
+--     type-checker and our security theorem: *)
+-- 그러면 타입 검사기의 건전성과 앞의 보안 정리에서 프로그램의 보안성이 바로 따라온다.
+-- 
+-- Corollary cct_fixed_branch_secure :
+--   cct_secure LXYZpub LAPpub cct_fixed_branch.
+-- Proof.
+--   apply cct_well_typed_secure. apply cct_typechecker_sound.
+--   apply cct_fixed_branch_well_typed.
+-- Qed.
+-- 
+-- (** Also prove that your program is functionally equivalent to the
+--     insecure one: it reaches the same final state and memory (only
+--     the observations can differ between the two programs). *)
+-- 수정한 프로그램이 원래 프로그램과 기능적으로 동치라는 것도 증명하라. 두 프로그램은 같은 최종
+-- 상태와 메모리에 도달해야 하며 관찰값만 달라질 수 있다.
+-- 
+-- Lemma cct_fixed_branch_equiv : forall s m s' m' os,
+--   <(s, m)> =[ cct_insecure_branch ]=> <(s', m', os)> ->
+--   exists os', <(s, m)> =[ cct_fixed_branch ]=> <(s', m', os')>.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- 
+-- (** Note that only the _combination_ of these two properties
+--     guarantees that your program is a correct fix, so you need both to
+--     get the points for this exercise. *)
+-- 두 성질을 _함께_ 보여야 수정이 올바르다고 할 수 있다. 따라서 이 문제의 점수를 받으려면 두 가지
+-- 모두 증명해야 한다.
+-- 
+-- Lemma cct_fixed_branch_spec :
+--   cct_typechecker LXYZpub LAPpub cct_fixed_branch = true /\
+--   (forall s m s' m' os,
+--     <(s, m)> =[ cct_insecure_branch ]=> <(s', m', os)> ->
+--     exists os', <(s, m)> =[ cct_fixed_branch ]=> <(s', m', os')>).
+-- Proof.
+--   split.
+--   - apply cct_fixed_branch_well_typed.
+--   - apply cct_fixed_branch_equiv.
+-- Qed.
+-- (** [] *)
+-- 
+-- (** **** Exercise: 4 stars, advanced (fixing_cct_insecure_load)
+-- **** 연습문제: 별 4개, 심화 (fixing_cct_insecure_load)
+-- 
+--     Recall [cct_insecure_load], which loads from the public array [AP] at a
+--     _secret_ index [W], leaking the index via the [OALoad] observation: *)
+-- [cct_insecure_load]는 공개 배열 [AP]를 _비밀_ 인덱스 [W]로 읽는다. 이때 [OALoad] 관찰값을 통해
+-- 인덱스가 노출된다는 점을 떠올려 보자.
+-- 
+-- Print cct_insecure_load. (* [[
+-- = <{{ V <- AP[W] }}> ]]
+-- *)
+-- 
+-- (** Also this program can be fixed by loading from _all_ the locations of the
+--     array using public indices, and then selecting the right value using
+--     constant-time conditionals. *)
+-- 공개 인덱스로 배열의 _모든_ 위치를 읽고, 상수 시간 조건식으로 필요한 값을 선택하면 이 프로그램도
+-- 고칠 수 있다.
+-- 
+-- (** Define a fixed version of [cct_insecure_load], assuming for simplicity that
+--     the array [AP] has size 2, so that the secret index [W] is either 0 or 1.
+--     Since our expressions cannot read arrays, use public variables [X] and [Y]
+--     as temporaries holding the results of the array loads. *)
+-- [cct_insecure_load]를 고친 프로그램을 정의하라. 간단히 배열 [AP]의 크기를 2로 두어 비밀 인덱스
+-- [W]가 0 또는 1이라고 가정한다. 식에서는 배열을 읽을 수 없으므로 공개 변수 [X]와 [Y]를 임시
+-- 변수로 사용해 읽은 값을 보관하라.
+-- 
+-- Definition cct_fixed_load : com
+--   (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+-- 이 줄을 ":= _your_definition_ ."으로 바꾼다.
+-- 
+-- (** Show that your program is accepted by the type-checker: *)
+-- 작성한 프로그램이 타입 검사를 통과한다는 것을 보여라.
+-- 
+-- Lemma cct_fixed_load_well_typed :
+--   cct_typechecker LXYZpub LAPpub cct_fixed_load = true.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- 
+-- (** Finally, prove that your program computes the same value for [V]
+--     as [cct_insecure_load], provided the array [AP] has indeed
+--     exactly two elements. Your program is allowed to change the
+--     temporaries [X] and [Y] and to produce different observations,
+--     but it has to leave the array memory unchanged.
+-- 마지막으로 배열 [AP]의 원소가 정확히 두 개일 때 작성한 프로그램이 [V]에 대해 [cct_insecure_load]와
+-- 같은 값을 계산한다는 것을 증명하라. 임시 변수 [X]와 [Y]의 값은 달라져도 되고 관찰값도 달라도
+-- 되지만, 배열 메모리의 내용은 그대로여야 한다.
+-- 
+--     Hints:
+-- 힌트
+--     - Start by inverting the evaluation of [cct_insecure_load];
+--       among other things this tells you that the secret index [s W]
+--       is within the bounds of the array.
+-- - 먼저 [cct_insecure_load]의 평가 유도에 역산을 적용하라. 그러면 비밀 인덱스 [s W]가 배열 범위
+-- 안에 있다는 조건 등을 얻는다.
+--     - To compute with state lookups and updates of concrete
+--       variables, you can use [unfold t_update] followed by [simpl].
+-- - 특정 변수를 조회하거나 갱신하는 식을 계산하려면 [unfold t_update]로 정의를 펼친 뒤 [simpl]을
+-- 쓰면 된다.
+--     - Finally, case analyze the possible values of the secret index
+--       [s W], which can only be [0] or [1] since it is within bounds. *)
+-- - 마지막으로 비밀 인덱스 [s W]의 값에 따라 경우를 나누어라. 인덱스가 범위 안에 있으므로 [0]과
+-- [1]만 가능하다.
+-- 
+-- Lemma cct_fixed_load_correct : forall s m a0 a1 s' os,
+--   m AP = [a0; a1] ->
+--   <(s, m)> =[ cct_insecure_load ]=> <(s', m, os)> ->
+--   exists s'' os',
+--     <(s, m)> =[ cct_fixed_load ]=> <(s'', m, os')> /\
+--     s'' V = s' V.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- 
+-- (** Again, only the conjunction of the two properties above guarantees
+--     that your program is a correct fix to get you the points: *)
+-- 여기서도 위의 두 성질을 모두 증명해야 올바르게 수정된 프로그램으로 인정받고 점수를 얻는다.
+-- 
+-- Lemma cct_fixed_load_spec :
+--   cct_typechecker LXYZpub LAPpub cct_fixed_load = true /\
+--   (forall s m a0 a1 s' os,
+--     m AP = [a0; a1] ->
+--     <(s, m)> =[ cct_insecure_load ]=> <(s', m, os)> ->
+--     exists s'' os',
+--       <(s, m)> =[ cct_fixed_load ]=> <(s'', m, os')> /\
+--       s'' V = s' V).
+-- Proof.
+--   split.
+--   - apply cct_fixed_load_well_typed.
+--   - apply cct_fixed_load_correct.
+-- Qed.
+-- (** [] *)
+-- 
+-- (** The exercise above explained the basic idea behind constant-time array
+--     lookups in cryptographic implementations. For large arrays such as AES's
+--     S-box, however, scanning every entry is too slow, so real implementations
+--     either vectorize the scan (using SIMD instructions) or avoid secret-indexed
+--     array accesses altogether (e.g. bitsliced or hardware AES). *)
+-- 이 문제에서 살펴본 방법은 암호 구현에서 상수 시간으로 배열을 조회하는 기본 원리다. 하지만 AES의
+-- S-box처럼 배열이 크면 매번 모든 원소를 읽는 방식은 너무 느리다. 실제 구현에서는 SIMD 명령어로
+-- 탐색을 벡터화하거나 비트슬라이스 AES, 하드웨어 AES처럼 비밀 인덱스로 배열에 접근하는 연산 자체를
+-- 피한다.
+-- 
+-- (** **** Exercise: 4 stars, advanced, optional (fixing_cct_insecure_store)
+-- **** 연습문제: 별 4개, 심화, 선택 (fixing_cct_insecure_store)
+-- 
+--     Recall [cct_insecure_store], which stores to a _secret_ index [W] of the
+--     secret array [AS], leaking the index via the [OAStore] observation: *)
+-- [cct_insecure_store]는 비밀 배열 [AS]의 _비밀_ 인덱스 [W]에 값을 쓴다. 이때 [OAStore] 관찰값으로
+-- 인덱스가 노출된다.
+-- 
+-- Print cct_insecure_store. (* [[
+-- = <{{ AS[W] <- 42 }}> ]]
+-- *)
+-- 
+-- (** This program can also be fixed, but the fix is a bit more involved than for
+--     [cct_insecure_load]. Since a store must leave the _other_ array cells
+--     unchanged, and our expressions cannot read arrays, we first _load_ every
+--     cell into a temporary, and then store back to _all_ cells using public
+--     indices, writing the new value only at the target cell (selected with a
+--     constant-time conditional). Note that the temporaries have to be _secret_
+--     variables, since we are loading from the secret array [AS]. *)
+-- 이 프로그램도 고칠 수 있지만 [cct_insecure_load]보다 조금 더 까다롭다. 쓰기 대상 이외의 셀은
+-- 원래 값을 유지해야 하고 식에서는 배열을 읽을 수 없다. 따라서 먼저 각 셀의 값을 임시 변수에 _읽어
+-- 들인_ 뒤, 공개 인덱스로 _모든_ 셀에 다시 쓴다. 이때 상수 시간 조건식으로 대상 셀에만 새 값이
+-- 들어가도록 한다. 비밀 배열 [AS]에서 읽은 값이므로 임시 변수도 _비밀_ 변수여야 한다.
+-- 
+-- (** Define such a fixed program, again assuming [AS] has size 2. You can use the
+--     secret variables [U] and [V] as temporaries. *)
+-- 이번에도 [AS]의 크기가 2라고 가정하고 수정한 프로그램을 정의하라. 비밀 변수 [U]와 [V]를 임시
+-- 변수로 사용할 수 있다.
+-- 
+-- Definition cct_fixed_store : com
+--   (* REPLACE THIS LINE WITH ":= _your_definition_ ." *). Admitted.
+-- 이 줄을 ":= _your_definition_ ."으로 바꾼다.
+-- 
+-- (** Show that your program is accepted by the type-checker: *)
+-- 작성한 프로그램이 타입 검사를 통과한다는 것을 보여라.
+-- 
+-- Lemma cct_fixed_store_well_typed :
+--   cct_typechecker LXYZpub LAPpub cct_fixed_store = true.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- 
+-- (** Finally, prove that your program updates the array [AS] the same way
+--     as [cct_insecure_store], provided [AS] has exactly two elements. This
+--     time the store leaves the state unchanged but modifies the memory, so
+--     (dually to [cct_fixed_load]) your program is allowed to change the
+--     temporaries and to produce different observations, as long as the
+--     array [AS] ends up the same.
+-- 마지막으로 [AS]의 원소가 정확히 두 개일 때 작성한 프로그램이 [cct_insecure_store]와 같은
+-- 방식으로 배열 [AS]를 갱신함을 증명하라. 이번에는 원래의 쓰기 연산이 상태는 그대로 두고 메모리를
+-- 바꾼다. 따라서 [cct_fixed_load]에서와 반대로, 임시 변수와 관찰값은 달라져도 되지만 최종 배열
+-- [AS]의 내용은 같아야 한다.
+-- 
+--     This proof is very similar to the one for [cct_fixed_load_correct]
+--     above, so if needed have a look at the hints there. *)
+-- 이 증명은 앞의 [cct_fixed_load_correct]와 매우 비슷하다. 필요하면 그 문제의 힌트를 참고하라.
+-- 
+-- Lemma cct_fixed_store_correct : forall s m a0 a1 s' m' os,
+--   m AS = [a0; a1] ->
+--   <(s, m)> =[ cct_insecure_store ]=> <(s', m', os)> ->
+--   exists s'' m'' os',
+--     <(s, m)> =[ cct_fixed_store ]=> <(s'', m'', os')> /\
+--     m'' AS = m' AS.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- 
+-- (** Storing at a secret index comes up less often in cryptographic code. When it
+--     does, the fix from the exercise above would prevent leaking the index,
+--     though this is even more expensive than the fix for loads. *)
+-- 암호 코드에서는 비밀 인덱스에 값을 쓰는 경우가 읽는 경우보다 드물다. 그런 쓰기가 필요할 때는
+-- 위의 방법으로 인덱스 유출을 막을 수 있지만, 읽기를 고칠 때보다 비용이 더 크다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Exercise: Adding division (non-constant-time operation) *)
+-- ** 연습문제: 상수 시간 연산이 아닌 나눗셈 추가하기
+-- 
+-- (** The CCT discipline also prevents passing secrets to operations that are not
+--     constant time. For instance, division often takes time that depends on the
+--     values of the two operands. Much like long division on paper, the hardware
+--     produces the quotient one digit at a time, so a division whose quotient has
+--     more digits usually takes longer. In this exercise we will add a new
+--     [x := e1 div e2] command for division, add corresponding evaluation and
+--     typing rules, and extend the security proofs with the new division case. *)
+-- CCT 원칙은 상수 시간이 아닌 연산에 비밀값을 넘기는 것도 막는다. 예를 들어 나눗셈에 걸리는 시간은
+-- 두 피연산자의 값에 따라 달라지는 경우가 많다. 손으로 긴 나눗셈을 하듯 하드웨어가 몫을 한 자리씩
+-- 계산하면 몫의 자릿수가 많을수록 일반적으로 시간이 더 걸린다. 이 문제에서는 나눗셈 명령
+-- [x := e1 div e2]와 그에 대응하는 평가·타이핑 규칙을 추가하고, 보안성 증명도 나눗셈의 경우까지
+-- 확장한다.
+-- 
+-- Module Div.
+-- 
+-- Inductive com : Type :=
+-- | Skip
+-- | Asgn (x : string) (e : exp)
+-- | Seq (c1 c2 : com)
+-- | If (be : exp) (c1 c2 : com)
+-- | While (be : exp) (c : com)
+-- | ALoad (x : string) (a : string) (i : exp)
+-- | AStore (a : string) (i : exp) (e : exp)
+-- | Div (x: string) (e1 e2: exp). (* <--- NEW *)
+-- 
+-- Open Scope com_scope.
+-- 
+-- (** Notations for the old commands are the same as before: *)
+-- 기존 명령의 표기법은 그대로 사용한다.
+-- Notation "'skip'"  :=
+--   Skip (in custom com at level 0) : com_scope.
+-- Notation "x := y"  :=
+--   (Asgn x y)
+--     (in custom com at level 0, x constr at level 0,
+--       y custom com at level 85, no associativity) : com_scope.
+-- Notation "x ; y" :=
+--   (Seq x y)
+--     (in custom com at level 90, right associativity) : com_scope.
+-- Notation "'if' x 'then' y 'else' z 'end'" :=
+--   (If x y z)
+--     (in custom com at level 89, x custom com at level 99,
+--      y at level 99, z at level 99) : com_scope.
+-- Notation "'while' x 'do' y 'end'" :=
+--   (While x y)
+--     (in custom com at level 89, x custom com at level 99, y at level 99) : com_scope.
+-- Notation "x '<-' a '[' i ']'" := (ALoad x a i)
+--      (in custom com at level 0, x constr at level 0,
+--       a constr at level 0, i custom com at level 85,
+--       no associativity) : com_scope.
+-- Notation "a '[' i ']'  '<-' e"  := (AStore a i e)
+--      (in custom com at level 0, a constr at level 0,
+--       i custom com at level 85, e custom com at level 85,
+--          no associativity) : com_scope.
+-- 
+-- (** Notation for division: *)
+-- Notation "x := y 'div' z" := (* <--- NEW *)
+--   (Div x y z)
+--     (in custom com at level 0, x constr at level 0,
+--         y custom com at level 85, z custom com at level 85,
+--         no associativity) : com_scope.
+-- 
+-- Inductive observation : Type :=
+-- | OBranch (b : bool)
+-- | OALoad (a : string) (i : nat)
+-- | OAStore (a : string) (i : nat)
+-- | ODiv (n1 n2: nat). (* <--- NEW *)
+-- 
+-- Definition obs := list observation.
+-- 
+-- (** We add a new rule to the big-step operational semantics that produces an
+--     [ODiv] observation:
+-- 큰걸음 실행 의미론에 [ODiv] 관찰값을 생성하는 규칙을 추가한다.
+-- 
+--                eval s e1 = n1     eval s e2 = n2
+-- ------------------------------------------------------------------ (CTE_Div)
+-- <(s,m)> =[x := e1 div e2]=> <(x!->(n1/n2);s,m,[ODiv n1 n2])>
+-- 
+--    Formally this looks as follows, where only the last rule is new:
+-- 형식적으로 쓰면 다음과 같다. 새로 추가된 것은 마지막 규칙뿐이다.
+-- *)
+-- 
+-- Reserved Notation
+--          "'<(' s , m ')>' '=[' c ']=>' '<(' s' , m' , os ')>'"
+--          (at level 40, c custom com at level 99,
+--           s constr, m constr, s' constr, m' constr at next level).
+-- 
+-- Inductive cteval : com -> state -> mem -> state -> mem -> obs -> Prop :=
+--   | CTE_Skip : forall s m,
+--       <(s , m)> =[ skip ]=> <(s, m, [])>
+--   | CTE_Asgn  : forall s m e n x,
+--       eval s e = n ->
+--       <(s, m)> =[ x := e ]=> <(x !-> n; s, m, [])>
+--   | CTE_Seq : forall c1 c2 s m s' m' s'' m'' os1 os2,
+--       <(s, m)> =[ c1 ]=> <(s', m', os1)>  ->
+--       <(s', m')> =[ c2 ]=> <(s'', m'', os2)> ->
+--       <(s, m)>  =[ c1 ; c2 ]=> <(s'', m'', os1++os2)>
+--   | CTE_If : forall s m s' m' be c1 c2 os1,
+--       let c := if not_zero (eval s be) then c1 else c2 in
+--       <(s, m)> =[ c ]=> <(s', m', os1)> ->
+--       <(s, m)> =[ if be then c1 else c2 end]=>
+--       <(s', m', [OBranch (not_zero (eval s be))] ++ os1)>
+--   | CTE_While : forall b s m s' m' os c,
+--       <(s,m)> =[ if b then (c; while b do c end) else skip end ]=>
+--         <(s', m', os)> ->
+--       <(s,m)> =[ while b do c end ]=> <(s', m', os)>
+--   | CTE_ALoad : forall s m x a ie i,
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       <(s, m)> =[ x <- a[ie] ]=> <(x !-> (m a).[i]; s, m, [OALoad a i])>
+--   | CTE_AStore : forall s m a ie i e n,
+--       eval s e = n ->
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       <(s, m)> =[ a[ie] <- e ]=> <(s, a !-> (m a).[i <- n]; m, [OAStore a i])>
+--   | CTE_Div : forall s m e1 n1 e2 n2 x, (* <--- NEW *)
+--       eval s e1 = n1 ->
+--       eval s e2 = n2 ->
+--       <(s, m)> =[ x := e1 div e2  ]=> <(x !-> (n1 / n2)%nat; s, m, [ODiv n1 n2] )>
+-- 
+--   where "<( s , m )> =[ c ]=> <( s' , m' , os )>" := (cteval c s m s' m' os).
+-- 
+-- Hint Constructors cteval : core.
+-- 
+-- (** **** Exercise: 1 star, standard (cct_well_typed_div)
+-- **** 연습문제: 별 1개, 표준 (cct_well_typed_div)
+-- 
+--     Add a new typing rule for division to [cct_well_typed] below.
+--     Your rule should prevent leaking secret division operands via observations. *)
+-- 아래의 [cct_well_typed]에 나눗셈 타이핑 규칙을 추가하라. 관찰값을 통해 나눗셈의 비밀 피연산자가
+-- 새어 나가지 않도록 해야 한다.
+-- 
+-- Reserved Notation "L ';;' LA '|-ct-' c" (at level 40).
+-- 
+-- Inductive cct_well_typed (L LA:label_map) : com -> Prop :=
+--   | CCT_Skip :
+--       L ;; LA |-ct- <{{ skip }}>
+--   | CCT_Asgn : forall X e l,
+--       L |- e \in l ->
+--       can_flow l (L X) = true ->
+--       L ;; LA |-ct- <{{ X := e }}>
+--   | CCT_Seq : forall c1 c2,
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- c2 ->
+--       L ;; LA |-ct- <{{ c1 ; c2 }}>
+--   | CCT_If : forall b c1 c2,
+--       L |- b \in public ->
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- c2 ->
+--       L ;; LA |-ct- <{{ if b then c1 else c2 end }}>
+--   | CCT_While : forall b c1,
+--       L |- b \in public ->
+--       L ;; LA |-ct- c1 ->
+--       L ;; LA |-ct- <{{ while b do c1 end }}>
+--   | CCT_ALoad : forall x a i,
+--       L |- i \in public ->
+--       can_flow (LA a) (L x) = true ->
+--       L ;; LA |-ct- <{{ x <- a[i] }}>
+--   | CCT_AStore : forall a i e l,
+--       L |- i \in public ->
+--       L |- e \in l ->
+--       can_flow l (LA a) = true ->
+--       L ;; LA |-ct- <{{ a[i] <- e }}>
+-- (* FILL IN HERE *)
+--    (* <--- Add your new typing rule here *)
+--   where "L ;; LA '|-ct-' c" := (cct_well_typed L LA c).
+-- (* Do not modify the following line: *)
+-- 다음 줄은 수정하지 않는다.
+-- Definition manual_grade_for_cct_well_typed_div : option (nat*string) := None.
+-- (** [] *)
+-- 
+-- Hint Constructors cct_well_typed : core.
+-- 
+-- (** **** Exercise: 2 stars, standard (cct_well_typed_div_noninterferent)
+-- **** 연습문제: 별 2개, 표준 (cct_well_typed_div_noninterferent)
+-- 
+--     Extend the typing implies noninterference proof to the [div] case. *)
+-- 타입 규칙을 만족하면 비간섭성이 성립한다는 증명을 [div]의 경우까지 확장하라.
+-- 
+-- Theorem cct_well_typed_div_noninterferent :
+--   forall L LA c s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--   L ;; LA |-ct- c ->
+--   pub_equiv L s1 s2 ->
+--   pub_equiv LA m1 m2 ->
+--   <(s1, m1)> =[ c ]=> <(s1', m1', os1)> ->
+--   <(s2, m2)> =[ c ]=> <(s2', m2', os2)> ->
+--   pub_equiv L s1' s2' /\ pub_equiv LA m1' m2'.
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 s1' s2' m1' m2' os1 os2
+--     Hwt Heq Haeq Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2.
+--   induction Heval1;
+--     intros os2' m2 Haeq m2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   - split; auto.
+--   - split; auto. destruct l.
+--     + rewrite (noninterferent_exp Heq H10).
+--       eapply pub_equiv_update_public; auto.
+--     + apply can_flow_secret_l in H11.
+--       eapply pub_equiv_update_secret; auto.
+--   - edestruct IHHeval1_2; eauto.
+--     + eapply IHHeval1_1; eauto.
+--     + eapply IHHeval1_1; eauto.
+--   - eapply IHHeval1; eauto.
+--     + subst c. destruct (eval s be); simpl; auto.
+--     + subst c c4.
+--       rewrite (noninterferent_exp Heq H11); eauto.
+--   - eapply IHHeval1; eauto.
+--   - split; eauto.
+--     erewrite noninterferent_exp; eauto.
+--     destruct (LA a) eqn:LAa.
+--     + eapply pub_equiv_update_public; auto.
+--       eapply Haeq in LAa. rewrite LAa. reflexivity.
+--     + apply can_flow_secret_l in H15.
+--       eapply pub_equiv_update_secret; auto.
+--   - split; eauto.
+--     destruct (LA a) eqn:LAa; simpl in *.
+--     + eapply Haeq in LAa. rewrite LAa.
+--       destruct l; [|discriminate].
+--       eapply pub_equiv_update_public; auto.
+--       repeat erewrite (noninterferent_exp Heq); auto.
+--     + eapply pub_equiv_update_secret; auto.
+-- (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- 
+-- (** We need to redefine [cct_secure] for our new command definition *)
+-- 새 명령 정의에 맞추어 [cct_secure]도 다시 정의해야 한다.
+-- Definition cct_secure L LA c :=
+--   forall s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--     pub_equiv L s1 s2 ->
+--     pub_equiv LA m1 m2 ->
+--     <(s1, m1)> =[ c ]=> <(s1', m1', os1)> ->
+--     <(s2, m2)> =[ c ]=> <(s2', m2', os2)> ->
+--     os1 = os2.
+-- 
+-- (** **** Exercise: 2 stars, standard (cct_well_typed_div_secure)
+-- **** 연습문제: 별 2개, 표준 (cct_well_typed_div_secure)
+-- 
+--     Reprove CCT security of the type system. Hint: If this proof doesn't go
+--     through easily, you may need to go back and fix your div rule. *)
+-- 타입 시스템이 CCT 보안을 보장함을 다시 증명하라. 증명이 잘 진행되지 않는다면 앞에서 작성한 div
+-- 규칙을 다시 확인하고 고쳐야 할 수도 있다.
+-- Theorem cct_well_typed_div_secure : forall L LA c,
+--   L ;; LA |-ct- c ->
+--   cct_secure L LA c.
+-- Proof.
+--   unfold cct_secure.
+--   intros L LA c Hwt s1 s2 m1 m2 s1' s2' m1' m2' os1 os2
+--     Heq Haeq Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2.
+--   induction Heval1; intros os2' a2 Haeq a2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   - reflexivity.
+--   - reflexivity.
+--   - erewrite IHHeval1_2; [erewrite IHHeval1_1 | | | |];
+--       try reflexivity; try eassumption.
+--     + eapply cct_well_typed_div_noninterferent with (c:=c1); eauto.
+--     + eapply cct_well_typed_div_noninterferent with (c:=c1); eauto.
+--   - rewrite (noninterferent_exp Heq H11).
+--     f_equal; auto. eapply IHHeval1; eauto.
+--     + subst c. destruct (eval s be); simpl; auto.
+--     + subst c c4.
+--       rewrite (noninterferent_exp Heq H11); eauto.
+--   - eapply IHHeval1; eauto.
+--   - f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   - f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- End Div.
+-- 
+-- (* ################################################################# *)
+-- (** * Speculative constant-time *)
+-- * 추측 실행의 상수 시간
+-- 
+-- (** This second part of the chapter is based on the Spectre
+--     Declassified paper [Shivakumar et al 2023a] (in Bib.v) in simplified form
+--     (e.g., without declassification). Like in this paper, we only look
+--     at a class of speculative execution attacks called Spectre v1
+--     [Kocher et al 2019] (in Bib.v). *)
+-- 이 장의 후반부는 논문 「Spectre Declassified」([Shivakumar et al 2023a], Bib.v 참고)의 내용을
+-- 비밀 해제 등을 제외해 단순화한 것이다. 논문과 마찬가지로 추측 실행 공격 중에서도 Spectre v1([Kocher et al 2019],
+-- Bib.v 참고)만 다룬다.
+-- 
+-- (* ================================================================= *)
+-- [구체적인 추측 실행 재현 예제 또는 실행 모델이 포함된 구간 생략]
+-- [구체적인 추측 실행 재현 예제 또는 실행 모델이 포함된 구간 생략]
+-- (** ** Structural properties of speculative semantics *)
+-- ** 추측 실행 의미론의 구조적 성질
+-- 
+-- (** As a warm-up we formalize some structural properties of our speculative semantics: *)
+-- 먼저 추측 실행 의미론의 구조적 성질 몇 가지를 형식화해 보자.
+-- 
+-- (** **** Exercise: 1 star, standard (speculation_bit_monotonic) *)
+-- **** 연습문제: 별 1개, 표준 (speculation_bit_monotonic)
+-- 
+-- (** As mentioned above, our speculative semantics is very high-level, and
+--     doesn't have to deal with detecting misspeculation and rolling back. So in
+--     our semantics once the misspeculation bit is set to true, it will stay set: *)
+-- 앞에서 설명한 추측 실행 의미론은 추상화 수준이 높아서 잘못된 추측을 검출하거나 이전 상태로
+-- 되돌리는 과정을 다루지 않는다. 따라서 이 모델에서 잘못된 추측을 표시하는 비트는 한 번 참이 되면
+-- 계속 참이다.
+-- 
+-- Lemma speculation_bit_monotonic :
+--   forall c s a b ds s' a' b' os,
+--   <(s, a, b, ds)> =[ c ]=> <(s', a', b', os)> ->
+--   b = true ->
+--   b' = true.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- 
+-- (** Conversely, misspeculation cannot start on its own: if an execution starts
+--     with the misspeculation bit unset but ends with it set, then the attacker
+--     must have passed a [DForce] direction. *)
+-- 반대로 잘못된 추측이 저절로 시작되지는 않는다. 이 비트가 꺼진 채 시작한 실행에서 마지막에 비트가
+-- 켜져 있다면 모델의 공격자가 [DForce] 지시를 전달했다는 뜻이다.
+-- 
+-- Lemma speculation_needs_force :
+--   forall c s a b ds s' a' b' os,
+--   <(s, a, b, ds)> =[ c ]=> <(s', a', b', os)> ->
+--   b = false ->
+--   b' = true ->
+--   In DForce ds.
+-- Proof.
+--   intros c s a b ds s' a' b' os Heval Hb Hb'.
+--   induction Heval; subst; simpl; eauto; try discriminate.
+--   apply in_or_app. destruct b'; eauto.
+-- Qed.
+-- 
+-- (** We can recover sequential execution from [spec_eval] if there is no
+--     speculation, so all directives are [DStep] and misspeculation flag starts
+--     set to [false]. *)
+-- 추측이 없을 때는 [spec_eval]에서 순차 실행을 다시 얻을 수 있다. 모든 지시가 [DStep]이고 잘못된
+-- 추측을 나타내는 플래그의 초기값이 [false]인 경우다.
+-- 
+-- Definition seq_spec_eval (c :com) (s :state) (m :mem)
+--     (s' :state) (m' :mem) (os :obs) : Prop :=
+--   exists ds, (forall d, In d ds -> d = DStep) /\
+--     <(s, m, false, ds)> =[ c ]=> <(s', m', false, os)>.
+-- 
+-- (** We prove that this new definition for sequential execution is equivalent to
+--     the old one, i.e. [cteval]. *)
+-- 이렇게 새로 정의한 순차 실행이 기존 정의 [cteval]과 동치임을 증명한다.
+-- 
+-- Lemma cteval_equiv_seq_spec_eval : forall c s m s' m' os,
+--   seq_spec_eval c s m s' m' os <-> <(s, m)> =[ c ]=> <(s', m', os)>.
+-- Proof.
+--   intros c s m s' m' os. unfold seq_spec_eval. split; intros H.
+--   - (* -> *)
+--     destruct H as [ds [Hstep Heval]].
+--     induction Heval; try (now econstructor; eauto).
+--     + (* Spec_Seq *)
+--       eapply CTE_Seq.
+--       * eapply IHHeval1. intros d HdIn.
+--         assert (L: In d ds1 \/ In d ds2) by (left; assumption).
+--         eapply in_or_app in L. eapply Hstep in L. assumption.
+--       * eapply IHHeval2. intros d HdIn.
+--         assert (L: In d ds1 \/ In d ds2) by (right; assumption).
+--         eapply in_or_app in L. eapply Hstep in L. assumption.
+--     + (* Spec_If *)
+--       eapply CTE_If. destruct (eval s be) eqn:Eqbe.
+--       * eapply IHHeval. intros d HdIn.
+--         apply (in_cons DStep d) in HdIn.
+--         apply Hstep in HdIn. assumption.
+--       * eapply IHHeval. intros d HdIn.
+--         apply (in_cons DStep d) in HdIn.
+--         apply Hstep in HdIn. assumption.
+--     + (* Spec_IF_F; contra *)
+-- Spec_IF_F의 경우는 모순이다.
+--       exfalso.
+--       assert (L: ~(DForce = DStep)) by discriminate.
+--       apply L. apply (Hstep DForce). apply in_eq.
+--     + (* Spec_ALoad_U; contra *)
+-- Spec_ALoad_U의 경우는 모순이다.
+--       exfalso.
+--       assert (L: ~(DLoad a' i' = DStep)) by discriminate.
+--       apply L. apply (Hstep (DLoad a' i')). apply in_eq.
+--     + (* Spec_AStore_U; contra *)
+-- Spec_AStore_U의 경우는 모순이다.
+--       exfalso.
+--       assert (L: ~(DStore a' i' = DStep)) by discriminate.
+--       apply L. apply (Hstep (DStore a' i')). apply in_eq.
+--   - (* <- *)
+--     induction H.
+--     + (* CTE_Skip *)
+--       exists []; split; [| eapply Spec_Skip].
+--       simpl. intros d Contra; destruct Contra.
+--     + (* CTE_Asgn *)
+--       exists []; split; [| eapply Spec_Asgn; assumption].
+--       simpl. intros d Contra; destruct Contra.
+--     + (* CTE_Seq *)
+--       destruct IHcteval1 as [ds1 [Hds1 Heval1]].
+--       destruct IHcteval2 as [ds2 [Hds2 Heval2]].
+--       exists (ds1 ++ ds2). split; [| eapply Spec_Seq; eassumption].
+--       intros d HdIn. apply in_app_or in HdIn.
+--       destruct HdIn as [Hin1 | Hin2].
+--       * apply Hds1 in Hin1. assumption.
+--       * apply Hds2 in Hin2. assumption.
+--     + (* CTE_If *)
+--       destruct IHcteval as [ds [Hds Heval]].
+--       exists (DStep :: ds). split.
+--       * intros d HdIn. apply in_inv in HdIn.
+--         destruct HdIn as [Heq | HIn];
+--           [symmetry; assumption | apply Hds; assumption].
+--       * subst c. eapply Spec_If. eauto.
+--     + (* CTE_While *)
+--       destruct IHcteval as [ds [Hds Heval]].
+--       exists ds. split; [assumption |].
+--       eapply Spec_While; assumption.
+--     + (* CTE_ALoad *)
+--       exists [DStep]. split.
+--       * simpl. intros d HdIn.
+--         destruct HdIn as [Heq | Contra]; [| destruct Contra].
+--         symmetry. assumption.
+--       * eapply Spec_ALoad; assumption.
+--     + (* CTE_AStore *)
+--       exists [DStep]. split.
+--       * simpl. intros d HdIn.
+--         destruct HdIn as [Heq | Contra]; [| destruct Contra].
+--         symmetry. assumption.
+--       * eapply Spec_AStore; assumption.
+-- Qed.
+-- 
+-- (** **** Exercise: 1 star, standard (ct_well_typed_seq_spec_eval_ct_secure)
+-- **** 연습문제: 별 1개, 표준 (ct_well_typed_seq_spec_eval_ct_secure)
+-- 
+--     Use this equivalence to transfer our earlier security theorem to the
+--     speculative semantics: CCT well-typed programs produce the same observations
+--     in any two sequential executions that start in publicly equivalent states
+--     and memories. Note that this statement is precisely [cct_secure], just
+--     using sequential executions of the new speculative semantics. Hint: this
+--     corollary is a direct consequence of the results we already proved
+--     above. *)
+-- 이 동치를 사용해 앞의 보안 정리를 추측 실행 의미론으로 옮겨라. 공개 관점에서 동치인 상태와
+-- 메모리에서 시작한 두 순차 실행은 CCT 타입 규칙을 만족하는 프로그램에 대해 같은 관찰값을
+-- 생성한다. 이는 새 추측 실행 의미론의 순차 실행으로 다시 쓴 [cct_secure]와 정확히 같은 명제다.
+-- 힌트: 앞에서 증명한 결과를 조합하면 바로 따라온다.
+-- 
+-- Corollary ct_well_typed_seq_spec_eval_ct_secure :
+--   forall L LA c s1 s2 m1 m2 s1' s2' m1' m2' os1 os2,
+--   L ;; LA |-ct- c ->
+--   pub_equiv L s1 s2 ->
+--   pub_equiv LA m1 m2 ->
+--   seq_spec_eval c s1 m1 s1' m1' os1 ->
+--   seq_spec_eval c s2 m2 s2' m2' os2 ->
+--   os1 = os2.
+-- Proof.
+--   (* FILL IN HERE *) Admitted.
+-- (** [] *)
+-- 
+-- (* ================================================================= *)
+-- (** ** Speculative constant-time security definition *)
+-- ** 추측 실행 상수 시간 보안의 정의
+-- 
+-- (** The definition of speculative constant-time security is very similar to CCT
+--     security, but applied to the speculative semantics, where the two executions
+--     receive the same directions [ds]: *)
+-- 추측 실행 상수 시간 보안의 정의는 CCT 보안과 매우 비슷하다. 차이는 추측 실행 의미론에서 두
+-- 실행에 같은 지시열 [ds]를 준다는 점이다.
+-- 
+-- Definition spec_ct_secure L LA c :=
+--   forall s1 s2 m1 m2 s1' s2' m1' m2' b1' b2' os1 os2 ds,
+--     pub_equiv L s1 s2 ->
+--     pub_equiv LA m1 m2 ->
+--     <(s1, m1, false, ds)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     <(s2, m2, false, ds)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     os1 = os2.
+-- 
+-- (** We can use this definition to show that our first example is speculatively
+--     insecure: *)
+-- 이 정의로 첫 번째 예가 추측 실행에서는 안전하지 않음을 보일 수 있다.
+-- 
+-- Print spec_insecure_prog. (* [[
+-- = <{{ if Y < 3 then
+--         X <- AP[Y];
+--         if X <= 5 then X := 5 else skip end
+--       else skip end }}> ]]
+-- *)
+-- 
+-- [구체적인 추측 실행 재현 예제 또는 실행 모델이 포함된 구간 생략]
+-- (** ** Selective SLH transformation *)
+-- ** 선택적 SLH 변환
+-- 
+-- (** Now how can we make CCT programs secure against speculative execution
+--     attacks? It turns out that we can protect such programs against Spectre v1
+--     by doing only two things:
+-- CCT 프로그램을 추측 실행 공격으로부터 어떻게 보호할 수 있을까? Spectre v1에 대해서는 다음 두
+-- 가지 조치로 보호할 수 있다.
+--     - Keep track of a misspeculation flag using constant-time conditionals;
+-- - 상수 시간 조건식을 사용해 잘못된 추측 여부를 나타내는 플래그를 추적한다.
+--     - Use this flag to mask the value of misspeculated public loads.
+-- - 이 플래그로 잘못 추측한 경로에서 읽은 공개 로드의 값을 마스킹한다.
+-- 
+--     We implement this as a _Selective Speculative Load Hardening_ (SLH)
+--     transformation that we will show enforces speculative constant-time security
+--     for all CCT-well-typed programs.
+-- 이를 _선택적 추측적 로드 강화_(SLH) 변환으로 구현한다. 이 변환이 CCT 타입 규칙을 만족하는 모든
+-- 프로그램에서 추측 실행 상수 시간 보안을 강제함을 보일 것이다.
+-- 
+--     This SLH transformation is "selective", since it only masks _public_ loads.
+--     A non-selective SLH transformation was invented in LLVM
+--     [Carruth 2018] (in Bib.v), but what they implement is anyway much more
+--     complicated and not very principled. *)
+-- 이 SLH 변환을 ‘선택적’이라고 하는 이유는 _공개_ 로드만 마스킹하기 때문이다. 선택적이지 않은 SLH
+-- 변환은 LLVM에서 개발되었다([Carruth 2018], Bib.v 참고). 실제 LLVM 구현은 여기서 다루는 변환보다
+-- 훨씬 복잡하며 일관된 원리로 설명하기도 어렵다.
+-- 
+-- (** We track if we have misspeculated or not using a fresh variable: *)
+-- 새 변수를 도입해 추측이 잘못되었는지 추적한다.
+-- Definition msf : string := "msf". (* misspeculation flag variable *)
+-- 잘못된 추측을 표시하는 플래그 변수
+-- 
+-- (** The [sel_slh] transformation below keeps the variable [msf] equal to
+--     [1] exactly when execution is misspeculating: at each branch, a
+--     constant-time conditional sets [msf] to [1] if the taken branch disagrees
+--     with the branch condition, and otherwise leaves [msf] unchanged. This flag
+--     is then used to mask loads into _public_ variables: after each such load,
+--     another constant-time conditional overwrites the loaded value with [0]
+--     whenever [msf] records misspeculation, so speculatively loaded secrets can
+--     never reach public variables: *)
+-- 아래의 [sel_slh] 변환은 잘못된 추측 경로에서 실행 중일 때만 [msf]의 값이 [1]이 되게 한다. 분기할
+-- 때마다 상수 시간 조건식으로 실제로 택한 분기와 분기 조건을 비교해 다르면 [msf]를 [1]로 설정하고,
+-- 같으면 [msf]를 그대로 둔다. 이후 _공개_ 변수로 값을 읽을 때마다 이 플래그를 사용한다. [msf]가
+-- 잘못된 추측을 나타내면 또 다른 상수 시간 조건식으로 읽은 값을 [0]으로 덮어쓴다. 이렇게 하면 추측
+-- 실행에서 읽은 비밀값이 공개 변수에 남지 않는다.
+-- 
+-- Fixpoint sel_slh (L:label_map) (c:com) :=
+--   match c with
+--   | <{{if be then c1 else c2 end}}> =>
+--       <{{if be then msf := (be ? msf : 1); (* <- tracking flag *)
+--                     sel_slh L c1
+--                else msf := (be ? 1 : msf); (* <- tracking flag *)
+--                     sel_slh L c2 end}}>
+--   | <{{while be do c end}}> =>
+--       <{{while be do
+--            msf := (be ? msf : 1); (* <- tracking flag *)
+--            sel_slh L c end;
+--          msf := (be ? 1 : msf)}}> (* <- tracking flag *)
+--   | <{{x <- a[i]}}> =>
+--       if L x =? public
+--       then <{{x <- a[i]; (* ↓ masking public load value *)
+-- ↓ 공개 로드로 읽은 값 마스킹
+--               x := (msf <> 0) ? 0 : x}}>
+--       else <{{x <- a[i]}}>
+--   | <{{c1; c2}}> => <{{sel_slh L c1; sel_slh L c2}}>
+--   | _ => c
+--   end.
+-- 
+-- (** We can use [sel_slh] to harden our example speculatively-insecure
+--     programs, starting with our first example: *)
+-- [sel_slh]를 사용해 추측 실행에서 안전하지 않았던 앞의 예제 프로그램들을 강화할 수 있다. 첫 번째
+-- 예부터 살펴보자.
+-- 
+-- Print spec_insecure_prog. (* [[
+-- = <{{ if Y < 3 then
+-- [구체적인 추측 실행 재현 예제 또는 실행 모델이 포함된 구간 생략]
+-- (** ** Main idea for proving [sel_slh] secure: use ideal semantics *)
+-- ** [sel_slh]의 보안성을 증명하는 핵심 아이디어: 이상적 의미론
+-- 
+-- (** To prove [sel_slh] secure, Spectre Declassified uses an ideal
+--     semantics, capturing selective speculative load hardening more abstractly.
+--     The proof effort is decomposed into two parts:
+-- 「Spectre Declassified」에서는 선택적 추측 로드 강화를 추상화한 이상적 의미론을 사용해 [sel_slh]의
+-- 보안성을 증명한다. 증명은 두 부분으로 나뉜다.
+--     - a speculative constant-time proof for the ideal semantics;
+-- - 이상적 의미론에서 추측 실행 상수 시간 성질을 증명한다.
+--     - a compiler correctness proof for the [sel_slh] transformation, taking source
+--       programs which are executed using the ideal semantics, to target programs
+--       executed using the speculative semantics.
+-- - [sel_slh] 변환의 컴파일러 정확성을 증명한다. 원본 프로그램은 이상적 의미론으로 실행하고,
+-- 변환된 프로그램은 추측 실행 의미론으로 실행한다.
+--  *)
+-- 
+-- (** In a little bit more detail, we're intuitively trying to prove:
+-- 직관적으로 증명하려는 내용을 조금 더 자세히 쓰면 다음과 같다.
+-- 
+-- forall L LA c, L;;LA |-ct- c -> spec_ct_secure L LA (sel_slh L c),
+-- 
+--     where the conclusion looks as follows:
+-- 이 명제의 결론을 풀어 쓰면 다음과 같다.
+-- <<
+-- forall s1 s2 m1 m2 s1' s2' m1' m2' b1' b2' os1 os2 ds,
+--   pub_equiv L s1 s2 ->
+--   pub_equiv LA m1 m2 ->
+--   <(s1,m1,false,ds)> =[ sel_slh L c ]=> <(s1',m1',b1',os1)> ->
+--   <(s2,m2,false,ds)> =[ sel_slh L c ]=> <(s2',m2',b2',os2)> ->
+--   os1 = os2
+-- 
+--     Compiler correctness allows us to get rid of [sel_slh L c] in the premises
+--     and instead get an execution in terms of the ideal semantics:
+-- 컴파일러 정확성을 적용하면 전제의 [sel_slh L c]를 없애고 이상적 의미론에서의 실행으로 바꿀 수
+-- 있다.
+-- 
+--   <(s,m,b,ds)> =[ sel_slh L c ]=> <(s',m',b',os)> ->
+--     L |-i <(s,m,b,ds)> =[ c ]=> <(msf!->s msf;s',m',b',os)>
+-- *)
+-- 
+-- (** One thing to note is that the ideal semantics doesn't track misspeculation
+--     in the [msf] variable, but instead directly uses the misspeculation bit in
+--     the speculative semantics for masking. This allows us to keep the ideal
+--     semantics simple, and then we show that [msf] correctly tracks misspeculation
+--     in our compiler correctness proof. *)
+-- 이상적 의미론은 [msf] 변수로 오추측 여부를 추적하지 않는다. 마스킹할 때 추측 실행 의미론의
+-- 오추측 비트를 직접 사용한다. 덕분에 이상적 의미론을 단순하게 유지할 수 있다. 이후 컴파일러
+-- 정확성 증명에서 [msf]가 오추측을 올바르게 추적함을 보인다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Ideal semantics definition *)
+-- ** 이상적 의미론의 정의
+-- 
+-- (** All rules of the ideal semantics are the same as for the speculative
+--     semantics, except the rules for array loads, which add the extra
+--     masking done by [sel_slh] on top of the speculative semantics:
+-- 이상적 의미론의 규칙은 배열 읽기를 제외하면 추측 실행 의미론의 규칙과 같다. 배열 읽기 규칙에는
+-- [sel_slh]가 수행하는 마스킹이 추가된다.
+-- 
+--       eval s ie = i      i < length(m a)
+--  ----------------------------------------------------- (Ideal_ALoad)
+-- let v := if b && (L x =? public) then 0 else (m a).[i] in
+-- L |-i <(s, m, b, [DStep])> =[ x <- a[ie] ]=>
+--       <(x !-> v; s, m, b, [OALoad a i])>
+-- *)
+-- 
+-- (** The rule for the [DLoad] directive is very similar,
+--     but specialized knowing that for this rule to apply [b=true]:
+-- [DLoad] 지시의 규칙도 유사하다. 다만 이 규칙은 [b=true]일 때만 적용되므로 그 경우에 맞게
+-- 단순화한다.
+-- 
+-- eval s ie = i   i >= length(m a)   i' < length(m a')
+-- ------------------------------------------------------------ (Ideal_ALoad_U)
+-- let v := if L x =? public then 0 else (m a').[i'] in
+-- L |-i <(s, m, true, [DLoad a' i'])> =[ x <- a[ie] ]=>
+--       <(x !-> v; s, m, true, [OALoad a i])>
+-- *)
+-- 
+-- (** This is formalized as follows: *)
+-- 이를 형식화하면 다음과 같다.
+-- Reserved Notation
+--   "L '|-i' '<(' s , m , b , ds ')>' '=[' c ']=>' '<(' s' , m' , bb , os ')>'"
+--   (at level 40, c custom com at level 99,
+--    s constr, m constr, s' constr, m' constr at next level).
+-- 
+-- Inductive ideal_eval (L:label_map) :
+--     com -> state -> mem -> bool -> dirs ->
+--            state -> mem -> bool -> obs -> Prop :=
+--   | Ideal_Skip : forall s m b,
+--       L |-i <(s, m, b, [])> =[ skip ]=> <(s, m, b, [])>
+--   | Ideal_Asgn  : forall s m b e n x,
+--       eval s e = n ->
+--       L |-i <(s, m, b, [])> =[ x := e ]=> <(x !-> n; s, m, b, [])>
+--   | Ideal_Seq : forall c1 c2 s m b s' m' b' s'' m'' b'' os1 os2 ds1 ds2,
+--       L |-i <(s, m, b, ds1)> =[ c1 ]=> <(s', m', b', os1)>  ->
+--       L |-i <(s', m', b', ds2)> =[ c2 ]=> <(s'', m'', b'', os2)> ->
+--       L |-i <(s, m, b, ds1++ds2)>  =[ c1 ; c2 ]=> <(s'', m'', b'', os1++os2)>
+--   | Ideal_If : forall s m b s' m' b' be c1 c2 os1 ds,
+--       let c := (if (not_zero (eval s be)) then c1 else c2) in
+--       L |-i <(s, m, b, ds)> =[ c ]=> <(s', m', b', os1)> ->
+--       L |-i <(s, m, b, DStep :: ds)> =[ if be then c1 else c2 end ]=>
+--         <(s', m', b', [OBranch (not_zero (eval s be))] ++ os1 )>
+--   | Ideal_If_F : forall s m b s' m' be c1 c2 os1 ds,
+--       let c := (if (not_zero (eval s be)) then c2 else c1) in
+--       (* ^- branches swapped *)
+-- ^- 두 분기의 위치가 바뀌었다.
+--       L |-i <(s, m, true, ds)> =[ c ]=> <(s', m', true, os1)> ->
+--       L |-i <(s, m, b, DForce :: ds)> =[ if be then c1 else c2 end ]=>
+--         <(s', m', true, [OBranch (not_zero (eval s be))] ++ os1)>
+--   | Ideal_While : forall be s m b ds s' m' b' os c,
+--       L |-i <(s, m, b, ds)> =[ if be then (c; while be do c end) else skip end ]=>
+--         <(s', m', b', os)> ->
+--       L |-i <(s, m, b, ds)> =[ while be do c end ]=> <(s', m', b', os)>
+--   | Ideal_ALoad : forall s m b x a ie i,
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       let v := if b && (L x =? public) then 0 else (m a).[i] in
+--       L |-i <(s, m, b, [DStep])> =[ x <- a[ie] ]=>
+--         <(x !-> v; s, m, b, [OALoad a i])>
+--   | Ideal_ALoad_U : forall s m x a ie i a' i',
+--       eval s ie = i ->
+--       i >= length (m a) ->
+--       i' < length (m a') ->
+--       let v := if L x =? public then 0 else (m a').[i'] in
+--       L |-i <(s, m, true, [DLoad a' i'])> =[ x <- a[ie] ]=>
+--         <(x !-> v; s, m, true, [OALoad a i])>
+--   | Ideal_AStore : forall s m b a ie i e n,
+--       eval s e = n ->
+--       eval s ie = i ->
+--       i < length (m a) ->
+--       L |-i <(s, m, b, [DStep])> =[ a[ie] <- e ]=>
+--         <(s, a !-> (m a).[i <- n]; m, b, [OAStore a i])>
+--   | Ideal_AStore_U : forall s m a ie i e n a' i',
+--       eval s e = n ->
+--       eval s ie = i ->
+--       i >= length (m a) ->
+--       i' < length (m a') ->
+--       L |-i <(s, m, true, [DStore a' i'])> =[ a[ie] <- e ]=>
+--         <(s, a' !-> (m a').[i' <- n]; m, true, [OAStore a i])>
+-- 
+--   where "L |-i <( s , m , b , ds )> =[ c ]=> <( s' , m' , bb , os )>" :=
+--     (ideal_eval L c s m b ds s' m' bb os).
+-- 
+-- Hint Constructors ideal_eval : core.
+-- 
+-- (* ================================================================= *)
+-- (** ** Ideal semantics enforces speculative constant-time *)
+-- ** 이상적 의미론에서 추측 실행 상수 시간 성질의 보장
+-- 
+-- (** We prove that the ideal semantics enforces speculative
+--     constant-time for CCT-well-typed programs:
+-- CCT 타입 규칙을 만족하는 프로그램을 이상적 의미론으로 실행하면 추측 실행 상수 시간 성질이
+-- 성립함을 증명한다.
+-- 
+--     L ;; LA |-ct- c ->
+--     pub_equiv L s1 s2 ->
+--     pub_equiv LA m1 m2 ->
+--     L |-i <(s1, m1, false, ds)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     L |-i <(s2, m2, false, ds)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     os1 = os2.
+-- 
+--     On its own this proof is simple and standard. As in the proofs we did before
+--     for instance for CCT and CF security, we rely on a proof of
+--     _noninterference_, which for us is where all the interesting action happens:
+-- 이 증명 자체는 간단하며 익숙한 방식을 따른다. 앞에서 CCT와 CF의 보안성을 증명할 때처럼
+-- _비간섭성_ 증명에 의존한다. 핵심은 이 비간섭성을 보이는 과정에 있다.
+--     - For a start, it is noninterference that is broken by our speculative
+--       execution attacks and that is fixed by masking misspeculated public loads.
+-- - 우선 추측 실행 공격으로 깨지는 성질이 비간섭성이다. 잘못 추측한 경로에서 공개 데이터를 읽을 때
+-- 마스킹하면 이 성질을 회복할 수 있다.
+--     - Moreover, for our ideal semantics the noninterference proof requires two
+--       interesting generalizations of the induction hypothesis. *)
+-- - 또한 이상적 의미론에서 비간섭성을 증명하려면 귀납 가설을 두 가지 방향으로 일반화해야 한다.
+-- 
+-- (** Generalization 1: We need to also deal with executions ending with [b=true],
+--     but in that case we cannot ensure that the array states are publicly
+--     equivalent, since our selective SLH does not mask misspeculated stores (for
+--     efficiency, since it's not needed for security). This requires generalizing
+--     the [pub_equiv LA m1 m2] premise of our statements too. *)
+-- 첫 번째 일반화. [b=true]로 끝나는 실행도 다뤄야 한다. 이때는 두 배열 상태가 공개 관점에서
+-- 동치라고 보장할 수 없다. 선택적 SLH는 오추측 경로의 쓰기를 마스킹하지 않기 때문이다. 보안성에
+-- 필요 없는 처리를 생략해 효율을 높인 것이다. 따라서 명제의 전제 [pub_equiv LA m1 m2]도 일반화해야
+-- 한다.
+-- 
+-- (** Generalization 2: To show that the two executions run in lock-step the
+--     proof uses not only the CCT type system (no branching on secrets) but
+--     also the fact that both executions receive the same directions. This
+--     fact cannot simply be assumed in the induction though: in the sequence
+--     case each execution splits its direction list as [ds1++ds1'] and
+--     [ds2++ds2'] respectively, and these two splits could a priori be
+--     different. So the induction hypothesis only assumes the weaker fact
+--     that one direction list is a prefix of the other, and the conclusion
+--     then recovers that the two lists are in fact equal. *)
+-- 두 번째 일반화. 두 실행이 같은 단계를 밟는다는 증명에는 비밀값에 따른 분기를 막는 CCT 타입
+-- 체계와 두 실행이 같은 지시를 받는다는 사실이 모두 쓰인다. 하지만 귀납 단계에서 두 지시 목록이
+-- 같다고 바로 가정할 수는 없다. 순차 합성의 경우 각 실행은 목록을 [ds1++ds1']와 [ds2++ds2']로
+-- 나누며, 분할 위치가 같다는 보장이 아직 없다. 따라서 귀납 가설에서는 한 목록이 다른 목록의
+-- 접두사라는 약한 전제만 두고, 두 목록이 실제로 같다는 사실을 결론에서 도출한다.
+-- 
+-- (** So our general noninterference statement looks as follows:
+-- 이렇게 일반화한 비간섭성 명제는 다음과 같다.
+-- 
+--     L ;; LA |-ct- c ->
+--     pub_equiv L s1 s2 ->
+--     (b = false -> pub_equiv LA m1 m2) ->         <-- Generalization 1
+--     (prefix ds1 ds2 \/ prefix ds2 ds1) ->        <-- Generalization 2
+--     L |-i <(s1, m1, b, ds1)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     L |-i <(s2, m2, b, ds2)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     pub_equiv L s1' s2' /\ b1' = b2' /\
+--       (b1' = false -> pub_equiv LA m1' m2') /\   <-- Generalization 1
+--       ds1 = ds2                                  <-- Generalization 2
+-- *)
+-- 
+-- (** For more details on this please see the proof of
+--     [ct_well_typed_ideal_noninterferent_general] below. *)
+-- 자세한 내용은 아래 [ct_well_typed_ideal_noninterferent_general]의 증명을 참조하자.
+-- 
+-- (** The noninterference generalization requires to reason about list prefixes,
+--     so we first prove some general lemmas about that: *)
+-- 일반화한 비간섭성을 보일 때는 목록의 접두사를 다뤄야 한다. 먼저 이에 관한 보조정리들을 증명한다.
+-- 
+-- Definition prefix {X:Type} (xs ys : list X) : Prop :=
+--   exists zs, xs ++ zs = ys.
+-- 
+-- Lemma prefix_refl : forall {X:Type} {ds : list X},
+--   prefix ds ds.
+-- Proof. intros X ds. exists []. apply app_nil_r. Qed.
+-- 
+-- Lemma prefix_nil : forall {X:Type} (ds : list X),
+--   prefix [] ds.
+-- Proof. intros X ds. unfold prefix. eexists. simpl. reflexivity. Qed.
+-- 
+-- Lemma prefix_heads_and_tails : forall {X:Type} (h1 h2 : X) (t1 t2 : list X),
+--   prefix (h1::t1) (h2::t2) -> h1 = h2 /\ prefix t1 t2.
+-- Proof.
+--   intros X h1 h2 t1 t2. unfold prefix. intros Hpre.
+--   destruct Hpre as [zs Hpre]; simpl in Hpre.
+--   inversion Hpre; subst. eauto.
+-- Qed.
+-- 
+-- Lemma prefix_heads : forall {X:Type} (h1 h2 : X) (t1 t2 : list X),
+--   prefix (h1::t1) (h2::t2) -> h1 = h2.
+-- Proof.
+--   intros X h1 h2 t1 t2 H. apply prefix_heads_and_tails in H; tauto.
+-- Qed.
+-- 
+-- Lemma prefix_or_heads : forall {X:Type} (x y : X) (xs ys : list X),
+--   prefix (x :: xs) (y :: ys) \/ prefix (y :: ys) (x :: xs) ->
+--   x = y.
+-- Proof.
+--   intros X x y xs ys H.
+--   destruct H as [H | H]; apply prefix_heads in H; congruence.
+-- Qed.
+-- 
+-- Lemma prefix_cons : forall {X:Type} (d :X) (ds1 ds2: list X),
+--  prefix ds1 ds2 <->
+--  prefix (d::ds1) (d::ds2).
+-- Proof.
+--   intros X d ds1 ds2. split; [unfold prefix| ]; intros H.
+--   - destruct H; subst.
+--     eexists; simpl; eauto.
+--   - apply prefix_heads_and_tails in H. destruct H as [_ H]. assumption.
+-- Qed.
+-- 
+-- Lemma prefix_app : forall {X:Type} {ds1 ds2 ds0 ds3 : list X},
+--   prefix (ds1 ++ ds2) (ds0 ++ ds3) ->
+--   prefix ds1 ds0 \/ prefix ds0 ds1.
+-- Proof.
+--   intros X ds1. induction ds1 as [| d1 ds1' IH]; intros ds2 ds0 ds3 H.
+--   - left. apply prefix_nil.
+--   - destruct ds0 as [| d0 ds0'] eqn:D0.
+--     + right. apply prefix_nil.
+--     + simpl in H; apply prefix_heads_and_tails in H.
+--       destruct H as [Heq Hpre]; subst.
+--       apply IH in Hpre; destruct Hpre; [left | right];
+--       apply prefix_cons; assumption.
+-- Qed.
+-- 
+-- Lemma prefix_append_front : forall {X:Type} {ds1 ds2 ds3 : list X},
+--   prefix (ds1 ++ ds2) (ds1 ++ ds3) ->
+--   prefix ds2 ds3.
+-- Proof.
+--   intros X ds1. induction ds1 as [| d1 ds1' IH]; intros ds2 ds3 H.
+--   - auto.
+--   - simpl in H; apply prefix_cons in H. apply IH in H. assumption.
+-- Qed.
+-- 
+-- Lemma app_eq_prefix : forall {X:Type} {ds1 ds2 ds1' ds2' : list X},
+--   ds1 ++ ds2 = ds1' ++ ds2' ->
+--   prefix ds1 ds1' \/ prefix ds1' ds1.
+-- Proof.
+--   intros X ds1. induction ds1 as [| h1 t1 IH]; intros ds2 ds1' ds2' H.
+--   - left. apply prefix_nil.
+--   - destruct ds1' as [| h1' t1'] eqn:D1'.
+--     + right. apply prefix_nil.
+--     + simpl in H; inversion H; subst.
+--       apply IH in H2. destruct H2 as [HL | HR];
+--       [left | right]; apply prefix_cons; auto.
+-- Qed.
+-- 
+-- (** We also define a variant of [split] that's used in the proofs below. *)
+-- 아래 증명에 사용할 [split]의 변형도 정의한다.
+-- Ltac split4 := split; [|split; [| split]].
+-- 
+-- (** Finally, we use these things to prove the general statement of
+--     noninterference, by induction on the first evaluation derivation and
+--     inversion of the second, as in our previous noninterference proofs.
+--     Two further points are worth noting. First, since the two executions
+--     receive the same directions and branch conditions are public, the two
+--     runs stay in lock-step even while misspeculating: the attacker can only
+--     force both executions into the _same_ wrong branch. Second, the masking
+--     of public loads is exactly what makes the load cases go through under
+--     misspeculation: the two runs may speculatively load different secrets,
+--     but both mask the loaded value to [0], so the resulting states stay
+--     publicly equivalent. *)
+-- 마지막으로 이 결과들을 사용해 일반적인 비간섭성 명제를 증명한다. 앞의 증명들과 마찬가지로 첫
+-- 번째 평가 유도에 대해 귀납하고 두 번째 유도에 역산을 적용한다. 여기서 두 점이 중요하다. 첫째, 두
+-- 실행이 같은 지시를 받고 분기 조건이 공개이므로 추측이 틀려도 두 실행은 같은 단계로 진행한다. 이
+-- 모델에서 공격자는 두 실행을 _같은_ 잘못된 분기로만 보낼 수 있다. 둘째, 잘못된 추측 경로에서의
+-- 로드에 대해 증명이 성립하는 이유는 공개 로드의 값을 마스킹하기 때문이다. 두 실행이 서로 다른
+-- 비밀값을 읽더라도 양쪽 모두 그 값을 [0]으로 바꾸므로 결과 상태는 공개 관점에서 동치다.
+-- Lemma ct_well_typed_ideal_noninterferent_general : forall L LA c,
+--   forall s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds1 ds2,
+--     L ;; LA |-ct- c ->
+--     pub_equiv L s1 s2 ->
+--     (b = false -> pub_equiv LA m1 m2) ->
+--     (prefix ds1 ds2 \/ prefix ds2 ds1) ->
+--     L |-i <(s1, m1, b, ds1)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     L |-i <(s2, m2, b, ds2)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     pub_equiv L s1' s2' /\ b1' = b2' /\
+--       (b1' = false -> pub_equiv LA m1' m2') /\
+--       ds1 = ds2.
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds1 ds2
+--     Hwt Heq Haeq Hds Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2. generalize dependent b2'.
+--   generalize dependent ds2.
+--   induction Heval1; intros ds2X Hds b2' os2' a2 Haeq a2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   - (* Skip *) auto.
+--   - (* Asgn *) split4; auto.
+--     destruct (L x) eqn:EqLx.
+--     + eapply pub_equiv_update_public; eauto.
+--       eapply noninterferent_exp; eauto.
+--       destruct l; [auto | simpl in H14; discriminate].
+--     + eapply pub_equiv_update_secret; eauto.
+--   - (* Seq *)
+--     destruct Hds as [Hpre | Hpre]; apply prefix_app in Hpre as Hds1.
+--     + (* prefix (ds1 ++ ds2) (ds0 ++ ds3) *)
+--       eapply IHHeval1_1 in Hds1; eauto.
+--       destruct Hds1 as [ Hstates [Hbits [Hmates Hdirections]]]. subst.
+--       eapply prefix_append_front in Hpre as Hds2.
+--       eapply IHHeval1_2 in H14; eauto. firstorder. subst. reflexivity.
+--     + (* prefix (ds0 ++ ds3) (ds1 ++ ds2) *)
+--       eapply IHHeval1_1 with (ds2:=ds0) in H13; eauto; [| tauto].
+--       destruct H13 as [ Hstates [Hbits [Hmates Hdirections]]]. subst.
+--       eapply prefix_append_front in Hpre as Hds2.
+--       eapply IHHeval1_2 in H14; eauto. firstorder; subst; reflexivity.
+--   - (* If *)
+--     remember (if not_zero (eval s be) then c1 else c2) as c5.
+--     assert(G : L ;; LA |-ct- c5).
+--     { subst c5. destruct (eval s be); assumption. }
+--     assert(Gds : prefix ds ds0 \/ prefix ds0 ds).
+--     { destruct Hds as [Hds | Hds]; apply prefix_cons in Hds; tauto. }
+--     subst c4 c5. erewrite noninterferent_exp in H10.
+--     + specialize (IHHeval1 G _ Gds _ _ _ Haeq _ _ Heq _ H10).
+--       firstorder; congruence.
+--     + apply pub_equiv_sym. eassumption.
+--     + eassumption.
+--   - (* IF; contra *)
+-- IF의 경우는 모순이다.
+--     apply prefix_or_heads in Hds; inversion Hds.
+--   - (* IF; contra *)
+-- IF의 경우는 모순이다.
+--      apply prefix_or_heads in Hds; inversion Hds.
+--   - (* If_F; analog to If *)
+-- If_F의 경우는 If와 비슷하다.
+--     remember (if not_zero (eval s be) then c2 else c1) as c5.
+--     assert(G : L ;; LA |-ct- c5).
+--     { subst c5. destruct (eval s be); assumption. }
+--     assert(Gds : prefix ds ds0 \/ prefix ds0 ds).
+--     { destruct Hds as [Hds | Hds]; apply prefix_cons in Hds; tauto. }
+--     subst c4 c5. erewrite noninterferent_exp in H10.
+--     + assert(GG: true = false -> pub_equiv LA m a2). (* <- only difference *)
+--       { intro Hc. discriminate. }
+--       specialize (IHHeval1 G _ Gds _ _ _ GG _ _ Heq _ H10).
+--       firstorder; congruence.
+--     + apply pub_equiv_sym. eassumption.
+--     + eassumption.
+--   - (* While *) eapply IHHeval1; try eassumption. repeat constructor; eassumption.
+--   - (* ALoad *) split4; eauto.
+--     destruct (L x) eqn:EqLx; simpl.
+--     + eapply pub_equiv_update_public; eauto.
+--       destruct b2' eqn:Eqb2'; simpl; [reflexivity |].
+--       apply can_flow_true_iff in H18.
+--       destruct H18 as [Hapub | Contra]; [| congruence].
+--       subst v v1 v2. eapply Haeq in Hapub; [| reflexivity]. rewrite Hapub.
+--       eapply noninterferent_exp in Heq; eauto. rewrite Heq.
+--       reflexivity.
+--     + eapply pub_equiv_update_secret; eauto.
+--   - (* ALoad_U *)
+--     split4; eauto.
+--     + destruct (L x) eqn:EqLx.
+--       * simpl. eapply pub_equiv_update_public; eauto.
+--       * eapply pub_equiv_update_secret; eauto.
+--     + apply prefix_or_heads in Hds. inversion Hds.
+--   - (* ALoad *)
+--     split4; eauto.
+--     + destruct (L x) eqn:EqLx.
+--       * eapply pub_equiv_update_public; eauto.
+--       * eapply pub_equiv_update_secret; eauto.
+--     + apply prefix_or_heads in Hds. inversion Hds.
+--   - (* ALoad_U *)
+--     split4; eauto.
+--     + destruct (L x) eqn:EqLx.
+--       * eapply pub_equiv_update_public; eauto.
+--       * eapply pub_equiv_update_secret; eauto.
+--     + apply prefix_or_heads in Hds. inversion Hds. reflexivity.
+--   - (* AStore *)
+--     split4; eauto. intro Hb2'.
+--     destruct (LA a) eqn:EqLAa.
+--     + eapply pub_equiv_update_public; eauto.
+--       destruct l eqn:Eql.
+--       * eapply noninterferent_exp in H19, H20; eauto. rewrite H19, H20.
+--         apply Haeq in Hb2'. apply Hb2' in EqLAa. rewrite EqLAa. reflexivity.
+--       * simpl in H21. discriminate.
+--     + eapply pub_equiv_update_secret; eauto.
+--   - (* AStore_U; contra *) apply prefix_or_heads in Hds. inversion Hds.
+-- AStore_U의 경우는 모순이다.
+--   - (* AStore; contra *) apply prefix_or_heads in Hds. inversion Hds.
+-- AStore의 경우는 모순이다.
+--   - (* AStore_U; contra *)
+-- AStore_U의 경우는 모순이다.
+--     split4; eauto.
+--     + intro contra. discriminate contra.
+--     + apply prefix_or_heads in Hds. inversion Hds. reflexivity.
+-- Qed.
+-- 
+-- (** As a corollary we prove a more standard noninterference statement, where the
+--     two executions receive equal directions. The prefix assumption of the
+--     general statement then holds trivially, and its direction-equality
+--     conclusion becomes uninformative, so we drop it. Note that Generalization 1
+--     is still visible here: the final memories are only guaranteed to be publicly
+--     equivalent if no misspeculation happened, and as explained above there's no
+--     way around this without also masking stores, which here we don't do. *)
+-- 따름정리로 두 실행이 같은 지시를 받는 더 일반적인 형태의 비간섭성 명제를 증명한다. 이때 일반
+-- 정리의 접두 리스트 조건은 자명하게 성립하고 지시열이 같다는 결론도 새 정보를 주지 않으므로
+-- 결론에서 뺀다. 일반화 1의 조건은 여전히 남는다. 잘못된 추측이 없을 때만 최종 메모리가 공개
+-- 관점에서 동치라고 보장할 수 있다. 앞서 설명했듯 여기서 하지 않는 쓰기 마스킹까지 적용하지 않고는
+-- 이 제약을 없앨 수 없다.
+-- 
+-- Corollary ct_well_typed_ideal_noninterferent :
+--   forall L LA c s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds,
+--     L ;; LA |-ct- c ->
+--     pub_equiv L s1 s2 ->
+--     (b = false -> pub_equiv LA m1 m2) ->
+--     L |-i <(s1, m1, b, ds)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     L |-i <(s2, m2, b, ds)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     pub_equiv L s1' s2' /\ b1' = b2' /\ (b1' = false -> pub_equiv LA m1' m2').
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds
+--     Hwt Heq Haeq Heval1 Heval2.
+--   eapply ct_well_typed_ideal_noninterferent_general in Heval2; eauto; try tauto.
+--   left. apply prefix_refl.
+-- Qed.
+-- 
+-- (** Another corollary of the general statement: two executions of the same
+--     well-typed command from publicly equivalent configurations consume the
+--     same directions -- if their direction lists are prefixes of a common
+--     list, they must be equal. This is used below in the sequence case, where
+--     the direction list could a priori be split differently in the two executions. *)
+-- 일반 정리의 또 다른 따름정리는 공개 관점에서 동치인 구성에서 같은 명령을 타입 규칙에 맞게
+-- 실행하면 두 실행이 같은 지시를 소비한다는 것이다. 두 지시열이 한 리스트의 접두 리스트라면 반드시
+-- 서로 같다. 아래에서 순차 합성을 다룰 때 이 성질을 쓴다. 두 실행이 지시열을 서로 다른 지점에서
+-- 나누었을 가능성을 처음부터 배제할 수는 없기 때문이다.
+-- Corollary ct_well_typed_ideal_same_dirs :
+--   forall L LA s1 s2 m1 m2 b ds1 ds2 c s1' s2' m1' m2'
+--     b1 b2 os1 os2 ds1' ds2',
+--   ds2 ++ ds2' = ds1 ++ ds1' ->
+--   L ;; LA |-ct- c ->
+--   pub_equiv L s1 s2 ->
+--   (b = false -> pub_equiv LA m1 m2) ->
+--   L |-i <(s1, m1, b, ds1)> =[ c ]=> <(s1', m1', b1, os1)>  ->
+--   L |-i <(s2, m2, b, ds2)> =[ c ]=> <(s2', m2', b2, os2)> ->
+--   ds1 = ds2 /\ ds1' = ds2'.
+-- Proof.
+--   intros L LA s1 s2 m1 m2 b ds1 ds2 c s1' s2' m1' m2' b1 b2 os1 os2 ds1' ds2'
+--     Hds Hwt Heq Haeq Heval1 Heval2.
+--   pose proof Hds as H.
+--   symmetry in H.
+--   apply app_eq_prefix in H.
+--   eapply ct_well_typed_ideal_noninterferent_general in H;
+--     [ | | | | apply Heval1 | apply Heval2]; try eassumption.
+--   - destruct H as [ _ [ _ [ _ H]]]. subst. split; [reflexivity|].
+--     apply app_inv_head in Hds. congruence.
+-- Qed.
+-- 
+-- (** With these ingredients, proving that the ideal semantics enforces
+--     speculative constant-time is standard: as in our earlier proofs of CF
+--     security and CCT security, the sequence case is the interesting one,
+--     and it is handled using the noninterference corollaries above. *)
+-- 이제 이상적 의미론이 추측 실행 상수 시간을 보장한다는 증명은 앞과 같은 방식으로 진행할 수 있다.
+-- CF 보안과 CCT 보안을 증명할 때처럼 순차 합성이 핵심인 경우이며, 위의 비간섭성 따름정리들로
+-- 처리한다.
+-- 
+-- Theorem ideal_spec_ct_secure :
+--   forall L LA c s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds,
+--     L ;; LA |-ct- c ->
+--     pub_equiv L s1 s2 ->
+--     (b = false -> pub_equiv LA m1 m2) ->
+--     L |-i <(s1, m1, b, ds)> =[ c ]=> <(s1', m1', b1', os1)> ->
+--     L |-i <(s2, m2, b, ds)> =[ c ]=> <(s2', m2', b2', os2)> ->
+--     os1 = os2.
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 b s1' s2' m1' m2' b1' b2' os1 os2 ds
+--     Hwt Heq Haeq Heval1 Heval2.
+--   generalize dependent s2'. generalize dependent s2.
+--   generalize dependent m2'. generalize dependent m2.
+--   generalize dependent os2. generalize dependent b2'.
+--   induction Heval1; intros b2' os2' m2 Haeq m2' s2 Heq s2' Heval2;
+--     inversion Heval2; inversion Hwt; subst.
+--   - (* Skip *) reflexivity.
+--   - (* Skip *) reflexivity.
+--   - (* Seq *)
+--     eapply ct_well_typed_ideal_same_dirs in H1;
+--       [| | | | apply Heval1_1 | apply H5 ]; eauto.
+--     destruct H1 as [H1 H1']. subst.
+--     assert(NI1 : pub_equiv L s' s'0 /\ b' = b'0 /\
+--                  (b' = false -> pub_equiv LA m' m'0)).
+--     { eapply ct_well_typed_ideal_noninterferent;
+--         [ | | | eassumption | eassumption]; eauto. }
+--     destruct NI1 as [NI1eq [NIb NIaeq]]. subst.
+--     erewrite IHHeval1_2; [erewrite IHHeval1_1 | | | |];
+--       try reflexivity; try eassumption.
+--   - (* If *)
+--     f_equal.
+--     + f_equal. eapply noninterferent_exp in Heq; [| eassumption].
+--       rewrite Heq. reflexivity.
+--     + eapply IHHeval1; try eassumption; try (destruct (eval s be); eassumption).
+--       subst c c4. erewrite (noninterferent_exp Heq H14); eassumption.
+--   - (* If_F *)
+--     f_equal.
+--     + f_equal. eapply noninterferent_exp in Heq; [| eassumption].
+--       rewrite Heq. reflexivity.
+--     + eapply IHHeval1; try eassumption; try (destruct (eval s be); eassumption).
+--       * intro contra. discriminate contra.
+--       * subst c c4. erewrite noninterferent_exp; eassumption.
+--   - (* While *) eapply IHHeval1; eauto.
+--   - (* ALoad *) f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   - (* ALoad_U *) f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   - (* AStore *) f_equal. f_equal. eapply noninterferent_exp; eassumption.
+--   - (* AStore *) f_equal. f_equal. eapply noninterferent_exp; eassumption.
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Correctness of sel_slh as a compiler from ideal to speculative semantics *)
+-- ** 이상적 의미론에서 추측 실행 의미론으로 옮기는 컴파일러로서 sel_slh의 정확성
+-- 
+-- (** We now prove that the ideal semantics correctly captures the programs
+--     produced by [sel_slh] when executed using the speculative semantics. We
+--     phrase this as a backwards compiler correctness proof for [sel_slh],
+--     which intuitively looks as follows:
+-- 이제 [sel_slh]로 변환한 프로그램을 추측 실행 의미론에서 실행했을 때의 동작을 이상적 의미론이
+-- 정확히 나타낸다는 것을 증명한다. 이를 [sel_slh]에 대한 역방향 컴파일러 정확성 정리로 서술한다.
+-- 직관적으로는 다음과 같다.
+-- 
+--     <(s,m,b,ds)> =[[ sel_slh L c ]]=> <(s',m',b',os)> ->
+--     L |-i <(s,m,b,ds)> =[[ c ]]=> <(msf!->s msf;s',m',b',os)>
+-- *)
+-- 
+-- (** The [msf !-> s msf; s'] part accounts for the extra variable [msf]:
+--     the hardened program uses it for its misspeculation bookkeeping, while
+--     the ideal semantics tracks misspeculation directly in its bit [b], so it
+--     needs no variable for this. The two final states thus agree except on
+--     [msf], whose final value we reset to its initial one, since that is the
+--     value [msf] keeps throughout the ideal execution of [c]. *)
+-- [msf !-> s msf; s'] 부분은 추가 변수 [msf]를 처리한다. 강화된 프로그램은 잘못된 추측 여부를 이
+-- 변수에 기록하지만, 이상적 의미론은 비트 [b]로 그 여부를 직접 추적하므로 별도 변수가 필요 없다.
+-- 따라서 두 최종 상태는 [msf] 이외의 모든 변수에서 일치한다. 이상적 의미론에서 [c]가 실행되는 동안
+-- [msf]는 초기값을 유지하므로, 두 상태를 비교할 때도 그 값을 초기값으로 되돌려 둔다.
+-- 
+-- (** All results about [sel_slh] below assume that the original [c] doesn't
+--     already use the variable [msf] needed by the [sel_slh] translation.
+--     We define this using two recursive propositions: *)
+-- 이하 [sel_slh]에 관한 모든 결과는 원래 명령 [c]가 [sel_slh] 변환에 쓰일 변수 [msf]를 사용하지
+-- 않는다고 가정한다. 이 조건을 재귀적 명제 두 개로 정의한다.
+-- 
+-- Fixpoint e_unused (x:string) (e:exp) : Prop :=
+--   match e with
+--   | ANum n      => True
+--   | AId y       => y <> x
+--   | ABin _ e1 e2 => e_unused x e1 /\ e_unused x e2
+--   | <{b ? e1 : e2}> => e_unused x b /\ e_unused x e1 /\ e_unused x e2
+--   end.
+-- 
+-- Fixpoint unused (x:string) (c:com) : Prop :=
+--   match c with
+--   | <{{skip}}> => True
+--   | <{{y := e}}> => y <> x /\ e_unused x e
+--   | <{{c1; c2}}> => unused x c1 /\ unused x c2
+--   | <{{if be then c1 else c2 end}}> =>
+--       e_unused x be /\ unused x c1 /\ unused x c2
+--   | <{{while be do c end}}> => e_unused x be /\ unused x c
+--   | <{{y <- a[i]}}> => y <> x /\ e_unused x i
+--   | <{{a[i] <- e}}> => e_unused x i /\ e_unused x e
+--   end.
+-- 
+-- (** As a warm-up we prove that [sel_slh] properly updates the variable msf. *)
+-- 먼저 [sel_slh]가 msf 변수를 올바르게 갱신한다는 것을 증명해 보자.
+-- 
+-- (** Proving this by induction on [com] or [spec_eval] leads to induction
+--     hypotheses that are not strong enough to prove the [Spec_While] case:
+--     the premise of [Spec_While] evaluates the loop unrolled to an [if] whose
+--     body contains the very same [while] command, so neither the command nor
+--     the evaluation derivation gets smaller. What does get smaller is the
+--     direction list, since executing the unrolled [if] consumes at least one
+--     direction. We therefore prove this lemma by induction on the combined
+--     [size] of the command [c] and the direction list [ds], which does
+--     decrease. The same issue will come back below in the backwards compiler
+--     correctness proof, which uses the same solution. *)
+-- [com]이나 [spec_eval]에 대해 귀납하면 [Spec_While]의 경우를 증명하기에 귀납 가설이 충분히 강하지
+-- 않다. [Spec_While]의 전제는 반복문을 [if]로 한 단계 펼친 뒤 평가하는데, 그 본문에는 같은 [while]
+-- 명령이 그대로 들어 있다. 따라서 명령이나 평가 유도의 크기가 줄지 않는다. 반면 펼친 [if]를
+-- 실행하면 지시를 적어도 하나 소비하므로 지시열은 짧아진다. 그래서 명령 [c]의 크기와 지시열 [ds]의
+-- 길이를 합친 척도 [size]를 사용한다. 이 척도는 실제로 감소하므로 귀납에 쓸 수 있다. 뒤의 역방향
+-- 컴파일러 정확성 증명에서도 같은 문제가 나오며 같은 방법으로 해결한다.
+-- 
+-- (** Setting up this induction requires a few ingredients. The first one is
+--     the [size] measure itself: *)
+-- 이 귀납을 준비하는 데 몇 가지가 필요하다. 먼저 척도 [size] 자체를 정의한다.
+-- 
+-- Fixpoint com_size (c:com) : nat :=
+--   match c with
+--   | <{{ c1; c2 }}> => 1 + (com_size c1) + (com_size c2)
+--   | <{{ if be then ct else cf end }}> => 1 + max (com_size ct) (com_size cf)
+--   | <{{ while be do cw end }}> => 1 + (com_size cw)
+--   | <{{ skip }}> => 1
+--   | _  => 1
+--   end.
+-- 
+-- Definition size (c:com) (ds:dirs) : nat := com_size c + length ds.
+-- 
+-- (** We prove a helpful induction principle on [size]: *)
+-- [size]에 대한 귀납 원리를 하나 증명해 두면 편리하다.
+-- 
+-- Check measure_induction : forall (X : Type) (f : X -> nat) (A : X -> Type),
+--   (forall x : X, (forall y : X, f y < f x -> A y) -> A x) ->
+--   forall x : X, A x.
+-- 
+-- Lemma size_ind : forall P : com -> dirs -> Prop,
+--   (forall c ds,
+--     (forall c' ds', size c' ds' < size c ds -> P c' ds') ->
+--     P c ds) ->
+--   (forall c ds, P c ds).
+-- Proof.
+--   intros.
+--   remember (fun c_ds => P (fst c_ds) (snd c_ds)) as P'.
+--   replace (P c ds) with (P' (c, ds)) by now rewrite HeqP'.
+--   eapply measure_induction with (f:=fun c_ds => size (fst c_ds) (snd c_ds)).
+--   intros. rewrite HeqP'.
+--   apply H. intros.
+--   remember (c', ds') as c_ds'.
+--   replace (P c' ds') with (P' c_ds') by now rewrite Heqc_ds', HeqP'.
+--   apply H0. now rewrite Heqc_ds'.
+-- Qed.
+-- 
+-- (** The next ingredient is for discharging the size-decrease side conditions
+--     that [size_ind] generates at each use of the induction hypothesis. The
+--     following lemma reduces such conditions to separate, simpler conditions
+--     on the command size and on the direction list length: *)
+-- 다음은 [size_ind]에서 귀납 가설을 쓸 때마다 생기는 크기 감소 조건을 처리하는 도구다. 아래
+-- 보조정리는 이런 조건을 명령의 크기와 지시열의 길이에 관한 더 간단한 조건으로 나눈다.
+-- 
+-- Lemma size_decreasing: forall c1 ds1 c2 ds2,
+--   (com_size c1 < com_size c2 /\ length ds1 <= length ds2 ) \/
+--   (com_size c1 <= com_size c2 /\ length ds1 < length ds2) ->
+--   size c1 ds1 < size c2 ds2.
+-- Proof.
+--   intros c1 ds1 c2 ds2 [[Hcom Hdir] | [Hcom Hdir]];
+--   unfold size; lia.
+-- Qed.
+-- 
+-- (** Based on the [size_decreasing] lemma we then build a tactic that
+--     automatically solves subgoals of the form [size c' ds' < size c ds]:
+--     it tries both cases of the lemma and discharges the resulting
+--     arithmetic conditions using [lia]. *)
+-- 이제 [size_decreasing]을 바탕으로 [size c' ds' < size c ds] 형태의 목표를 자동으로 푸는 전술을
+-- 만든다. 보조정리의 두 경우를 각각 시도하고 남은 산술 조건은 [lia]로 해결한다.
+-- 
+-- Ltac size_auto :=
+--   try ( apply size_decreasing; left; split; simpl;
+--         [| repeat rewrite length_app]; lia );
+--   try ( apply size_decreasing; right; split; simpl;
+--         [| repeat rewrite length_app]; lia);
+--   try ( apply size_decreasing; left; split; simpl;
+--         [auto | repeat rewrite length_app; lia] ).
+-- 
+-- (** To properly apply [size_ind], we need to state [sel_slh_flag] as a
+--     proposition of type [com -> dirs -> Prop], which we do as follows: *)
+-- [size_ind]를 적용하려면 [sel_slh_flag]를 [com -> dirs -> Prop] 타입의 명제로 써야 한다. 다음과
+-- 같이 정의한다.
+-- 
+-- Definition sel_slh_flag_prop (c :com) (ds :dirs) :Prop :=
+--   forall L s m (b:bool) s' m' (b':bool) os,
+--   unused msf c ->
+--   s msf = (if b then 1 else 0) ->
+--   <(s, m, b, ds)> =[ sel_slh L c ]=> <(s', m', b', os)> ->
+--   s' msf = (if b' then 1 else 0).
+-- 
+-- (** With all the ingredients in place, we can now state and prove the
+--     warm-up lemma about [msf] using our [size] induction: *)
+-- 이제 준비가 끝났으니 [size]에 대한 귀납을 사용해 [msf]에 관한 첫 보조정리를 서술하고 증명할 수
+-- 있다.
+-- 
+-- Lemma sel_slh_flag : forall c ds,
+--   sel_slh_flag_prop c ds.
+-- Proof.
+--   eapply size_ind. unfold sel_slh_flag_prop.
+--   intros c ds IH L s m b s' m' b' os Hunused Hstb Heval.
+--   destruct c; simpl in *; try (now inversion Heval; subst; eauto).
+--   - (* Asgn *)
+--     inversion Heval; subst. rewrite t_update_neq; tauto.
+--   - (* Seq *)
+--     invert Heval.
+--     apply IH in H1; try tauto.
+--     + apply IH in H10; try tauto. size_auto.
+--     + size_auto.
+--   - (* IF *)
+--     invert Heval.
+--     + (* Spec_If *)
+--       destruct (eval s be) eqn:Eqnbe.
+--       * invert H10.
+--         invert H1.
+--         apply IH in H11; try tauto.
+--         { size_auto. }
+--         { rewrite t_update_eq. simpl. rewrite Eqnbe. assumption. }
+--       * (* analog to true case *)
+-- 참인 경우와 비슷하다.
+--         invert H10.
+--         invert H1.
+--         apply IH in H11.
+--         { auto. }
+--         { size_auto. }
+--         { tauto. }
+--         { rewrite t_update_eq. simpl. rewrite Eqnbe. assumption. }
+--     + (* Spec_If_F; analog to Spec_If case *)
+-- Spec_If_F의 경우는 Spec_If와 비슷하다.
+--       destruct (eval s be) eqn:Eqnbe.
+--       * invert H10.
+--         invert H1.
+--         apply IH in H11; try tauto.
+--         { size_auto. }
+--         { rewrite t_update_eq. simpl. rewrite Eqnbe. simpl. reflexivity. }
+--       * invert H10.
+--         invert H1.
+--         apply IH in H11; try tauto.
+--         { size_auto. }
+--         { rewrite t_update_eq. simpl. rewrite Eqnbe. simpl. reflexivity. }
+--   - (* While *)
+--       invert Heval.
+--       invert H1.
+--       invert H11.
+--       + (* non-speculative *)
+-- 추측 없이 실행한 경우
+--         destruct (eval s be) eqn:Eqnbe.
+--         * invert H12.
+--           inversion H10; subst; simpl.
+--           rewrite t_update_eq, Eqnbe; simpl. assumption.
+--         * invert H12.
+--           assert(Hwhile: <(s'1, m'1, b'1, (ds0 ++ ds2)%list)>
+--               =[ sel_slh L <{{while be do c end}}> ]=>
+--               <(s', m', b', (os3++os2)%list)> ).
+--           { simpl. eapply Spec_Seq; eassumption. }
+--           apply IH in Hwhile; eauto.
+--           { size_auto. }
+--           { clear Hwhile; clear H11.
+--             invert H1.
+--             invert H2. simpl in H12.
+--             apply IH in H12; try tauto.
+--             - size_auto.
+--             - rewrite t_update_eq, Eqnbe; simpl. assumption. }
+--       + (* speculative; analog to non_speculative case *)
+-- 추측 실행의 경우로, 추측 없이 실행한 경우와 비슷하다.
+--         destruct (eval s be) eqn:Eqnbe.
+--         * invert H12.
+--           assert(Hwhile: <(s'1, m'1, b'0, (ds0 ++ ds2)%list)>
+--               =[sel_slh L <{{while be do c end}}>]=>
+--               <(s', m', b', (os3++os2)%list )>).
+--           { simpl. eapply Spec_Seq; eassumption. }
+--           apply IH in Hwhile; eauto.
+--           { size_auto. }
+--           { clear Hwhile; clear H11.
+--             invert H1.
+--             invert H2. simpl in H12.
+--             apply IH in H12; try tauto.
+--             - size_auto.
+--             - rewrite t_update_eq, Eqnbe; simpl. reflexivity. }
+--         * invert H12.
+--           inversion H10; subst; simpl.
+--           rewrite t_update_eq, Eqnbe; simpl. reflexivity.
+--   - (* ALoad *)
+--     destruct (L x) eqn:Eqnbe.
+--     + invert Heval.
+--       invert H10.
+--       rewrite t_update_neq; [| tauto].
+--       inversion H1; subst;
+--       try (rewrite t_update_neq; [assumption| tauto]).
+--     + inversion Heval; subst;
+--       try (rewrite t_update_neq; [assumption| tauto]).
+-- Qed.
+-- 
+-- (** We need a few more lemmas before we prove backwards compiler correctness.
+--     They all express that evaluation and ideal execution do not depend on the
+--     value of a variable that the program does not use. We will apply them to
+--     the variable [msf], to account for the [msf] updates that the hardened
+--     program performs but the source program does not: *)
+-- 역방향 컴파일러 정확성을 증명하기 전에 보조정리가 몇 개 더 필요하다. 프로그램에서 사용하지 않는
+-- 변수의 값을 바꾸어도 식의 평가와 이상적 실행에는 영향이 없다는 정리들이다. 이를 [msf]에 적용해,
+-- 강화된 프로그램만 [msf]를 갱신하고 원래 프로그램은 이를 건드리지 않는 차이를 처리한다.
+-- 
+-- Lemma eval_unused_update : forall X s n,
+--   (forall ae, e_unused X ae ->
+--     eval (X !-> n; s) ae = eval s ae).
+-- Proof.
+--   intros X s n. induction ae; intros; simpl in *; try reflexivity.
+--   - rewrite t_update_neq; eauto.
+--   - destruct H.
+--     rewrite IHae1; [| tauto]. rewrite IHae2; [| tauto].
+--     reflexivity.
+--   - destruct H. destruct H0.
+--     rewrite IHae1, IHae2, IHae3; auto.
+-- Qed.
+-- 
+-- Lemma ideal_unused_overwrite: forall L s m b ds c s' m' b' os X n,
+--   unused X c ->
+--   L |-i <(s, m, b, ds)> =[ c ]=> <(s', m', b', os)> ->
+--   L |-i <(X !-> n; s, m, b, ds)> =[ c ]=> <(X !-> n; s', m', b', os)>.
+-- Proof.
+--   intros L s m b ds c s' m' b' os X n Hu H.
+--   induction H; simpl in Hu.
+--   - (* Skip *) econstructor.
+--   - (* Asgn *)
+--     rewrite t_update_permute; [| tauto].
+--     econstructor. rewrite eval_unused_update; tauto.
+--   - (* Seq *)
+--     econstructor.
+--     + apply IHideal_eval1; tauto.
+--     + apply IHideal_eval2; tauto.
+--   - (* If *)
+--     rewrite <- eval_unused_update with (X:=X) (n:=n); [| tauto].
+--     econstructor.
+--     rewrite eval_unused_update; [ | tauto].
+--     destruct (eval s be) eqn:D; apply IHideal_eval; tauto.
+--   - (* If_F *)
+--     rewrite <- eval_unused_update with (X:=X) (n:=n); [| tauto].
+--     econstructor.
+--     rewrite eval_unused_update; [ | tauto].
+--     destruct (eval s be) eqn:D; apply IHideal_eval; tauto.
+--   - (* While *)
+--     econstructor. apply IHideal_eval. simpl; tauto.
+--   - (* ALoad *)
+--     rewrite t_update_permute; [| tauto]. econstructor; [ | assumption].
+--     rewrite eval_unused_update; tauto.
+--   - (* ALoad_U *)
+--     rewrite t_update_permute; [| tauto]. econstructor; try assumption.
+--     rewrite eval_unused_update; tauto.
+--   - (* AStore *)
+--     econstructor; try assumption.
+--     + rewrite eval_unused_update; tauto.
+--     + rewrite eval_unused_update; tauto.
+--   - (* AStore_U *)
+--     econstructor; try assumption.
+--     + rewrite eval_unused_update; tauto.
+--     + rewrite eval_unused_update; tauto.
+-- Qed.
+-- 
+-- Lemma ideal_unused_update : forall L s m b ds c s' m' b' os X n,
+--   unused X c ->
+--   L |-i <(X !-> n; s, m, b, ds)> =[ c ]=> <(X !-> n; s', m', b', os)> ->
+--   L |-i <(s, m, b, ds)> =[ c ]=> <(X !-> s X; s', m', b', os)>.
+-- Proof.
+--   intros L s m b ds c s' m' b' os X n Hu Heval.
+--   eapply ideal_unused_overwrite with (X:=X) (n:=(s X)) in Heval; [| assumption].
+--   repeat rewrite t_update_shadow in Heval.
+--   rewrite t_update_same in Heval. assumption.
+-- Qed.
+-- 
+-- Lemma ideal_unused_update_rev : forall L s m b ds c s' m' b' os X n,
+--   unused X c ->
+--   L |-i <(s, m, b, ds)> =[ c ]=> <(X!-> s X; s', m', b', os)> ->
+--   L |-i <(X !-> n; s, m, b, ds)> =[ c ]=> <(X !-> n; s', m', b', os)>.
+-- Proof.
+--   intros L s m b ds c s' m' b' os X n Hu H.
+--   eapply ideal_unused_overwrite in H; [| eassumption].
+--   rewrite t_update_shadow in H. eassumption.
+-- Qed.
+-- 
+-- (** The backwards compiler correctness proof also uses [size_ind], for the
+--     same reason as before. In each case it computes the code that [sel_slh]
+--     emits for the given source construct, and inverts the execution of that
+--     code into executions of its pieces, from which it reassembles an ideal
+--     execution of the source program. The premise
+--     [s msf = (if b then 1 else 0)] is the key invariant that [msf] correctly
+--     mirrors the misspeculation bit: it makes the masking performed by the
+--     hardened program ([(msf <> 0) ? 0 : x]) coincide with the masking built
+--     into the ideal semantics. Whenever, because of sequencing, a first part
+--     of the hardened program has already executed, the warm-up lemma
+--     [sel_slh_flag] re-establishes this invariant in the intermediate state,
+--     so that the induction hypothesis can be applied to the rest of the program. *)
+-- 역방향 컴파일러 정확성도 앞과 같은 이유로 [size_ind]를 써서 증명한다. 원래 프로그램의 각 구문에
+-- 대해 [sel_slh]가 생성하는 코드를 계산하고, 그 코드의 실행을 역산해 구성 요소의 실행으로 나눈다.
+-- 그런 다음 이 조각들로 원래 프로그램의 이상적 실행을 구성한다. 이때 중요한 불변식은
+-- [s msf = (if b then 1 else 0)]이다. [msf]가 잘못된 추측 여부를 나타내는 비트와 일치하면 강화된
+-- 프로그램의 마스킹([(msf <> 0) ? 0 : x])과 이상적 의미론에 내장한 마스킹의 결과가 같다. 순차 합성
+-- 때문에 강화된 프로그램의 앞부분을 이미 실행한 경우에는 앞에서 증명한 [sel_slh_flag]를 사용해
+-- 중간 상태에서도 이 불변식이 성립함을 보인다. 그러면 나머지 프로그램에 귀납 가설을 적용할 수
+-- 있다.
+-- 
+-- Definition sel_slh_compiler_correctness_prop (c:com) (ds:dirs) : Prop :=
+--   forall L s m (b: bool) s' m' b' os,
+--   unused msf c ->
+--   s msf = (if b then 1 else 0) ->
+--   <(s, m, b, ds)> =[ sel_slh L c ]=> <(s', m', b', os)> ->
+--   L |-i <(s, m, b, ds)> =[ c ]=> <(msf !-> s msf; s', m', b', os)>.
+-- 
+-- Lemma sel_slh_compiler_correctness : forall c ds,
+--   sel_slh_compiler_correctness_prop c ds.
+-- Proof.
+--   apply size_ind. unfold sel_slh_compiler_correctness_prop.
+--   intros c ds IH L s m b s' m' b' os Hunused Hstb Heval.
+--   destruct c; simpl in *; invert Heval;
+--   try (destruct (L x); discriminate).
+--   - (* Skip *)
+--     rewrite t_update_same. apply Ideal_Skip.
+--   - (* Asgn *)
+--     rewrite t_update_permute; [| tauto].
+--     rewrite t_update_same.
+--     constructor. reflexivity.
+--   - (* Seq *)
+--     eapply Ideal_Seq.
+--     + apply IH in H1; try tauto.
+--       * eassumption.
+--       * size_auto.
+--     + apply sel_slh_flag in H1 as Hstb'0; try tauto.
+--       apply IH in H10; try tauto.
+--       * eapply ideal_unused_update_rev; try tauto.
+--       * size_auto.
+--   (* IF *)
+--   - (* non-speculative *)
+-- 추측 없이 실행한 경우
+--     destruct (eval s be) eqn:Eqnbe; invert H10; invert H1; simpl in *.
+--     + apply IH in H11; try tauto.
+--       * rewrite <- Eqnbe. apply Ideal_If. rewrite Eqnbe in *.
+--         rewrite t_update_same in H11. apply H11.
+--       * size_auto.
+--       * rewrite t_update_eq. rewrite Eqnbe. assumption.
+--     + (* analog to false case *)
+-- 거짓인 경우와 비슷하다.
+--       apply IH in H11; try tauto.
+--       * rewrite <- Eqnbe. apply Ideal_If. rewrite Eqnbe in *.
+--         rewrite t_update_same in H11. apply H11.
+--       * size_auto.
+--       * rewrite t_update_eq. rewrite Eqnbe. assumption.
+--   - (* speculative *)
+-- 추측 실행의 경우
+--     destruct (eval s be) eqn:Eqnbe; inversion H10; inversion H1;
+--     subst; simpl in *; clear H10; clear H1; rewrite Eqnbe in H11.
+--     + rewrite <- Eqnbe. apply Ideal_If_F. rewrite Eqnbe. apply IH in H11; try tauto.
+--       * rewrite t_update_eq in H11.
+--         apply ideal_unused_update in H11; try tauto.
+--       * size_auto.
+--     + (* analog to false case *)
+-- 거짓인 경우와 비슷하다.
+--       rewrite <- Eqnbe. apply Ideal_If_F. rewrite Eqnbe. apply IH in H11; try tauto.
+--       * rewrite t_update_eq in H11.
+--         apply ideal_unused_update in H11; try tauto.
+--       * size_auto.
+--   - (* While *)
+--     eapply Ideal_While.
+--     invert H1.
+--     invert H11; simpl in *.
+--     + (* non-speculative *)
+-- 추측 없이 실행한 경우
+--       assert(Lnil: os2 = [] /\ ds2 = []).
+--       { inversion H10; subst; eauto. }
+--       destruct Lnil; subst; simpl.
+--       apply Ideal_If.
+--       destruct (eval s be) eqn:Eqnbe.
+--       * invert H12.
+--         invert H10; simpl in *.
+--         rewrite Eqnbe. repeat rewrite t_update_same.
+--         apply Ideal_Skip.
+--       * invert H12.
+--         invert H1.
+--         invert H2; simpl in *.
+--         assert(Hwhile: <(s'1, m'1, b'1, ds2)>
+--           =[ sel_slh L <{{while be do c end}}> ]=> <(s', m', b', os2)> ).
+--         { simpl. replace ds2 with (ds2 ++ [])%list
+--             by (rewrite app_nil_r; reflexivity).
+--           replace os2 with (os2 ++ [])%list by (rewrite app_nil_r; reflexivity).
+--           eapply Spec_Seq; eassumption. }
+--         repeat rewrite app_nil_r. eapply Ideal_Seq.
+--         { rewrite Eqnbe in H13. rewrite t_update_same in H13.
+--           apply IH in H13; try tauto.
+--           - eassumption.
+--           - size_auto. }
+--         { apply IH in Hwhile; auto.
+--           - eapply ideal_unused_update_rev; eauto.
+--           - size_auto.
+--           - apply sel_slh_flag in H13; try tauto.
+--             rewrite t_update_eq. rewrite Eqnbe. assumption. }
+--     + (* speculative; analog to non_speculative *)
+-- 추측 실행의 경우로, 추측 없이 실행한 경우와 비슷하다.
+--       assert(Lnil: os2 = [] /\ ds2 = [] /\ b' = true).
+--       { inversion H10; subst; eauto. }
+--       destruct Lnil as [? [? ?]]; subst; simpl.
+--       apply Ideal_If_F.
+--       destruct (eval s be) eqn:Eqnbe.
+--       * invert H12.
+--         invert H1.
+--         invert H2; simpl in *.
+--         assert(Hwhile: <(s'1, m'1, b', ds2)>
+--           =[ sel_slh L <{{while be do c end}}> ]=> <(s', m', true, os2)> ).
+--         { simpl. replace ds2 with (ds2 ++ [])%list
+--             by (rewrite app_nil_r; reflexivity).
+--           replace os2 with (os2 ++ [])%list by (rewrite app_nil_r; reflexivity).
+--           eapply Spec_Seq; eassumption. }
+--         repeat rewrite app_nil_r. eapply Ideal_Seq.
+--         { rewrite Eqnbe in H13.
+--           apply IH in H13; try tauto.
+--           - rewrite t_update_eq in H13.
+--             apply ideal_unused_update in H13; [| tauto].
+--             eassumption.
+--           - size_auto. }
+--         { apply IH in Hwhile; auto.
+--           - rewrite Eqnbe in H13.
+--             apply IH in H13; try tauto.
+--             + apply ideal_unused_update_rev; eauto.
+--             + size_auto.
+--           - size_auto.
+--           - apply sel_slh_flag in H13; try tauto.
+--             rewrite Eqnbe. rewrite t_update_eq. reflexivity. }
+--       * invert H12.
+--         invert H10; simpl in *.
+--         rewrite Eqnbe. rewrite t_update_shadow. rewrite t_update_same.
+--         apply Ideal_Skip.
+--   (* ALoad *)
+--   - (* Spec_ALoad; public *)
+-- Spec_ALoad에서 라벨이 공개인 경우
+--     destruct (L x) eqn:Heq; try discriminate H.
+--     injection H; intros; subst; clear H.
+--     inversion H1; clear H1; subst. rewrite <- app_nil_r in *.
+--     inversion H0; clear H0; subst; simpl in *.
+--     * (* Ideal_ALoad *)
+--       rewrite t_update_neq; [| tauto]. rewrite Hstb.
+--       rewrite t_update_shadow. rewrite t_update_permute; [| tauto].
+--       rewrite t_update_eq. simpl.
+--       rewrite <- Hstb at 1. rewrite t_update_same.
+--       replace (not_zero (bool_to_nat (negb (not_zero
+--         (bool_to_nat ((if b' then 1 else 0) =? 0)%nat)) || not_zero 0)))
+--         with (b' && (L x =? public))
+--           by (rewrite Heq; destruct b'; simpl; reflexivity).
+--         eapply Ideal_ALoad; eauto.
+--     * (* Ideal_ALoad_U *)
+--       rewrite t_update_neq; [| tauto]. rewrite Hstb.
+--       rewrite t_update_shadow. rewrite t_update_permute; [| tauto].
+--       simpl. rewrite <- Hstb at 1. rewrite t_update_same.
+--       replace (x !-> 0; s)
+--         with (x !-> if L x =? public then 0 else (m' a').[i']; s)
+--         by (rewrite Heq; reflexivity).
+--       eapply Ideal_ALoad_U; eauto.
+--   - (* Spec_ALoad; secret*)
+-- Spec_ALoad에서 라벨이 비밀인 경우
+--     destruct (L x) eqn:Heq; try discriminate H. inversion H; clear H; subst.
+--     rewrite t_update_permute; [| tauto]. rewrite t_update_same.
+--     replace (x !-> (m' a).[eval s i]; s)
+--       with (x !-> if b' && (L x =? public) then 0 else (m' a).[eval s i]; s)
+--         by (rewrite Heq; destruct b'; reflexivity).
+--     eapply Ideal_ALoad; eauto.
+--   - (* Spec_ALoad_U *)
+--     destruct (L x) eqn:Heq; try discriminate H. inversion H; clear H; subst.
+--     rewrite t_update_permute; [| tauto]. rewrite t_update_same.
+--     replace (x !-> (m' a').[i']; s)
+--       with (x !-> if L x =? public then 0 else (m' a').[i']; s)
+--         by (rewrite Heq; reflexivity).
+--     eapply Ideal_ALoad_U; eauto.
+--   (* AStore *)
+--   - (* Spec_AStore *)
+--     rewrite t_update_same. apply Ideal_AStore; tauto.
+--   - (* Spec_AStore_U *)
+--     rewrite t_update_same. apply Ideal_AStore_U; tauto.
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Speculative constant-time security for Selective SLH *)
+-- ** 선택적 SLH가 보장하는 추측 실행 상수 시간 보안
+-- 
+-- (** Finally, we use compiler correctness and [spec_ct_secure] for the ideal
+--     semantics to prove [spec_ct_secure] for [sel_slh]. *)
+-- 마지막으로 컴파일러 정확성과 이상적 의미론의 [spec_ct_secure]를 사용해 [sel_slh]로 변환한
+-- 프로그램에 대해 [spec_ct_secure]를 증명한다.
+-- 
+-- Theorem sel_slh_spec_ct_secure :
+--   forall L LA c s1 s2 m1 m2 s1' s2' m1' m2' b1' b2' os1 os2 ds,
+--   L ;; LA |-ct- c ->
+--   unused msf c ->
+--   s1 msf = 0 ->
+--   s2 msf = 0 ->
+--   pub_equiv L s1 s2 ->
+--   pub_equiv LA m1 m2 ->
+--   <(s1, m1, false, ds)> =[ sel_slh L c ]=> <(s1', m1', b1', os1)> ->
+--   <(s2, m2, false, ds)> =[ sel_slh L c ]=> <(s2', m2', b2', os2)> ->
+--   os1 = os2.
+-- Proof.
+--   intros L LA c s1 s2 m1 m2 s1' s2' m1' m2' b1' b2' os1 os2 ds
+--     Hwt Hunused Hs1b Hs2b Hequiv Haequiv Heval1 Heval2.
+--   eapply sel_slh_compiler_correctness in Heval1; try assumption.
+--   eapply sel_slh_compiler_correctness in Heval2; try assumption.
+--   eapply ideal_spec_ct_secure; eauto.
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** This Selective SLH formalization is already research-level *)
+-- ** 연구 수준에 이른 선택적 SLH의 형식화
+-- 
+-- (** What we did above was to use ideas from this course to mechanize the core of
+--     a research paper: Spectre Declassified [Shivakumar et al 2023a] (in Bib.v).
+-- 지금까지 이 강의의 개념을 사용해 연구 논문 「Spectre Declassified」([Shivakumar et al 2023a],
+-- Bib.v 참고)의 핵심을 기계로 검증할 수 있게 형식화했다.
+-- 
+--     This mechanization served as the base for two more recent papers that use
+--     stronger SLH variants to improve security of _arbitrary_ programs (no CCT):
+-- 이 형식화는 더 강한 SLH 변형을 사용해 CCT 원칙을 전제하지 않고도 _임의의_ 프로그램의 보안을
+-- 개선하는 두 후속 연구의 바탕이 되었다.
+--     - Formalized a stronger SLH variant [Zhang et al 2023] (in Bib.v) and proved
+--       relative security: any hardened program running with speculation must not
+--       leak more than what the source program leaks sequentially.  Pervasive
+--       hardening can make things slow though, so being selective still helps
+--       [Baumann et al 2025] (in Bib.v).
+-- - 더 강한 SLH 변형([Zhang et al 2023], Bib.v 참고)을 형식화하고 상대적 보안성을 증명했다. 강화된
+-- 프로그램이 추측 실행에서 유출하는 정보는 원래 프로그램이 순차 실행에서 유출하는 정보를 넘지
+-- 않아야 한다. 다만 모든 곳에 방어를 적용하면 느려질 수 있으므로 적용 지점을 선별하는 방법은
+-- 여전히 유용하다([Baumann et al 2025], Bib.v 참고).
+--     - Also used SLH as a base for protection against speculative control-flow
+--       hijacking attacks (Spectre BTB and RSB) [Baumann et al 2026] (in Bib.v). *)
+-- - SLH를 바탕으로 추측 실행 중의 제어 흐름 탈취(Spectre BTB 및 RSB)에 대응하는 방어 기법도
+-- 개발했다([Baumann et al 2026], Bib.v 참고).
+-- 
+-- (* ################################################################# *)
+-- [구체적인 추측 실행 재현 예제 또는 실행 모델이 포함된 구간 생략]
+
+
+namespace SoftwareFoundation.SECF.SpecCT
+
+inductive BinOp where
+  | plus | minus | mult | eq | le | conj | impl
+
+def not_zero (n : Nat) : Bool := n != 0
+def bool_to_nat (b : Bool) : Nat := if b then 1 else 0
+
+def eval_binop (o : BinOp) (a b : Nat) : Nat :=
+  match o with
+  | .plus => a + b
+  | .minus => a - b
+  | .mult => a * b
+  | .eq => bool_to_nat (a == b)
+  | .le => bool_to_nat (decide (a ≤ b))
+  | .conj => bool_to_nat (not_zero a && not_zero b)
+  | .impl => bool_to_nat (!(not_zero a) || not_zero b)
+
+inductive Exp where
+  | num (n : Nat)
+  | var (x : String)
+  | bin (op : BinOp) (a b : Exp)
+  | ctIf (b t f : Exp)
+
+def eval (s : State) : Exp → Nat
+  | .num n => n
+  | .var x => s x
+  | .bin o a b => eval_binop o (eval s a) (eval s b)
+  | .ctIf b t f => if not_zero (eval s b) then eval s t else eval s f
+
+def upd : Nat → List Nat → Nat → List Nat
+  | _, [], _ => []
+  | 0, _ :: xs, v => v :: xs
+  | n + 1, x :: xs, v => x :: upd n xs v
+
+inductive Com where
+  | skip
+  | assign (x : String) (e : Exp)
+  | seq (a b : Com)
+  | branch (b : Exp) (t f : Com)
+  | loop (b : Exp) (body : Com)
+  | load (x a : String) (i : Exp)
+  | store (a : String) (i e : Exp)
+
+def label_of_exp (L : LabelMap) : Exp → Label
+  | .num _ => .low
+  | .var x => L x
+  | .bin _ a b => join (label_of_exp L a) (label_of_exp L b)
+  | .ctIf b t f => join (label_of_exp L b) (join (label_of_exp L t) (label_of_exp L f))
+
+def cct_typechecker (L LA : LabelMap) : Com → Bool
+  | .skip => true
+  | .assign x e => can_flow (label_of_exp L e) (L x)
+  | .seq a b => cct_typechecker L LA a && cct_typechecker L LA b
+  | .branch b t f => (label_of_exp L b == .low) && cct_typechecker L LA t && cct_typechecker L LA f
+  | .loop b body => (label_of_exp L b == .low) && cct_typechecker L LA body
+  | .load x a i => (label_of_exp L i == .low) && can_flow (LA a) (L x)
+  | .store a i e => (label_of_exp L i == .low) && can_flow (label_of_exp L e) (LA a)
+
+end SoftwareFoundation.SECF.SpecCT
+
+namespace SoftwareFoundation.SECF.SpecCT
+
+inductive ExpHasLabel (L : LabelMap) : Exp → Label → Prop where
+  | num : ExpHasLabel L (.num n) .low
+  | var : ExpHasLabel L (.var x) (L x)
+  | bin : ExpHasLabel L a l → ExpHasLabel L b k → ExpHasLabel L (.bin o a b) (join l k)
+  | ctIf : ExpHasLabel L b i → ExpHasLabel L t j → ExpHasLabel L f k →
+      ExpHasLabel L (.ctIf b t f) (join i (join j k))
+
+theorem label_of_exp_sound (L : LabelMap) (e : Exp) : ExpHasLabel L e (label_of_exp L e) := by
+  induction e with
+  | num => exact .num
+  | var => exact .var
+  | bin _ _ _ ha hb => exact .bin ha hb
+  | ctIf _ _ _ hb ht hf => exact .ctIf hb ht hf
+
+theorem label_of_exp_unique {L : LabelMap} {e : Exp} {l : Label} (h : ExpHasLabel L e l) :
+    l = label_of_exp L e := by
+  induction h <;> simp_all [label_of_exp]
+
+theorem noninterferent_exp {L : LabelMap} {s t : State} (heq : pub_equiv L s t)
+    (e : Exp) (h : ExpHasLabel L e .low) : eval s e = eval t e := by
+  have hl : label_of_exp L e = .low := (label_of_exp_unique h).symm
+  clear h
+  induction e with
+  | num => rfl
+  | var x => exact heq x hl
+  | bin o a b ha hb =>
+      obtain ⟨hla, hlb⟩ := (join_public_iff _ _).mp hl
+      simp only [eval, ha hla, hb hlb]
+  | ctIf b a c hb ha hc =>
+      obtain ⟨hlb, hlac⟩ := (join_public_iff _ _).mp hl
+      obtain ⟨hla, hlc⟩ := (join_public_iff _ _).mp hlac
+      simp only [eval, hb hlb, ha hla, hc hlc]
+
+abbrev Mem := String → List Nat
+inductive Observation where
+  | branch (taken : Bool)
+  | load (a : String) (i : Nat)
+  | store (a : String) (i : Nat)
+  deriving DecidableEq, Repr
+
+def update (s : String → α) (x : String) (v : α) : String → α :=
+  fun y => if y = x then v else s y
+
+inductive CTEval : Com → State → Mem → State → Mem → List Observation → Prop where
+  | skip : CTEval .skip s m s m []
+  | assign : CTEval (.assign x e) s m (update s x (eval s e)) m []
+  | seq : CTEval a s m t n os → CTEval b t n u p ps → CTEval (.seq a b) s m u p (os ++ ps)
+  | branch : CTEval (if not_zero (eval s b) then c else d) s m t n os →
+      CTEval (.branch b c d) s m t n (.branch (not_zero (eval s b)) :: os)
+  | loop : CTEval (.branch b (.seq c (.loop b c)) .skip) s m t n os →
+      CTEval (.loop b c) s m t n os
+  | load {m : Mem} {s : State} {a x : String} {e : Exp} : (i : Nat) → eval s e = i → i < (m a).length →
+      CTEval (.load x a e) s m (update s x ((m a)[i]?.getD 0)) m [.load a i]
+  | store {m : Mem} {s : State} {a : String} {ie e : Exp} : (i : Nat) → eval s ie = i → i < (m a).length →
+      CTEval (.store a ie e) s m s (update m a (upd i (m a) (eval s e))) [.store a i]
+
+def cct_secure (L LA : LabelMap) (c : Com) :=
+  ∀ s t m n s' t' m' n' os ps, pub_equiv L s t → pub_equiv LA m n →
+    CTEval c s m s' m' os → CTEval c t n t' n' ps → os = ps
+
+end SoftwareFoundation.SECF.SpecCT
+
+namespace SoftwareFoundation.SECF.SpecCT
+
+/-- 변수 대입은 목적지 라벨로 값이 흐를 수 있어야 한다. 메모리의 접근 위치와
+분기 결과는 관찰 가능하므로 인덱스와 조건식에는 공개 라벨을 요구한다. -/
+inductive CCTWellTyped (L LA : LabelMap) : Com → Prop where
+  | skip : CCTWellTyped L LA .skip
+  | assign : ExpHasLabel L e l → can_flow l (L x) = true → CCTWellTyped L LA (.assign x e)
+  | seq : CCTWellTyped L LA a → CCTWellTyped L LA b → CCTWellTyped L LA (.seq a b)
+  | branch : ExpHasLabel L b .low → CCTWellTyped L LA t → CCTWellTyped L LA f →
+      CCTWellTyped L LA (.branch b t f)
+  | loop : ExpHasLabel L b .low → CCTWellTyped L LA c → CCTWellTyped L LA (.loop b c)
+  | load : ExpHasLabel L i .low → can_flow (LA a) (L x) = true → CCTWellTyped L LA (.load x a i)
+  | store : ExpHasLabel L i .low → ExpHasLabel L e l → can_flow l (LA a) = true →
+      CCTWellTyped L LA (.store a i e)
+
+private theorem label_is_public (l : Label) : (l == Label.low) = true ↔ l = .low := by
+  cases l <;> decide
+
+private theorem has_public_label {L : LabelMap} {e : Exp} (h : (label_of_exp L e == .low) = true) :
+    ExpHasLabel L e .low := ((label_is_public _).mp h) ▸ label_of_exp_sound L e
+
+theorem cct_typechecker_sound (L LA : LabelMap) (c : Com) :
+    cct_typechecker L LA c = true → CCTWellTyped L LA c := by
+  induction c with
+  | skip => exact fun _ => .skip
+  | assign x e => exact fun h => .assign (label_of_exp_sound L e) h
+  | seq a b ha hb =>
+      intro h
+      obtain ⟨pa, pb⟩ := Bool.and_eq_true_iff.mp h
+      exact .seq (ha pa) (hb pb)
+  | branch b t f ht hf =>
+      intro h
+      obtain ⟨hbt, hfalse⟩ := Bool.and_eq_true_iff.mp h
+      obtain ⟨hb, htrue⟩ := Bool.and_eq_true_iff.mp hbt
+      exact .branch (has_public_label hb) (ht htrue) (hf hfalse)
+  | loop b c hc =>
+      intro h
+      obtain ⟨hb, hbody⟩ := Bool.and_eq_true_iff.mp h
+      exact .loop (has_public_label hb) (hc hbody)
+  | load x a i =>
+      intro h
+      obtain ⟨hi, hflow⟩ := Bool.and_eq_true_iff.mp h
+      exact .load (has_public_label hi) hflow
+  | store a i e =>
+      intro h
+      obtain ⟨hi, hflow⟩ := Bool.and_eq_true_iff.mp h
+      exact .store (has_public_label hi) (label_of_exp_sound L e) hflow
+
+theorem cct_typechecker_complete {L LA : LabelMap} {c : Com} (h : CCTWellTyped L LA c) :
+    cct_typechecker L LA c = true := by
+  induction h with
+  | skip => rfl
+  | assign ht hf => simpa [cct_typechecker, ← label_of_exp_unique ht] using hf
+  | seq _ _ ha hb => simp [cct_typechecker, ha, hb]
+  | branch ht _ _ ha hb => simp [cct_typechecker, ← label_of_exp_unique ht, ha, hb, label_is_public]
+  | loop ht _ hc => simp [cct_typechecker, ← label_of_exp_unique ht, hc, label_is_public]
+  | load ht hf => simp [cct_typechecker, ← label_of_exp_unique ht, hf, label_is_public]
+  | store hi he hf =>
+      simp [cct_typechecker, ← label_of_exp_unique hi, ← label_of_exp_unique he, hf, label_is_public]
+
+end SoftwareFoundation.SECF.SpecCT
+
+namespace SoftwareFoundation.SECF.SpecCT
+
+private theorem update_public_agreement {L : LabelMap} {s t : String → α} {x : String} {u v : α}
+    (heq : pub_equiv L s t) (huv : L x = .low → u = v) : pub_equiv L (update s x u) (update t x v) := by
+  intro y hy
+  by_cases hx : y = x
+  · subst y
+    simpa [update] using huv hy
+  · simpa [update, hx] using heq y hy
+
+theorem pub_equiv_update_secret {L : LabelMap} {s t : String → α} {x : String} {u v : α}
+    (heq : pub_equiv L s t) (hx : L x = .high) : pub_equiv L (update s x u) (update t x v) :=
+  update_public_agreement heq (by intro h; simp_all)
+
+theorem pub_equiv_update_public {L : LabelMap} {s t : String → α} {x : String} {u v : α}
+    (heq : pub_equiv L s t) (h : u = v) : pub_equiv L (update s x u) (update t x v) :=
+  update_public_agreement heq (fun _ => h)
+
+private theorem public_source {L : LabelMap} {x : String} {l : Label}
+    (flow : can_flow l (L x) = true) (publicDest : L x = .low) : l = .low := by
+  rw [publicDest] at flow
+  exact can_flow_public flow
+
+/-- 두 실행의 공개 레지스터와 공개 배열이 일치하면 각 단계의 분기 결과와 접근 위치가 일치한다.
+순차 합성에서는 앞 명령의 공개 상태 동치를 뒤 명령의 초기 조건으로 사용한다. -/
+private theorem cct_run_pair {L LA : LabelMap} {c : Com} {s u : State} {m p : Mem}
+    {os : List Observation} (run : CTEval c s m u p os) :
+    CCTWellTyped L LA c → ∀ {t n v q ps}, pub_equiv L s t → pub_equiv LA m n →
+      CTEval c t n v q ps → pub_equiv L u v ∧ pub_equiv LA p q ∧ os = ps := by
+  induction run with
+  | skip =>
+      intro _ t n v q ps heq hmem rt
+      cases rt
+      exact ⟨heq, hmem, rfl⟩
+  | assign =>
+      intro wt t n v q ps heq hmem rt
+      cases rt
+      cases wt with
+      | assign typed flow =>
+          refine ⟨update_public_agreement heq ?_, hmem, rfl⟩
+          intro hx
+          exact noninterferent_exp heq _ (public_source flow hx ▸ typed)
+  | seq _ _ ha hb =>
+      intro wt t n v q ps heq hmem rt
+      cases rt with
+      | seq ra rb =>
+          cases wt with
+          | seq ta tb =>
+              obtain ⟨hu, hp, hobs⟩ := ha ta heq hmem ra
+              obtain ⟨hv, hq, hobs'⟩ := hb tb hu hp rb
+              exact ⟨hv, hq, by rw [hobs, hobs']⟩
+  | branch ra ha =>
+      intro wt t n v q ps heq hmem rt
+      cases rt with
+      | branch rb =>
+          cases wt with
+          | branch tb tt tf =>
+              have hb := noninterferent_exp heq _ tb
+              rw [← hb] at rb
+              obtain ⟨hu, hp, ho⟩ := ha (by split <;> assumption) heq hmem rb
+              exact ⟨hu, hp, by rw [hb, ho]⟩
+  | loop _ ha =>
+      intro wt t n v q ps heq hmem rt
+      cases rt with
+      | loop rb =>
+          cases wt with
+          | loop tb tc => exact ha (.branch tb (.seq tc (.loop tb tc)) .skip) heq hmem rb
+  | load i hi _ =>
+      intro wt t n v q ps heq hmem rt
+      cases rt with
+      | load j hj _ =>
+          cases wt with
+          | load ti flow =>
+              have hij := hi.symm.trans ((noninterferent_exp heq _ ti).trans hj)
+              cases hij
+              refine ⟨update_public_agreement heq ?_, hmem, rfl⟩
+              intro hx
+              rw [hmem _ (public_source flow hx)]
+  | store i hi _ =>
+      intro wt t n v q ps heq hmem rt
+      cases rt with
+      | store j hj _ =>
+          cases wt with
+          | store ti te flow =>
+              have hij := hi.symm.trans ((noninterferent_exp heq _ ti).trans hj)
+              cases hij
+              refine ⟨heq, update_public_agreement hmem ?_, rfl⟩
+              intro hx
+              rw [hmem _ hx, noninterferent_exp heq _ (public_source flow hx ▸ te)]
+
+theorem cct_well_typed_noninterferent {L LA : LabelMap} {c : Com} {s t u v : State} {m n p q : Mem}
+    {os ps : List Observation} (wt : CCTWellTyped L LA c) (heq : pub_equiv L s t)
+    (hmem : pub_equiv LA m n) (hs : CTEval c s m u p os) (ht : CTEval c t n v q ps) :
+    pub_equiv L u v ∧ pub_equiv LA p q := by
+  obtain ⟨hu, hp, _⟩ := cct_run_pair hs wt heq hmem ht
+  exact ⟨hu, hp⟩
+
+theorem cct_well_typed_secure {L LA : LabelMap} {c : Com} (wt : CCTWellTyped L LA c) :
+    cct_secure L LA c :=
+  fun _ _ _ _ _ _ _ _ _ _ heq hmem hs ht => (cct_run_pair hs wt heq hmem ht).2.2
+
+end SoftwareFoundation.SECF.SpecCT

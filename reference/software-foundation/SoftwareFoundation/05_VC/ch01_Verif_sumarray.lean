@@ -1,0 +1,1123 @@
+import SoftwareFoundation.«05_VC».SumarraySemantics
+
+-- https://softwarefoundations.cis.upenn.edu/vc-current/Verif_sumarray.html
+
+-- (** * Verif_sumarray: Introduction to Verifiable C *)
+-- * Verif_sumarray: Verifiable C 입문
+-- 
+-- (* ================================================================= *)
+-- (** ** Verified Software Toolchain *)
+-- 
+-- (** The Verified Software Toolchain is a toolset for proving the functional
+--   correctness of C programs, with
+-- Verified Software Toolchain은 C 프로그램의 기능적 정확성을 증명하는 도구 모음이다. 다음 요소로
+-- 이루어진다.
+--   - a _program logic_ called Verifiable C, based on separation logic.
+-- - 분리 논리에 기반한 _프로그램 논리_인 Verifiable C.
+--   - a _proof automation system_ called VST-Floyd that assists you in applying
+--     the program logic to your program.
+-- - 이 프로그램 논리를 실제 프로그램에 적용할 때 사용하는 _증명 자동화 시스템_ VST-Floyd.
+--   - a soundness proof in Rocq, guaranteeing that whatever properties you
+--     prove about your program will actually hold in any execution of the
+--     C source-language operational semantics. And this proof _composes_
+--     with the correctness proof of the CompCert verified optimizing C compiler,
+--     so you can also get a guarantee about the behavior of the assembly
+--     language program.
+-- - Rocq로 작성한 건전성 증명. 프로그램에 대해 증명한 성질이 C 소스 언어의 연산 의미론을 따르는
+-- 모든 실행에서 실제로 성립한다고 보장한다. 이 증명은 검증된 최적화 C 컴파일러 CompCert의 정확성
+-- 증명과 _합성_할 수 있어, 컴파일한 어셈블리 프로그램의 동작까지 보장할 수 있다.
+-- 
+--   This volume of _Software Foundations_ teaches you how to use Verifiable C
+--   and VST-Floyd to prove C programs correct.  In the process you'll learn
+--   some key concepts of Hoare Logic and Separation Logic.  This book does
+--   _not_ cover VST's soundness proof (which is described in the book
+--   _Program Logics for Certified Compilers_  [Appel 2014] (in Bib.v)). *)
+-- _Software Foundations_의 이 권에서는 Verifiable C와 VST-Floyd로 C 프로그램의 정확성을 증명하면서
+-- 호어 논리와 분리 논리의 핵심 개념을 배운다. VST 자체의 건전성 증명은 『_Program Logics for
+-- Certified Compilers_』 [Appel 2014](Bib.v 참조)에서 다룬다.
+-- 
+-- (* ================================================================= *)
+-- (** ** How to use this textbook *)
+-- ** 이 교재를 읽는 방법
+-- 
+-- (** The first two chapters (this one and [Verif_reverse]) are a
+--  feature-by-feature introduction to Verifiable C, demonstrated on two
+--  example C programs:  adding up an array and reversing a linked list.
+--  These chapters are best understood if you step through them in Rocq, where
+--  you can see the proof goals at each stage; they are less useful to read in
+--  HTML.  These two chapters closely follow the first 48 mini-chapters of the
+--  _Verifiable C Reference Manual_, [VC.pdf], that is distributed with VST --
+--  -- and you can find a copy distributed with this volume of _Software
+--  Foundations_.   The first two chapters have no exercises.
+-- 처음 두 장, 즉 이 장과 [Verif_reverse]는 배열의 합을 구하는 C 프로그램과 연결 리스트를 뒤집는 C
+-- 프로그램을 예로 들어 Verifiable C의 기능을 하나씩 소개한다. HTML만 읽기보다는 Rocq에서 각 단계를
+-- 실행하며 증명 목표의 변화를 살펴보는 편이 이해하기 쉽다. 두 장은 VST와 함께 배포되는 _Verifiable
+-- C Reference Manual_([VC.pdf])의 짧은 장 가운데 첫 48개를 대체로 따른다. 이 _Software
+-- Foundations_ 배포본에도 같은 설명서가 들어 있다. 처음 두 장에는 연습문제가 없다.
+-- 
+--  This _Verifiable C_ volume of _Software Foundations_ is self-contained,
+--  so you should not need to look things up in the reference manual [VC.pdf].
+--  But to use features of Verifiable C beyond what's needed for this textbook,
+--  [VC.pdf] can be very useful.  The words SEE ALSO suggest which chapters
+--  of the reference manual cover the features discussed in this text.
+-- _Software Foundations_의 _Verifiable C_는 이 책만으로 공부할 수 있게 구성했으므로 본문을
+-- 이해하기 위해 참고 설명서 [VC.pdf]를 찾아볼 필요는 없다. 교재의 범위를 벗어난 Verifiable C
+-- 기능을 사용하려면 [VC.pdf]가 유용하다. SEE ALSO 표시는 본문의 주제를 설명서의 어느 장에서
+-- 다루는지 알려 준다.
+-- 
+--  The remaining 7 chapters are _mainly_ exercises.  The best way to learn
+--  is by doing it yourself -- so each chapter presents a little C program,
+--  and guides you through verifying it yourself.  The "capstone exercise"
+--  is the verification of a hash table with external chaining.
+-- 나머지 일곱 장은 _대부분_ 연습문제로 구성되어 있다. 직접 해 보는 것이 가장 좋은 학습 방법이므로
+-- 각 장에서 작은 C 프로그램 하나를 제시하고 독자가 직접 검증하도록 안내한다. 마지막 종합
+-- 연습문제는 외부 체이닝 방식의 해시 테이블을 검증하는 것이다.
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** A C program to add up an array *)
+-- ** 배열의 합을 구하는 C 프로그램
+-- 
+-- (** Here is a little C program, [sumarray.c]:
+-- 다음은 짧은 C 프로그램 [sumarray.c]다.
+-- 
+--     #include <stddef.h>
+-- 
+--     unsigned sumarray(unsigned a[], int n) {
+--       int i; unsigned s;
+--       i=0;
+--       s=0;
+--       while (i<n) {
+--         s+=a[i];
+--         i++;
+--       }
+--       return s;
+--     }
+-- 
+--     unsigned four[4] = {1,2,3,4};
+-- 
+--     int main(void) {
+--       unsigned int s;
+--       s = sumarray(four,4);
+--       return (int)s;
+--     }
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** Workflow *)
+-- ** 검증 절차
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 3 (_Workflow_),
+--      Chapter 4 (_Verifiable C_), Chapter 5 (_clightgen_), Chapter 6 (_ASTs_) *)
+-- 함께 볼 내용: VC.pdf 3장(_Workflow_), 4장(_Verifiable C_), 5장(_clightgen_), 6장(_ASTs_).
+-- 
+-- (** To verify a C program, such as [sumarray.c], use the CompCert
+--   front end to parse it into an Abstract Syntax Tree (AST).
+--   For all the chapters in this volume of _Software Foundations_ we've done
+--   that for you, so you don't have to install clightgen; but generally
+--   what you would do is,
+-- [sumarray.c] 같은 C 프로그램을 검증하려면 먼저 CompCert 프런트엔드로 소스 코드를 파싱해 추상
+-- 구문 트리(AST)를 만든다. 이 _Software Foundations_ 배포본에는 각 장에서 쓸 AST를 미리 만들어
+-- 두었으므로 clightgen을 설치할 필요가 없다. 직접 만든다면 보통 다음 명령을 사용한다.
+-- 
+--    clightgen -normalize sumarray.c
+-- 
+--   You would have installed [clightgen] as part of the CompCert tools, by
+--   mentioning the -clightgen option when you run ./configure when building CompCert.
+-- CompCert를 빌드할 때 ./configure에 -clightgen 옵션을 지정하면 CompCert 도구와 함께 [clightgen]이
+-- 설치된다.
+-- 
+--   The output of [clightgen] would be a file [sumarray.v] that contains the Rocq
+--   inductive data structure describing the syntax trees of the source
+--   program.  You can open [sumarray.v] in the current directory
+--   and inspect it. *)
+-- [clightgen]이 생성하는 [sumarray.v]에는 소스 프로그램의 구문 트리를 나타내는 Rocq 귀납적
+-- 자료구조가 들어 있다. 현재 디렉터리의 [sumarray.v]를 열어 내용을 살펴보자.
+-- 
+-- (* ================================================================= *)
+-- (** ** Let's verify! *)
+-- ** 검증해 보자!
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 8 (_Functional model, API spec_) *)
+-- 함께 볼 내용: VC.pdf 8장(_Functional model, API spec_).
+-- 
+-- (** This file, [Verif_sumarray.v], contains a _specification_
+--     of the functional correctness of the program [sumarray.c],
+--     followed by a proof that the program satisfies its specification.
+-- 이 파일 [Verif_sumarray.v]에는 프로그램 [sumarray.c]의 기능적 정확성이 무엇을 뜻하는지 밝히는
+-- _명세_가 있고, 이어서 프로그램이 그 명세를 만족한다는 증명이 있다.
+-- 
+--     For larger programs, one would typically break this down into three
+--     or more files:
+-- 규모가 큰 프로그램이라면 보통 다음과 같이 파일을 셋 이상으로 나눈다.
+--     - Functional model (often in the form of a Rocq function)
+-- - 함수형 모델. 흔히 Rocq 함수로 작성한다.
+--     - API specification
+-- - API 명세.
+--     - Function-body correctness proofs, one per file. *)
+-- - 함수 본문의 정확성 증명. 함수마다 파일 하나를 둔다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Make sure you have the right version of VST installed *)
+-- *** 설치한 VST 버전 확인하기
+-- 
+-- Require VC.Preface.  (* Check for the right version of VST *)
+-- VST 버전이 맞는지 확인한다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Standard boilerplate *)
+-- *** 공통 초기 설정
+-- 
+-- (** Every API specification begins with the same standard boilerplate;
+--     the only thing that changes is the name of the program -- in this
+--     case, [sumarray]. *)
+-- 모든 API 명세는 같은 초기 설정으로 시작한다. 바뀌는 것은 프로그램 이름뿐이며 이 예에서는
+-- [sumarray]다.
+-- 
+-- Require Import VST.floyd.proofauto.
+-- Require Import VC.sumarray.
+-- #[export] Instance CompSpecs : compspecs. make_compspecs prog. Defined.
+-- Definition Vprog : varspecs.  mk_varspecs prog. Defined.
+-- 
+-- (** The first line imports Verifiable C and its _Floyd_ proof-automation
+--     library.  The second line imports the AST of the program to be verified.
+--     The third line processes all the struct and union definitions
+--     in the AST, and the fourth line processes global variable declarations. *)
+-- 첫 줄에서 Verifiable C와 증명 자동화 라이브러리 _Floyd_를 가져온다. 둘째 줄에서는 검증할
+-- 프로그램의 AST를 불러온다. 셋째 줄은 AST 안의 모든 struct와 union 정의를 처리하고, 넷째 줄은
+-- 전역 변수 선언을 처리한다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Functional model *)
+-- *** 함수형 모델
+-- 
+-- (** To prove correctness of [sumarray.c], we start by writing a
+--    _functional model_ of adding up a sequence.  We can use a list-fold
+--    to express the sum of all the elements in a list of integers: *)
+-- [sumarray.c]의 정확성을 증명하려면 먼저 수열의 합을 구하는 _함수형 모델_을 작성한다. 정수
+-- 리스트의 모든 원소를 더하는 연산은 리스트 폴드(fold)로 표현할 수 있다.
+-- 
+-- Definition sum_Z : list Z -> Z := fold_right Z.add 0.
+-- 
+-- (** Then we prove properties of the functional model: in this case,
+--     how [sum_Z] interacts with list append. *)
+-- 그런 다음 함수형 모델의 성질을 증명한다. 여기서는 두 리스트를 이어 붙였을 때 [sum_Z]의 결과가
+-- 어떻게 달라지는지 보인다.
+-- 
+-- Lemma sum_Z_app:
+--   forall a b, sum_Z (a++b) =  sum_Z a + sum_Z b.
+-- Proof.
+--   intros. induction a; simpl; lia.
+-- Qed.
+-- 
+-- (** The data types used in a functional model can be any kind of mathematics
+--     at all, as long as we have a way to relate them to the integers, tuples,
+--     and sequences used in a C program.  But the mathematical integers [Z]
+--     and the 32-bit modular integers [Int.int] are often relevant.
+--     Notice that this functional spec does not depend on [sumarray.v] or on
+--     anything in the Verifiable C libraries. This is typical, and desirable:
+--     the functional model is about mathematics, not about C programming. *)
+-- 함수형 모델에서는 C 프로그램에서 쓰는 정수, 튜플, 수열과 연결할 수만 있다면 어떤 수학적 대상이든
+-- 자료형으로 사용할 수 있다. 수학적 정수 [Z]와 32비트 모듈러 정수 [Int.int]는 특히 자주 쓰인다. 이
+-- 함수 명세는 [sumarray.v]에도 Verifiable C 라이브러리에도 의존하지 않는다. 함수형 모델은 수학적
+-- 동작을 설명하므로 이렇게 C 구현과 독립적으로 작성하는 것이 일반적이고 바람직하다.
+-- 
+-- (* ================================================================= *)
+-- (** ** API spec for the sumarray.c program *)
+-- ** sumarray.c 프로그램의 API 명세
+-- 
+-- (** The Application Programmer Interface (API) of a C program is expressed
+--    in its header file: function prototypes and data-structure definitions that
+--    explain how to call upon the modules' functionality. In Verifiable C, an
+--    _API specification_ is written as a series of _function specifications_
+--    ([funspec]s) corresponding to the function prototypes. *)
+-- C 프로그램의 API(Application Programmer Interface)는 헤더 파일의 함수 원형과 자료구조 정의로
+-- 표현한다. 이들은 모듈의 기능을 어떻게 호출하는지 알려 준다. Verifiable C에서는 각 함수 원형에
+-- 대응하는 _함수 명세_([funspec])들을 모아 _API 명세_를 작성한다.
+-- 
+-- Definition sumarray_spec : ident * funspec :=
+-- DECLARE _sumarray
+--  WITH a: val, sh : share, contents : list Z, size: Z
+--  PRE [ tptr tuint, tint ]
+--   PROP  (readable_share sh; 0 <= size <= Int.max_signed;
+--          Forall (fun x => 0 <= x <= Int.max_unsigned) contents)
+--   PARAMS (a; Vint (Int.repr size))
+--   SEP   (data_at sh (tarray tuint size) (map Vint (map Int.repr contents)) a)
+--  POST [ tuint ]
+--   PROP () RETURN (Vint (Int.repr (sum_Z contents)))
+--   SEP (data_at sh (tarray tuint size) (map Vint (map Int.repr contents)) a).
+-- 
+-- (** This [DECLARE] statement has type [ident*funspec].  That is,
+--  it associates the name of a function (the identifier [_sumarray]) with
+--  a function-specification.  The identifier [_sumarray] comes directly
+--  from the C program, as parsed by [clightgen].  If you are curious,
+--  you can look in [sumarray.v]  (the output of [clightgen]) for
+--  [Definition _sumarray := ...].  Later in [sumarray.v], you can see
+--  [Definition f_sumarray] that is the C-language function body (represented
+--  as a syntax tree).
+-- 이 [DECLARE] 문의 타입은 [ident*funspec]이다. 함수 이름, 즉 식별자 [_sumarray]를 함수 명세와
+-- 짝짓는다는 뜻이다. [_sumarray]는 [clightgen]이 C 프로그램을 파싱해 만든 식별자다. 궁금하다면
+-- [clightgen]의 출력 파일 [sumarray.v]에서 [Definition _sumarray := ...]를 찾아보자. 같은 파일의
+-- 뒷부분에는 C 함수 본문을 구문 트리로 표현한 [Definition f_sumarray]가 있다.
+-- 
+--   A function is specified by its _precondition_ and its
+--   _postcondition_.  The [WITH] clause quantifies over Rocq values that
+--   may appear in both the precondition and the postcondition. The
+--   precondition has access to the function parameters
+--   (in this case [a] and [size]) and the postcondition has access
+--   to the return value [(sum_Z contents)].
+-- 함수는 _사전조건_과 _사후조건_으로 명세한다. [WITH] 절은 양쪽 조건에서 모두 참조할 수 있는 Rocq
+-- 값들을 양화사로 묶는다. 사전조건에서는 함수 매개변수(여기서는 [a]와 [size])를 참조할 수 있고,
+-- 사후조건에서는 반환값 [(sum_Z contents)]를 참조할 수 있다.
+-- 
+--   Function preconditions, postconditions, and loop invariants are
+--   _assertions_ about the state of variables and memory at a particular
+--   program point.  In an assertion [PROP(P) LOCAL(Q) SEP(R)], the
+--   propositions in the sequence [P] are all of Rocq type [Prop].  They
+--   describe things that are true independent of program state.  In the
+--   precondition above, the statement [0 <= size <= Int.max_signed] is
+--   true _just within the scope of the quantification of the variable_
+--   [size]; that variable is bound by [WITH], and spans the [PRE] and
+--   [POST] assertions.
+-- 함수의 사전조건, 사후조건, 루프 불변식은 프로그램의 특정 지점에서 변수와 메모리 상태를 설명하는
+-- _단언_이다. [PROP(P) LOCAL(Q) SEP(R)]에서 [P]에 나열한 명제는 모두 Rocq 타입 [Prop]에 속하며
+-- 프로그램 상태와 무관하게 참인 사실을 나타낸다. 위 사전조건의 [0 <= size <= Int.max_signed]는
+-- _변수 [size]의 양화 범위 안에서_ 참이다. [size]는 [WITH]에서 묶이며 그 범위는 [PRE]와 [POST]
+-- 단언에 걸쳐 있다.
+-- 
+--   The [LOCAL] clause, describing what's in C local variables,
+--   takes different forms depending on context:
+-- C 지역 변수의 값을 기술하는 [LOCAL] 절은 문맥에 따라 다음과 같이 표기한다.
+--   - In a function-precondition, we write PROP/PARAMS/SEP, that is,
+--     the [PARAMS] lists the values of C function parameters (in order).
+-- - 함수 사전조건에서는 PROP/PARAMS/SEP를 쓴다. [PARAMS]에는 C 함수 매개변수의 값을 순서대로
+-- 나열한다.
+--   - In a function-postcondition, we write [RETURN(v)] to indicate
+--     the return value of the function.
+-- - 함수 사후조건에서는 [RETURN(v)]로 반환값을 나타낸다.
+--   - Within a function body (in assertions and invariants) we write
+--     [LOCAL] to describe the values of local variables (including parameters).
+-- - 함수 본문의 단언이나 불변식에서는 [LOCAL]로 매개변수를 포함한 지역 변수의 값을 나타낸다.
+-- 
+--   Whether it is PARAMS or RETURN or LOCAL, we are talking about the
+--   _values_ contained in parameters or local variables.
+--   In general, a C scalar variable holds something of type [val]; this
+--   type is defined by CompCert as, *)
+-- PARAMS, RETURN, LOCAL 어느 경우든 관심 있는 것은 매개변수나 지역 변수 등에 담긴 _값_이다.
+-- 일반적으로 C의 스칼라 변수는 [val] 타입의 값을 담는다. CompCert는 이 타입을 다음과 같이
+-- 정의한다.
+-- Print val.
+-- (*
+--  Inductive val: Type :=
+--  | Vundef: val
+--  | Vint: int -> val
+--  | Vlong: int64 -> val
+--  | Vfloat: float -> val
+--  | Vsingle: float32 -> val
+--  | Vptr: block -> ptrofs -> val. *)
+-- 
+-- (** In an assertion [PROP(P) LOCAL(Q) SEP(R)], the [SEP] conjuncts [R] are
+--   _spatial assertions_ in separation logic.  In our example precondition,
+--   there's just one SEP conjunct, a [data_at] assertion saying
+--   that at address [a] in memory, there is a data structure of type
+-- [PROP(P) LOCAL(Q) SEP(R)]에서 [SEP]에 나열된 항 [R]은 분리 논리의 _공간 단언_이다. 이 예의
+-- 사전조건에는 SEP 항이 하나뿐이다. 이 [data_at] 단언은 메모리 주소 [a]에 다음 타입의 자료구조가
+-- 있음을 나타낸다.
+-- 
+--   array[size] of unsigned int;
+-- 
+--   with access-permission [sh], and the contents of that array is the
+--   sequence [map Vint (map Int.repr contents)].
+-- 이 배열에는 접근 권한 [sh]가 있고, 저장된 내용은 수열 [map Vint (map Int.repr contents)]이다.
+-- 
+--   The postcondition is introduced by [POST [ tuint ]], indicating that
+--   this function returns a value of type [unsigned int]. There are no
+--   [PROP] statements in this postcondition--no forever-true facts hold
+--   now, that weren't already true on entry to the function.
+-- 사후조건은 [POST [ tuint ]]로 시작한다. 함수가 [unsigned int] 타입의 값을 반환한다는 뜻이다. 이
+-- 사후조건에 [PROP] 명제가 없는 이유는 함수 진입 시점에는 성립하지 않았으나 이제 새로 성립하는,
+-- 프로그램 상태와 무관한 사실이 없기 때문이다.
+-- 
+--   [RETURN(v)] gives the return value [v]; [RETURN()] for void functions.
+-- [RETURN(v)]는 반환값 [v]를 나타내며, void 함수에서는 [RETURN()]를 쓴다.
+-- 
+--   The postcondition's [SEP] clause mentions all the spatial resources
+--   from the precondition, minus ones that have been freed
+--   (deallocated), plus ones that have been malloc'd (allocated).
+-- 사후조건의 [SEP] 절에는 사전조건에 있던 공간 자원에서 실행 중 해제한 자원은 빼고, malloc으로
+-- 새로 할당한 자원은 더해 적는다.
+-- 
+--   So, overall, the specification for [sumarray] is this: "At any call
+--   to sumarray, there exist values [a, sh, contents, size] such that
+--   [sh] gives at least read-permission; [size] is representable as a
+--   nonnegative 32-bit signed integer; function-parameter [_a] contains
+--   value [a] and [_n] contains the 32-bit representation of [size]; and
+--   there's an array in memory at address [a] with permission [sh]
+--   containing [contents].  The function returns a value equal to
+--   [sum_int(contents)], and leaves the array in memory unaltered."  *)
+-- [sumarray]의 명세를 풀어 쓰면 다음과 같다. sumarray를 호출할 때마다 다음 조건을 만족하는 값
+-- [a, sh, contents, size]가 존재한다. [sh]는 적어도 읽기 권한을 주고 [size]는 음이 아닌 32비트
+-- 부호 있는 정수로 표현할 수 있다. 함수 매개변수 [_a]에는 [a]가, [_n]에는 [size]의 32비트 표현이
+-- 들어 있다. 메모리 주소 [a]에는 [sh] 권한으로 접근할 수 있고 [contents]를 담은 배열이 있다.
+-- 함수는 [sum_int(contents)]와 같은 값을 반환하며 배열의 내용은 바꾸지 않는다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Function specification for main() *)
+-- *** main()의 함수 명세
+-- 
+-- (** The function-spec for [main] has a special form, which we discuss
+--    below in the section called _Global variables and main_.  In
+--    particular, its precondition is defined using [main_pre]. *)
+-- [main]의 함수 명세는 특별한 형태다. 특히 사전조건을 [main_pre]로 정의한다. 자세한 내용은 아래의
+-- _전역 변수와 main_ 절에서 살펴본다.
+-- Definition main_spec :=
+--  DECLARE _main
+--   WITH gv : globals
+--   PRE  [] main_pre prog tt gv
+--   POST [ tint ]
+--      PROP()
+--      RETURN (Vint (Int.repr (1+2+3+4)))
+--      SEP(TT).
+-- (** This postcondition says we have indeed added up the global array
+--    [four]. *)
+-- 이 사후조건은 실제로 전역 배열 [four]의 원소를 모두 더했다는 뜻이다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Integer overflow
+-- *** 정수 오버플로
+-- 
+--     In Verifiable C's signed integer arithmetic, you must prove (if the
+--  system cannot prove automatically) that no overflow occurs.  For unsigned
+--  integers, arithmetic is treated as modulo-2^n (where n is typically 32
+--  or 64), and overflow is not an issue.  The function [Int.repr: Z -> int]
+--  truncates mathematical integers into 32-bit integers by taking the
+--  (sign-extended) low-order 32 bits.  [Int.signed: int -> Z] injects back
+--  into the signed integers.
+-- Verifiable C에서는 부호 있는 정수 연산에 오버플로가 발생하지 않음을 증명해야 한다. 시스템이
+-- 자동으로 증명하지 못하면 사용자가 증명한다. 부호 없는 정수는 2^n을 법으로 계산하므로(보통 n은 32
+-- 또는 64다) 오버플로가 문제가 되지 않는다. [Int.repr: Z -> int]는 수학적 정수에서 부호 확장을
+-- 고려한 하위 32비트만 취해 32비트 정수로 만든다. [Int.signed: int -> Z]는 이 값을 부호 있는
+-- 수학적 정수로 다시 해석한다.
+-- 
+--  The [sumarray] program uses unsigned arithmetic for [s] and the
+--  array contents; it uses signed arithmetic for [i].
+-- [sumarray]는 [s]와 배열 원소에는 부호 없는 산술을, [i]에는 부호 있는 산술을 사용한다.
+-- 
+--  The postcondition guarantees that the value returned is
+--  [Int.repr (sum_Z contents)].  But what if the sum of all the [s]
+--  is larger than 2^32, so the sum doesn't fit in a 32-bit signed integer?
+--  Then [Int.unsigned(Int.repr (sum_Z contents)) <> sum_Z contents].
+--  In general, for a claim about [Int.repr(x)] to be _useful_ one also
+--  needs to know that [0 <= x <= Int.max_unsigned] or
+--  [Int.min_signed <= x <= Int.max_signed].
+--  The caller of [sumarray] will probably need to prove
+--  [0 <= sum_Z contents <= Int.max_unsigned]
+--  in order to make much use of the postcondition. *)
+-- 사후조건은 반환값이 [Int.repr (sum_Z contents)]임을 보장한다. 그런데 [s]에 누적한 합이 2^32보다
+-- 커서 32비트 부호 있는 정수에 담기지 않는다면 어떻게 될까? 이때는
+-- [Int.unsigned(Int.repr (sum_Z contents)) <> sum_Z contents]이다. 일반적으로 [Int.repr(x)]에 관한
+-- 결론을 _활용_하려면 [0 <= x <= Int.max_unsigned] 또는 [Int.min_signed <= x <= Int.max_signed]라는
+-- 범위도 알아야 한다. [sumarray]를 호출하는 쪽에서도 사후조건을 활용하려면 대개
+-- [0 <= sum_Z contents <= Int.max_unsigned]를 증명해야 한다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Packaging the Gprog and Vprog *)
+-- ** Gprog와 Vprog 구성하기
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 9 (_Proof of the sumarray program_) *)
+-- 함께 볼 내용: VC.pdf 9장(_Proof of the sumarray program_).
+-- 
+-- (** To prove the correctness of a whole program,
+-- 프로그램 전체의 정확성은 다음 순서로 증명한다.
+--   - 1. Collect the function-API specs together into [Gprog].
+-- - 1. 함수들의 API 명세를 모아 [Gprog]를 구성한다.
+--   - 2. Prove that each function satisfies its own API spec
+--     (with a [semax_body] proof).
+-- - 2. 각 함수가 자신의 API 명세를 만족함을 [semax_body]로 증명한다.
+--   - 3. Tie everything together with a [semax_func] proof.
+-- - 3. [semax_func] 증명으로 이 결과들을 결합한다.
+-- 
+-- The first step is easy: *)
+-- 첫 단계는 간단하다.
+-- 
+-- (* Packaging the API specs all together. *)
+-- 모든 API 명세를 한데 묶는다.
+-- Definition Gprog := [sumarray_spec; main_spec].
+-- 
+-- (** What's in [Gprog] are the funspecs that we built using [DECLARE].
+--   (In multi-module programs we would also include imported funspecs.)
+-- [Gprog]에는 [DECLARE]로 만든 함수 명세들이 들어 있다. 여러 모듈로 구성된 프로그램이라면 다른
+-- 모듈에서 가져온 함수 명세도 포함한다.
+-- 
+--  In addition to [Gprog], the API spec contains [Vprog], the list of
+--  global-variable type-specs.  This was computed automatically by the
+--  [mk_varspecs] tactic, in the "boilerplate" code above. *)
+-- API 명세에는 [Gprog] 외에도 전역 변수의 타입 명세 목록 [Vprog]가 들어 있다. 앞의 공통 초기
+-- 설정에서 [mk_varspecs] 전술이 이를 자동으로 계산했다.
+-- 
+-- Print Vprog.
+-- (*   = [(_four, tarray tuint 4)]  : varspecs *)
+-- Print varspecs.
+-- (*   = list (ident * type) *)
+-- 
+-- (** That is, for each C language global variable, [Vprog] gives its
+--   name and its C-language type. *)
+-- 즉, [Vprog]는 C의 각 전역 변수에 대해 이름과 C 타입을 알려 준다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Proof of the sumarray program *)
+-- ** sumarray 프로그램의 증명
+-- 
+-- (** Now comes the proof that [f_sumarray], the body of the [sumarray()]
+--    function, satisfies [sumarray_spec], in global context [(Vprog,Gprog)]. *)
+-- 이제 [sumarray()] 함수의 본문 [f_sumarray]가 전역 문맥 [(Vprog,Gprog)]에서 [sumarray_spec]를
+-- 만족함을 증명한다.
+-- Lemma body_sumarray: semax_body Vprog Gprog f_sumarray sumarray_spec.
+-- 
+-- (** Here, [f_sumarray] is the actual function body (AST of the C code)
+--   as parsed by [clightgen]; you can read it in [sumarray.v].
+--   You can read [body_sumarray] as claiming: In the context of [Vprog] and
+--   [Gprog], the function body [f_sumarray] satisfies its specification
+--   [sumarray_spec].  We need the context in case the sumarray function
+--   refers to a global variable ([Vprog] provides the variable's type)
+--   or calls a global function  ([Gprog] provides the function's API spec). *)
+-- [f_sumarray]는 [clightgen]이 실제 C 함수 본문을 파싱해 만든 AST이며, [sumarray.v]에서 확인할 수
+-- 있다. [body_sumarray]의 명제는 “[Vprog]와 [Gprog]가 주어진 문맥에서 함수 본문 [f_sumarray]가 그
+-- 명세 [sumarray_spec]를 만족한다”로 읽는다. sumarray가 전역 변수를 참조하면 [Vprog]에서 변수의
+-- 타입을, 전역 함수를 호출하면 [Gprog]에서 그 함수의 API 명세를 찾아야 하므로 이 문맥이 필요하다.
+-- 
+-- (** Now, the proof of [body_sumarray]. *)
+-- 이제 [body_sumarray]를 증명해 보자.
+-- 
+-- Proof.
+-- 
+-- (** If you are reading this as a static document, you should consider
+--  switching to your favorite Rocq development environment, in which you
+--  can step through the rest of this chapter, tactic by tactic, and examine
+--  the proof state at each point. *)
+-- 지금 정적인 문서로 읽고 있다면 익숙한 Rocq 개발 환경으로 옮겨 보자. 이 장의 나머지 부분을 전술
+-- 하나씩 실행하면서 각 시점의 증명 상태를 확인할 수 있다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** start_function *)
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 10 (_start_function_)
+-- 함께 볼 내용: VC.pdf 10장(_start_function_).
+-- 
+--  The predicate [semax_body] states the Hoare triple of the function body,
+--  [Delta |- {Pre} c {Post}], where [Pre] and [Post] are taken from the
+--  [funspec], [c] is the body of the function, and the type-context [Delta]
+--  is calculated from the global type-context overlaid with the parameter-
+--  and local-types of the function.
+-- 술어 [semax_body]는 함수 본문에 관한 호어 삼중항 [Delta |- {Pre} c {Post}]를 표현한다. [Pre]와
+-- [Post]는 [funspec]에서 가져오며 [c]는 함수 본문이다. 타입 문맥 [Delta]는 전역 타입 문맥 위에 이
+-- 함수의 매개변수와 지역 변수 타입을 덧씌워 계산한다.
+-- 
+--  To prove this, we begin with the tactic [start_function],  which takes care
+--  of some simple bookkeeping and expresses the Hoare triple to be proved. *)
+-- 증명을 시작할 때는 [start_function] 전술을 사용한다. 이 전술이 몇 가지 기본 설정을 처리하고
+-- 증명해야 할 호어 삼중항을 드러낸다.
+-- 
+-- start_function. (* Always do this at the beginning of a semax_body proof *)
+-- semax_body 증명은 항상 이 명령으로 시작한다.
+-- 
+-- (** Some of the assumptions you now see above the line are,
+-- 이제 구분선 위에 나타나는 가정 가운데 일부를 살펴보자.
+--   - [a, sh, contents, size], taken directly from the WITH clause
+--        of [sumarray_spec];
+-- - [a, sh, contents, size]는 [sumarray_spec]의 WITH 절에서 그대로 가져온 값이다.
+--   - [Delta_specs], the context in which Floyd's proof tactics will look up
+--        the specifications of global functions;
+-- - [Delta_specs]는 Floyd의 증명 전술이 전역 함수의 명세를 찾는 문맥이다.
+--   - [Delta], the context in which Floyd will look up the types of
+--        local and global variables;
+-- - [Delta]는 Floyd가 지역 변수와 전역 변수의 타입을 찾는 문맥이다.
+--   - [SH,H,H0], taken exactly from the [PROP] clauses of [sumarray_spec]'s
+--        precondition.
+--   There are also two _abbreviations_ above the line,
+--   [POSTCONDITION] and [MORE_COMMANDS], discussed below. *)
+-- - [SH,H,H0]는 [sumarray_spec] 사전조건의 [PROP] 절에서 그대로 가져온 가정이다. 구분선 위에는
+-- [POSTCONDITION]과 [MORE_COMMANDS]라는 _약칭_도 두 개 있다. 이들은 아래에서 살펴본다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Forward symbolic execution *)
+-- *** 순방향 기호 실행
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 11 (_forward_).
+-- 함께 볼 내용: VC.pdf 11장(_forward_).
+-- 
+--   We do Hoare logic proof by forward symbolic execution.  At the beginning
+--   of this function body, our proof goal is a Hoare triple about the statement
+--   [(i=0; ...more commands...)]. In a forward Hoare logic proof of
+--   [{P}(i=0;...more...){R}] we might first apply the sequence rule,
+-- 여기서는 순방향 기호 실행으로 호어 논리의 증명을 진행한다. 함수 본문을 시작하는 시점의 목표는
+-- 문장 [(i=0; ...more commands...)]에 관한 호어 삼중항이다. [{P}(i=0;...more...){R}]를 순방향으로
+-- 증명할 때는 먼저 다음 순차 합성 규칙을 적용할 수 있다.
+-- 
+--     {P}(i=0;){Q}  {Q}(...more...){R}
+--     ---------------------------------
+--     {P}(i=0;...more...){R}
+-- 
+-- assuming we could derive some appropriate assertion [Q].
+-- For many kinds of statements (assignments, return, break,
+-- continue) [Q] is derived automatically by the [forward] tactic,
+-- which applies a strongest-postcondition style of proof rule.
+-- Let us now apply the [forward] tactic: *)
+-- 이렇게 하려면 적절한 중간 단언 [Q]를 도출할 수 있어야 한다. 대입, return, break, continue 등
+-- 여러 종류의 문장에서는 [forward] 전술이 최강 사후조건 방식의 추론 규칙을 적용해 [Q]를 자동으로
+-- 얻는다. 이제 [forward]를 실행해 보자.
+-- 
+-- forward.  (* i = 0; *)
+-- 
+-- (** Look at the precondition of the current proof goal, that is, the
+--   second argument of [semax]; it has the form [PROP(...) LOCAL(...)
+--   SEP(...)].  That precondition is also the _postcondition_ of [i=0;].
+--   It's much like the _precondition_ of [i=0;] except for one change:
+--   we now know that [i] is equal to [0], which is expressed in the
+--   [LOCAL] part as [temp _i (Vint (Int.repr 0))]. *)
+-- 현재 목표의 사전조건, 즉 [semax]의 두 번째 인수를 보자. 형태는 [PROP(...) LOCAL(...) SEP(...)]다.
+-- 이 사전조건은 [i=0;]의 _사후조건_이기도 하다. [i=0;]의 _사전조건_과 한 가지가 다르다. 이제 [i]가
+-- [0]과 같다는 사실을 알며, 이는 [LOCAL]에 [temp _i (Vint (Int.repr 0))]로 나타나 있다.
+-- 
+-- Check 0.  (* : Z,   the mathematical integer zero. *)
+-- : Z, 수학적 정수 0.
+-- Check (Int.repr 0).  (* : int,   the 32-bit integer representing 0. *)
+-- : int, 0을 나타내는 32비트 정수.
+-- Check (Vint (Int.repr 0)).  (* : val,   the type of CompCert values *)
+-- : val, CompCert 값의 타입.
+-- Check (temp _i (Vint (Int.repr 0))).  (* : localdef,  the type of LOCAL assertions *)
+-- : localdef, LOCAL 단언의 타입.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** abbreviate, MORE_COMMANDS, POSTCONDITION
+-- 
+--      When doing forward symbolic execution (forward Floyd/Hoare proof)
+--   through a large function, you don't usually want to see the entire
+--   function-body in your proof subgoal.  Therefore the system abbreviates
+--   some things for you, using the magic of Rocq's implicit arguments. *)
+-- 큰 함수의 본문을 순방향으로 기호 실행하며 Floyd/호어 증명을 진행할 때, 대개 매번 하위 목표 안에
+-- 함수 본문 전체를 표시할 필요는 없다. 시스템은 Rocq의 암시적 인수를 이용해 일부 내용을 약칭으로
+-- 표시한다.
+-- 
+-- Check @abbreviate.
+-- (*   : forall A : Type, A -> A *)
+-- About abbreviate.
+-- (*   Arguments A, x are implicit and maximally inserted  . . . *)
+-- 인수 A와 x는 암시적이며 최대한 일찍 자동으로 삽입된다.
+-- 
+-- (** We see here that [abbreviate] is just the identity function,
+--    with _both_ of its arguments implicit! *)
+-- [abbreviate]의 정의를 보면 두 인수가 _모두_ 암시적인 항등 함수일 뿐이다.
+-- 
+-- (** To examine the actual contents of MORE_COMMANDS, just do this: *)
+-- MORE_COMMANDS의 실제 내용을 보려면 다음을 실행하면 된다.
+-- 
+-- unfold abbreviate in MORE_COMMANDS.
+-- 
+-- (** or alternately, *)
+-- 또는 다음과 같이 해도 된다.
+-- subst MORE_COMMANDS; unfold abbreviate.
+-- 
+-- (** Similarly, to see the POSTCONDITION, just do, *)
+-- 마찬가지로 POSTCONDITION을 보려면 다음을 실행한다.
+-- 
+-- unfold abbreviate in POSTCONDITION.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Hint
+-- *** 힌트
+-- 
+--     In any VST proof state, the [hint] tactic will print a suggestion
+--   (if it can) that will help you make progress in the proof.
+--   In stepping through the case study in this chapter,
+--   insert [hint] at any point to see what it says. *)
+-- VST의 어느 증명 상태에서든 [hint]를 실행하면 다음에 시도할 만한 전술이 있을 때 이를 알려 준다.
+-- 이 장의 예제를 한 단계씩 따라가다가 원하는 곳에 [hint]를 넣어 어떤 제안이 나오는지 살펴보자.
+-- 
+-- hint.
+-- (** Then delete the hints!  (They slow down replay of your proof.) *)
+-- 확인한 뒤에는 힌트를 지워 두자. 증명을 다시 실행할 때 시간이 더 걸리기 때문이다.
+-- 
+-- (** The hint here suggests using [abbreviate_semax], which will undo
+--   the [unfold abbreviate] that we did above.  Really this is optional;
+--   if we don't do [abbreviate_semax], the next [forward] tactic will
+--   do it for us. *)
+-- 여기서는 위에서 실행한 [unfold abbreviate]를 되돌리는 [abbreviate_semax]를 제안한다. 이 단계는
+-- 건너뛰어도 된다. [abbreviate_semax]를 생략하면 다음 [forward]가 대신 처리한다.
+-- 
+-- abbreviate_semax.
+-- hint.
+-- (** This time, the hint suggests that we try 'forward'. *)
+-- 이번 힌트는 'forward'를 시도해 보라고 한다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Forward through another assignment statement. *)
+-- *** 다음 대입문 기호 실행하기
+-- forward.  (* s = 0; *)
+-- 
+-- (** The [forward] tactic works on assignment statements, break,
+--    continue, and return. *)
+-- [forward] 전술은 대입문과 break, continue, return 문을 처리한다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** While loops, forward_while *)
+-- *** while 루프와 forward_while
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 13 (_if, while, for_) and Chapter 14 (_while loops_).
+-- 함께 볼 내용: VC.pdf 13장(_if, while, for_)과 14장(_while loops_).
+-- 
+--    To do symbolic execution through a [while] loop, use the
+--    [forward_while] tactic; you must supply a loop invariant. *)
+-- [while] 루프를 기호 실행하려면 [forward_while] 전술을 사용한다. 이때 루프 불변식을 직접 제시해야
+-- 한다.
+-- forward_while
+--  (EX i: Z,
+--    PROP  (0 <= i <= size)
+--    LOCAL (temp _a a;
+--           temp _i (Vint (Int.repr i));
+--           temp _n (Vint (Int.repr size));
+--           temp _s (Vint (Int.repr (sum_Z (sublist 0 i contents)))))
+--    SEP   (data_at sh (tarray tuint size) (map Vint (map Int.repr contents)) a)).
+-- 
+-- (** A loop invariant is an assertion, almost always in the form
+--   of an existential quantifier,  [EX...PROP(...)LOCAL(...)SEP(...)].
+--   Each iteration of the loop has a state characterized by
+--   a different value of some iteration variable(s),
+--   the [EX] binds that value.
+-- 루프 불변식은 단언이며, 거의 언제나 존재 양화사를 사용한 [EX...PROP(...)LOCAL(...)SEP(...)]
+-- 꼴이다. 각 반복의 상태는 반복마다 달라지는 변수들의 값으로 특징지을 수 있으며 [EX]가 그 값을
+-- 묶는다.
+-- 
+--   [forward_while] leaves four subgoals; here we label them
+--    with the - bullet. *)
+-- [forward_while]은 네 가지 하위 목표를 남긴다. 여기서는 각 목표를 - 글머리표로 구분한다.
+-- - hint.
+-- (** The first subgoal is to prove
+--   that the current assertion (precondition) entails the loop invariant. *)
+-- 첫 번째 하위 목표는 현재 단언(사전조건)에서 루프 불변식이 따라온다는 것을 증명하는 것이다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Proving separation-logic entailments *)
+-- *** 분리 논리의 함의 증명하기
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 15 (_PROP LOCAL SEP_) and Chapter
+--      16 (_Entailments_)
+-- 함께 볼 내용: VC.pdf 15장(_PROP LOCAL SEP_)과 16장(_Entailments_).
+-- 
+--   This proof goal is an _entailment_,  [ENTAIL Delta, P |-- Q],  meaning
+--   "in context [Delta], any state that satisfies [P] will also satisfy [Q]."
+-- 현재 목표 [ENTAIL Delta, P |-- Q]는 _함의_다. “문맥 [Delta]에서 [P]를 만족하는 모든 상태는 [Q]도
+-- 만족한다”는 뜻이다.
+-- 
+--   In this case, the right-hand-side of this entailment is existentially
+--   quantified; it says: there exists a value [i] such that (among other things)
+--   [temp _i (Vint (Int.repr i))], that is, the C variable [_i] contains the
+--   value [i].  But the left-hand-side of the entailment says
+--   [temp _i (Vint (Int.repr 0))], that is, the C variable [_i] contains 0.
+-- 여기서는 함의의 오른쪽에 존재 양화사가 있다. 여러 조건 가운데 [temp _i (Vint (Int.repr i))]를
+-- 만족하는 값 [i]가 존재한다는 뜻이다. 즉, C 변수 [_i]에 [i]가 들어 있어야 한다. 한편 왼쪽에는
+-- [temp _i (Vint (Int.repr 0))]가 있으므로 C 변수 [_i]의 값이 0임을 안다.
+-- 
+--   This is analogous to the following situation: *)
+-- 이는 다음 경우와 비슷하다.
+-- 
+-- Set Nested Proofs Allowed.
+-- Goal forall (f: Z->Z) (x: Z), f(x)=0 -> exists i:Z, f(x)=i.
+--   intros.
+-- 
+-- (** To prove such a goal, one uses Rocq's "exists" tactic to
+--  demonstrate a value for [i]: *)
+-- 이런 목표에서는 Rocq의 exists 전술로 [i]에 해당하는 구체적인 값을 제시한다.
+--   exists 0.
+--   auto.
+-- Qed.
+-- 
+-- (** In a separation logic entailment, one can prove an [EX] on the
+--   right-hand side by using the [Exists] tactic to demonstrate a value
+--   for the quantified variable: *)
+-- 분리 논리의 함의 오른쪽에 있는 [EX]도 [Exists] 전술로 양화된 변수의 값을 제시해 증명할 수 있다.
+--   Exists 0.   (* Instantiate the existential on the right-side of |--   *)
+-- |-- 오른쪽에서 존재를 주장한 변수에 값을 대입한다.
+-- 
+-- (** Notice that [i] has now been replaced with [0] on the right side.
+-- 오른쪽의 [i]가 이제 [0]으로 바뀌었다.
+-- 
+--    To prove entailments, we usually use the [entailer!] tactic to
+--    simplify the entailment as much as possible--or in many cases,
+--    to prove it entirely. *)
+-- 함의를 증명할 때는 대개 [entailer!] 전술로 목표를 최대한 단순화한다. 이 전술만으로 증명이 끝나는
+-- 경우도 많다.
+-- 
+--   entailer!.
+-- 
+-- (** In this case, it solves entirely; in other cases, entailer!
+--     leaves subgoals for you to prove. *)
+-- 여기서는 목표가 완전히 해결된다. 다른 경우라면 entailer!가 직접 증명해야 할 하위 목표를 남기기도
+-- 한다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Type-checking the loop test *)
+-- *** 루프 조건식의 타입 검사
+-- - hint.
+-- (** The second subgoal of [forward_while] is always to prove that the
+--   loop-test expression can evaluate without crashing--that is,
+--   all the variables it references exist and are initialized,
+--   it doesn't divide by zero, et cetera.
+-- [forward_while]의 두 번째 하위 목표는 언제나 루프 조건식을 실행 오류 없이 평가할 수 있음을
+-- 증명하는 것이다. 예를 들어 식이 참조하는 변수들이 모두 존재하고 초기화되어 있어야 하며 0으로
+-- 나누는 일도 없어야 한다.
+-- 
+--   We call this a "type-checking condition", the predicate [tc_expr].
+--   In this case, it's the while-loop test [i<n] that must execute,
+--   so we see [tc_expr Delta (! (_i < _n))] on the right-hand side
+--   of the entailment.
+-- 이 요구를 ‘타입 검사 조건’이라고 하며 술어 [tc_expr]로 표현한다. 여기서는 while 루프의 조건
+-- [i<n]을 평가해야 하므로 함의의 오른쪽에 [tc_expr Delta (! (_i < _n))]가 나타난다.
+-- 
+--   Very often, these [tc_expr] goals solve automatically by [entailer!]. *)
+-- 이런 [tc_expr] 목표는 [entailer!]만으로 해결되는 경우가 많다.
+--   entailer!.
+-- 
+--   (** and indeed, this subgoal is solved. *)
+-- 실제로 이 하위 목표도 해결된다.
+-- 
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Proving that the loop body preserves the loop invariant *)
+-- *** 루프 본문이 불변식을 보존함을 증명하기
+-- - hint.
+-- (** The third subgoal of [forward_while] is to prove
+--     that the loop body preserves the loop invariant.
+--    We must forward-symbolic-execute through the loop body. *)
+-- [forward_while]의 세 번째 하위 목표는 루프 본문의 실행이 끝나도 불변식이 유지된다는 것을
+-- 증명하는 것이다. 이를 위해 루프 본문을 순방향으로 기호 실행한다.
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 17 (_Array subscripts_) *)
+-- 함께 볼 내용: VC.pdf 17장(_Array subscripts_).
+-- 
+-- (** Examine the proof goal at the beginning of the loop body.  Above the
+--     line is the variable [i], introduced automatically by [forward_while]
+--     from the existential [EX i:Z] in the loop invariant.
+-- 루프 본문의 첫 지점에서 증명 목표를 살펴보자. 구분선 위에는 변수 [i]가 있다. [forward_while]이
+-- 루프 불변식의 존재 양화사 [EX i:Z]에서 자동으로 도입한 변수다.
+-- 
+--     The first C command in the loop body is the array subscript,
+--     [ _x = a[_i]; ].   In order to prove this statement, the [forward]
+--     tactic needs to be able to prove that [i] is within bounds of the
+--     array.  When we try [forward], it fails: *)
+-- 루프 본문의 첫 C 명령은 배열의 원소를 읽는 [ _x = a[_i]; ]다. 이 문장을 검증하려면 [forward]가
+-- [i]가 배열 범위 안에 있음을 증명할 수 있어야 한다. 지금 [forward]를 실행하면 실패한다.
+-- 
+-- Fail forward. (* x = a[i]
+-- 
+--     [forward] fails and tells us to first make [0 <= i < Zlength contents]
+--    provable.  This auxiliary fact will help it prove that the array
+--    subscript [i] is within the bounds of the array [a].  It asks us to
+--    assert and prove some fact strong enough to imply this.
+-- [forward]는 실패하면서 먼저 [0 <= i < Zlength contents]를 증명할 수 있게 하라고 알려 준다. 이
+-- 사실이 있어야 배열 첨자 [i]가 [a]의 범위 안에 있음을 증명할 수 있기 때문이다. 이 조건을 이끌어
+-- 낼 만큼 강한 사실을 하나 명시하고 증명하라는 뜻이다.
+-- 
+--    Above the line we have [0<=i] and [i<size], so if we could prove
+--    [Zlength contents = size] that would be enough.  Unfortunately,
+--    it won't work to do  [assert (Zlength contents = size)]  because
+--    there is not enough information above the line to prove that. *)
+-- 구분선 위에 이미 [0<=i]와 [i<size]가 있으므로 [Zlength contents = size]만 보이면 충분하다.
+-- 하지만 단순히 [assert (Zlength contents = size)]를 실행해서는 해결되지 않는다. 이 등식을 증명할
+-- 정보가 구분선 위에 충분하지 않기 때문이다.
+-- 
+-- (** SEE ALSO: VST.pdf, Chapter "assert_PROP"
+-- 함께 볼 내용: VST.pdf의 ‘assert_PROP’ 장.
+-- 
+--    The required information to prove [Zlength contents = size] comes from
+--    the _precondition_ of the current [semax] goal. In the precondition, we have
+-- [Zlength contents = size]를 증명할 정보는 현재 [semax] 목표의 _사전조건_에 있다. 사전조건에는
+-- 다음 단언이 있다.
+-- 
+--    data_at sh (tarray tuint size) (map Vint (map Int.repr contents)) a
+-- 
+--    The [data_at] predicate always enforces that the  "contents" list for
+--    an array is exactly the same length as the size of the array.
+-- [data_at]은 배열의 내용을 나타내는 리스트 길이가 배열 크기와 정확히 일치할 것을 요구한다.
+-- 
+--    To make use of precondition facts in an assertion, use [assert_PROP]. *)
+-- 이렇게 사전조건에 들어 있는 사실을 명제로 꺼내 쓰려면 [assert_PROP]를 사용한다.
+-- 
+-- assert_PROP (Zlength contents = size). {
+-- 
+-- (** The proof goal is an entailment, with the current precondition on
+--     the left, and the proposition to be proved on the right.
+--     As usual, to prove an entailment, we use the [entailer!] tactic
+--     to simplify the proof goal: *)
+-- 새 증명 목표는 현재 사전조건이 왼쪽에, 증명하려는 명제가 오른쪽에 있는 함의다. 평소처럼
+-- [entailer!]를 사용해 목표를 단순화해 보자.
+-- 
+--   entailer!.
+-- (** Indeed, [entailer!] has done almost all the work.  If you want
+--    to see how [entailer!] did it, undo the last step and use these
+--    two tactics:  [go_lower.  saturate_local.]
+--    The job of [go_lower] is to process the PROP and LOCAL parts of
+--    the entailment; and [saturate_local] derives all the propositional
+--    facts derivable from the [mpred]s on the left-hand-side, and puts
+--    those facts above the line.  In this case, above the line is,
+--    [Zlength (unfold_reptype (map Vint (map Int.repr contents))) = size]
+--    which is the fact we need. *)
+-- 실제로 [entailer!]가 거의 모든 일을 처리한다. 과정을 자세히 보려면 마지막 단계를 되돌리고
+-- [go_lower. saturate_local.]을 실행하라. [go_lower]는 함의의 PROP와 LOCAL을 처리한다.
+-- [saturate_local]은 왼쪽 [mpred]들에서 얻을 수 있는 명제들을 도출해 구분선 위에 둔다. 여기서는
+-- 필요한 사실인 [Zlength (unfold_reptype (map Vint (map Int.repr contents))) = size]가 나타난다.
+--   hint.
+-- (** The [hint] suggests that [list_solve] solves this goal,
+--    [Zlength contents = Zlength (map Vint (map Int.repr contents))].
+--    Indeed, [list_solve] knows a lot of things about the interaction
+--    of list operators: [Zlength, map, sublist,] etc.
+-- [hint]는 목표 [Zlength contents = Zlength (map Vint (map Int.repr contents))]를 [list_solve]로
+-- 해결할 수 있다고 제안한다. 실제로 [list_solve]는 [Zlength, map, sublist,] 등 여러 리스트 연산
+-- 사이의 관계를 알고 있다.
+-- 
+--    Or, we can solve the goal "by hand": *)
+-- 다음과 같이 직접 증명해도 된다.
+--   do 2 rewrite Zlength_map. reflexivity.
+-- }
+-- hint.
+-- 
+-- (** Now that we have [Zlength contents = size] above the line, we can go
+--    [forward] through the array-subscript statement. *)
+-- 이제 구분선 위에 [Zlength contents = size]가 있으므로 [forward]로 배열 원소를 읽는 문장을 통과할
+-- 수 있다.
+-- forward. (* [x = a[i];] *)
+-- 
+-- (** Now [forward] through the rest of the loop body. *)
+-- 루프 본문의 나머지 문장에도 [forward]를 적용하자.
+-- forward. (* s += x; *)
+-- forward. (* i++; *)
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 18 (_At the end of the loop body_) *)
+-- 함께 볼 내용: VC.pdf 18장(_At the end of the loop body_).
+-- 
+-- (** We have reached the end of the loop body, and it's
+--    time to prove that the _current precondition_  (which is the
+--    postcondition of the loop body) entails the loop invariant. *)
+-- 루프 본문의 끝에 도달했다. 이제 _현재 사전조건_(루프 본문 전체의 사후조건)에서 루프 불변식이
+-- 따라옴을 증명해야 한다.
+--  Exists (i+1).
+--  entailer!.
+--  f_equal. f_equal.
+-- 
+-- (** Here the proof goal is,
+-- 여기서 증명할 목표는 다음 등식이다.
+-- 
+--    sum_Z (sublist 0 (i + 1) contents) =
+--    sum_Z (sublist 0 i contents) + Znth i contents
+-- 
+--    We will prove this in stages:
+-- 이를 다음과 같이 단계별로 증명한다.
+-- 
+--    sum_Z (sublist 0 (i + 1) contents) =
+--    sum_Z (sublist 0 i contents ++ sublist i (i+1) contents) =
+--    sum_Z (sublist 0 i contents) + sum_Z (sublist i (i+1) contents) =
+--    sum_Z (sublist 0 i contents) + sum_Z (Znth i contents :: nil) =
+--    sum_Z (sublist 0 i contents) + Znth i contents
+-- *)
+--  rewrite (sublist_split 0 i (i+1)) by lia.
+--  rewrite sum_Z_app. rewrite (sublist_one i) by lia.
+--  simpl. lia.
+-- (** After the loop, our precondition is the conjunction of the loop
+--     invariant and the negation of the loop test.  *)
+-- 루프가 끝난 시점의 사전조건은 루프 불변식과 루프 조건의 부정을 논리곱으로 결합한 것이다.
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 19 (_Returning from a function_) *)
+-- 함께 볼 내용: VC.pdf 19장(_Returning from a function_).
+-- 
+-- - hint.
+-- 
+-- (** You can always go [forward] through a [return] statement.
+--   The resulting proof goal is an entailment, that the current
+--   precondition implies the function's postcondition. *)
+-- [return] 문에는 언제나 [forward]를 적용할 수 있다. 그러면 현재 사전조건이 함수의 사후조건을
+-- 함의한다는 목표가 남는다.
+-- 
+-- forward.  (* return s; *)
+-- 
+-- (** Here we prove that the postcondition of the function body
+--     entails the postcondition demanded by the function specification. *)
+-- 여기서는 함수 본문에서 얻은 사후조건이 함수 명세에서 요구하는 사후조건을 함의함을 증명한다.
+-- entailer!.
+-- hint.
+-- autorewrite with sublist in *|-.
+-- hint.
+-- autorewrite with sublist.
+-- hint.
+-- reflexivity.
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Global variables and main() *)
+-- ** 전역 변수와 main()
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 20 (_Global variables and main_) *)
+-- 함께 볼 내용: VC.pdf 20장(_Global variables and main_).
+-- (* Contents of the extern global initialized array "_four" *)
+-- 초기값이 지정된 외부 전역 배열 _four의 내용.
+-- Definition four_contents := [1; 2; 3; 4].
+-- 
+-- Lemma body_main:  semax_body Vprog Gprog f_main main_spec.
+-- Proof.
+--   start_function.
+-- 
+-- (** C programs may have extern global variables, either with
+--   explicit initializers or implicitly initialized to zero.
+--   Because they live in memory, they need to be described by a
+--   separation logic predicate, a "resource" that gets passed from
+--   one function to another via the SEP part of funspec preconditions
+--   and postconditions.  Initially, all the global-variable resources
+--   are passed into the [main] function, as its precondition.  The
+--   built-in operator [main_pre] calculates this precondition of [main]
+--   by examining all the global declarations of the program.
+-- C 프로그램에는 extern 전역 변수가 있을 수 있다. 초기값을 명시하거나 초기화를 생략해 0으로
+-- 초기화할 수 있다. 이 변수들은 메모리에 존재하므로 분리 논리 술어로 나타내야 한다. 이런 술어가
+-- 표현하는 ‘자원’은 함수 명세의 사전조건과 사후조건에 있는 SEP 절을 통해 한 함수에서 다른 함수로
+-- 전달된다. 처음에는 모든 전역 변수 자원이 [main]의 사전조건으로 주어진다. 내장 연산자 [main_pre]는
+-- 프로그램의 전역 선언 전체를 조사해 [main]의 사전조건을 계산한다.
+-- 
+--   In this program, there is one global variable,
+-- 이 프로그램에는 전역 변수가 하나 있다.
+-- 
+--     unsigned four[4] = {1,2,3,4};
+-- 
+--   and we can see its SEP assertion in the precondition of the
+--   current proof goal:
+-- 그 변수의 SEP 단언을 현재 증명 목표의 사전조건에서 볼 수 있다.
+-- 
+--    data_at Ews (tarray tuint 4)
+--            (map Vint [Int.repr 1; Int.repr 2; Int.repr 3; Int.repr 4])
+--            (gv _four)
+-- *)
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 21 (_Function calls_)
+-- 함께 볼 내용: VC.pdf 21장(_Function calls_).
+-- 
+--   We are ready to prove the function-call, [s = sumarray(four,4);]
+--   We use the [forward_call] tactic, and for the argument we must supply
+--   a tuple of values that instantiates the WITH clause of the called
+--   function's funspec.  In [DECLARE _sumarray], the [WITH] clause reads,
+--   [WITH a: val, sh : share, contents : list Z, size: Z].
+--   Therefore the argument to [forward_call] must be a four-tuple of type,
+--   [(val * share * list Z * Z)].  *)
+-- 이제 함수 호출 [s = sumarray(four,4);]를 검증할 준비가 되었다. [forward_call] 전술의 인수로는
+-- 호출할 함수 명세의 WITH 절에 대입할 값들을 튜플로 묶어 전달한다. [DECLARE _sumarray]의 [WITH]
+-- 절은 [WITH a: val, sh : share, contents : list Z, size: Z]이므로 [forward_call]에 넘기는 인수는
+-- 타입이 [(val * share * list Z * Z)]인 네 원소 튜플이어야 한다.
+-- forward_call (*  s = sumarray(four,4); *)
+--   (gv _four, Ews, four_contents, 4).
+-- 
+-- (** The subgoal of [forward_call] is that we have to prove the PROP
+--   part of the [sumarray] function's precondition. *)
+-- [forward_call]이 남기는 하위 목표는 [sumarray] 함수 사전조건의 PROP 부분을 증명하는 것이다.
+-- 
+-- repeat constructor; computable.
+-- 
+-- (** Now we are after the function-call, and we can go forward through
+--   the return statement. *)
+-- 이제 함수 호출을 지났다. return 문에 순방향 전술을 적용할 수 있다.
+-- forward. (* return s; *)
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Tying all the functions together *)
+-- ** 모든 함수의 증명 결합하기
+-- 
+-- (** SEE ALSO: VC.pdf Chapter 22 (_Tying all the functions together_)
+-- 함께 볼 내용: VC.pdf 22장(_Tying all the functions together_).
+-- 
+--   The C program may do input/output, affecting the state of the
+--   outside world.  This state is described (abstractly) by the [Espec],
+--   the "external specification."  The sumarray program does not do
+--   any input/output, so we can use a trivial [Espec].  We provide this to
+--   the [semax_prog] proofs (below, in the [prog_correct] lemma) as follows: *)
+-- C 프로그램은 입출력으로 외부 세계의 상태를 바꿀 수 있다. 이 상태를 추상적으로 기술하는 것이
+-- ‘외부 명세’ [Espec]이다. sumarray는 입출력을 하지 않으므로 단순한 [Espec]를 사용할 수 있다. 아래
+-- [prog_correct] 보조정리에서 [semax_prog]를 증명할 때 이 명세를 다음과 같이 제공한다.
+-- 
+-- #[export] Existing Instance NullExtension.Espec.
+-- (** This is a _typeclass instance_.  If you're not familiar with typeclasses,
+--   don't worry, just treat this as "boilerplate" that you can ignore. *)
+-- 이것은 _타입 클래스 인스턴스_다. 타입 클래스에 익숙하지 않다면 아직은 공통 초기 설정으로 보고
+-- 넘어가도 된다.
+-- 
+-- (** An entire C program is proved correct if all the functions
+--   satisfy their funspecs.  We listed all those functions (upon whose
+--   specifications we depend) in the [Gprog] definition.  The judgment
+--   [semax_prog prog Vprog Gprog] says, "In the program [prog], whose
+--   [varspecs] are [Vprog] and whose funspecs are [Gprog], every
+--   function mentioned in [Gprog] does satisfy its specification." *)
+-- 모든 함수가 각자의 함수 명세를 만족하면 C 프로그램 전체의 정확성을 증명할 수 있다. 명세를
+-- 사용하는 함수들은 모두 [Gprog] 정의에 나열했다. 판단식 [semax_prog prog Vprog Gprog]는 “[varspecs]가
+-- [Vprog]이고 함수 명세가 [Gprog]인 프로그램 [prog]에서 [Gprog]에 언급된 모든 함수가 각자의 명세를
+-- 만족한다”는 뜻이다.
+-- 
+-- Lemma prog_correct: semax_prog prog tt Vprog Gprog.
+-- Proof.
+-- prove_semax_prog.
+-- 
+-- semax_func_cons body_sumarray.
+-- semax_func_cons body_main.
+-- Qed.
+-- 
+-- (* ================================================================= *)
+-- (** ** Additional recommended reading *)
+-- ** 더 읽을거리
+-- 
+-- (** Recommended: read VC.pdf Chapters 23-49 (up to _Pointer comparisons_) *)
+-- VC.pdf의 23~49장(_Pointer comparisons_까지)을 읽어 보기를 권한다.
+-- 
+-- (* 2026-08-24 10:27 *)
+
+namespace VC.Verif_sumarray
+
+def sum_Z : List Int → Int := List.foldr (· + ·) 0
+
+theorem sum_Z_app (a b : List Int) : sum_Z (a ++ b) = sum_Z a + sum_Z b := by
+  induction a with
+  | nil => simp [sum_Z]
+  | cons x xs ih => simpa [sum_Z, Int.add_assoc] using congrArg (x + ·) ih
+
+def sumLoop (acc : Int) : List Int → Int
+  | [] => acc
+  | v :: rest => sumLoop (acc + v) rest
+
+theorem sumLoop_spec (xs : List Int) (acc : Int) : sumLoop acc xs = acc + sum_Z xs := by
+  induction xs generalizing acc with
+  | nil => simp [sumLoop, sum_Z]
+  | cons x xs ih => simp [sumLoop, ih, sum_Z, Int.add_assoc]
+
+def sumarray (xs : List Int) : Int := sumLoop 0 xs % (2^32)
+
+theorem sumarray_spec (xs : List Int) : sumarray xs = sum_Z xs % (2^32) := by
+  simp [sumarray, sumLoop_spec]
+
+def four_contents : List Int := [1, 2, 3, 4]
+example : sumarray four_contents = 10 := by decide
+
+end VC.Verif_sumarray
+
+
+namespace VC.Verif_sumarray
+
+open VC.SumarraySemantics (Word Load ReadableAt sumWords)
+
+/-- 포인터로 읽을 수 있는 배열과 부호 있는 int 크기를 루프의 전제에 연결한다.
+    원소가 Word이므로 각 원소의 범위는 0부터 UINT_MAX까지다. -/
+theorem body_sumarray (load : Load) (xs : List Word) (size : Int)
+    (sameSize : size = (xs.length : Int)) (sizeBound : size ≤ 2^31-1)
+    (array : ReadableAt load 0 xs) :
+    VC.SumarraySemantics.sumarray load size.toNat = some (VC.SumarraySemantics.repr (sumWords xs)) := by
+  subst size
+  have bound : xs.length ≤ 2^31-1 := by omega
+  exact VC.SumarraySemantics.sumarray_spec load xs bound array
+
+def fourWords : List Word := [VC.SumarraySemantics.repr 1, VC.SumarraySemantics.repr 2, VC.SumarraySemantics.repr 3, VC.SumarraySemantics.repr 4]
+def mainLoad (i : Nat) : Option Word := fourWords[i]?
+
+theorem body_main : VC.SumarraySemantics.sumarray mainLoad 4 = some (VC.SumarraySemantics.repr 10) := by decide
+
+end VC.Verif_sumarray

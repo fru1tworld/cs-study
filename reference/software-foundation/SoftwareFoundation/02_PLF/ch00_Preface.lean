@@ -1,0 +1,265 @@
+-- (** * Preface *)
+-- * 서문
+--
+-- (* ################################################################# *)
+-- (** * Welcome *)
+-- * 들어가며
+--
+-- (** This electronic book is a survey of basic concepts in the
+--     mathematical study of programs and programming languages.  Topics
+--     include advanced use of the Rocq proof assistant, operational
+--     semantics, Hoare logic, and static type systems.  The exposition
+--     is intended for a broad range of readers, from advanced
+--     undergraduates to PhD students and researchers.  No specific
+--     background in logic or programming languages is assumed, though a
+--     degree of mathematical maturity will be helpful.
+-- 이 전자책은 프로그램과 프로그래밍 언어를 수학적으로 연구하는 데 필요한 기초 개념을 살펴본다.
+-- Rocq의 심화 활용법, 연산 의미론, 호어 논리, 정적 타입 체계를 다룬다. 학부 고학년부터 대학원생과
+-- 연구자까지 폭넓은 독자를 대상으로 한다. 논리학이나 프로그래밍 언어에 관한 특정 선행 지식은 필요
+-- 없지만 수학적 추론에 익숙하면 도움이 된다.
+--
+--     As with all of the books in the _Software Foundations_ series,
+--     this one is one hundred percent formalized and machine-checked:
+--     the entire text is literally a script for Rocq.  It is intended to
+--     be read alongside (or inside) an interactive session with Rocq.
+--     All the details in the text are fully formalized in Rocq, and most
+--     of the exercises are designed to be worked using Rocq.
+-- Software Foundations의 다른 책들과 마찬가지로 이 책도 전체가 형식화되어 기계로 검사된다. 원서
+-- 전체가 실제 Rocq 스크립트이므로 대화형 Rocq 세션을 곁에 두거나 그 안에서 읽도록 만들었다. 본문의
+-- 세부 사항은 모두 Rocq로 형식화했고 연습문제도 대부분 Rocq에서 풀도록 설계했다.
+--
+/-!
+Lean 실습은 `lean-toolchain`이 있는 프로젝트 폴더를 열고
+`SoftwareFoundation/02_PLF/ch01_Equiv.lean`에서 시작한다. 원문의
+`Proof. ... Qed.`에 해당하는 증명은 `:= by` 아래에 있다.
+전술 한 줄에 커서를 두면 Lean Infoview에서 그 단계의 가정과 목표를 볼 수 있다.
+-/
+
+--     The files are organized into a sequence of core chapters, covering
+--     about one half semester's worth of material and organized into a
+--     coherent linear narrative, plus a number of "offshoot" chapters
+--     covering additional topics.  All the core chapters are suitable
+--     for both upper-level undergraduate and graduate students.
+-- 교재는 반 학기 정도의 내용을 순서대로 설명하는 핵심 장과, 추가 주제를 다루는 여러 선택 장으로
+-- 구성했다. 핵심 장은 모두 학부 고학년과 대학원생이 공부하기에 적합하다.
+--
+--     The book builds on the material from _Logical Foundations_
+--     (_Software Foundations_, volume 1).  It can be used together with
+--     that book for a one-semester course on the theory of programming
+--     languages.  Or, for classes where students who are already
+--     familiar with some or all of the material in _Logical
+--     Foundations_, there is plenty of additional material to fill most
+--     of a semester from this book alone. *)
+-- 이 책은 Software Foundations 1권인 Logical Foundations를 바탕으로 한다. 두 책을 함께 사용하면
+-- 프로그래밍 언어 이론 한 학기 강의를 구성할 수 있다. 1권 내용을 이미 일부 또는 전부 아는
+-- 학생이라면 이 책의 추가 내용만으로도 한 학기의 대부분을 채울 수 있다.
+--
+-- (* ################################################################# *)
+-- (** * Overview *)
+-- * 개요
+--
+-- (** The book develops two main conceptual threads:
+-- 책의 내용은 두 갈래로 나뉜다.
+--
+--     (1) formal techniques for _reasoning about the properties of
+--         specific programs_ (e.g., the fact that a sorting function or
+--         a compiler obeys some formal specification); and
+-- (1) 특정 프로그램의 성질을 추론하는 형식적 기법. 예를 들어 정렬 함수나 컴파일러가 형식 명세를
+-- 만족한다는 사실을 다룬다.
+--
+--     (2) the use of _type systems_ for establishing well-behavedness
+--         guarantees for _all_ programs in a given programming
+--         language (e.g., the fact that well-typed Java programs cannot
+--         be subverted at runtime).
+-- (2) 주어진 언어의 모든 프로그램에 대해 올바른 동작을 보장하는 타입 체계. 가령 타입이 올바른 Java
+-- 프로그램의 실행을 런타임에 가로챌 수 없다는 성질을 다룬다.
+--
+--     Each of these is easily rich enough to fill a whole course in its
+--     own right, and tackling both together naturally means that much
+--     will be left unsaid.  Nevertheless, we hope readers will find that
+--     these themes illuminate and amplify each other and that bringing
+--     them together creates a good foundation for digging into any of
+--     them more deeply.  Some suggestions for further reading can be
+--     found in the [Postscript] chapter.  Bibliographic information
+--     for all cited works can be found in the file [Bib]. *)
+-- 각 주제는 하나만으로도 한 학기 강의를 채울 만큼 폭넓어 두 주제를 함께 다루다 보면 생략하는
+-- 내용도 많다. 그럼에도 두 주제가 서로를 비추고 보완한다는 점을 독자가 발견하고, 둘을 함께 공부한
+-- 경험을 바탕으로 관심 있는 쪽을 더 깊이 탐구할 수 있기를 바란다. [Postscript] 장에 더 읽을거리를
+-- 소개했고 인용한 자료의 서지 정보는 [Bib] 파일에 모았다.
+--
+-- (* ================================================================= *)
+-- (** ** Program Verification *)
+-- ** 프로그램 검증
+--
+-- (** In the first part of the book, we introduce two broad topics of
+--     critical importance in building reliable software (and hardware):
+--     techniques for proving specific properties of particular
+--     _programs_ and for proving general properties of whole programming
+--     _languages_.
+-- 전반부에서는 신뢰할 수 있는 소프트웨어와 하드웨어를 만드는 데 중요한 두 가지 기법을 소개한다.
+-- 특정 프로그램의 개별 성질을 증명하는 방법과 프로그래밍 언어 전체의 일반적 성질을 증명하는
+-- 방법이다.
+--
+--     For both of these, the first thing we need is a way of
+--     representing programs as mathematical objects, so we can talk
+--     about them precisely, plus ways of describing their behavior in
+--     terms of mathematical functions or relations.  Our main tools for
+--     these tasks are _abstract syntax_ and _operational semantics_, a
+--     method of specifying programming languages by writing abstract
+--     interpreters.  At the beginning, we work with operational
+--     semantics in the so-called "big-step" style, which leads to simple
+--     and readable definitions when it is applicable.  Later on, we
+--     switch to a lower-level "small-step" style, which helps make some
+--     useful distinctions (e.g., between different sorts of
+--     nonterminating program behaviors) and which is applicable to a
+--     broader range of language features, including concurrency.
+-- 두 경우 모두 프로그램을 엄밀히 논할 수 있도록 수학적 대상으로 나타내고 그 동작을 함수나 관계로
+-- 기술해야 한다. 이를 위해 추상 구문과 연산 의미론을 사용한다. 연산 의미론은 추상 인터프리터를
+-- 작성해 언어를 명세하는 방법이다. 처음에는 적용할 수 있는 경우에 간단하고 읽기 쉬운 정의를 주는
+-- 큰 단계 방식을 사용한다. 뒤에서는 더 낮은 수준의 작은 단계 방식으로 옮겨, 예를 들어 종료하지
+-- 않는 프로그램의 서로 다른 동작을 구분하고 동시성 등 더 다양한 언어 기능을 다룬다.
+--
+--     The first programming language we consider in detail is _Imp_, a
+--     tiny toy language capturing the core features of conventional
+--     imperative programming: variables, assignment, conditionals, and
+--     loops.
+-- 처음으로 자세히 살펴볼 언어는 Imp다. 변수, 대입, 조건문, 반복문 등 전통적인 명령형 프로그래밍의
+-- 핵심 기능을 담은 작은 학습용 언어다.
+--
+--     We study two different ways of reasoning about the properties of
+--     Imp programs.  First, we consider what it means to say that two
+--     Imp programs are _equivalent_ in the intuitive sense that they
+--     exhibit the same behavior when started in any initial memory
+--     state.  This notion of equivalence then becomes a criterion for
+--     judging the correctness of _metaprograms_ -- programs that
+--     manipulate other programs, such as compilers and optimizers.  We
+--     build a simple optimizer for Imp and prove that it is correct.
+-- Imp 프로그램의 성질을 두 가지 방법으로 추론한다. 먼저 어떤 초기 메모리 상태에서 시작해도 두
+-- 프로그램이 같은 동작을 보인다는 직관을 동치 개념으로 엄밀하게 정의한다. 이 동치는 컴파일러나
+-- 최적화기처럼 다른 프로그램을 다루는 프로그램, 곧 메타프로그램의 정확성을 판단하는 기준이 된다.
+-- 간단한 Imp 최적화기를 만들고 올바름을 증명해 본다.
+--
+--     Second, we develop a methodology for proving that a given Imp
+--     program satisfies some formal specifications of its behavior.  We
+--     introduce the notion of _Hoare triples_ -- Imp programs annotated
+--     with pre- and post-conditions describing what they expect to be
+--     true about the memory in which they are started and what they
+--     promise to make true about the memory in which they terminate --
+--     and the reasoning principles of _Hoare Logic_, a domain-specific
+--     logic specialized for convenient compositional reasoning about
+--     imperative programs, with concepts like "loop invariant" built in.
+-- 다음으로 주어진 Imp 프로그램의 동작이 형식 명세를 만족함을 증명하는 방법을 개발한다. 호어
+-- 삼중항은 Imp 프로그램의 실행 전 메모리가 만족해야 할 조건과 종료 후 메모리에 보장되는 조건을
+-- 프로그램과 함께 적은 것이다. 호어 논리는 반복문 불변식 등의 개념을 갖추고, 명령형 프로그램을
+-- 부분별로 검증해 결과를 조합하는 데 알맞은 추론 원리를 제공한다.
+--
+--     This part of the course is intended to give readers a taste of the
+--     key ideas and mathematical tools used in a wide variety of
+--     real-world software and hardware verification tasks. *)
+-- 이 과정에서 실제 소프트웨어와 하드웨어의 다양한 검증 작업에 쓰이는 주요 아이디어와 수학적 도구를
+-- 접하게 된다.
+--
+-- (* ================================================================= *)
+-- (** ** Type Systems *)
+-- ** 타입 체계
+--
+-- (** Our other major topic, covering approximately the second half of
+--     the book, is _type systems_ -- powerful tools for establishing
+--     properties of _all_ programs in a given language.
+-- 대략 책의 후반부에서는 주어진 언어의 모든 프로그램에 관해 성질을 보장하는 강력한 도구인 타입
+-- 체계를 다룬다.
+--
+--     Type systems are the best established and most popular example of
+--     a highly successful class of formal verification techniques known
+--     as _lightweight formal methods_.  These are reasoning techniques
+--     of modest power -- modest enough that automatic checkers can be
+--     built into compilers, linkers, or program analyzers and thus be
+--     applied even by programmers unfamiliar with the underlying
+--     theories.  Other examples of lightweight formal methods include
+--     hardware and software model checkers, contract checkers, and
+--     run-time monitoring techniques.
+-- 타입 체계는 경량 정형 기법 중 가장 널리 쓰이고 잘 정립된 예다. 이 기법들은 추론의 표현력을
+-- 적절히 제한한 덕분에 자동 검사기를 컴파일러와 링커, 프로그램 분석기에 내장할 수 있다. 사용자도
+-- 배경 이론을 몰라도 검사의 이점을 누린다. 하드웨어·소프트웨어 모델 검사기, 계약 검사기, 실행 시간
+-- 모니터링도 경량 정형 기법의 예다.
+--
+--     This also completes a full circle with the beginning of the book:
+--     the language whose properties we study in this part, the _simply
+--     typed lambda-calculus_, is essentially a simplified model of the
+--     core of Rocq itself!
+-- 여기서 책의 출발점으로 다시 돌아온다. 후반부에서 성질을 연구하는 언어인 단순 타입 람다 계산은
+-- Rocq 자체의 핵심을 단순화한 모델이기도 하다!
+-- *)
+--
+-- (* ================================================================= *)
+-- (** ** Further Reading *)
+-- ** 더 읽을거리
+--
+-- (** This text is intended to be self contained, but readers looking
+--     for a deeper treatment of particular topics will find some
+--     suggestions for further reading in the [Postscript]
+--     chapter. *)
+-- 이 책만으로 내용을 이해할 수 있도록 구성했다. 특정 주제를 더 깊이 공부하고 싶다면 [Postscript]
+-- 장의 추천 자료를 보자.
+--
+-- (* ################################################################# *)
+-- (** * Practicalities *)
+-- * 학습 안내
+/-!
+2권의 장 순서는 `SoftwareFoundation/02_PLF.lean`의 import 목록에 있다.
+한 장의 연습문제를 푼 뒤에는 프로젝트 루트에서
+`lake build SoftwareFoundation.02_PLF.ch01_Equiv`처럼 해당 모듈을 빌드한다.
+-/
+
+-- (* ================================================================= *)
+-- (** ** Recommended Citation Format *)
+-- ** 권장 인용 형식
+--
+-- (** If you want to refer to this volume in your own writing, please
+--     do so as follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+--
+--     @book            {Pierce:SF2,
+--     author       =   {Benjamin C. Pierce and
+-- 		     Arthur Azevedo de Amorim and
+-- 		     Chris Casinghino and
+-- 		     Marco Gaboardi and
+-- 		     Michael Greenberg and
+-- 		     Cătălin Hriţcu and
+-- 		     Vilhelm Sjöberg and
+-- 		     Andrew Tolmach and
+-- 		     Brent Yorgey},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Programming Language Foundations",
+--     series       =   "Software Foundations",
+--     volume       =   "2",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 7.1,
+--                       \URL{http://softwarefoundations.cis.upenn.edu} },
+--     }
+-- *)
+--
+-- (* ################################################################# *)
+-- (** * Note for Instructors *)
+-- * 강의자를 위한 안내
+--
+-- (** If you plan to use these materials in your own course, you will
+--     undoubtedly find things you'd like to change, improve, or add.
+--     Your contributions are welcome!  Please see the [Preface]
+--     to _Logical Foundations_ for instructions. *)
+-- 이 자료로 강의하다 보면 바꾸거나 개선하거나 추가하고 싶은 부분이 생길 것이다. 기여를 환영한다.
+-- 참여 방법은 《논리적 기초》의 [Preface]에 안내되어 있다.
+--
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+--
+-- (** Development of the _Software Foundations_ series has been
+--     supported, in part, by the National Science Foundation under the
+--     NSF Expeditions grant 1521523, _The Science of Deep
+--     Specification_. *)
+-- 《Software Foundations》 시리즈의 개발은 미국 국립과학재단의 NSF Expeditions 연구비 1521523,
+-- 《The Science of Deep Specification》의 지원을 일부 받았다.
+--
+-- (* 2026-08-24 09:57 *)

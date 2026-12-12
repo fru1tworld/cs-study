@@ -1,0 +1,439 @@
+import SoftwareFoundation.«02_PLF».ch08_StlcProp
+
+-- (** * Postscript *)
+-- * 맺음말
+--
+-- (** Congratulations: We've made it to the end! *)
+-- 끝까지 온 것을 축하한다!
+--
+-- (* ################################################################# *)
+-- (** * Looking Back *)
+-- * 돌아보기
+--
+-- (** We've covered a lot of ground.  Here's a quick review of the whole
+--     trajectory we've followed, starting at the beginning of _Logical
+--     Foundations_...
+-- 《Logical Foundations》의 처음부터 지금까지 어떤 내용을 배웠는지 돌아보자.
+--
+--    - _Functional programming_:
+--           - "declarative" programming style (recursion over immutable
+--             data structures, rather than looping over mutable arrays
+--             or pointer structures)
+-- - 선언적 프로그래밍 방식. 가변 배열이나 포인터 구조에서 반복문을 돌리는 대신 불변 자료구조에
+-- 재귀를 적용한다.
+--           - higher-order functions
+-- - 고차 함수
+--           - polymorphism *)
+-- - 다형성
+--
+-- (**
+--      - _Logic_, the mathematical basis for software engineering:
+-- - 소프트웨어 공학의 수학적 기초인 논리
+--
+--                logic                        calculus
+-- 논리　　　　　미적분
+--         --------------------   ~   ----------------------------
+--         software engineering       mechanical/civil engineering
+-- 소프트웨어 공학　　 기계·토목 공학
+--
+--           - inductively defined sets and relations
+-- - 귀납적으로 정의한 집합과 관계
+--           - inductive proofs
+-- - 귀납 증명
+--           - proof objects *)
+-- - 증명 객체
+--
+-- (**
+--      - _Rocq_, an industrial-strength proof assistant
+-- - 실무 규모의 검증에도 쓰이는 증명 보조기 Rocq
+--           - functional core language
+-- - 함수형 핵심 언어
+--           - core tactics
+-- - 기본 전술
+--           - automation
+-- - 자동화
+-- *)
+--
+-- (**
+--      - _Foundations of programming languages_
+-- - 프로그래밍 언어의 기초
+--
+--            - notations and definitional techniques for precisely specifying
+-- - 다음 대상을 엄밀하게 명시하는 표기법과 정의 기법
+--                 - abstract syntax
+-- - 추상 구문
+--                 - operational semantics
+-- - 연산 의미론
+--                     - big-step style
+-- - 큰 단계 의미론
+--                     - small-step style
+-- - 작은 단계 의미론
+--                 - type systems
+-- - 타입 체계
+--
+--            - program equivalence
+-- - 프로그램 동치
+--
+--            - Hoare logic
+-- - 호어 논리
+--
+--            - fundamental metatheory of type systems
+-- - 타입 체계의 기초 메타이론
+--
+--               - progress and preservation
+-- - 진행성과 타입 보존
+--
+--            - theory of subtyping
+-- - 부분 타입 이론
+-- *)
+--
+/-!
+`Stlc.progress`는 빈 문맥에서 타입을 가진 항이 값이거나 한 걸음 평가될 수 있다는 정리다.
+`Stlc.preservation`은 평가 전의 타입이 한 걸음 뒤에도 유지된다는 정리다.
+아래 명령에서 두 정리의 가정과 결론을 비교할 수 있다.
+-/
+
+#check Stlc.progress
+#check Stlc.preservation
+
+-- (* ################################################################# *)
+-- (** * Looking Around *)
+-- * 실제 활용 사례
+--
+-- (** Large-scale applications of these core topics can be found
+--     everywhere, both in ongoing research projects and in real-world
+--     software systems.  Here are a few recent examples involving
+--     formal, machine-checked verification of real-world software and
+--     hardware systems, to give a sense of what is being done
+--     today... *)
+-- 지금까지 배운 주제는 연구와 실제 소프트웨어에서 널리 활용된다. 소프트웨어와 하드웨어의 동작을
+-- 형식화하고 기계로 검증한 사례를 몇 가지 살펴보자.
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** CompCert
+--
+--     _CompCert_ is a fully verified optimizing compiler for almost all
+--     of the ISO C90 / ANSI C language, generating code for x86, ARM,
+--     and PowerPC processors.  The whole of CompCert is is written in
+--     Gallina and extracted to an efficient OCaml program using Rocq's
+--     extraction facilities.
+-- CompCert는 ISO C90/ANSI C의 거의 전부를 지원하는, 완전히 검증된 최적화 컴파일러다. x86, ARM,
+-- PowerPC용 코드를 생성한다. CompCert 전체를 Gallina로 작성하고 Rocq의 추출 기능으로 효율적인
+-- OCaml 프로그램을 얻는다.
+--
+--     "The CompCert project investigates the formal verification of
+--     realistic compilers usable for critical embedded software. Such
+--     verified compilers come with a mathematical, machine-checked proof
+--     that the generated executable code behaves exactly as prescribed
+--     by the semantics of the source program. By ruling out the
+--     possibility of compiler-introduced bugs, verified compilers
+--     strengthen the guarantees that can be obtained by applying formal
+--     methods to source programs."
+-- “CompCert 프로젝트는 중대한 임베디드 소프트웨어에 사용할 만한 현실적인 컴파일러를 어떻게 형식
+-- 검증할지 연구한다. 검증된 컴파일러에는 생성한 실행 코드가 원본 프로그램의 의미론에 부합하게
+-- 동작한다는 수학적 증명이 함께 제공되며 그 증명은 기계로 검사한다. 컴파일러에서 비롯되는 오류를
+-- 배제하면 소스 프로그램에 정형 기법을 적용해서 얻은 보장도 한층 강해진다.”
+--
+--     In 2011, CompCert was included in a landmark study on fuzz-testing
+--     a large number of real-world C compilers using the CSmith tool.
+--     The CSmith authors wrote:
+-- 2011년에는 CSmith로 여러 실제 C 컴파일러를 퍼즈 테스트한 연구에 CompCert도 포함됐다. CSmith
+-- 저자들은 다음과 같이 썼다.
+--
+--       - The striking thing about our CompCert results is that the
+--         middle-end bugs we found in all other compilers are absent. As
+--         of early 2011, the under-development version of CompCert is
+--         the only compiler we have tested for which Csmith cannot find
+--         wrong-code errors. This is not for lack of trying: we have
+--         devoted about six CPU-years to the task. The apparent
+--         unbreakability of CompCert supports a strong argument that
+--         developing compiler optimizations within a proof framework,
+--         where safety checks are explicit and machine-checked, has
+--         tangible benefits for compiler users.
+-- - “CompCert에서 특히 눈에 띄는 점은, 조사한 다른 모든 컴파일러에서 발견한 중간 단계의 결함이
+-- 없었다는 것이다. 2011년 초 기준으로 개발 중이던 CompCert는 우리가 시험한 컴파일러 중 유일하게
+-- Csmith가 잘못된 코드 생성 오류를 찾아내지 못한 컴파일러였다. 시도가 부족했던 것도 아니다. 이
+-- 작업에 들인 계산량은 CPU 한 개를 약 6년 동안 사용한 것과 같다. CompCert가 이처럼 좀처럼 무너지지
+-- 않는다는 사실은, 안전 조건을 명시하고 기계로 검사하는 증명 체계 안에서 컴파일러 최적화를
+-- 개발하면 사용자에게 실질적인 이익이 돌아간다는 강력한 근거다.”
+--
+--     {http://compcert.inria.fr} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** seL4
+--
+--     _seL4_ is a fully verified microkernel, considered to be the
+--     world's first OS kernel with an end-to-end proof of implementation
+--     correctness and security enforcement.  It is implemented in C and
+--     ARM assembly and specified and verified using Isabelle.  The code
+--     is available as open source.
+-- seL4는 완전히 검증된 마이크로커널이다. 구현의 정확성과 보안 정책의 집행을 처음부터 끝까지 증명한
+-- 세계 최초의 운영체제 커널로 알려져 있다. C와 ARM 어셈블리로 구현하고 Isabelle로 명세하고
+-- 검증했으며 코드는 오픈 소스로 공개했다.
+--
+--     "seL4 has been comprehensively formally verified: a rigorous
+--     process to prove mathematically that its executable code, as it
+--     runs on hardware, correctly implements the behaviour allowed by
+--     the specification, and no others. Furthermore, we have proved that
+--     the specification has the desired safety and security
+--     properties (integrity and confidentiality)... The verification was
+--     achieved at a cost that is significantly less than that of
+--     traditional high-assurance development approaches, while giving
+--     guarantees traditional approaches cannot provide."
+-- “seL4의 포괄적인 형식 검증은 하드웨어에서 실행되는 코드가 명세가 허용하는 동작만을 구현한다는
+-- 수학적 증명을 엄밀하게 수립하는 과정이었다. 나아가 명세 자체가 원하는 안전성과 보안
+-- 속성(무결성과 기밀성)을 갖는다는 점도 증명했다. … 이 검증은 기존 고신뢰 개발 방식보다 훨씬 적은
+-- 비용으로 이루어졌으며, 기존 방식으로는 제공할 수 없는 보장까지 제공한다.”
+--
+--     {https://sel4.systems}. *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** CertiKOS
+--
+--     _CertiKOS_ is a clean-slate, fully verified hypervisor, written in
+--     CompCert C and verified in Rocq.
+-- CertiKOS는 처음부터 새로 설계해 완전히 검증한 하이퍼바이저다. CompCert C로 작성하고 Rocq로
+-- 검증했다.
+--
+--     "The CertiKOS project aims to develop a novel and practical
+--     programming infrastructure for constructing large-scale certified
+--     system software. By combining recent advances in programming
+--     languages, operating systems, and formal methods, we hope to
+--     attack the following research questions: (A) what OS kernel
+--     structure can offer the best support for extensibility, security,
+--     and resilience? (B) which semantic models and program logics can
+--     best capture these abstractions? (C) what are the right
+--     programming languages and environments for developing such
+--     certified kernels? and (D) how to build automation facilities to
+--     make certified software development really scale?"
+-- “CertiKOS에서는 대규모 인증 시스템 소프트웨어를 구축할 수 있는 새롭고 실용적인 프로그래밍 기반을
+-- 개발하고자 한다. 프로그래밍 언어, 운영체제, 정형 기법의 최근 성과를 결합해 다음 문제를 다룬다.
+-- (A) 어떤 운영체제 커널 구조가 확장성·보안·복원력을 가장 잘 뒷받침하는가? (B) 이러한 추상화를
+-- 가장 잘 나타내는 의미 모델과 프로그램 논리는 무엇인가? (C) 인증된 커널 개발에는 어떤 언어와
+-- 환경이 적합한가? (D) 대규모 인증 소프트웨어 개발을 가능하게 할 자동화 도구를 어떻게 만들 수
+-- 있는가?”
+--
+--     {http://flint.cs.yale.edu/certikos/} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Ironclad
+--
+--     _Ironclad Apps_ is a collection of fully verified web
+--     applications, including a "notary" for securely signing
+--     statements, a password hasher, a multi-user trusted counter, and a
+--     differentially-private database.
+-- Ironclad Apps는 완전히 검증된 웹 애플리케이션 모음이다. 진술에 안전하게 서명해 주는 ‘공증인’,
+-- 비밀번호 해시 도구, 여러 사용자를 위한 신뢰 카운터, 차등 프라이버시를 제공하는 데이터베이스가
+-- 포함된다.
+--
+--     The system is coded in the verification-oriented programming
+--     language Dafny and verified using Boogie, a verification tool
+--     based on Hoare logic.
+-- 검증을 염두에 두고 설계한 언어 Dafny로 시스템을 작성했으며, 호어 논리에 기반한 검증 도구
+-- Boogie로 검증했다.
+--
+--     "An Ironclad App lets a user securely transmit her data to a
+--     remote machine with the guarantee that every instruction executed
+--     on that machine adheres to a formal abstract specification of the
+--     app’s behavior. This does more than eliminate implementation
+--     vulnerabilities such as buffer overflows, parsing errors, or data
+--     leaks; it tells the user exactly how the app will behave at all
+--     times. We provide these guarantees via complete, low-level
+--     software verification. We then use cryptography and secure
+--     hardware to enable secure channels from the verified software to
+--     remote users."
+-- “Ironclad App을 사용하면 원격 컴퓨터에서 실행되는 모든 명령이 앱 동작의 형식적 추상 명세를
+-- 따른다는 보장 아래 데이터를 안전하게 전송할 수 있다. 이는 버퍼 오버플로, 파싱 오류, 데이터 유출
+-- 같은 구현 취약점을 제거하는 데 그치지 않고 언제든 앱이 어떻게 동작할지를 사용자에게 정확히 알려
+-- 준다. 이를 위해 소프트웨어 전체를 저수준에서 검증한다. 이어서 암호 기술과 보안 하드웨어를 사용해
+-- 검증된 소프트웨어와 원격 사용자 사이에 안전한 채널을 제공한다.”
+--
+--     {https://github.com/Microsoft/Ironclad/tree/master/ironclad-apps} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Verdi
+--
+--     _Verdi_ is a framework for implementing and formally verifying
+--     distributed systems.
+-- Verdi는 분산 시스템을 구현하고 형식 검증하는 프레임워크다.
+--
+--     "Verdi supports several different fault models ranging from
+--     idealistic to realistic. Verdi's verified system
+--     transformers (VSTs) encapsulate common fault tolerance
+--     techniques. Developers can verify an application in an idealized
+--     fault model, and then apply a VST to obtain an application that is
+--     guaranteed to have analogous properties in a more adversarial
+--     environment.  Verdi is developed using the Rocq proof assistant,
+--     and systems are extracted to OCaml for execution. Verdi systems,
+--     including a fault-tolerant key-value store, achieve comparable
+--     performance to unverified counterparts."
+-- “Verdi는 이상적인 모델부터 현실적인 모델까지 서로 다른 장애 모델을 지원한다. 검증된 시스템
+-- 변환기(VST)는 널리 쓰이는 내결함성 기법을 캡슐화한다. 개발자는 이상화한 장애 모델에서
+-- 애플리케이션을 검증한 뒤 VST를 적용해 더 가혹한 환경에서도 대응하는 속성을 보장받을 수 있다.
+-- Verdi는 Rocq를 사용해 개발하며, 시스템을 OCaml로 추출해 실행한다. 내결함성 키-값 저장소를 비롯한
+-- Verdi 시스템의 성능은 검증하지 않은 유사 시스템에 견줄 만하다.”
+--
+--     {http://verdi.uwplse.org} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** DeepSpec
+--
+--     _The Science of Deep Specification_ is an NSF "Expedition"
+--     project (running from 2016 to 2020) that focuses on the
+--     specification and verification of full functional correctness of
+--     both software and hardware.  It also sponsors workshops and summer
+--     schools.
+-- The Science of Deep Specification은 미국 국립과학재단(NSF)의 Expedition 프로젝트로 2016년부터
+-- 2020년까지 진행됐다. 소프트웨어와 하드웨어의 완전한 기능 정확성을 명세하고 검증하는 데
+-- 주력했으며 워크숍과 여름학교도 지원했다.
+--       - Website: {https://deepspec.org/}
+-- - 웹사이트: {https://deepspec.org/}
+--       - Overview presentations:
+-- - 개요 발표 자료
+--           - {https://deepspec.org/page/About/}
+--           - {https://www.youtube.com/watch?v=IPNdsnRWBkk} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** REMS
+--
+--     _REMS_ is a european project on Rigorous Engineering of Mainstream
+--     Systems.  It has produced detailed formal specifications of a wide
+--     range of critical real-world interfaces, protocols, and APIs,
+--     including
+--       the C language,
+--       the ELF linker format,
+--       the ARM, Power, MIPS, CHERI, and RISC-V instruction sets,
+--       the weak memory models of ARM and Power processors, and
+--       POSIX filesystems.
+-- REMS는 널리 쓰이는 시스템을 엄밀하게 엔지니어링하기 위한 유럽 프로젝트다. C 언어, ELF 링커 형식,
+-- ARM·Power·MIPS·CHERI·RISC-V 명령어 집합, ARM과 Power 프로세서의 약한 메모리 모델, POSIX 파일
+-- 시스템을 비롯해 실제 시스템의 핵심 인터페이스·프로토콜·API를 상세하게 형식 명세했다.
+--
+--     "The project is focussed on lightweight rigorous methods: precise
+--     specification (post hoc and during design) and testing against
+--     specifications, with full verification only in some cases. The
+--     project emphasises building useful (and reusable) semantics and
+--     tools. We are building accurate full-scale mathematical models of
+--     some of the key computational abstractions (processor
+--     architectures, programming languages, concurrent OS interfaces,
+--     and network protocols), studying how this can be done, and
+--     investigating how such models can be used for new verification
+--     research and in new systems and programming language
+--     research. Supporting all this, we are also working on new
+--     specification tools and their foundations."
+-- “이 프로젝트는 가벼우면서도 엄밀한 방법에 중점을 둔다. 설계 중이나 사후에 정확한 명세를 작성하고
+-- 이를 기준으로 시험하며, 일부 경우에는 완전한 검증까지 수행한다. 유용하고 재사용할 수 있는
+-- 의미론과 도구를 만드는 것을 중요하게 여긴다. 프로세서 구조, 프로그래밍 언어, 운영체제의 동시성
+-- 인터페이스, 네트워크 프로토콜 등 핵심 계산 추상화를 정확하고 실물 규모로 모델링하면서 모델을
+-- 만드는 방법과 이를 새로운 검증 및 시스템 연구에 이용하는 방법을 함께 연구한다. 이를 뒷받침할
+-- 새로운 명세 도구와 그 기초 이론도 개발하고 있다.”
+--
+--     {https://www.cl.cam.ac.uk/~pes20/rems/} *)
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Others *)
+-- *** 그 밖의 프로젝트
+--
+-- (** There's much more.  Other projects worth checking out include:
+-- 더 살펴볼 만한 프로젝트는 다음과 같다.
+--       - Vellvm (formal specification and verification of LLVM
+--         optimization passes)
+-- - Vellvm. LLVM 최적화 패스를 형식 명세하고 검증한다.
+--       - Zach Tatlock's formally certified browser
+-- - Zach Tatlock의 형식 검증된 브라우저
+--       - Tobias Nipkow's formalization of most of Java
+-- - Tobias Nipkow가 수행한 Java 언어 대부분의 형식화
+--       - The CakeML verified ML compiler
+-- - 검증된 ML 컴파일러 CakeML
+--       - Greg Morrisett's formal specification of the x86 instruction
+--         set and the RockSalt Software Fault Isolation tool (a better,
+--         faster, more secure version of Google's Native Client)
+-- - Greg Morrisett의 x86 명령어 집합 형식 명세와 소프트웨어 장애 격리 도구 RockSalt. Google Native
+-- Client를 개선해 속도와 보안을 높였다.
+--       - Ur/Web, a programming language for verified web applications
+--         embedded in Rocq
+-- - Rocq에 내장된 검증 웹 애플리케이션용 프로그래밍 언어 Ur/Web
+--       - the Princeton Verified Software Toolchain
+-- - 프린스턴 대학교의 Verified Software Toolchain
+-- *)
+--
+-- (* ################################################################# *)
+-- (** * Looking Forward *)
+-- * 다음 단계
+--
+-- (** Some good places to learn more...
+-- 더 공부하려면 다음 자료를 참고하자.
+--
+--        - This book includes several optional chapters covering topics
+--          that you may find useful.  Take a look at the table of contents and the chapter dependency diagram to find
+--          them.
+-- - 이 책의 선택 장에서는 유용한 추가 주제를 다룬다. 목차와 장 사이의 의존 관계도에서 찾아볼 수
+-- 있다.
+--
+--        - More on Hoare logic and program verification
+-- - 호어 논리와 프로그램 검증을 더 공부하려면
+--             - The Formal Semantics of Programming Languages: An
+--               Introduction, by Glynn Winskel [Winskel 1993] (in Bib.v).
+-- - Glynn Winskel의 The Formal Semantics of Programming Languages: An Introduction. [Winskel 1993]의
+-- 서지 정보는 Bib.v에 있다.
+--             - Many practical verification tools, e.g. Microsoft's
+--               Boogie system, Java Extended Static Checking, etc.
+-- - Microsoft의 Boogie, Java Extended Static Checking 등 실용적인 검증 도구
+--
+--        - More on the foundations of programming languages:
+-- - 프로그래밍 언어의 기초를 더 공부하려면
+--             - Concrete Semantics with Isabelle/HOL, by Tobias Nipkow
+--               and Gerwin Klein [Nipkow 2014] (in Bib.v)
+-- - Tobias Nipkow와 Gerwin Klein의 Concrete Semantics with Isabelle/HOL. [Nipkow 2014]의 서지
+-- 정보는 Bib.v에 있다.
+--             - Types and Programming Languages, by Benjamin C. Pierce
+--               [Pierce 2002] (in Bib.v).
+-- - Benjamin C. Pierce의 Types and Programming Languages. [Pierce 2002]의 서지 정보는 Bib.v에
+-- 있다.
+--             - Practical Foundations for Programming Languages, by
+--               Robert Harper [Harper 2016] (in Bib.v).
+-- - Robert Harper의 Practical Foundations for Programming Languages. [Harper 2016]의 서지 정보는
+-- Bib.v에 있다.
+--             - Foundations for Programming Languages, by John
+--               C. Mitchell [Mitchell 1996] (in Bib.v).
+-- - John C. Mitchell의 Foundations for Programming Languages. [Mitchell 1996]의 서지 정보는
+-- Bib.v에 있다.
+--
+--         - Iron Lambda (http://iron.ouroborus.net/) is a collection
+--           of Rocq formalisations for functional languages of
+--           increasing complexity. It fills part of the gap between
+--           the end of the Software Foundations course and what
+--           appears in current research papers.  The collection has
+--           at least Progress and Preservation theorems for a number
+--           of variants of STLC and the polymorphic
+--           lambda-calculus (System F).
+-- - Iron Lambda(http://iron.ouroborus.net/)는 점차 복잡해지는 함수형 언어들을 Rocq로 형식화한
+-- 모음이다. Software Foundations 과정을 마친 뒤 최신 연구 논문을 읽기까지의 간극을 일부 메워 준다.
+-- 여러 STLC 변형과 다형 람다 계산(System F)에 대해 적어도 진행성과 타입 보존 정리를 제공한다.
+--
+--        - Finally, here are some of the main conferences on programming
+--          languages and formal verification:
+-- - 프로그래밍 언어와 형식 검증을 다루는 주요 학술대회는 다음과 같다.
+--             - Principles of Programming Langauges (POPL)
+-- - 프로그래밍 언어 원리 학술대회(POPL)
+--             - Programming Language Design and Implementation (PLDI)
+-- - 프로그래밍 언어 설계 및 구현 학술대회(PLDI)
+--             - International Conference on Functional Programming (ICFP)
+-- - 국제 함수형 프로그래밍 학술대회(ICFP)
+--             - Computer Aided Verification (CAV)
+-- - 컴퓨터 이용 검증 학술대회(CAV)
+--             - Interactive Theorem Proving (ITP)
+-- - 대화형 정리 증명 학술대회(ITP)
+--             - Certified Programs and Proofs (CPP)
+-- - 인증 프로그램 및 증명 학술대회(CPP)
+--             - SPLASH/OOPSLA conferences
+-- - SPLASH/OOPSLA 학술대회
+--             - Principles in Practice workshop (PiP)
+-- - Principles in Practice 워크숍(PiP)
+--             - CoqPL workshop
+-- - CoqPL 워크숍
+-- *)
+--
+-- (** $Date$ *)
+--
+-- (* 2026-08-24 09:57 *)

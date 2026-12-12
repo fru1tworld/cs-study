@@ -1,0 +1,325 @@
+-- https://softwarefoundations.cis.upenn.edu/vc-current/Preface.html
+
+/-!
+# 5권 실습을 읽는 순서
+
+배열의 합을 구하는 반복문을 검증하려면 `ch01_Verif_sumarray.lean`에서 `sumarray_spec`과 `forward_while`을 찾는다.
+각 장의 주석에는 Rocq 원문의 설명과 증명 스크립트가 있다.
+편집기에서 `SumarraySemantics.lean`을 열면 같은 예제의 배열 읽기와
+32비트 덧셈을 Lean 정의로 따라갈 수 있다. `LoopInvariant`는 이미 읽은
+원소의 합을, `run_spec`은 남은 원소를 모두 읽은 뒤의 반환값을 기술한다.
+
+원문에서 `Definition`은 Lean의 `def`에, `Lemma ... Proof ... Qed`는
+`theorem ... := by`에 대응한다. `Check`로 타입을 확인하는 자리에서는
+`#check`를 쓴다. 원문의 `DECLARE`는 VST의 C 함수 명세다. 예를 들어
+`sumarray`의 `PRE`는 배열의 길이와 읽기 권한을 요구하고, `POST`는 반환값과
+호출 뒤의 배열 상태를 정한다. Lean의 `sumarray_spec`에서는 길이 제한과
+`ReadableAt`이 가정이고, 함수가 `some`에 담아 돌려주는 합이 결론이다.
+메모리를 나타내는 `load`는 함수 실행 내내 같은 값이다.
+
+VST의 `forward`는 Clight 문장을 기호 실행한다. Lean 모델에서는 `run`을
+한 번 전개해 읽어 온 값과 새 누산기를 확인한다. `forward_while`이
+요구하는 불변식의 초기화, 보존, 종료 조건은 각각
+`invariant_initial`, `invariant_step`, `invariant_exit`에서 읽을 수 있다.
+원문의 `semax_body`는 VST와 CompCert의 C 의미론을 사용한다.
+여기에서 Lean이 증명하는 명제의 대상은 장에 정의된 함수 `run`과 `sumarray`다.
+-/
+
+-- (** * Preface *)
+-- * 서문
+-- 
+-- (* ################################################################# *)
+-- (** * Welcome *)
+-- * 들어가며
+-- 
+-- (** Here's a good way to build formally verified correct software:
+-- 정확성을 형식적으로 검증한 소프트웨어를 만드는 한 가지 방법은 다음과 같다.
+--     - Write your program in an expressive language with a good proof
+--       theory (the Gallina language embedded in Rocq's logic).
+-- - 표현력이 풍부하고 증명 이론이 잘 갖춰진 언어로 프로그램을 작성한다. Rocq의 논리 안에서
+-- 사용하는 Gallina가 그런 언어다.
+--     - Prove it correct in Rocq.
+-- - Rocq에서 프로그램의 정확성을 증명한다.
+--     - Extract it to ML and compile it with an optimizing ML compiler.
+-- - 프로그램을 ML 코드로 추출한 뒤 최적화를 지원하는 ML 컴파일러로 컴파일한다.
+-- 
+--     Unfortunately, for some applications you cannot afford to use a
+--     higher-order garbage-collected functional programming language
+--     such as Gallina or ML.  Perhaps you are writing an
+--     operating-system kernel, or a bit-shuffling cryptographic
+--     primitive, or the runtime system and garbage-collector of your
+--     functional language!  In those cases, you might want to use a
+--     low-level imperative systems programming language such as C.
+-- 하지만 어떤 응용 분야에서는 Gallina나 ML처럼 가비지 컬렉터가 있는 고차 함수형 언어를 쓰기
+-- 어렵다. 운영체제 커널, 비트 연산을 집중적으로 수행하는 암호 기본 연산, 또는 함수형 언어 자체의
+-- 런타임 시스템과 가비지 컬렉터를 작성할 때가 그렇다. 이때는 C 같은 저수준 명령형 시스템
+-- 프로그래밍 언어가 더 적합할 수 있다.
+-- 
+--     But you still want your OS, or crypto, or GC, to be correct!  So
+--     you should use machine-checked program verification in Rocq.  For
+--     that purpose, you can use _Verifiable C_, a program logic and
+--     proof system for C.
+-- 운영체제든 암호 코드든 가비지 컬렉터든 정확성은 여전히 중요하다. Rocq를 사용하면 프로그램이
+-- 올바르다는 증명을 기계로 검사할 수 있다. C 프로그램을 대상으로 이런 검증을 수행하는 프로그램
+-- 논리이자 증명 시스템이 _Verifiable C_다.
+-- 
+--     What is a program logic?  One example of a program logic is the
+--     Hoare logic that you studied in the _Programming Language
+--     Foundations_ volume of this series.  (If you have not done so
+--     already, study the Hoare and Hoare2 chapters of that volume, and
+--     do the exercises.)
+-- 프로그램 논리란 무엇일까? 이 시리즈의 _Programming Language Foundations_에서 살펴본 호어 논리가
+-- 한 예다. 아직 배우지 않았다면 그 책의 Hoare와 Hoare2 장을 읽고 연습문제를 풀어 보자.
+-- 
+--     Verifiable C is based on a 21st-century version of Hoare logic
+--     called _higher-order impredicative concurrent separation logic_.
+--     Back in the 20th century, computer scientists discovered that
+--     Hoare Logic was not very good at verifying programs with pointer
+--     data structures; so _separation logic_ was developed.  Hoare Logic
+--     was clumsy at verifying concurrent programs, so _concurrent
+--     separation logic_ was developed.  Hoare Logic could not handle
+--     higher-order object-oriented programming patterns or
+--     function-closures, so _higher-order impredicative program logics_
+--     were developed.
+-- Verifiable C는 호어 논리를 21세기에 발전시킨 _고차 비서술적 동시성 분리 논리(higher-order
+-- impredicative concurrent separation logic)_에 기초한다. 20세기에 컴퓨터 과학자들은 호어 논리로
+-- 포인터 자료구조를 사용하는 프로그램을 검증하기가 어렵다는 점을 발견했고, 이를 해결하기 위해
+-- _분리 논리_를 개발했다. 동시성 프로그램의 검증을 다루기 위해서는 _동시성 분리 논리_가 나왔다.
+-- 고차 객체 지향 프로그래밍 패턴이나 함수 클로저도 기존 호어 논리로는 다룰 수 없어 _고차 비서술적
+-- 프로그램 논리_가 개발되었다.
+-- 
+--     This electronic book is Volume 5 of the _Software Foundations_
+--     series, which presents the mathematical underpinnings of reliable
+--     software.  The principal novelty of _Software Foundations_ is that
+--     it is one hundred percent formalized and machine-checked: the
+--     entire text is literally a script for Rocq.  It is intended to be
+--     read alongside an interactive session with Rocq.  All the details
+--     in the text are fully formalized in Rocq, and the exercises are
+--     designed to be worked using Rocq.
+-- 이 전자책은 신뢰할 수 있는 소프트웨어의 수학적 기초를 다루는 _Software Foundations_ 시리즈의
+-- 5권이다. 이 시리즈의 특징은 책 전체를 형식화해 기계로 검사했다는 점이다. 본문 자체가 Rocq
+-- 스크립트이므로 Rocq를 대화형으로 실행하면서 읽도록 구성했다. 설명에 나오는 세부 사항까지 Rocq로
+-- 형식화했고 연습문제도 Rocq를 사용해 풀도록 설계했다.
+-- 
+--     Before studying this volume, you should be a competent user of
+--     Rocq:
+-- 이 책을 공부하기 전에 Rocq를 능숙하게 다룰 수 있도록 다음 내용을 익혀 두자.
+--     - Study _Software Foundations Volume 1_ (Logical Foundations), and
+--       do the exercises!
+-- - _Software Foundations 1권_(Logical Foundations)을 공부하고 연습문제를 풀어 보자.
+--     - Study the Hoare and Hoare2 chapters of _Software Foundations
+--       Volume 2_ (Programming Language Foundations), and do the
+--       exercises!
+-- - _Software Foundations 2권_(Programming Language Foundations)의 Hoare와 Hoare2 장을 공부하고
+-- 연습문제를 풀어 보자.
+--     - Study the Sort, SearchTree, and ADT chapters of _Software
+--       Foundations Volume 3_ (Verified Functional Algorithms), and do
+--       the exercises!
+-- - _Software Foundations 3권_(Verified Functional Algorithms)의 Sort, SearchTree, ADT 장을
+-- 공부하고 연습문제를 풀어 보자.
+-- 
+--     You will also need a working knowledge of the C programming language. *)
+-- C 언어로 프로그램을 작성할 수 있을 정도의 지식도 필요하다.
+-- 
+-- (* ################################################################# *)
+-- (** * Practicalities *)
+-- * 학습 안내
+-- 
+-- (* ================================================================= *)
+-- (** ** System Requirements *)
+-- ** 시스템 요구 사항
+-- 
+-- (** Rocq runs on Windows, Linux, and OS X.  The Preface of Volume 1
+--    describes the Rocq installation you will need.  This edition was
+--    built with Rocq 9.0.0.
+-- Rocq는 Windows, Linux, OS X에서 실행된다. 필요한 Rocq 환경을 설치하는 방법은 1권 머리말에서
+-- 설명한다. 이 판은 Rocq 9.0.0으로 빌드했다.
+-- 
+--    You will need VST 2.16 installed.  You can do that either by installing
+--    it as part of the standard "Coq Platform" that is released with each
+--    new version of Coq, or using opam (the package is named coq-vst).
+--    At the end of this chapter is a test to make sure you have the right
+--    version of VST installed.
+-- VST 2.16도 설치해야 한다. Coq의 새 버전과 함께 배포되는 표준 Coq Platform을 통해 설치하거나
+-- opam에서 coq-vst 패키지를 설치할 수 있다. 이 장 끝에는 설치한 VST 버전을 확인하는 검사가 있다.
+-- 
+--    Note: As of January 2026, there is not yet a Coq Platform release for Rocq 9.
+--    Install using opam as directed here.
+-- 2026년 1월 기준으로 Rocq 9용 Coq Platform은 아직 출시되지 않았다. 아래 안내에 따라 opam으로
+-- 설치하라.
+-- 
+--    _IF YOU USE OPAM_, you can install Rocq and RocqIDE using the
+--      instructions at https://rocq-prover.org/opam-using.html
+--    and then continue with,
+-- _opam을 사용하는 경우_, https://rocq-prover.org/opam-using.html 의 안내에 따라 Rocq와 RocqIDE를
+-- 설치한 뒤 다음 명령을 실행한다.
+--    - opam update   (_as necessary_)
+-- - opam update (_필요한 경우_)
+--    - opam install coq-vst.2.16 (_this will take 30 minutes or more_)
+-- - opam install coq-vst.2.16 (_30분 이상 걸린다_)
+-- 
+--    _You do not need to install CompCert clightgen_ to do the exercises
+--    in this volume.  But if you wish to modify and reparse the .c files,
+--    or verify C programs of your own, install the CompCert verified
+--    optimizing C compiler.  You can get CompCert in the standard "Coq Package"
+--    or by opam (the package is named coq-compcert). *)
+-- 이 책의 연습문제를 푸는 데는 _CompCert의 clightgen을 설치할 필요가 없다_. 다만 .c 파일을 수정해
+-- 다시 파싱하거나 직접 작성한 C 프로그램을 검증하려면 정확성이 검증된 최적화 C 컴파일러인
+-- CompCert를 설치하라. 표준 Coq Package를 이용하거나 opam에서 coq-compcert 패키지를 설치하면 된다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Downloading the Rocq Files *)
+-- ** Rocq 파일 내려받기
+-- 
+-- (** A tar file containing the full sources for the "release version"
+--     of this book (as a collection of Rocq scripts and HTML files) is
+--     available at {https://softwarefoundations.cis.upenn.edu}.
+-- 이 책의 배포판 전체 소스(Rocq 스크립트와 HTML 파일)는 https://softwarefoundations.cis.upenn.edu
+-- 에서 tar 파일로 받을 수 있다.
+-- 
+--     (If you are using the book as part of a class, your professor may
+--     give you access to a locally modified version of the files, which
+--     you should use instead of the release version.) *)
+-- 수업에서 이 책을 사용한다면 담당 교수가 수업에 맞게 수정한 파일을 제공할 수도 있다. 그때는
+-- 배포판 대신 수업용 파일을 사용하자.
+-- 
+-- (* ================================================================= *)
+-- (** ** Installation *)
+-- ** 설치
+-- 
+-- (** Unpack the [vc.tgz] tar file into a vc directory.
+--     In this [vc] directory, the [make] command builds it. *)
+-- [vc.tgz]의 압축을 풀어 vc 디렉터리를 만든다. [vc] 디렉터리에서 [make]를 실행하면 빌드된다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Exercises *)
+-- ** 연습문제
+-- 
+-- (** Each chapter includes exercises.  Each is marked with a
+--     "star rating," which can be interpreted as follows:
+-- 각 장에는 연습문제가 있다. 별의 개수로 다음과 같이 난이도를 표시했다.
+-- 
+--        - One star: easy exercises that underscore points in the text
+--          and that, for most readers, should take only a minute or two.
+--          Get in the habit of working these as you reach them.
+-- - 별 1개: 본문에서 다룬 내용을 확인하는 쉬운 문제다. 대부분의 독자는 1~2분이면 풀 수 있다.
+-- 읽다가 이런 문제가 나오면 바로 풀어 보는 습관을 들이자.
+-- 
+--        - Two stars: straightforward exercises (five or ten minutes).
+-- - 별 2개: 풀이 과정이 비교적 분명한 문제다. 5~10분 정도 걸린다.
+-- 
+--        - Three stars: exercises requiring a bit of thought (ten
+--          minutes to half an hour).
+-- - 별 3개: 조금 더 생각해야 하는 문제다. 10~30분 정도 걸린다.
+-- 
+--        - Four and five stars: more difficult exercises (half an hour
+--          and up).
+-- - 별 4~5개: 난도가 높은 문제다. 30분 이상 걸린다.
+-- 
+--     _Please do not post solutions to the exercises in any public place_:
+--     Software Foundations is widely used both for self-study and for
+-- _연습문제의 풀이를 공개된 곳에 올리지 말아 달라._ Software Foundations는 독학 교재로도 널리
+-- 쓰이고,
+-- 
+--     university courses.  Having solutions easily available makes it
+--     much less useful for courses, which typically have graded homework
+--     assignments.  The authors especially request that readers not post
+--     solutions to the exercises anyplace where they can be found by
+--     search engines. *)
+-- 대학 수업에서도 널리 쓰인다. 수업에서는 대개 과제를 채점하므로 풀이를 쉽게 구할 수 있으면
+-- 교재로서의 활용도가 크게 떨어진다. 특히 검색 엔진으로 찾을 수 있는 곳에는 풀이를 올리지 말아
+-- 달라는 것이 저자들의 부탁이다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Recommended Citation Format *)
+-- ** 권장 인용 형식
+-- 
+-- (** If you want to refer to this volume in your own writing, please
+--     do so as follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+-- 
+--     @book            {Appel:SF5,
+--     author       =   {Andrew W. Appel, Lennart Beringer, and Qinxiang Cao},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Verifiable C",
+--     series       =   "Software Foundations",
+--     volume       =   "5",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 2.1, \URL{http://softwarefoundations.cis.upenn.edu} },
+--     }
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** For Instructors and Contributors *)
+-- ** 강의자와 기여자를 위한 안내
+-- 
+-- (** If you plan to use these materials in your own course, you will
+--     undoubtedly find things you'd like to change, improve, or add.
+--     Your contributions are welcome!  Please see the [Preface]
+--     to _Logical Foundations_ for instructions. *)
+-- 이 자료로 강의하다 보면 바꾸거나 개선하거나 추가하고 싶은 부분이 생길 것이다. 기여를 환영한다.
+-- 참여 방법은 《논리적 기초》의 [Preface]에 안내되어 있다.
+-- 
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+-- 
+-- (** Development of the _Software Foundations_ series has been supported, in
+--     part, by the National Science Foundation under the NSF Expeditions grant
+--     1521523, _The Science of Deep Specification_. *)
+-- 《Software Foundations》 시리즈의 개발은 미국 국립과학재단의 NSF Expeditions 연구비 1521523,
+-- 《The Science of Deep Specification》의 지원을 일부 받았다.
+-- 
+-- (*** Check that we have the right version of VST *)
+-- * 설치한 VST 버전 확인
+-- Require Import Stdlib.Strings.String.
+-- Open Scope string.
+-- Definition release_needed := "2.16".
+-- Require Import VST.veric.version.  (* If this line fails, it means
+--                                       you don't have a VST installed. *)
+-- 이 줄에서 실패하면 VST가 설치되어 있지 않다는 뜻이다.
+-- Goal release = release_needed.
+-- reflexivity ||
+-- let need := constr:(release_needed) in let need := eval hnf in need in
+-- let rel := constr:(release) in let rel := eval hnf in rel in
+-- fail "The wrong version of VST is installed.
+-- You have VST version"
+-- rel "but this version of 'Software Foundations Volume 5: Verifiable C'"
+-- "demands version" need ". If possible, install VST version" need
+-- "using the Coq Platform or using opam.  Or, if not From Stdlib Platform or opam,"
+-- "for instructions about building VST from source and accessing that version,
+-- see the README file in this directory."
+-- "Or, instead of installing VST" need ","
+-- "if you want to proceed using VST version" rel ","
+-- "then edit the Definition release_needed in Preface.v".
+-- Abort.
+-- 
+-- From Stdlib Require Import ZArith.
+-- Local Open Scope Z_scope.
+-- 
+-- Require VC.stack.  (* If this line fails, do 'make stack.vo' *)
+-- 이 줄에서 실패하면 'make stack.vo'를 실행하라.
+-- Goal VC.stack.Info.bitsize = VST.veric.version.bitsize.
+-- reflexivity ||
+-- let b1 := constr:(VST.veric.version.bitsize) in let b1 := eval compute in b1 in
+-- let b2 := constr:(VC.stack.Info.bitsize) in let b2 := eval compute in b2 in
+-- fail "Your installed VST is configured to verify C programs compiled with"
+--   b1 "bit pointers,"
+--  "but the .c files in the local directory have been clightgen'ed as if compiled with"
+--  b2 "bit pointers."
+-- "You can fix this by executing the shell command,
+-- "
+-- "bash cfiles-bitsize" b1 "
+-- to install the properly configured clightgen outputs."
+-- "It is not necessary to have clightgen installed".
+-- Abort.
+-- 
+-- (* 2026-08-24 10:34 *)
+
+namespace VC.Preface
+
+def release_needed : String := "2.16"
+
+end VC.Preface
+

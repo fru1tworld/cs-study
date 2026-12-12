@@ -1,0 +1,260 @@
+-- https://softwarefoundations.cis.upenn.edu/vc-current/Postscript.html
+
+-- (** * Postscript: Postcript and bibliography *)
+-- * Postscript: 후기와 참고문헌
+-- 
+-- (** If you want to verify some C programs on your own, you may take
+--  inspiration from some of these Verifiable C proofs:
+-- 직접 C 프로그램을 검증해 보고 싶다면 다음 Verifiable C 증명에서 아이디어를 얻을 수 있다.
+--  - SHA-2 cryptographic hashing [Appel 2015] (in Bib.v)
+-- - SHA-2 암호학적 해시 함수 [Appel 2015] (Bib.v 참조)
+--  - HMAC cryptographic authentication [Beringer 2015] (in Bib.v)
+-- - HMAC 메시지 인증 [Beringer 2015] (Bib.v 참조)
+--  - HMAC-DRBG cryptographic random number generation [Ye 2017] (in Bib.v)
+-- - HMAC-DRBG를 이용한 암호학적 난수 생성 [Ye 2017] (Bib.v 참조)
+--  - Concurrent messaging system [Mansky 2017] (in Bib.v)
+-- - 동시성 메시징 시스템 [Mansky 2017] (Bib.v 참조)
+--  - Generational copying garbage collector [Wang 2019] (in Bib.v)
+-- - 세대별 복사 방식 가비지 컬렉터 [Wang 2019] (Bib.v 참조)
+--  - Bins-based malloc/free system [Appel and Naumann 2020] (in Bib.v)
+-- - 가용 블록을 크기별 목록(bin)으로 관리하는 malloc/free 시스템 [Appel and Naumann 2020] (Bib.v
+-- 참조)
+--  - AES encryption, B+Trees, Tries of B+ trees (unpublished
+--         master's or undergraduate theses). *)
+-- - AES 암호화, B+ 트리, B+ 트리로 구성한 트라이(미출판 석사 또는 학사 학위논문).
+-- 
+-- (* ================================================================= *)
+-- (** ** Small examples
+-- ** 작은 예제
+-- 
+--     VST is distributed with a [progs] directory of many small C programs
+--   that demonstrate different features and methods of Verifiable C.
+--   If your VST installation is in the standard place, you can find this
+--   as a subdirectory of
+-- VST 배포본의 [progs] 디렉터리에는 Verifiable C의 기능과 검증 기법을 보여 주는 작은 C 프로그램이
+-- 여럿 있다. VST를 기본 위치에 설치했다면 다음 경로 아래에서 [progs]를 찾을 수 있다.
+--   [[
+--     `coqc -where`/user-contrib/VST
+--   ]]
+-- *)
+-- (* ================================================================= *)
+-- (** ** Modules
+-- ** 모듈
+-- 
+--     The first-draft version of VST's module system -- for verifying
+--   multimodule C programs with .c and .h files -- is described in
+--   [Beringer 2019] (in Bib.v).  The newer version, using Verified Software Units,
+--   is demonstrated in progs/VSUpile distributed with VST.
+--   The description in [Beringer 2019] (in Bib.v) mostly matches
+--   the proofs in progs/VSUpile, but the proofs handle data abstraction
+--   using the methods described in the the VSU chapters of this volume. *)
+-- [Beringer 2019](Bib.v 참조)는 여러 .c 파일과 .h 파일로 구성된 C 프로그램을 검증하기 위해 설계한
+-- VST 모듈 시스템의 초안을 설명한다. 검증된 소프트웨어 단위(Verified Software Units)를 사용하는 새
+-- 버전의 예는 VST와 함께 배포되는 progs/VSUpile에 있다. [Beringer 2019](Bib.v 참조)의 설명은
+-- progs/VSUpile의 증명과 대체로 일치하며, 자료 추상화를 다루는 부분에는 이 책의 VSU 장에서 설명한
+-- 기법을 사용한다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Input/output
+-- ** 입출력
+-- 
+--      To prove I/O using our Verifiable C logic, we treat the state of the
+--   outside world as a resource in the SEP clause, alongside (but separating from)
+--   in-memory conjuncts.  Proved examples are in [progs/io.c, progs/io_mem.c],
+--   and their proof files [progs/verif_io.v, progs/verif_io_mem.v].  Research
+--   papers describing these concepts include [Koh 2020] (in Bib.v) and
+--   [Mansky 2020] (in Bib.v). *)
+-- Verifiable C의 논리로 입출력을 검증할 때는 외부 세계의 상태도 자원으로 보고 SEP 절에 넣는다. 이
+-- 자원은 메모리 상태를 나타내는 다른 항들과 분리해서 결합한다. 예제 프로그램은
+-- [progs/io.c, progs/io_mem.c]에, 그 증명은 [progs/verif_io.v, progs/verif_io_mem.v]에 있다. 관련
+-- 연구로는 [Koh 2020](Bib.v 참조)과 [Mansky 2020](Bib.v 참조)이 있다.
+-- 
+-- (* ################################################################# *)
+-- (** * Looking around *)
+-- * 다른 검증 도구 살펴보기
+-- 
+-- (** VST is not the only program verification system.  How should you decide
+--   which system to use? *)
+-- 프로그램을 검증할 때는 VST 외에도 여러 시스템을 쓸 수 있다. 어떤 기준으로 선택하면 좋을까?
+-- 
+-- (* ================================================================= *)
+-- (** ** Static analyzers
+-- ** 정적 분석기
+-- 
+--     There are many _static analyzers_ -- too numerous to list here -- that
+--   attempt to check _safety_ of your program:  will it crash?  Will it access
+--   an array out of bounds, or dereference an uninitialized pointer?  Static
+--   analyzers can be useful in software engineering, but they have two major
+--   limitations:
+-- 프로그램의 _안전성_을 점검하는 _정적 분석기_는 일일이 나열하기 어려울 만큼 많다. 프로그램이
+-- 비정상 종료될 수 있는지, 배열 범위를 벗어나 접근하거나 초기화되지 않은 포인터를 역참조할 수
+-- 있는지 등을 살핀다. 소프트웨어 개발에 유용한 도구지만 두 가지 큰 한계가 있다.
+--   - They don't verify _functional correctness_ -- that is, does your program
+--     produce the right answer, or interact with the right behavior?
+-- - _기능적 정확성_은 검증하지 않는다. 프로그램이 올바른 결과를 내는지, 외부와 상호작용할 때
+-- 의도한 대로 동작하는지는 별개의 문제다.
+--   - They are incomplete.  For example, proving that [a[i]] is an in-bounds array
+--     access requires proving that [0 <= i < N].  Sometimes a static analyzer
+--     can deduce that from the program flow, but in general it is a functional
+--     correctness property that may require sophisticated invariants to prove. *)
+-- - 분석이 불완전하다. 예를 들어 [a[i]]가 배열 범위 안에 접근한다는 것을 보이려면 [0 <= i < N]을
+-- 증명해야 한다. 정적 분석기가 프로그램 흐름에서 이 조건을 알아낼 때도 있지만, 일반적으로 이는
+-- 기능적 정확성에 관한 성질이며, 증명에 정교한 불변식이 필요할 수 있다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Functional correctness verifiers -- functional languages
+-- ** 함수형 언어의 기능적 정확성 검증 도구
+-- 
+--     A good way to write proved-correct software is to program in a pure
+--   functional program logic, and use higher-order logic to prove correctness.
+--   For example:
+-- 정확성이 증명된 소프트웨어를 작성하는 한 가지 좋은 방법은 순수 함수형 프로그램을 논리 체계
+-- 안에서 작성하고 고차 논리로 정확성을 증명하는 것이다. 다음과 같은 방법이 있다.
+--   - Write pure functional programs in Rocq, prove them correct in Rocq, then
+--     extract them From Stdlib to OCaml or Haskell.  See Volume 3 of Software
+--     Foundations:  Verified Functional Algorithms.
+-- - Rocq로 순수 함수형 프로그램을 작성하고 정확성을 Rocq에서 증명한 뒤, 표준 라이브러리의 추출
+-- 기능으로 OCaml이나 Haskell 코드를 얻을 수 있다. Software Foundations 3권 『Verified Functional
+-- Algorithms』를 참고하라.
+--   - In HOL systems (Higher-order Logic) such as Isabelle/HOL, you can do the
+--     same thing: write functional programs, prove them correct, extract, compile.
+-- - Isabelle/HOL 같은 고차 논리(HOL) 시스템에서도 함수형 프로그램을 작성하고 정확성을 증명한 다음
+-- 코드를 추출해 컴파일할 수 있다.
+--   - You can write Haskell programs, compile with [ghc], and import into Rocq
+--     for verification using hs-to-coq [Spector-Zabusky 2018] (in Bib.v).
+-- - Haskell로 프로그램을 작성해 [ghc]로 컴파일하고, 검증할 때는 hs-to-coq를 사용해 같은 프로그램을
+-- Rocq로 가져올 수 있다. [Spector-Zabusky 2018](Bib.v 참조)을 참고하라.
+--   - ACL2 is an older system, that uses a first-order logic.  That's less
+--     expressive, you don't get polymorphism or quantification, but there
+--     have been many successful applications of ACL2 in industry. *)
+-- - ACL2는 1차 논리를 사용하는 오래된 시스템이다. 다형성과 양화가 없어 표현력은 제한되지만, 산업
+-- 현장에서 성공적으로 활용한 사례가 많다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Functional correctness verifiers -- imperative languages *)
+-- ** 명령형 언어의 기능적 정확성 검증 도구
+-- 
+-- (** Functional programming has its limitations: it requires a garbage
+--   collector,  usually written in an imperative language, and how did you
+--   prove that correct?  In functional languages it is often harder
+--   to build (and reason about) low-latency code, or to access low-level
+--   primitives.  For these and other reasons, some software is still
+--   written in low-level imperative languages such as C.
+-- 함수형 프로그래밍에도 한계가 있다. 가비지 컬렉터가 필요한데, 대개 명령형 언어로 작성하는 가비지
+-- 컬렉터 자체의 정확성은 어떻게 증명할까? 함수형 언어로는 지연 시간이 짧은 코드를 작성하고 그
+-- 동작을 추론하거나 저수준 기본 연산에 접근하기가 더 어려울 때가 많다. 이런 이유로 일부
+-- 소프트웨어는 여전히 C 같은 저수준 명령형 언어로 작성한다.
+-- 
+--   There are verifiers for high-level imperative languages (that
+--   require a garbage collector).  For example, Dafny [Leino 2010] (in Bib.v)
+--   is a language and tool for Hoare-logic style verification.
+--   It's relatively simple to learn and elegant to use.
+-- 가비지 컬렉터가 필요한 고수준 명령형 언어에도 검증 도구가 있다. 예를 들어 Dafny [Leino 2010](Bib.v
+-- 참조)는 호어 논리 방식으로 프로그램을 검증하는 언어이자 도구다. 비교적 배우기 쉽고 간결하게
+-- 사용할 수 있다.
+-- 
+--   ML with mutable references and arrays is also a high-level imperative
+--   language.  CFML is a system for reasoning about imperative ML
+--   programs using separation logic in Rocq [Chargueraud 2010] (in Bib.v),
+--   soon to be described in another volume of _Software Foundations_.
+--   CakeML is a system for proving (and correctly compiling) ML
+--   programs in HOL [Kumar 2014] (in Bib.v). *)
+-- 변경 가능한 참조와 배열을 사용하는 ML도 고수준 명령형 언어다. CFML은 Rocq의 분리 논리로 명령형
+-- ML 프로그램을 분석하는 시스템이며 [Chargueraud 2010](Bib.v 참조), _Software Foundations_의 다른
+-- 권에서 다룰 예정이다. CakeML은 HOL에서 ML 프로그램의 정확성을 증명하고 올바르게 컴파일하는
+-- 시스템이다 [Kumar 2014](Bib.v 참조).
+-- 
+-- (* ================================================================= *)
+-- (** ** Functional correctness verifiers -- C *)
+-- ** C의 기능적 정확성 검증 도구
+-- 
+-- (** For the canonical _low-level imperative language_ -- C -- there
+--   are several systems:
+-- 대표적인 _저수준 명령형 언어_인 C에는 다음과 같은 검증 시스템이 있다.
+--   - Frama-C ({https://frama-c.com/})
+--   - VeriFast [Jacobs 2011] (in Bib.v)
+-- - VeriFast [Jacobs 2011](Bib.v 참조)
+--   - VST (the subject of this volume).
+-- - 이 책에서 다루는 VST
+-- 
+--   Unlike VST, where (as you have seen) the proof script is separate from
+--   the program, in both Frama-C and VeriFast you prove the program by inserting
+--   assertions and invariants into the program. the tools complete the
+--   verification automatically -- or else, point out which assertions
+--   have failed, so you can adjust your assertions and invariants, and try again.
+-- 앞에서 보았듯이 VST에서는 증명 스크립트를 프로그램과 별도로 작성한다. Frama-C와 VeriFast에서는
+-- 프로그램 안에 단언과 불변식을 삽입한다. 그러면 도구가 자동으로 검증하거나 어떤 단언을 증명하지
+-- 못했는지 알려 준다. 그 결과를 보고 단언과 불변식을 수정한 뒤 다시 검증할 수 있다.
+-- 
+--   Each of these three systems has an assertion language, in which you
+--   express your function specifications, assertions, and invariants.
+-- 세 시스템은 각각 함수 명세, 단언, 불변식을 표현하는 단언 언어를 제공한다.
+--   - In VST, as you have seen, that language is a separation language
+--     (PROP/LOCAL/SEP) embedded in Rocq, so that the PROP, LOCAL, and SEP
+--     clauses can all make use of the full expressive power of the Calculus
+--     of Inductive Constructions (CiC).  You have seen a simple example of
+--     the expressive power of this approach, where we can use ordinary Rocq
+--     proofs in [Hashfun], and directly connect them to separation-logic
+--     proofs in [Verif_hash].
+-- - VST는 Rocq 안에서 분리 논리의 단언 언어(PROP/LOCAL/SEP)를 제공한다. PROP, LOCAL, SEP 어느
+-- 절에서나 귀납적 구성 계산(Calculus of Inductive Constructions, CiC)의 표현력을 온전히 활용할 수
+-- 있다. [Hashfun]에서 일반적인 Rocq 증명을 작성하고 이를 [Verif_hash]의 분리 논리 증명에 바로
+-- 연결한 것이 간단한 예다.
+--   - Frama-C uses a weaker assertion language, expressed in C syntax.  That's
+--     a much weaker logic to reason in, and it doesn't directly connect to
+--     a general-purpose logic (and proof assistant) like Rocq.  Also, since
+--     Frama-C is not a separation logic, it can be difficult to reason about
+--     data structures.
+-- - Frama-C의 단언 언어는 C 문법을 사용하며 표현력이 더 제한적이다. 이 논리에서 사용할 수 있는
+-- 추론도 제한되고, Rocq 같은 범용 논리 및 증명 보조기와 직접 연결되지 않는다. 분리 논리를 사용하지
+-- 않으므로 자료구조의 성질을 증명하기 어려울 수도 있다.
+--   - VeriFast uses a capable Dafny-like logic -- even more capable, since
+--     it is separation logic, not just Hoare logic.  That means you can reason
+--     about data structures.  There's no artificial limitation to a C-like syntax
+--     in the assertion language.  Unfortunately, VeriFast's assertion language
+--     is not connected to a general-purpose logic (and proof assistant); that
+--     means you can do refinement proofs (this C program implements that
+--     functional model),  but it's not so easy to reason about properties of
+--     your functional models. *)
+-- - VeriFast는 Dafny와 비슷한 논리를 사용한다. 호어 논리에서 더 나아가 분리 논리를 지원하므로
+-- 자료구조의 성질도 추론할 수 있고, 단언을 굳이 C와 비슷한 문법으로 작성할 필요도 없다. 다만 단언
+-- 언어가 범용 논리 및 증명 보조기에 연결되어 있지 않다. 따라서 C 프로그램이 주어진 함수형 모델을
+-- 구현한다는 정제 증명은 할 수 있지만, 함수형 모델 자체의 성질을 증명하기는 쉽지 않다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Foundational soundness *)
+-- ** 검증 체계의 근본적인 건전성
+-- 
+-- (** Formal reasoning about source programs is a good thing -- but once you've
+--   proved your source program correct, how do you know that is compiled
+--   correctly?  That is,
+-- 소스 프로그램을 형식적으로 검증하는 것은 중요하다. 그런데 소스 프로그램이 올바르다고 증명한 뒤,
+-- 그것이 올바르게 컴파일되었다는 사실은 어떻게 알 수 있을까? 이를 위해서는 두 조건이 필요하다.
+--   - the compiler must not have bugs, and
+-- - 컴파일러에 버그가 없어야 한다.
+--   - the compiler must agree with your verifier on every detail of the
+--     semantics of the source language.
+--   Of all the systems described above, only VST and CakeML can make this
+--   connection end-to-end, with machine-checked proofs. *)
+-- - 컴파일러와 검증 도구가 소스 언어의 의미를 모든 세부 사항에 이르기까지 똑같이 해석해야 한다.
+-- 앞에서 소개한 시스템 가운데 이 연결을 처음부터 끝까지 기계로 검사한 증명으로 보이는 것은 VST와
+-- CakeML이다.
+-- 
+-- (* ################################################################# *)
+-- (** * Conclusion *)
+-- * 맺음말
+-- 
+-- (** This volume has given you a taste of formal verification for a low-level
+--   imperative language.  Since C was not designed with verification in mind,
+--   it has many sharp corners and idiosyncrasies, which the verification tool
+--   cannot always hide from you.  But C is a _lingua franca_ in which you can
+--   express a wide variety of programming paradigms, and Verifiable C is
+--   expressive enough to allow to verify them.  We wish you success in your
+--   future software verification efforts. *)
+-- 이 책에서는 저수준 명령형 언어로 작성한 프로그램을 형식적으로 검증하는 방법을 살펴보았다. C는
+-- 처음부터 검증을 염두에 두고 설계한 언어가 아니어서 주의해야 할 부분과 독특한 동작이 많다. 검증
+-- 도구가 이를 모두 감춰 주지는 않는다. 한편 C는 다양한 프로그래밍 방식을 표현할 수 있는 _공통
+-- 언어_이고, Verifiable C에는 그런 프로그램을 검증할 수 있는 표현력이 있다. 앞으로 여러분이 직접
+-- 소프트웨어를 검증할 때 좋은 결과를 얻기를 바란다.
+-- 
+-- (* 2026-08-24 10:27 *)

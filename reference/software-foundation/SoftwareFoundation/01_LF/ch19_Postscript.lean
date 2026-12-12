@@ -1,0 +1,133 @@
+-- (** * Postscript *)
+-- * 맺음말
+--
+-- (** Congratulations: We've made it to the end of _Logical
+--     Foundations_! *)
+-- 축하한다. _Logical Foundations_의 마지막까지 왔다!
+--
+-- (* ################################################################# *)
+-- (** * Looking Back *)
+-- * 돌아보기
+--
+-- (** We've covered quite a bit of ground so far.  Here's a quick review...
+-- 지금까지 꽤 많은 내용을 다뤘다. 간단히 되짚어 보자.
+--
+--    - _Functional programming_:
+--           - "declarative" programming style (recursion over immutable
+--             data structures, rather than looping over mutable arrays
+--             or pointer structures)
+-- - 선언적 프로그래밍 방식. 가변 배열이나 포인터 구조에서 반복문을 돌리는 대신 불변 자료구조에
+-- 재귀를 적용한다.
+--           - higher-order functions
+-- - 고차 함수
+--           - polymorphism *)
+-- - 다형성
+--
+-- (**
+--      - _Logic_, the mathematical basis for software engineering:
+-- - 소프트웨어 공학의 수학적 기초인 논리
+--
+--                logic                        calculus
+-- 논리　　　　　미적분
+--         --------------------   ~   ----------------------------
+--         software engineering       mechanical/civil engineering
+-- 소프트웨어 공학　　 기계·토목 공학
+--
+--           - inductively defined sets and relations
+-- - 귀납적으로 정의한 집합과 관계
+--           - inductive proofs
+-- - 귀납 증명
+--           - proof objects *)
+-- - 증명 객체
+--
+-- (**
+--      - _Rocq_, an industrial-strength proof assistant
+-- - 실무 규모의 검증에도 쓰이는 증명 보조기 Rocq
+--           - functional core language
+-- - 함수형 핵심 언어
+--           - core tactics
+-- - 기본 전술
+--           - automation
+-- - 자동화
+-- *)
+--
+-- (* ################################################################# *)
+/-! 1권에서 정의한 Imp의 구문과 실행 관계는 2권의 프로그램 동치와 Hoare 논리에
+다시 등장한다. 함수형 맵은 프로그램 상태를 표현하고, 실행 관계에 대한 귀납법은
+모든 실행에 걸쳐 성립하는 성질을 증명하는 도구가 된다. Lean 파일에서 선언 이름으로
+이동하면 이 증명들이 사용한 생성자와 귀납 가설의 타입을 따라갈 수 있다. -/
+
+-- (** * Looking Forward *)
+-- * 다음 단계
+--
+-- (** If what you've seen so far has whetted your interest, you have
+--     several choices for further reading in later volumes of the
+--     _Software Foundations_ series.  Some of these are intended to be
+--     accessible to readers immediately after finishing _Logical
+--     Foundations_; others require a few chapters from Volume 2,
+--     _Programming Language Foundations_.  The Preface chapter in each
+--     volume gives details about prerequisites. *)
+-- 지금까지의 내용에 흥미를 느꼈다면 _Software Foundations_ 시리즈의 후속 권에서 이어 읽을 책을
+-- 고를 수 있다. 일부는 _Logical Foundations_를 마치자마자 읽을 수 있고, 다른 일부는 2권
+-- _Programming Language Foundations_의 몇 장을 먼저 읽어야 한다. 각 권의 서문에 선수 지식이 자세히
+-- 나와 있다.
+--
+-- (* ################################################################# *)
+-- (** * Resources *)
+-- * 학습 자료
+--
+-- (** Here are some other good places to learn more...
+-- 다음 자료에서도 더 배울 수 있다.
+--
+--        - This book includes some optional chapters covering topics
+--          that you may find useful.  Take a look at the table of contents and the chapter dependency diagram to find
+--          them.
+-- - 이 책에는 유용할 만한 주제를 다룬 선택 장이 여럿 있다. 목차와 장 사이의 의존 관계 그림에서
+-- 찾아보라.
+--
+--        - For questions about Rocq, the [#coq] area of Stack
+--          Overflow ({https://stackoverflow.com/questions/tagged/coq})
+--          is an excellent community resource.
+-- - Rocq에 관해 궁금한 점이 있으면 Stack Overflow의 [#coq] 영역에서 커뮤니티의 도움을 받을 수
+-- 있다. {https://stackoverflow.com/questions/tagged/coq}
+--
+--        - Here are some great books on functional programming
+-- - 함수형 프로그래밍에 관한 좋은 책도 몇 권 소개한다.
+--             - Learn You a Haskell for Great Good, by Miran Lipovaca
+--               [Lipovaca 2011] (in Bib.v).
+-- - Miran Lipovaca의 Learn You a Haskell for Great Good. Bib.v의 [Lipovaca 2011]을 참고하라.
+--             - Real World Haskell, by Bryan O'Sullivan, John Goerzen,
+--               and Don Stewart [O'Sullivan 2008] (in Bib.v)
+-- - Bryan O'Sullivan, John Goerzen, Don Stewart의 Real World Haskell. Bib.v의 [O'Sullivan 2008]을
+-- 참고하라.
+--             - ...and many other excellent books on Haskell, OCaml,
+--               Scheme, Racket, Scala, F sharp, etc., etc.
+-- - 이 밖에도 Haskell, OCaml, Scheme, Racket, Scala, F sharp 등을 다룬 훌륭한 책이 많다.
+--
+--        - And some further resources for Rocq:
+-- - Rocq에 관해서는 다음 자료도 참고할 수 있다.
+--            - Certified Programming with Dependent Types, by Adam
+--              Chlipala [Chlipala 2013] (in Bib.v).
+-- - Adam Chlipala의 Certified Programming with Dependent Types. Bib.v의 [Chlipala 2013]을
+-- 참고하라.
+--            - Interactive Theorem Proving and Program Development:
+--              Coq'Art: The Calculus of Inductive Constructions, by Yves
+--              Bertot and Pierre Casteran [Bertot 2004] (in Bib.v).
+-- - Yves Bertot와 Pierre Casteran의 Interactive Theorem Proving and Program Development: Coq'Art:
+-- The Calculus of Inductive Constructions. Bib.v의 [Bertot 2004]를 참고하라.
+--
+--        - If you're interested in real-world applications of formal
+--          verification to critical software, see the Postscript chapter
+--          of _Programming Language Foundations_.
+-- - 중요한 소프트웨어에 형식 검증을 실제로 적용한 사례가 궁금하면 _Programming Language
+-- Foundations_의 Postscript 장을 보라.
+--
+--        - For applications of Rocq in building verified systems, the
+--          lectures and course materials for the 2017 DeepSpec Summer
+--          School are a great resource.
+-- - Rocq로 검증된 시스템을 만드는 응용 사례는 2017년 DeepSpec Summer School 강의와 수업 자료에서
+-- 더 배울 수 있다.
+--          {https://deepspec.org/event/dsss17/index.html}
+-- *)
+--
+-- (* 2026-08-24 09:55 *)

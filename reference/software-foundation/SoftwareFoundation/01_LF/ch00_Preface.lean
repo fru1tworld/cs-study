@@ -1,0 +1,789 @@
+-- (** * Preface *)
+-- * 서문
+--
+-- (* ################################################################# *)
+-- (** * Welcome *)
+-- * 들어가며
+--
+-- (** This is the entry point to a series of electronic textbooks on
+--     various aspects of _Software Foundations_, the mathematical
+--     underpinnings of reliable software.  Topics in the series include
+--     basic concepts of logic, computer-assisted theorem proving, the
+--     Rocq prover, functional programming, operational semantics, logics
+--     and techniques for reasoning about programs, static type systems,
+--     property-based random testing, verification of practical C
+--     code, and security. The exposition is intended for a broad range of
+--     readers, from advanced undergraduates to PhD students and researchers.
+--     No specific background in logic or programming languages is assumed,
+--     though a degree of mathematical maturity will be helpful.
+-- 이 책은 신뢰할 수 있는 소프트웨어의 수학적 토대를 다루는 전자 교재 시리즈 ≪Software
+-- Foundations≫의 첫 권이다. 시리즈에서는 논리의 기본 개념, 컴퓨터를 이용한 정리 증명, Rocq 증명
+-- 보조기, 함수형 프로그래밍, 연산 의미론, 프로그램을 추론하는 논리와 기법, 정적 타입 시스템, 속성
+-- 기반 무작위 테스트, 실제 C 코드의 검증과 보안을 다룬다. 학부 고학년부터 대학원생과 연구자까지
+-- 읽을 수 있다. 논리나 프로그래밍 언어를 따로 공부한 경험이 없어도 되지만, 수학적 논증에 익숙하면
+-- 도움이 된다.
+--
+--     The principal novelty of the series is that it is one hundred
+--     percent formalized and machine-checked: each text is literally a
+--     script for Rocq.  The books are intended to be read alongside (or
+--     inside) an interactive session with Rocq.  All the details in the
+--     text are fully formalized in Rocq, and most of the exercises are
+--     designed to be worked using Rocq.
+-- 이 시리즈의 가장 독특한 점은 책 전체를 형식화하고 컴퓨터로 검증했다는 데 있다. 본문 자체가
+-- Rocq에서 실행하는 스크립트다. 그래서 Rocq를 옆에 열어 두거나 아예 Rocq 환경 안에서 책을 읽도록
+-- 구성했다. 본문의 세부 내용까지 Rocq로 형식화했으며, 연습문제도 대부분 Rocq에서 직접 풀 수 있다.
+--
+--     The files in each book are organized into a sequence of core
+--     chapters, covering about one semester's worth of material and
+--     organized into a coherent linear narrative, plus a number of
+--     "offshoot" chapters covering additional topics.  All the core
+--     chapters are suitable for both upper-level undergraduate and
+--     graduate students.
+-- 각 권의 중심이 되는 장들은 순서대로 읽으면 한 학기 분량의 이야기가 이어지도록 구성했다. 여기에서
+-- 갈라져 나가는 장에서는 추가 주제를 다룬다. 핵심 장은 모두 학부 고학년과 대학원생이 함께 공부할
+-- 수 있다.
+--
+--     This book, _Logical Foundations_, lays groundwork for the others,
+--     introducing the reader to the basic ideas of functional
+--     programming, constructive logic, and the Rocq prover. *)
+-- 첫 권인 ≪Logical Foundations≫에서는 함수형 프로그래밍과 구성적 논리, Rocq 증명 보조기의 기본
+-- 아이디어를 익힌다. 뒤의 책들은 여기서 배운 내용을 바탕으로 한다.
+--
+-- (* ################################################################# *)
+-- (** * Overview *)
+-- * 개요
+--
+-- (** Building reliable software is hard -- really hard.  The scale and
+--     complexity of modern systems, the number of people involved, and
+--     the range of demands placed on them make it challenging to build
+--     software that is even more-or-less correct, much less 100%%
+--     correct.  At the same time, the increasing degree to which
+--     information processing is woven into every aspect of society
+--     greatly amplifies the cost of bugs and insecurities.
+-- 믿을 만한 소프트웨어를 만드는 일은 어렵다. 정말로 어렵다. 오늘날의 시스템은 크고 복잡하며,
+-- 만드는 사람도 많고 충족해야 할 요구도 다양하다. 완전히 올바른 소프트웨어는커녕 대체로 올바르게
+-- 동작하는 소프트웨어를 만드는 것조차 쉽지 않다. 한편 사회 곳곳에서 정보 처리에 의존하는 만큼,
+-- 버그나 보안 결함이 생겼을 때 치르는 대가도 커졌다.
+--
+--     Computer scientists and software engineers have responded to these
+--     challenges by developing a host of techniques for improving
+--     software reliability, ranging from recommendations about managing
+--     software projects teams (e.g., extreme programming) to design
+--     philosophies for libraries (e.g., model-view-controller,
+--     publish-subscribe, etc.) and programming languages (e.g.,
+--     object-oriented programming, functional programming, ...)
+--     to mathematical techniques for
+--     specifying and reasoning about properties of software and tools
+--     for helping validate these properties.  The _Software Foundations_
+--     series is focused on this last set of tools.
+-- 컴퓨터 과학자와 소프트웨어 엔지니어는 이런 어려움에 대응해 소프트웨어의 신뢰성을 높이는 여러
+-- 기법을 개발했다. 익스트림 프로그래밍처럼 개발팀의 운영 방식을 제안한 기법도 있고,
+-- 모델–뷰–컨트롤러나 발행–구독처럼 라이브러리를 설계하는 방식도 있다. 객체 지향과 함수형
+-- 프로그래밍은 언어 설계에 그 생각을 반영했다. 소프트웨어의 성질을 수학적으로 명세하고 추론하는
+-- 기법과, 그 성질을 확인하는 도구도 있다. ≪Software Foundations≫에서 다룰 대상은 이 마지막 부류다.
+--
+--     This volume weaves together three conceptual threads:
+-- 이 책에서는 세 가지 주제를 함께 다룬다.
+--
+--     (A) basic tools from _logic_ for making and justifying precise
+--         claims about programs;
+-- (A) 프로그램에 관해 정확한 명제를 세우고 그 근거를 제시하는 데 필요한 논리 도구
+--
+--     (B) the use of _proof assistants_ (or _provers_) to construct
+--         rigorous logical arguments;
+-- (B) 엄밀한 논증을 구성하는 데 쓰는 증명 보조기, 곧 증명기
+--
+--     (C) _functional programming_, both as a method of programming that
+--         simplifies reasoning about programs and as a bridge between
+--         programming and logic. *)
+-- (C) 프로그램을 추론하기 쉽게 만들고 프로그래밍과 논리를 이어 주는 함수형 프로그래밍
+--
+-- (* ================================================================= *)
+-- (** ** Logic *)
+-- ** 논리
+--
+-- (** Logic is the field of study whose subject matter is _proofs_ --
+--     unassailable arguments for the truth of particular propositions.
+--     Volumes have been written about the central role of logic in
+--     computer science.  Manna and Waldinger called it "the calculus of
+--     computer science," while Halpern et al.'s paper _On the Unusual
+--     Effectiveness of Logic in Computer Science_ catalogs scores of
+--     ways in which logic offers critical tools and insights.  Indeed,
+--     they observe that, "As a matter of fact, logic has turned out to
+--     be significantly more effective in computer science than it has
+--     been in mathematics.  This is quite remarkable, especially since
+--     much of the impetus for the development of logic during the past
+--     one hundred years came from mathematics."
+-- 논리는 증명을 연구한다. 증명이란 어떤 명제가 참임을 빈틈없이 보이는 논증이다. 논리가 컴퓨터
+-- 과학에서 차지하는 비중은 여러 책에서 다루어 왔다. Manna와 Waldinger는 논리를 “컴퓨터 과학의
+-- 미적분학”이라고 불렀다. Halpern 등의 논문 ≪On the Unusual Effectiveness of Logic in Computer
+-- Science≫에는 논리가 핵심 도구와 통찰을 제공한 사례가 수십 가지 나온다. 저자들은 이렇게 말한다.
+-- “실제로 논리는 수학에서보다 컴퓨터 과학에서 훨씬 큰 효과를 거두었다. 지난 백 년간 논리학 발전의
+-- 동력 상당 부분이 수학에서 나왔다는 점을 생각하면 참으로 놀라운 일이다.”
+--
+--     In particular, the fundamental tools of _inductive proof_ are
+--     ubiquitous in all of computer science.  You have surely seen them
+--     before, perhaps in a course on discrete math or analysis of
+--     algorithms, but in this course we will examine them more deeply
+--     than you have probably done so far. *)
+-- 그중에서도 귀납적 증명은 컴퓨터 과학 전반에서 쓰인다. 이산수학이나 알고리즘 분석 수업에서 이미
+-- 만나 봤을 것이다. 이 책에서는 그때보다 한층 깊이 들어간다.
+--
+-- (* ================================================================= *)
+-- (** ** Proof Assistants *)
+-- ** 증명 보조기
+--
+-- (** The flow of ideas between logic and computer science has not been
+--     unidirectional: CS has also made important contributions to logic.
+--     One of these has been the development of software tools for
+--     helping construct proofs of logical propositions.  These tools
+--     fall into two broad categories:
+-- 논리와 컴퓨터 과학 사이에서 아이디어가 흐르는 방향은 양쪽이다. 컴퓨터 과학이 논리학에 기여한
+-- 사례로, 논리 명제의 증명을 구성하도록 돕는 소프트웨어를 들 수 있다. 이런 도구는 크게 두 부류로
+-- 나뉜다.
+--
+--        - _Automated theorem provers_ provide "push-button" operation:
+--          you give them a proposition and they return either _true_ or
+--          _false_ (or, sometimes, _don't know: ran out of time_).
+--          Although their reasoning capabilities are still limited,
+--          they have matured tremendously in recent decades and
+--          are used now in a multitude of settings.  Examples of such
+--          tools include SAT solvers, SMT solvers, and model checkers.
+-- 자동 정리 증명기는 버튼 하나로 동작한다. 명제를 입력하면 참이나 거짓을 돌려준다. 정해진 시간
+-- 안에 답을 찾지 못했다고 할 때도 있다. 추론 능력에는 여전히 한계가 있지만, 지난 수십 년 동안 크게
+-- 발전해 여러 분야에서 쓰이고 있다. SAT 풀이기, SMT 풀이기, 모델 검사기가 대표적인 예다.
+--
+--        - _Proof assistants_ are hybrid tools that automate the more
+--          routine aspects of building proofs while depending on human
+--          guidance for more difficult aspects.  Widely used proof
+--          assistants include Isabelle, Agda, Twelf, ACL2, PVS, F*,
+--          HOL4, Lean, and Rocq, among many others.
+-- 증명 보조기는 사람이 이끄는 과정에 자동화를 결합한다. 반복적인 증명 단계는 도구가 처리하고,
+-- 어려운 부분에서는 사람이 방향을 잡는다. 널리 쓰이는 증명 보조기로 Isabelle, Agda, Twelf, ACL2,
+-- PVS, F*, HOL4, Lean, Rocq 등이 있다.
+--
+--     This course is based around Rocq, a proof assistant that has been
+--     under development since 1983 and has attracted a large community
+--     of users in both research and industry.  Rocq provides a rich
+--     environment for interactive development of machine-checked formal
+--     reasoning.  The kernel of the Rocq system is a simple
+--     proof-checker, which guarantees that only correct deduction steps
+--     are ever performed.  On top of this kernel, the Rocq environment
+--     provides high-level facilities for proof development, including a
+--     large library of common definitions and lemmas, powerful tactics
+--     for constructing complex proofs semi-automatically, and a
+--     special-purpose programming language for defining new
+--     proof-automation tactics for specific situations.
+-- 이 교재에서 사용하는 Rocq는 1983년부터 개발해 온 증명 보조기로, 학계와 산업계 모두에 많은
+-- 사용자가 있다. Rocq에서는 사람과 도구가 상호작용하며 형식 논증을 구성하고, 각 단계를 컴퓨터로
+-- 검사할 수 있다. 그 중심에는 올바른 추론만 통과시키는 단순한 증명 검사기인 커널이 있다. 커널
+-- 위에는 자주 쓰이는 정의와 보조정리를 모은 라이브러리, 복잡한 증명을 반자동으로 구성하는 전술,
+-- 상황에 맞는 자동화 전술을 직접 작성하는 전용 언어가 마련돼 있다.
+--
+--     Rocq has been a critical enabler for a huge variety of work across
+--     computer science and mathematics:
+-- 컴퓨터 과학과 수학의 여러 분야에서 Rocq를 활용해 다음과 같은 결과를 얻었다.
+--
+--     - As a _platform for modeling programming languages_, it has
+--       become a standard tool for researchers who need to describe and
+--       reason about complex language definitions.  It has been used,
+--       for example, to check the security of the JavaCard platform,
+--       obtaining the highest level of common criteria certification,
+--       and for formal specifications of the x86 and LLVM instruction
+--       sets and programming languages such as C.
+-- 프로그래밍 언어를 모델링하는 분야에서 Rocq는 복잡한 언어 정의를 기술하고 그 성질을 추론하는
+-- 연구자들의 표준 도구가 됐다. 예를 들어 JavaCard 플랫폼의 보안을 검사해 공통평가기준(Common
+-- Criteria) 최고 등급 인증을 받는 데 쓰였다. x86과 LLVM의 명령어 집합, C 같은 프로그래밍 언어의
+-- 형식 명세에도 쓰였다.
+--
+--     - As an _environment for developing formally certified software
+--       and hardware_, Rocq has been used, for example, to build
+--       CompCert, a fully-verified optimizing compiler for C, and
+--       CertiKOS, a fully verified hypervisor, for proving the
+--       correctness of subtle algorithms involving floating point
+--       numbers, and as the basis for CertiCrypt, FCF, and SSProve,
+--       which are frameworks for proving cryptographic algorithms secure.
+--       It is also being used to build verified implementations of the
+--       open-source RISC-V processor architecture.
+-- 소프트웨어와 하드웨어를 형식 검증하는 데도 Rocq를 쓴다. 최적화하는 C 컴파일러 CompCert와
+-- 하이퍼바이저 CertiKOS를 구현하고 전체를 검증했으며, 부동소수점 수를 다루는 까다로운 알고리즘의
+-- 정확성도 증명했다. 암호 알고리즘의 안전성을 증명하는 프레임워크 CertiCrypt, FCF, SSProve 역시
+-- Rocq를 기반으로 한다. 오픈 소스 프로세서 아키텍처 RISC-V의 검증된 구현을 만드는 데도 쓰인다.
+--
+--     - As a _realistic environment for functional programming with
+--       dependent types_, it has inspired numerous innovations.  For
+--       example, Hoare Type Theory embeds reasoning about
+--       "pre-conditions" and "post-conditions" (an extension of the
+--       _Hoare Logic_ we will see later in this course) in Rocq.
+-- 의존 타입을 실제로 활용할 수 있는 함수형 프로그래밍 환경으로서 Rocq는 여러 새로운 기법의
+-- 출발점이 됐다. 예를 들어 호어 타입 이론은 이 책 뒤에서 다룰 호어 논리를 확장해 ‘사전조건’과
+-- ‘사후조건’에 대한 추론을 Rocq 안에서 표현한다.
+--
+--     - As a _proof assistant for higher-order logic_, it has been used
+--       to validate a number of important results in mathematics.  For
+--       example, its ability to include complex computations inside
+--       proofs made it possible to develop the first formally verified
+--       proof of the 4-color theorem.  This proof had previously been
+--       controversial among mathematicians because it required checking
+--       a large number of configurations using a program. In the Rocq
+--       formalization, everything is checked, including the correctness
+--       of the computational part.  More recently, an even more massive
+--       effort led to a Rocq formalization of the Feit-Thompson Theorem,
+--       the first major step in the classification of finite simple
+--       groups.  *)
+-- 고차 논리의 증명 보조기로서 Rocq는 수학의 주요 결과들도 검증했다. 증명 안에 복잡한 계산을 포함할
+-- 수 있어 4색 정리의 증명을 처음으로 형식 검증할 수 있었다. 이전 증명은 수많은 경우를 프로그램으로
+-- 확인해야 한다는 점 때문에 수학자들 사이에서 논란이 있었다. Rocq로 형식화한 증명에서는 그 계산이
+-- 올바른지까지 모두 확인한다. 이후에는 더 큰 규모의 작업을 거쳐 유한 단순군 분류의 첫 주요 단계인
+-- 파이트–톰프슨 정리도 형식화했다.
+--
+-- (* ================================================================= *)
+-- (** ** Functional Programming *)
+-- ** 함수형 프로그래밍
+--
+-- (** The term _functional programming_ refers both to a collection of
+--     programming idioms that can be used in almost any programming
+--     language and to a family of programming languages designed to
+--     emphasize these idioms, including Haskell, OCaml, Standard ML,
+--     F##, Scala, Scheme, Racket, Common Lisp, Clojure, Erlang, F*,
+--     and Rocq.
+-- ‘함수형 프로그래밍’은 거의 모든 프로그래밍 언어에서 쓸 수 있는 일련의 기법을 가리킨다. 이 기법을
+-- 중심으로 설계한 언어들을 통틀어 이르는 말이기도 하다. Haskell, OCaml, Standard ML, F#, Scala,
+-- Scheme, Racket, Common Lisp, Clojure, Erlang, F*, Rocq가 여기에 속한다.
+--
+--     Functional programming has been developed over many decades --
+--     indeed, its roots go back to Church's lambda-calculus, which was
+--     invented in the 1930s, well _before_ the first electronic
+--     computers!  But since the early '90s it has enjoyed a surge of
+--     interest among industrial engineers and language designers,
+--     playing a key role in high-value systems at companies like Jane
+--     Street Capital, Microsoft, Facebook, Twitter, and Ericsson.
+-- 함수형 프로그래밍의 역사는 수십 년에 이른다. 그 뿌리는 최초의 전자식 컴퓨터가 나오기도 전인
+-- 1930년대에 처치가 고안한 람다 계산법까지 거슬러 올라간다. 1990년대 초부터는 현업 엔지니어와 언어
+-- 설계자들의 관심도 크게 늘었다. Jane Street Capital, Microsoft, Facebook, Twitter, Ericsson 등의
+-- 회사에서는 사업상 중요한 시스템에 함수형 프로그래밍을 활용한다.
+--
+--     The most basic tenet of functional programming is that, as much as
+--     possible, computation should be _pure_, in the sense that the only
+--     effect of execution should be to produce a result: it should be
+--     free from _side effects_ such as I/O, assignments to mutable
+--     variables, redirecting pointers, etc.  For example, whereas an
+--     _imperative_ sorting function might take a list of numbers and
+--     rearrange its pointers to put the list in order, a pure sorting
+--     function would take the original list and return a _new_ list
+--     containing the same numbers in sorted order.
+-- 가장 기본적인 원칙은 계산을 되도록 순수하게 만드는 것이다. 순수한 계산에서는 결과를 얻는 것만이
+-- 실행의 효과다. 입출력이나 가변 변수에 대한 대입, 포인터가 가리키는 곳을 바꾸는 일 같은 부수
+-- 효과가 없다. 예를 들어 명령형 정렬 함수는 숫자 리스트를 받아 포인터를 재배치해 정렬할 수 있다.
+-- 순수한 정렬 함수는 원래 리스트를 받아 같은 숫자들이 정렬된 새 리스트를 돌려준다.
+--
+--     A significant benefit of this style of programming is that it
+--     makes programs easier to understand and reason about.  If every
+--     operation on a data structure yields a new data structure, leaving
+--     the old one intact, then there is no need to worry about how that
+--     structure is being shared and whether a change by one part of the
+--     program might break an invariant relied on by another part of the
+--     program.  These considerations are particularly critical in
+--     concurrent systems, where every piece of mutable state that is
+--     shared between threads is a potential source of pernicious bugs.
+--     Indeed, a large part of the recent interest in functional
+--     programming in industry is due to its simpler behavior in the
+--     presence of concurrency.
+-- 이렇게 작성한 프로그램은 이해하고 추론하기 쉽다. 자료구조에 연산을 할 때마다 기존 구조를 그대로
+-- 두고 새 구조를 만든다면, 어디에서 같은 구조를 공유하는지, 한 곳의 변경이 다른 곳에서 기대하는
+-- 불변식을 깨뜨릴지 걱정할 필요가 없다. 여러 스레드가 가변 상태를 공유하면 그 상태 하나하나가
+-- 발견하기 어려운 버그의 원인이 될 수 있으므로 동시성 시스템에서는 이 점이 특히 중요하다. 최근
+-- 산업계가 함수형 프로그래밍에 관심을 보이는 큰 이유 중 하나도 동시성이 있을 때 그 동작을 파악하기
+-- 쉽다는 점이다.
+--
+--     Another reason for the current excitement about functional
+--     programming is related to the first: functional programs are often
+--     much easier to parallelize and physically distribute than their
+--     imperative counterparts.  If running a computation has no effect
+--     other than producing a result, then it does not matter _where_ it
+--     is run.  Similarly, if a data structure is never modified
+--     destructively, then it can be copied freely, across cores or
+--     across the network.  Indeed, the "Map-Reduce" idiom, which lies at
+--     the heart of massively distributed query processors like Hadoop
+--     and is used by Google to index the entire web is a classic example
+--     of functional programming.
+-- 같은 이유로 함수형 프로그램은 명령형 프로그램보다 병렬화하거나 여러 장비에 나누어 실행하기 쉬운
+-- 경우가 많다. 계산의 효과가 결과를 만드는 것뿐이라면 어디에서 실행해도 무방하다. 자료구조를
+-- 제자리에서 변경하지 않으면 여러 코어나 네트워크상의 여러 장비에 자유롭게 복사해도 된다. Hadoop
+-- 같은 대규모 분산 질의 처리기의 핵심이자 Google이 웹 전체를 색인하는 데 사용한
+-- 맵리듀스(Map–Reduce)는 함수형 프로그래밍의 고전적인 사례다.
+--
+--     For purposes of this course, functional programming has yet
+--     another significant attraction: it serves as a bridge between
+--     logic and computer science.  Indeed, Rocq itself can be viewed as a
+--     combination of a small but extremely expressive functional
+--     programming language plus a set of tools for stating and proving
+--     logical assertions.  Moreover, when we come to look more closely,
+--     we find that these two sides of Rocq are actually aspects of the
+--     very same underlying machinery -- i.e., _proofs are programs_.  *)
+-- 이 책에서 함수형 프로그래밍이 중요한 이유가 하나 더 있다. 논리와 컴퓨터 과학을 이어 주기
+-- 때문이다. Rocq는 작지만 표현력이 풍부한 함수형 언어에 논리 명제를 서술하고 증명하는 도구를 더한
+-- 것으로 볼 수 있다. 더 자세히 들여다보면 이 두 기능은 같은 원리를 서로 다른 쪽에서 본 것이다.
+-- 바로 증명이 곧 프로그램이라는 원리다.
+--
+-- (* ================================================================= *)
+-- (** ** Rocq vs. Coq *)
+-- ** Rocq와 Coq라는 이름
+--
+-- (** Until 2025, the Rocq prover was known as Coq. According to the
+--     official webpage, "The name 'Coq' referenced the Calculus of
+--     Constructions (CoC), the foundational system it is based on, as
+--     well as one of its creators, Thierry Coquand. Additionally, it
+--     paid homage to the French national symbol, the rooster.  The new
+--     name, 'the Rocq Prover', honors Inria Rocquencourt, the original
+--     site where the prover was developed. It also alludes to the
+--     mythological bird Roc (or Rokh), symbolizing strength and not so
+--     disconnected to a rooster. Furthermore, the name conveys a sense
+--     of solidity, and its unintended connection to music adds a
+--     pleasant resonance."
+-- Rocq 증명기는 2025년까지 Coq라는 이름으로 알려져 있었다. 공식 웹사이트는 이름의 유래를 이렇게
+-- 설명한다. “‘Coq’라는 이름에는 이 증명기의 토대인 구성 계산법(Calculus of Constructions, CoC)과
+-- 개발자 중 한 사람인 Thierry Coquand의 이름이 담겨 있다. 프랑스의 상징인 수탉을 기리는 뜻도
+-- 있었다. 새 이름 ‘the Rocq Prover’는 증명기가 처음 개발된 장소인 Inria Rocquencourt를 기린다.
+-- 힘을 상징하면서 수탉과 아주 동떨어지지도 않은 신화 속의 새 Roc(또는 Rokh)도 연상시킨다. 이름에서
+-- 견고함이 느껴지고, 의도한 것은 아니지만 음악을 떠올리게 하는 소리도 듣기 좋다.”
+--
+--     The current release of Software Foundations is still in a
+--     transitional state, and you will see references to both Coq and
+--     Rocq. *)
+-- 이번 판은 이름이 바뀌는 과도기에 나와서, 책 안에는 Coq와 Rocq라는 이름이 모두 나온다.
+--
+-- (* ================================================================= *)
+-- (** ** Further Reading *)
+-- ** 더 읽을거리
+--
+-- (** This text is intended to be self contained, but readers looking
+--     for a deeper treatment of particular topics will find some
+--     suggestions for further reading in the [Postscript] chapter.
+--     Bibliographic information for all cited works can be found in the
+--     file [Bib].*)
+-- 이 책만으로도 내용을 따라갈 수 있도록 구성했다. 특정 주제를 더 깊이 공부하고 싶다면 [Postscript]
+-- 장의 추천 자료를 참고하자. 인용한 문헌의 서지 정보는 [Bib] 파일에 모아 두었다.
+--
+-- (* ################################################################# *)
+-- (** * Practicalities *)
+-- * 학습 안내
+--
+-- (* ================================================================= *)
+/-! ### 이 자료를 Lean으로 여는 방법
+
+프로젝트 루트에는 Lean 버전을 고정한 `lean-toolchain`과 모듈을 묶은
+`lakefile.toml`이 있다. 에디터에서 이 루트를 열고 장별 `.lean` 파일의
+증명 안에 커서를 놓으면 그 지점의 가설과 목표를 볼 수 있다. -/
+
+-- (** ** System Requirements *)
+-- ** 시스템 요구 사항
+--
+-- (** Rocq runs on Windows, Linux, and macOS.  The files in this book
+--     have been tested with Rocq 9.0.0. *)
+-- Rocq는 Windows, Linux, macOS에서 실행된다. 이 책의 파일은 Rocq 9.0.0에서 테스트했다.
+--
+-- (* ----------------------------------------------------------------- *)
+-- (** *** Recommended Installation Method: VSCode + Docker *)
+-- *** 권장 설치 방법: VSCode와 Docker
+--
+-- (** The Visual Studio Code IDE can cooperate with the Docker
+--     virtualization platform to compile Rocq scripts without the need
+--     for any separate Rocq installation.  This method is recommended for
+--     most Software Foundations readers.
+-- Visual Studio Code를 Docker와 함께 사용하면 컴퓨터에 Rocq를 별도로 설치하지 않고도 Rocq
+-- 스크립트를 컴파일할 수 있다. 대부분의 독자에게는 이 방법을 권한다.
+--
+--     - Install Docker from {https://www.docker.com/get-started/} or
+--       make sure your existing installation is up to date.
+-- https://www.docker.com/get-started/ 에서 Docker를 설치한다. 이미 설치했다면 최신 버전인지
+-- 확인한다.
+--
+--     - Make sure Docker is running.
+-- Docker가 실행 중인지 확인한다.
+--
+--     - Install VSCode from {https://code.visualstudio.com} and start it
+--       running.
+-- https://code.visualstudio.com 에서 VSCode를 설치하고 실행한다.
+--
+--     - Install VSCode's Dev Containers Extension from
+-- 다음 위치에서 VSCode의 Dev Containers 확장을 설치한다.
+--       {https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers}
+--
+--       (Note that this extension only works with the official version
+--       of VSCode, not with some VSCode forks like VsCodium.)
+-- 이 확장은 공식 VSCode에서만 동작한다. VsCodium 같은 일부 포크에서는 사용할 수 없다.
+--
+--     - Set up a directory for this SF volume by downloading the
+--       provided [.tgz] file.  Besides the [.v] file for each chapter,
+--       this directory will contain a [.devcontainer] subdirectory with
+--       instructions for VSCode about where to find an appropriate
+--       Docker image and a [_CoqProject] file, whose presence triggers
+--       the VSRocq extension.
+-- 이 권의 [.tgz] 파일을 내려받아 작업 디렉터리를 준비한다. 디렉터리에는 장별 [.v] 파일 외에도
+-- VSCode가 어떤 Docker 이미지를 쓸지 알려 주는 [.devcontainer] 디렉터리와, VSRocq 확장을
+-- 활성화하는 [_CoqProject] 파일이 있다.
+--
+--     - In VSCode, use [File > Open Folder] to open the new directory.
+--       VSCode should ask you whether you want to run the project in the
+--       associated Docker container.  (If it does not ask you, you can
+--       open the command palette by pressing F1 and run the command “Dev
+--       Containers: Reopen in Container”.)
+-- VSCode에서 [File > Open Folder]로 새 디렉터리를 연다. 프로젝트에 연결된 Docker 컨테이너에서 열지
+-- 묻는 메시지가 나타난다. 메시지가 뜨지 않으면 F1으로 명령 팔레트를 열고 “Dev Containers: Reopen
+-- in Container”를 실행한다.
+--
+--       This step may take some time.
+-- 이 단계에는 시간이 조금 걸릴 수 있다.
+--
+--     - Check that VSRocq is working by double-clicking the file
+--       [Basics.v] from the list on the left (you should see a blinking
+--       cursor in the window that opens; if not you can click in that
+--       window to select it), and pressing [alt+downarrow] (on MacOS,
+--       [control+option+downarrow]) a few times.  You should see the
+--       cursor move through the file and the region above the cursor get
+--       highlighted.
+-- 왼쪽 파일 목록에서 [Basics.v]를 두 번 클릭한다. 열린 창에 커서가 깜박여야 한다. 커서가 보이지
+-- 않으면 창 안을 클릭한 뒤 [alt+downarrow]를 몇 번 누른다(macOS에서는 [control+option+downarrow]).
+-- VSRocq가 제대로 동작하면 커서가 파일 아래로 이동하고 이미 처리한 부분에 색이 칠해진다.
+--
+--       - If VSRocq does not work and you receive an error indicating that
+--         [vsrocqtop] was not found, open a new terminal in the container
+--         (you can do this by opening the command palette and running the
+--         command “Terminal: Create New Terminal”) and run the command
+--         [which vsrocqtop]. This should print the path to the VSRocq
+--         installation inside the container. Copy this path
+--         and paste it into the “VSRocq: Path” textbox in the
+--         VSRocq extension settings (accessible via the gear icon on
+--         the VSRocq extension page in VSCode), then reload your window.
+-- VSRocq가 동작하지 않고 [vsrocqtop]을 찾을 수 없다는 오류가 나면 컨테이너 안에서 새 터미널을
+-- 연다. 명령 팔레트에서 “Terminal: Create New Terminal”을 실행해도 된다. [which vsrocqtop]을
+-- 실행하면 컨테이너 안에 설치된 VSRocq의 경로가 나온다. VSCode의 VSRocq 확장 페이지에서 톱니바퀴를
+-- 눌러 설정을 열고 “VSRocq: Path”에 이 경로를 붙여 넣은 다음 창을 다시 불러온다.
+--
+--     - To see what other key bindings are available, press F1 and then
+--       type [Coq:], or visit the VSRocq web pages:
+-- 다른 단축키를 보려면 F1을 누르고 [Coq:]를 입력하거나 다음 VSRocq 웹페이지를 참고한다.
+--       {https://github.com/rocq-prover/vsrocq}.  *)
+--
+-- (* ================================================================= *)
+-- (** ** Alternative Installation Methods *)
+-- ** 다른 설치 방법
+--
+-- (** If you prefer, there are several other ways to use Rocq. You will need:
+-- Rocq를 사용하는 방법은 이 밖에도 몇 가지가 있다. 다음 두 가지를 준비한다.
+--
+--     - A current installation of Rocq, available from the Rocq home
+--       page ({https://rocq-prover.org/install}).  The "Rocq Platform"
+--       offers the easiest installation experience for most people,
+--       especially on Windows.
+-- Rocq 홈페이지(https://rocq-prover.org/install)에서 현재 버전을 설치한다. 대부분의 사용자, 특히
+-- Windows 사용자에게는 “Rocq Platform”을 이용하는 편이 가장 쉽다.
+--
+--     - An IDE for interacting with Rocq.  There are several choices:
+-- Rocq와 상호작용할 IDE도 필요하다. 다음과 같은 선택지가 있다.
+--
+--         - _VsRocq_ is an extension for Visual Studio Code that offers a
+--           simple interface via a familiar IDE.  This option is the
+--           recommended default.
+-- VsRocq는 익숙한 Visual Studio Code 안에서 간단한 인터페이스로 Rocq를 쓸 수 있게 해 주는
+-- 확장이다. 기본 선택으로 이 방법을 권한다.
+--
+--           VsRocq can be used as an ordinary IDE or it can be combined
+--           with Docker (see below) for a lightweight installation
+--           experience.
+-- VsRocq는 일반 IDE처럼 사용해도 되고, 아래에서 설명하는 Docker와 함께 사용해 설치를 간소화해도
+-- 된다.
+--
+--         - _Proof General_ is an Emacs-based IDE.  It tends to be
+--           preferred by users who are already comfortable with Emacs.
+--           It requires a separate installation (google "Proof General",
+--           but generally all you need to do is [M-x package-list-packages],
+--           then select the [proof-general] package from the list and
+--           hit the [i] key for install, then hit the [x] key for execute).
+-- Proof General은 Emacs 기반 IDE여서 이미 Emacs에 익숙한 사람들이 선호하는 편이다. 별도로 설치해야
+-- 한다. 자세한 방법은 “Proof General”로 검색할 수 있다. 보통은 [M-x package-list-packages]로
+-- 목록을 열고 [proof-general] 패키지를 선택한 뒤, [i]로 설치를 표시하고 [x]로 실행하면 된다.
+--
+--           There are only a few commands you need to know to use ProofGeneral
+--           effectively. They are:
+-- Proof General을 쓰려면 다음 명령 몇 개만 알아 두면 된다.
+--
+--           - [C-c C-n]: send the next command to Rocq.
+-- [C-c C-n]은 다음 명령을 Rocq에 보낸다.
+--           - [C-c C-u]: undo (retract) the most recently executed command.
+-- [C-c C-u]는 가장 최근에 실행한 명령을 철회한다.
+--           - [C-c C-RET]: submit everything up to the current cursor location to
+--             Rocq for processing.
+-- [C-c C-RET]는 현재 커서 위치까지의 명령을 Rocq에 보내 처리한다.
+--           - [C-c C-.]: move the cursor to the end of the last command which has
+--             been processed by Rocq.
+-- [C-c C-.]은 Rocq가 마지막으로 처리한 명령의 끝으로 커서를 옮긴다.
+--           - [C-c .]: toggle "electric terminator mode". When this mode is
+--             turned on, simply typing a period will send the current command to
+--             Rocq (normally you have to type a period and then type [C-c C-n]).
+-- [C-c .]은 ‘electric terminator mode’를 켜거나 끈다. 이 모드에서는 마침표만 입력해도 현재 명령이
+-- Rocq에 전달된다. 평소에는 마침표 뒤에 [C-c C-n]까지 눌러야 한다.
+--
+--           Adventurous users of Rocq within Emacs may want to check out
+--           extensions such as [company-coq] and [control-lock].
+-- Emacs에서 Rocq를 더 다양하게 활용하고 싶다면 [company-coq]와 [control-lock] 같은 확장도
+-- 살펴보자.
+--
+--         - _RocqIDE_ is a simpler stand-alone IDE.  It is distributed with
+--           the Rocq Platform, so it should be available once you have Rocq
+--           installed.  It can also be compiled from scratch, but on some
+--           platforms this may involve installing additional packages for GUI
+--           libraries and such.
+-- RocqIDE는 좀 더 단순한 독립형 IDE다. Rocq Platform에 포함되어 있어 Rocq를 설치하면 함께 사용할
+-- 수 있다. 소스에서 직접 빌드할 수도 있지만, 플랫폼에 따라 GUI 라이브러리 등 별도 패키지를
+-- 설치해야 할 수 있다.
+--
+--           Users who like RocqIDE should consider running it with the
+--           "asynchronous" and "error resilience" modes disabled:
+-- RocqIDE를 사용한다면 다음과 같이 비동기 모드와 오류 복구 모드를 끄고 실행하는 방법도 고려해
+-- 보자.
+--
+--           coqide -async-proofs off \
+--                  -async-proofs-command-error-resilience off Foo.v &
+-- *)
+--
+-- (* ================================================================= *)
+/-! ### 연습문제 풀기
+
+`theorem`의 콜론 뒤에는 증명할 명제가, `:= by` 아래에는 증명 전술이 온다.
+함수를 구현하는 문제라면 반환 타입에 맞는 항을 적는다. 계산 예제는
+구현한 함수가 예제 입력에서 요구한 결과로 줄어드는지 살펴보는 데 쓴다.
+`sorry`가 있으면 Lean이 그 자리에 임시 가정을 허용하므로, 완성한 증명의
+의존성은 `#print axioms 정리이름`으로 확인할 수 있다. -/
+
+-- (** ** Exercises *)
+-- ** 연습문제
+--
+-- (** Each chapter includes numerous exercises.  Each is marked with a
+--     "star rating," which can be interpreted as follows:
+-- 각 장에는 연습문제가 여럿 있다. 문제에 붙은 별의 개수는 다음과 같이 해석하면 된다.
+--
+--        - One star: easy exercises that underscore points in the text
+--          and that, for most readers, should take only a minute or two.
+--          Get in the habit of working these as you reach them.
+-- - 별 1개: 본문에서 다룬 내용을 확인하는 쉬운 문제다. 대부분의 독자는 1~2분이면 풀 수 있다.
+-- 읽다가 이런 문제가 나오면 바로 풀어 보는 습관을 들이자.
+--
+--        - Two stars: straightforward exercises (five or ten minutes).
+-- - 별 2개: 풀이 과정이 비교적 분명한 문제다. 5~10분 정도 걸린다.
+--
+--        - Three stars: exercises requiring a bit of thought (ten
+--          minutes to half an hour).
+-- - 별 3개: 조금 더 생각해야 하는 문제다. 10~30분 정도 걸린다.
+--
+--        - Four and five stars: more difficult exercises (half an hour
+--          and up).
+-- - 별 4~5개: 난도가 높은 문제다. 30분 이상 걸린다.
+--
+--     Those using SF in a classroom setting should note that the autograder
+--     assigns extra points to harder exercises:
+-- 수업에서 이 책을 쓴다면 어려운 문제에 자동 채점기가 더 높은 점수를 준다는 점도 알아 두자.
+--
+--       1 star  = 1 point
+--       2 stars = 2 points
+--       3 stars = 3 points
+--       4 stars = 6 points
+--       5 stars = 10 points
+--
+--     Some exercises are marked "advanced," and some are marked
+--     "optional."  Doing just the non-optional, non-advanced exercises
+--     should provide good coverage of the core material.  Optional
+--     exercises provide a bit of extra practice with key concepts and
+--     introduce secondary themes that may be of interest to some
+--     readers.  Advanced exercises are for readers who want an extra
+--     challenge and a deeper cut at the material.
+-- 어떤 문제에는 ‘심화’, 어떤 문제에는 ‘선택’ 표시가 붙어 있다. 심화나 선택 표시가 없는 문제만
+-- 풀어도 핵심 내용을 충분히 익힐 수 있다. 선택 문제는 주요 개념을 더 연습할 기회를 주고 관심 있는
+-- 독자에게 곁가지를 소개한다. 심화 문제는 좀 더 어려운 문제에 도전해 내용을 깊이 파고들고 싶은
+-- 독자를 위한 것이다.
+--
+--     _Please do not post solutions to the exercises in a public place_.
+--     Software Foundations is widely used both for self-study and for
+--     university courses.  Having solutions easily available makes it
+--     much less useful for courses, which typically have graded homework
+--     assignments.  We especially request that readers not post
+--     solutions to the exercises anyplace where they can be found by
+--     search engines. *)
+-- 연습문제 풀이는 공개된 곳에 올리지 말아 주기 바란다. ≪Software Foundations≫는 독학뿐 아니라 대학
+-- 수업에서도 널리 쓰이며, 수업에서는 흔히 이 문제들을 과제로 채점한다. 풀이를 쉽게 구할 수 있으면
+-- 수업에서 교재의 활용도가 크게 낮아진다. 특히 검색 엔진으로 찾을 수 있는 곳에는 풀이를 게시하지
+-- 말아 달라.
+--
+-- (* ================================================================= *)
+-- (** ** Downloading the Rocq Files *)
+-- ** Rocq 파일 내려받기
+--
+-- (** A tar file containing the full sources for the "release version"
+--     of this book (as a collection of Rocq scripts and HTML files) is
+--     available at {https://softwarefoundations.cis.upenn.edu}.
+-- 이 책의 배포판 전체 소스(Rocq 스크립트와 HTML 파일)는 https://softwarefoundations.cis.upenn.edu
+-- 에서 tar 파일로 받을 수 있다.
+--
+--     If you are using the book as part of a class, your professor may
+--     give you access to a locally modified version of the files; you
+--     should use that one instead of the public release version, so that
+--     you get any local updates during the semester. *)
+-- 수업에서 사용한다면 교수가 수업용으로 수정한 버전을 제공할 수 있다. 이때는 학기 중 수정 사항까지
+-- 반영되도록 공개 배포판 대신 수업용 파일을 사용한다.
+--
+-- (* ================================================================= *)
+-- 각 장 파일의 import를 따라가면 재사용하는 정의의 출처를 확인할 수 있다.
+-- 예를 들어 ImpCEvalFun은 Imp 장에서 정의한 명령과 귀납적 실행 관계를 사용한다.
+
+-- (** ** Chapter Dependencies *)
+-- ** 장 사이의 의존 관계
+--
+-- (** A diagram of the dependencies between chapters and some suggested
+--     paths through the material can be found in the file [deps.html]. *)
+-- 각 장이 어느 장을 먼저 읽어야 하는지 보여 주는 그림과 권장 학습 순서가 [deps.html]에 있다.
+--
+-- (* ================================================================= *)
+-- (** ** Recommended Citation Format *)
+-- ** 권장 인용 형식
+--
+-- (** If you want to refer to this volume in your own writing, please
+--     do so as follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+--
+--     @book            {Pierce:SF1,
+--     author       =   {Benjamin C. Pierce and
+-- 		      Arthur Azevedo de Amorim and
+-- 		      Chris Casinghino and
+-- 		      Marco Gaboardi and
+-- 		      Michael Greenberg and
+-- 		      Cătălin Hriţcu and
+-- 		      Vilhelm Sjöberg and
+-- 		      Brent Yorgey},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Logical Foundations",
+--     series       =   "Software Foundations",
+--     volume       =   "1",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 7.1, \URL{http://softwarefoundations.cis.upenn.edu}}
+--     }
+-- *)
+--
+-- (* ################################################################# *)
+-- (** * Resources *)
+-- * 학습 자료
+--
+-- (* ================================================================= *)
+-- (** ** Sample Exams *)
+-- ** 기출 시험
+--
+-- (** A large compendium of exams from many offerings of
+--     CIS5000 ("Software Foundations") at the University of Pennsylvania
+--     can be found at
+-- 펜실베이니아 대학교의 CIS5000(“Software Foundations”) 수업에서 여러 학기에 걸쳐 출제한 시험
+-- 문제를 다음 위치에 모아 두었다.
+--     {https://www.seas.upenn.edu/~cis5000/current/exams/index.html}.
+--     There has been some drift of notations over the years, but most of
+--     the problems are still relevant to the current text. *)
+-- 세월이 흐르면서 표기법은 조금 달라졌지만, 대부분의 문제는 지금 교재로 공부할 때도 풀어 볼
+-- 만하다.
+--
+-- (* ================================================================= *)
+-- (** ** Lecture Videos *)
+-- ** 강의 영상
+--
+-- (** Lectures for two intensive summer courses based on _Logical
+--     Foundations_ (part of the DeepSpec summer school series) can be
+--     found at {https://deepspec.org/event/dsss17} and
+--     {https://deepspec.org/event/dsss18/}.  The video quality in the
+--     2017 lectures is poor at the beginning but gets better in the
+--     later lectures. *)
+-- DeepSpec 여름학교에서 ≪Logical Foundations≫를 교재로 두 차례 진행한 여름 집중 강의 영상이
+-- https://deepspec.org/event/dsss17 과 https://deepspec.org/event/dsss18/ 에 있다. 2017년 강의는
+-- 초반의 영상 품질이 좋지 않지만 뒤로 갈수록 나아진다.
+--
+-- (* ################################################################# *)
+-- (** * Note for Instructors and Contributors *)
+-- * 강의자와 기여자에게
+--
+-- (** If you plan to use these materials in your own teaching, or if you
+--     are using software foundations for self study and are finding
+--     things you'd like to help add or improve, your contributions are
+--     welcome!  You are warmly invited to join the private SF git repo.
+-- 수업에서 이 자료를 사용할 계획이거나 독학하다가 덧붙이거나 고치고 싶은 점을 발견했다면 기여를
+-- 환영한다. SF의 비공개 Git 저장소에도 참여할 수 있다.
+--
+--     In order to keep the legalities simple and to have a single point
+--     of responsibility in case the need should ever arise to adjust the
+--     license terms, sublicense, etc., we ask all contributors (i.e.,
+--     everyone with access to the developers' repository) to assign
+--     copyright in their contributions to the appropriate "author of
+--     record," as follows:
+-- 법적 절차를 단순하게 유지하고, 훗날 이용 허락 조건을 조정하거나 재허락해야 할 때 책임 주체를 한
+-- 곳으로 정하기 위해, 개발 저장소에 접근하는 모든 기여자에게 아래와 같이 자신의 기여분에 대한
+-- 저작권을 해당 권이나 구성요소의 지정 저자에게 양도해 주기를 요청한다.
+--
+--       - I hereby assign copyright in my past and future contributions
+--         to the Software Foundations project to the Author of Record of
+--         each volume or component, to be licensed under the same terms
+--         as the rest of Software Foundations.  I understand that, at
+--         present, the Authors of Record are as follows: For Volumes 1
+--         and 2, known until 2016 as "Software Foundations" and from
+--         2016 as (respectively) "Logical Foundations" and "Programming
+--         Foundations," and for Volume 4, "QuickChick: Property-Based
+--         Testing in Rocq," the Author of Record is Benjamin C. Pierce.
+--         For Volume 3, "Verified Functional Algorithms," and volume 5,
+--         "Verifiable C," the Author of Record is Andrew W. Appel. For
+--         Volume 6, "Separation Logic Foundations," the author of record
+--         is Arthur Chargueraud. For Volume 7, "Security Foundations," the
+--         author of record is Catalin Hritcu. For components outside of
+--         designated volumes (e.g., typesetting and grading tools and other
+--         software infrastructure), the Author of Record is Benjamin C.
+--         Pierce.
+-- 본인은 Software Foundations 프로젝트에 기여한 과거 및 향후 작업의 저작권을 각 권 또는 구성요소의
+-- 지정 저자에게 양도하며, 해당 작업에는 Software Foundations의 다른 부분과 동일한 이용 허락 조건을
+-- 적용한다. 본인은 현재의 지정 저자가 다음과 같음을 이해한다. 2016년까지 “Software Foundations”,
+-- 이후 각각 “Logical Foundations”와 “Programming Foundations”로 불린 1·2권, 그리고 4권
+-- “QuickChick: Property-Based Testing in Rocq”의 지정 저자는 Benjamin C. Pierce다. 3권 “Verified
+-- Functional Algorithms”와 5권 “Verifiable C”는 Andrew W. Appel, 6권 “Separation Logic
+-- Foundations”는 Arthur Chargueraud, 7권 “Security Foundations”는 Catalin Hritcu다. 특정 권에
+-- 속하지 않는 구성요소(예: 조판 도구, 채점 도구, 기타 소프트웨어 기반 시설)의 지정 저자는 Benjamin
+-- C. Pierce다.
+--
+--     To get started, please send an email to Benjamin Pierce,
+--     describing yourself and how you plan to use the materials and
+--     including (A) the above copyright transfer text and (B) your
+--     github username.
+-- 참여하려면 Benjamin Pierce에게 이메일을 보내 자신을 소개하고 이 자료를 어떻게 사용할지 설명한다.
+-- 이메일에는 (A) 위의 저작권 양도 문구와 (B) GitHub 사용자 이름을 포함한다.
+--
+--     We'll set you up with access to the git repository and developers'
+--     mailing lists.  In the repository you'll find the files
+--     [INSTRUCTORS] and [CONTRIBUTING] with further instructions. *)
+-- 그러면 Git 저장소와 개발자 메일링 리스트에 접근할 수 있도록 등록해 준다. 이후 안내는 저장소의
+-- [INSTRUCTORS]와 [CONTRIBUTING] 파일에서 확인할 수 있다.
+--
+-- (* ################################################################# *)
+-- (** * Translations *)
+-- * 번역
+--
+-- (** Thanks to the efforts of a team of volunteer translators,
+--     _Software Foundations_ can be enjoyed in Japanese at
+--     {http://proofcafe.org/sf}.  A Chinese translation is also underway;
+--      you can preview it at {https://rocq-zh.github.io/SF-zh/}. *)
+-- 자원봉사 번역자들의 노력으로 http://proofcafe.org/sf 의 일본어판으로도 ≪Software Foundations≫를
+-- 읽을 수 있다. 중국어 번역도 진행 중이며 https://rocq-zh.github.io/SF-zh/ 에서 미리 볼 수 있다.
+--
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+--
+-- (** Development of the _Software Foundations_ series has been
+--     supported, in part, by the National Science Foundation under the
+--     NSF Expeditions grant 1521523, _The Science of Deep
+--     Specification_. *)
+-- 《Software Foundations》 시리즈의 개발은 미국 국립과학재단의 NSF Expeditions 연구비 1521523,
+-- 《The Science of Deep Specification》의 지원을 일부 받았다.
+--
+-- (* 2026-08-24 10:03 *)

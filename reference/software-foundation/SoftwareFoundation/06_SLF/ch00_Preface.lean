@@ -1,0 +1,429 @@
+
+namespace SLF.Preface
+
+-- (** * Preface: Introduction to the Course *)
+-- * Preface: 강의 소개
+-- 
+-- (* ################################################################# *)
+-- (** * Welcome *)
+-- * 들어가며
+-- 
+-- (** This electronic book is Volume 6 of the _Software Foundations_ series, which
+--     presents the mathematical underpinnings of reliable software.
+-- 이 전자책은 신뢰할 수 있는 소프트웨어의 수학적 토대를 다루는 《Software Foundations》 시리즈의
+-- 6권이다.
+-- 
+--     *COMPANION COURSE NOTES*: A large part of this course is also written up in
+--     traditional LaTeX-style presentation. It's available from
+--     [http://www.chargueraud.org/teach/verif/slf_notes.pdf].
+-- *강의 보조 노트*: 이 강의의 상당 부분은 전통적인 LaTeX 형식의 강의 노트로도 읽을 수 있다.
+-- [http://www.chargueraud.org/teach/verif/slf_notes.pdf]에서 볼 수 있다.
+-- 
+--     This book will teach you about the foundations of Separation Logic, a
+--     practical approach to the modular verification of imperative programs. In
+--     particular, it presents the building blocks for constructing a program
+--     verification tool. It does not, however, focus on reasoning about data
+--     structures and algorithms using Separation Logic. This aspect is covered to
+--     some extent by Volume 5 of _Software Foundations_, which presents Verifiable
+--     C, a program logic and proof system for C. For OCaml programs, this aspect
+--     will be covered in a yet-to-be-written volume presenting CFML, a tool that
+--     builds upon all the techniques presented in this volume.
+-- 이 책에서는 명령형 프로그램을 모듈별로 검증하는 실용적인 방법인 분리 논리의 기초를 배운다. 특히
+-- 프로그램 검증 도구를 만드는 데 필요한 구성 요소를 살펴본다. 자료구조와 알고리즘을 분리 논리로
+-- 추론하는 방법을 집중적으로 다루지는 않는다. 이 주제는 C용 프로그램 논리와 증명 체계인 Verifiable
+-- C를 소개하는 《Software Foundations》 5권에서 일부 다룬다. OCaml 프로그램에 대해서는 앞으로
+-- CFML을 소개하는 책에서 다룰 예정이다. CFML은 이 권에서 배우는 기법들을 바탕으로 만든 도구다.
+-- 
+--     You are only assumed to understand the material in _Software Foundations_
+--     Volume 1 (_Logical Foundations_), and the two chapters on Hoare Logic (Hoare
+--     and Hoare2) from Software Foundations Volume 2 (_PL Foundations_). Volume 5
+--     is not a prerequisite. The exposition here is intended for a broad range of
+--     readers, from advanced undergraduates to PhD students and researchers. *)
+-- 선수 지식은 《Software Foundations》 1권 《Logical Foundations》의 내용과 2권 《PL
+-- Foundations》에서 호어 논리를 다룬 두 장(Hoare, Hoare2)이다. 5권을 먼저 읽을 필요는 없다. 이
+-- 책은 학부 고학년부터 박사과정 학생과 연구자까지 폭넓은 독자를 염두에 두고 썼다.
+-- 
+-- (* ################################################################# *)
+-- (** * Separation Logic *)
+-- * 분리 논리
+-- 
+-- (** Separation Logic is a _program logic_: it enables one to establish that a
+--     program satisfies its specification. Specifications are expressed using
+--     triples of the form [{H} t {Q}]. Whereas in Hoare logic the precondition [H]
+--     and the postcondition [Q] describe the whole memory state, in Separation
+--     Logic [H] and [Q] describe only a fragment of the memory state that includes
+--     the resources necessary to the execution of [t].
+-- 분리 논리는 프로그램이 명세를 만족함을 보이는 _프로그램 논리_다. 명세는 [{H} t {Q}] 형태의
+-- 트리플로 나타낸다. 호어 논리에서는 사전조건 [H]와 사후조건 [Q]가 메모리 상태 전체를 기술한다.
+-- 분리 논리에서 [H]와 [Q]는 [t] 실행에 필요한 자원을 포함하는 메모리 상태의 일부분만 기술한다.
+-- 
+--     A key ingredient of Separation Logic is the frame rule, which enables
+--     modular proofs. It is stated as follows.
+-- 분리 논리에서 모듈 단위 증명을 가능하게 하는 핵심은 프레임 규칙이다. 다음과 같이 쓴다.
+-- 
+--          { H } t { Q }
+--     -------------------------
+--      { H \* H' } t { Q \* H' }
+-- 
+--     The above rule asserts that if, a term [t] executes correctly with the
+--     resources [H] and produces [Q], then [t] admits the same behavior in a
+--     larger memory state, described by the union of [H] with a disjoint component
+--     [H'], producing the postcondition [Q] extended with that same resource [H']
+--     unmodified. The star symbol [\*] denotes the _separating conjunction_
+--     operator of Separation Logic.
+-- 위 규칙은 항 [t]가 자원 [H]에서 올바르게 실행되어 [Q]를 만들어 낸다면 더 큰 메모리 상태에서도
+-- 같은 방식으로 동작한다고 말한다. 더 큰 상태는 [H]와 겹치지 않는 자원 [H']를 합쳐 얻는다. 실행
+-- 후에는 [Q]에, 변경되지 않은 그 자원 [H']를 덧붙인 사후조건이 성립한다. 별표 [\*]는 분리 논리의
+-- _분리곱_ 연산자다.
+-- 
+--     Separation Logic can be exploited in three kind of tools.
+-- 분리 논리는 다음 세 종류의 도구에 활용할 수 있다.
+-- 
+--     - Automated proofs: the user provides only the code, and the tool
+--       locates sources of potential bugs. A good automated tool provides
+--       feedback that (at least most of time) is relevant.
+-- - 자동 증명: 사용자가 코드만 제공하면 도구가 버그의 원인이 될 수 있는 부분을 찾는다. 좋은 자동화
+-- 도구라면 적어도 대부분의 경우 유의미한 피드백을 준다.
+--     - Semi-automated proofs: the user provides not just the code,
+--       but also specifications and invariants. The tool then leverages
+--       automated solvers (e.g., SMT solvers) to discharge proof obligations.
+-- - 반자동 증명: 사용자가 코드와 함께 명세와 불변식을 제공한다. 도구는 자동 솔버(예를 들어 SMT
+-- 솔버)를 이용해 증명 의무를 해결한다.
+--     - Interactive proofs: the user provides not just the code and its
+--       specifications, but also a detailed proof script justifying the
+--       correctness of the code. These proofs may be developed interactively
+--       using a proof assistant such as Rocq.
+-- - 대화형 증명: 사용자가 코드와 명세에 더해 코드의 정확성을 뒷받침하는 상세한 증명 스크립트까지
+-- 제공한다. 이 증명은 Rocq 같은 증명 보조기로 대화식으로 개발할 수 있다.
+-- 
+--     The present course focuses on the third approach, that is, the integration
+--     of Separation Logic in an interactive proof assistant. This approach has
+--     been successfully put to practice throughout the world, using various proof
+--     assistants (Rocq, Isabelle/HOL, HOL), targeting different languages
+--     (Assembly, C, SML, OCaml, Rust...) and for verifying various kind of
+--     programs, ranging from low-level operating system kernels to high-level data
+--     structures and algorithms. *)
+-- 이 강의에서는 세 번째 방식, 즉 분리 논리를 대화형 증명 보조기에 통합하는 데 집중한다. 이 방식은
+-- 세계 여러 곳에서 Rocq, Isabelle/HOL, HOL 등 다양한 증명 보조기와 어셈블리, C, SML, OCaml, Rust
+-- 등 여러 언어에 적용되어 왔다. 저수준 운영체제 커널부터 고수준 자료구조와 알고리즘까지 다양한
+-- 프로그램을 검증하는 데 성과를 거두었다.
+-- 
+-- (* ################################################################# *)
+-- (** * Separation Logic in a Proof Assistant *)
+-- * 증명 보조기에서의 분리 논리
+-- 
+-- (** The benefits of exploiting Separation Logic in a proof assistant include at
+--     least four major points:
+-- 증명 보조기에서 분리 논리를 사용하면 적어도 네 가지 큰 이점이 있다.
+-- 
+--     - higher-order logic provides virtually unlimited expressiveness
+--       that enables formulating arbitrarily complex specifications and
+--       invariants;
+-- - 고차 논리는 표현력에 사실상 제한이 없어 아무리 복잡한 명세와 불변식이라도 기술할 수 있다.
+--     - a proof assistant provides a unified framework to prove both
+--       the implementation details of the code and the underlying
+--       mathematical results, e.g., results from number theory or graph
+--       theory;
+-- - 코드의 구현 세부 사항과 그 바탕이 되는 수학적 결과를 같은 틀 안에서 증명할 수 있다. 후자의
+-- 예로 수론이나 그래프 이론의 결과를 들 수 있다.
+--     - proof scripts may be easily maintained to reflect changes
+--       to the source code; and
+-- - 소스 코드가 바뀌어도 증명 스크립트를 그에 맞춰 유지하기 쉽다.
+--     - the fact that Separation Logic itself is formalized in the proof
+--       assistant provides high confidence in the correctness of the tool.
+-- - 분리 논리 자체가 증명 보조기 안에 형식화되어 있으므로 도구의 정확성을 높은 수준으로 신뢰할 수
+-- 있다.
+-- 
+--     Pretty much all the tools that leverage Separation Logic in proof assistants
+--     are constructed following the same schema:
+-- 증명 보조기에서 분리 논리를 활용하는 도구는 거의 모두 다음 순서로 구성된다.
+-- 
+--     - A formalization of the syntax and semantics of the source language.
+--       This is called a _deep embedding_ of the programming language.
+-- - 원본 언어의 구문과 의미론을 형식화한다. 이를 프로그래밍 언어의 _깊은 임베딩_이라 한다.
+--     - A definition of Separation Logic predicates as predicates in
+--       higher-order logic. This is called a _shallow embedding_ of the
+--       program logic.
+-- - 분리 논리의 술어를 고차 논리의 술어로 정의한다. 이를 프로그램 논리의 _얕은 임베딩_이라 한다.
+--     - A definition of Separation Logic triples as a predicate, the
+--       statements of the reasoning rules as lemmas, and the proof of
+--       these reasoning rules with respect to the semantics.
+-- - 분리 논리 트리플을 술어로 정의하고 추론 규칙을 보조 정리로 기술한 뒤, 의미론을 바탕으로 이
+-- 규칙들을 증명한다.
+--     - An infrastructure that consists of lemmas, tactics and notations,
+--       allowing for the verification of concrete programs to be carried out
+--       through relatively concise proof scripts.
+-- - 보조 정리, 전술, 표기법을 갖춘 기반을 마련한다. 이들을 이용하면 비교적 짧은 증명 스크립트로
+-- 구체적인 프로그램을 검증할 수 있다.
+--     - Applications of this infrastructure to the verification of concrete
+--       programs.
+-- - 이렇게 마련한 기반을 실제 프로그램의 검증에 적용한다.
+-- 
+--     The purpose of this course is to explain how to set up such a construction.
+--     To that end, we consider in this course the simplest possible variant of
+--     Separation Logic, and apply it to a minimalistic imperative programming
+--     language. The language essentially consists of a lambda-calculus with
+--     references. This language admits a simple semantics. It avoids, in
+--     particular, the need to distinguish between stack variables and heap-
+--     allocated variables. Advanced chapters later in the course explain how to
+--     add support for loops, records, arrays, and n-ary functions. *)
+-- 이 강의의 목적은 이런 도구를 어떻게 구성하는지 설명하는 것이다. 이를 위해 분리 논리의 가장
+-- 단순한 형태를 택해 최소한의 명령형 언어에 적용한다. 이 언어는 기본적으로 참조가 있는 람다
+-- 계산이며 의미론도 간단하다. 특히 스택 변수와 힙에 할당한 변수를 구분하지 않아도 된다. 뒤의 심화
+-- 장에서는 반복문, 레코드, 배열, 다중 인자 함수를 지원하도록 확장하는 방법을 설명한다.
+-- 
+-- (* ################################################################# *)
+-- (** * Multiple Reading Depths *)
+-- * 깊이를 달리해 읽는 방법
+-- 
+-- (** All chapters except the first one are organized in three parts.
+-- 첫 장을 제외한 모든 장은 세 부분으로 나뉜다.
+-- 
+--     - The _First Pass_ section presents the most important ideas only.
+--       The course in designed in such a way that it is possible to read only
+--       the _First Pass_ section of every chapter. The reader may be interested
+--       in going through all these sections to get the big picture, before
+--       revisiting each chapter in more detail.
+-- - _첫 번째 읽기_에서는 가장 중요한 아이디어만 소개한다. 모든 장에서 이 부분만 읽어도 강의를
+-- 따라갈 수 있도록 구성했다. 각 장을 자세히 읽기 전에 이 부분들을 먼저 훑어 전체 흐름을 파악해도
+-- 좋다.
+--     - The _More Details_ section presents additional material explaining
+--       in more depth the meaning and the consequences of the key results.
+--       This section also contains descriptions of the most important proofs.
+--       By default, readers would eventually read all this material.
+-- - _더 자세히_에서는 주요 결과가 무엇을 뜻하고 어떤 결론으로 이어지는지 더 깊이 살펴본다. 중요한
+-- 증명들의 설명도 여기에 들어 있다. 보통은 이 부분까지 모두 읽는 것을 염두에 두었다.
+--     - The _Optional Material_ section typically contains the remaining
+--       proofs, as well as discussions of alternative definitions. The _Optional
+--       Material_ sections are all independent from each other. These sections
+--       are intended for (1) readers who plan to continue studying Separation
+--       Logic beyond the present course, and (2) teachers using the course. *)
+-- - _선택 학습_에는 대개 나머지 증명과 대안적인 정의에 관한 논의가 담겨 있다. 각 장의 선택 학습은
+-- 서로 독립적이다. 이 강의 이후에도 분리 논리를 더 공부하려는 독자와 이 자료로 수업하는 강사를
+-- 위한 부분이다.
+-- 
+-- (* ################################################################# *)
+-- (** * Chapters Overview *)
+-- * 장별 개요
+-- 
+-- (** The first two chapters, [Basic] and [Repr], give a primer on how
+--     to prove imperative programs in Separation Logic, i.e. they focus on the end
+--     user's perspective. The eight following chapters focus on the implementor's
+--     perspective, explaining how Separation Logic is defined and how a practical
+--     verification tool can be constructed. The last three chapters cover language
+--     extensions, from the perspective of both the user and the implementor.
+-- 첫 두 장 [Basic]과 [Repr]은 분리 논리로 명령형 프로그램을 검증하는 입문 과정으로, 도구를 쓰는
+-- 사람의 관점에 초점을 맞춘다. 이어지는 여덟 장에서는 도구를 구현하는 관점에서 분리 논리를
+-- 정의하고 실용적인 검증 도구를 만드는 방법을 설명한다. 마지막 세 장은 언어 확장을 사용자와 구현자
+-- 양쪽에서 살펴본다.
+-- 
+--     The list of chapters appears below. The numbering corresponds to _teaching
+--     units_: if the chapters were taught as part of a University course, one
+--     could reasonably aim to cover one teaching unit per week.
+-- 장의 목록은 다음과 같다. 괄호 안의 숫자는 _수업 단위_를 나타낸다. 대학 강의라면 한 주에 한
+-- 단위씩 진행하는 것을 목표로 삼을 수 있다.
+-- 
+--     - (1) [Basic]: introduction to the core features of Separation Logic,
+-- - (1) [Basic]: 분리 논리의 핵심 기능을 소개한다.
+-- 
+--     - (2) [Repr]: introduction to representation predicates in Separation
+--           Logic, in particular for describing mutable lists and trees.
+-- - (2) [Repr]: 분리 논리의 표현 술어를 소개하고, 특히 가변 리스트와 트리를 어떻게 기술하는지
+-- 살펴본다.
+-- 
+--     - (2) [Hprop]: definition of the core operators of Separation Logic.
+-- - (2) [Hprop]: 분리 논리의 핵심 연산자를 정의한다.
+-- 
+--     - (2) [Himpl]: definition of the entailment relation, statement and
+--           proofs of its fundamental properties, and description of the
+--           simplification tactic for entailment.
+-- - (2) [Himpl]: 함의 관계를 정의하고 기본 성질을 기술하고 증명한다. 함의를 단순화하는 전술도
+-- 살펴본다.
+-- 
+--     - (3) [Triples]: definition of Separation Logic triples in terms
+--           of the semantics of the programming language.
+-- - (3) [Triples]: 프로그래밍 언어의 의미론을 바탕으로 분리 논리 트리플을 정의한다.
+-- 
+--     - (3) [Rules]: statement and proofs of the reasoning rules of
+--           Separation Logic, and example proofs of programs using these rules.
+-- - (3) [Rules]: 분리 논리의 추론 규칙을 기술하고 증명한 뒤, 이 규칙으로 프로그램을 증명하는 예를
+-- 살펴본다.
+-- 
+--     - (4) [Wand]: introduction of the magic wand operator and other
+--           Separation Logic operators, and to the ramified frame rule.
+-- - (4) [Wand]: 마법 지팡이 연산자와 그 밖의 분리 논리 연산자, 분기 프레임 규칙을 소개한다.
+-- 
+--     - (4) [WPsem]: definition of the semantic notion of weakest
+--           precondition, and statement of rules in weakest-precondition style.
+-- - (4) [WPsem]: 최약 사전조건의 의미론적 개념을 정의하고, 규칙들을 최약 사전조건 형태로 기술한다.
+-- 
+--     - (5) [WPgen]: presentation of a function that effectively computes
+--           the weakest precondition of a term, independently of its
+--           specification.
+-- - (5) [WPgen]: 항의 명세와 독립적으로 그 항의 최약 사전조건을 실제로 계산하는 함수를 살펴본다.
+-- 
+--     - (5) [WPsound]: soundness proof for the weakest precondition
+--           generator (mostly optional).
+-- - (5) [WPsound]: 최약 사전조건 생성기의 건전성을 증명한다. 대부분 선택 학습 내용이다.
+-- 
+--     - (6) [Affine]: description of a generalization of Separation Logic
+--           with affine heap predicates, which are useful, in particular, for
+--           handling garbage-collected programming languages.
+-- - (6) [Affine]: 아핀 힙 술어로 분리 논리를 일반화한다. 특히 가비지 컬렉션이 있는 언어를 다루는
+-- 데 유용하다.
+-- 
+--     - (6) [Arrays]: specification of both ML-style arrays with headers
+--           and C-style arrays with pointer arithmetic.
+-- - (6) [Arrays]: 헤더가 있는 ML 방식 배열과 포인터 연산을 쓰는 C 방식 배열의 명세를 다룬다.
+-- 
+--     - (6) [Records]: representation predicate for records, allowing us to
+--           isolate arbitrary subsets of a record's fields. *)
+-- - (6) [Records]: 레코드 필드 중 원하는 부분집합을 분리할 수 있는 표현 술어를 다룬다.
+-- 
+-- (* ################################################################# *)
+-- (** * Other Distributed Files *)
+-- * 함께 배포하는 파일
+-- 
+-- (** The chapters listed above depend on a number of auxiliary files, which the
+--     reader does not need to go through but might be interested in looking at,
+--     either by curiosity, or for checking out a specific implementation detail.
+-- 위 장들은 여러 보조 파일에 의존한다. 모두 읽을 필요는 없지만, 궁금한 점이 있거나 구체적인 구현
+-- 세부 사항을 확인하고 싶을 때 살펴볼 수 있다.
+-- 
+--     - [LibSepReference]: a long file that defines the program
+--       verification tool that is used in the first two chapters, and whose
+--       implementation is discussed throughout the other chapters. Each
+--       chapter from the course imports this module, as opposed to importing
+--       earlier chapters.
+-- - [LibSepReference]: 첫 두 장에서 사용하는 프로그램 검증 도구를 정의하는 긴 파일이다. 다른
+-- 장들에서 이 도구의 구현을 차례로 살펴본다. 각 장은 앞 장을 불러오는 대신 이 모듈을 직접
+-- 불러온다.
+-- 
+--     - [LibSepVar]: a formalization of program variables, together with
+--       a bunch of notations for parsing variables.
+-- - [LibSepVar]: 프로그램 변수를 형식화하고, 변수 표기를 해석하기 위한 여러 표기법을 제공한다.
+-- 
+--     - [LibSepFmap]: a formalization of finite maps, which are used for
+--       representing the memory state.
+-- - [LibSepFmap]: 메모리 상태 표현에 사용하는 유한 맵의 형식화다.
+-- 
+--     - [LibSepSimpl]: a functor that implements a powerful tactic for
+--       automatically simplifying entailments in Separation Logic.
+-- - [LibSepSimpl]: 분리 논리의 함의를 자동으로 단순화하는 강력한 전술을 구현한 펑터다.
+-- 
+--     - [LibSepMinimal]: a minimalistic formalization of a soundness proof
+--       for Separation Logic, up to the verification of the [incr] function.
+-- - [LibSepMinimal]: [incr] 함수를 검증하기까지 필요한 분리 논리의 건전성 증명을 최소한으로
+-- 형식화한다.
+-- 
+--     - All other [Lib*] files are imports from the TLC library, which is
+--       described next. *)
+-- - 나머지 [Lib*] 파일은 모두 다음에 설명하는 TLC 라이브러리에서 가져왔다.
+-- 
+-- (** The TLC library is a collection of general purpose theory and tactics
+--     developed over the years by Arthur Charguéraud. The TLC library is exploited
+--     in this course to streamline the presentation. TLC provides, in particular,
+--     extensions for classical logic and tactics that are particularly well suited
+--     for meta-theory. Prior knowledge of TLC is not required, and all exercises
+--     can be completed without using TLC tactics.
+-- TLC는 Arthur Charguéraud가 여러 해에 걸쳐 개발한 범용 이론과 전술의 모음이다. 이 강의에서는
+-- 설명을 간결하게 하기 위해 TLC를 사용한다. 특히 TLC는 고전 논리를 위한 확장과 메타이론을 다루기에
+-- 알맞은 전술을 제공한다. 미리 TLC를 알 필요는 없으며, 모든 연습문제를 TLC 전술 없이 풀 수 있다.
+-- 
+--     The classical logic aspects of TLC are presented in chapter [Hprop].
+--     Each TLC tactic is introduced when it is first used. Most of these tactics
+--     are also presented in the chapter [UseTactics] of Software
+--     Foundations Volume 2 (_Programming Language Foundations_). *)
+-- TLC의 고전 논리 부분은 [Hprop] 장에서 소개한다. TLC 전술은 처음 사용할 때마다 설명한다. 이 전술
+-- 대부분은 《Software Foundations》 2권 《Programming Language Foundations》의 [UseTactics] 장에도
+-- 나온다.
+-- 
+-- (* ################################################################# *)
+-- (** * Practicalities *)
+-- * 학습 안내
+-- 
+-- (* ================================================================= *)
+-- (** ** System Requirements *)
+-- ** 시스템 요구 사항
+-- 
+-- (** Install instructions for Rocq and IDEs may be found on this page:
+--     [https://www.chargueraud.org/teach/verif/install/install.html]
+-- Rocq와 IDE 설치 안내는 다음 페이지에 있다.
+-- [https://www.chargueraud.org/teach/verif/install/install.html]
+-- 
+--     The files you are reading have been tested with Rocq version 9.0.0 but
+--     may also work with other versions. *)
+-- 이 자료는 Rocq 9.0.0에서 테스트했다. 다른 버전에서도 작동할 수 있다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Feedback Welcome *)
+-- ** 의견을 보내 주세요
+-- 
+-- (** If you intend to use this course either in class of for self-study, the
+--     author would love to hear from you. Just knowing in which contexts the
+--     course has been used and how much of the text students were able to cover is
+--     very valuable information.
+-- 수업이나 독학에 이 자료를 사용할 계획이라면 저자에게 알려 주기 바란다. 어떤 상황에서 강의를
+-- 이용했고 학생들이 어느 정도까지 공부할 수 있었는지만 알아도 큰 도움이 된다.
+-- 
+--     You can send feedback to slf --at-- chargueraud.org.
+-- 의견은 slf --at-- chargueraud.org로 보내면 된다.
+-- 
+--     If you plan on providing any non-small amount of feedback, do not hesitate
+--     to ask the author to be added as contributor to the github repository. *)
+-- 전할 의견이 많다면 저자에게 GitHub 저장소의 기여자로 추가해 달라고 요청해도 좋다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Exercises *)
+-- ** 연습문제
+-- 
+-- (** Each chapter includes numerous exercises. The star rating scheme is
+--     described in the [Preface] of Software Foundations Volume 1 (_Logical
+--     Foundations_).
+-- 각 장에는 연습문제가 여럿 있다. 별점으로 난이도를 표시하는 방식은 《Software Foundations》 1권
+-- 《Logical Foundations》의 [Preface]에 설명되어 있다.
+-- 
+--     _Disclaimer_: the difficulty ratings currently in place are fairly
+--     speculative. You feedback is very much welcome.
+-- _참고_: 현재 표시된 난이도는 다소 잠정적이다. 독자들의 의견을 환영한다.
+-- 
+--     _Disclaimer_: (for instructors) the auto-grading system has not been tested
+--     for this volume. If you are interested in using auto-grading for this
+--     volume, please contact the author. *)
+-- _강사 참고_: 이 권에서는 자동 채점 시스템을 테스트하지 않았다. 자동 채점을 사용하고 싶다면
+-- 저자에게 연락하기 바란다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Recommended Citation Format *)
+-- ** 권장 인용 형식
+-- 
+-- (** If you want to refer to this volume in your own writing, please do so as
+--     follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+-- 
+--     @book            {Chargueraud:SF6,
+--     author       =   {Arthur Charguéraud},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Separation Logic Foundations",
+--     series       =   "Software Foundations",
+--     volume       =   "6",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 3.1, \URL{http://softwarefoundations.cis.upenn.edu} },
+--     }
+-- *)
+-- 
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+-- 
+-- (** The development of the technical infrastructure for the _Software
+--     Foundations_ series has been supported, in part, by the National Science
+--     Foundation under the NSF Expeditions grant 1521523, _The Science of Deep
+--     Specification_. *)
+-- 《Software Foundations》 시리즈의 기술 기반 개발은 미국 국립과학재단(NSF)의 Expeditions 과제
+-- 1521523, _The Science of Deep Specification_의 지원을 일부 받았다.
+-- 
+-- (* 2026-08-24 10:09 *)
+
+end SLF.Preface

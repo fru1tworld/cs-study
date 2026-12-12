@@ -1,0 +1,237 @@
+import Std
+
+namespace VFA.Preface
+
+-- (** * Preface *)
+-- * 서문
+-- 
+-- (* ################################################################# *)
+-- (** * Welcome *)
+-- * 들어가며
+-- 
+-- (** Here's a good way to build formally verified correct software:
+-- 정확성을 형식적으로 검증한 소프트웨어를 만드는 한 가지 방법은 다음과 같다.
+--  - Write your program in an expressive language with a good proof theory
+--       (the Gallina language embedded in Coq's logic).
+-- - 표현력이 충분하고 증명 이론이 잘 마련된 언어로 프로그램을 작성한다. 여기서는 Coq의 논리 체계
+-- 안에 있는 Gallina를 쓴다.
+--  - Prove it correct in Coq.
+-- - Coq에서 프로그램의 정확성을 증명한다.
+--  - Compile it with an optimizing ML compiler.
+-- - 최적화를 지원하는 ML 컴파일러로 컴파일한다.
+-- 
+--  Since you want your programs to be _efficient_, you'll want to
+--  implement sophisticated data structures and algorithms.  Since
+--  Gallina is a _purely functional_ language, it helps to have
+--  purely functional algorithms.
+-- 효율적인 프로그램을 만들려면 정교한 자료구조와 알고리즘이 필요하다. Gallina는 순수 함수형
+-- 언어이므로 순수 함수형 알고리즘을 알아 두면 도움이 된다.
+-- 
+--  In this volume you will learn how to specify and verify (prove the
+--  correctness of) sorting algorithms, binary search trees, balanced
+--  binary search trees, and priority queues.  Before using this book,
+--  you should have some understanding of these algorithms and data
+--  structures, available in any standard undergraduate algorithms
+--  textbook.
+-- 이 권에서는 정렬 알고리즘, 이진 탐색 트리, 균형 이진 탐색 트리, 우선순위 큐의 명세를 작성하고
+-- 검증하는 법, 즉 정확성을 증명하는 법을 배운다. 시작하기 전에 일반적인 학부 알고리즘 교재에서
+-- 이런 알고리즘과 자료구조를 어느 정도 익혀 두는 것이 좋다.
+-- 
+--  This electronic book is Volume 3 of the _Software Foundations_
+--  series, which presents the mathematical underpinnings of reliable
+--  software.  It builds on _Software Foundations Volume 1_
+--  (Logical Foundations), but does not depend on Volume 2.
+--  The exposition here is intended for a broad range of readers, from
+--  advanced undergraduates to PhD students and researchers.
+-- 이 전자책은 신뢰할 수 있는 소프트웨어의 수학적 토대를 다루는 《Software Foundations》 시리즈의
+-- 3권이다. 1권 《논리적 기초》를 바탕으로 하며 2권에는 의존하지 않는다. 학부 고학년부터 박사 과정
+-- 학생과 연구자까지 폭넓은 독자를 대상으로 한다.
+-- 
+--  The principal novelty of _Software Foundations_ is that it is one
+--  hundred percent formalized and machine-checked: the entire text is
+--  literally a script for Coq.  It is intended to be read alongside an
+--  interactive session with Coq.  All the details in the text are fully
+--  formalized in Coq, and the exercises are designed to be worked using
+--  Coq.
+-- 《Software Foundations》의 특징은 책 전체가 형식화되어 기계 검사를 받는다는 점이다. 본문 전체가
+-- 말 그대로 하나의 Coq 스크립트다. 대화형 Coq 세션을 열어 놓고 읽도록 구성했다. 본문의 세부
+-- 사항까지 Coq로 형식화했으며 연습문제도 Coq에서 풀도록 만들었다.
+-- *)
+-- 
+-- (* ################################################################# *)
+/-! 이 권의 재귀 함수는 Lean 자체에서 실행할 수 있다. 예를 들어
+`VFA.Sort.sort`의 입력과 출력을 살펴볼 때는 `ch02_Sort.lean`에서
+`#eval sort [3, 1, 4]`를 사용한다. 같은 함수의 정확성 명세는
+`#check insertion_sort_correct`로 확인한다. -/
+
+-- (** * Practicalities *)
+-- * 학습 안내
+-- 
+-- (* ================================================================= *)
+-- (** ** Chapter Dependencies *)
+-- ** 장 사이의 의존 관계
+-- 
+-- (** Before using _Verified Functional Algorithms_, read
+--     (and do the exercises in) these chapters of
+--     _Software Foundations Volume I_:
+--       Preface, Basics, Induction, Lists, Poly, Tactics, Logic,
+--       IndProp, Maps, and perhaps (ProofObjects), (IndPrinciples).
+-- 《검증된 함수형 알고리즘》을 시작하기 전에 《Software Foundations》 1권의 Preface, Basics,
+-- Induction, Lists, Poly, Tactics, Logic, IndProp, Maps를 읽고 연습문제를 풀어 보자. 필요하면
+-- ProofObjects와 IndPrinciples도 살펴보자.
+-- 
+--     In this volume, the core path is:
+-- 이 권의 핵심 학습 경로는 다음과 같다.
+-- 
+--     [Preface] -> [Perm] -> [Sort] -> [SearchTree] -> [Extract] -> [Redblack]
+-- 
+--     with many optional chapters whose dependencies are,
+-- 선택해서 읽을 수 있는 여러 장은 다음과 같은 의존 관계를 가진다.
+-- 
+--     - [Sort] -> [Multiset] or [Selection] or [Decide]
+--     - [SearchTree] -> [ADT]
+--     - [Perm] -> [Trie]
+--     - [Sort] -> [Selection] -> [SearchTree] -> [ADT] -> [Priqueue] -> [Binom]
+-- 
+--     The [Color] chapter is advanced material that should not be
+--     attempted until the student has had experience with most
+--     of the earlier chapters, or other experience using Coq.
+-- [Color]는 심화 내용이므로 앞서 나온 장의 대부분을 공부했거나 다른 기회에 Coq를 충분히 사용해 본
+-- 뒤 읽는 것이 좋다.
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** System Requirements *)
+-- ** 시스템 요구 사항
+-- 
+-- (** Coq runs on Windows, Linux, and OS X.  The Preface of Volume 1
+--     describes the Coq installation you will need.  This edition was
+--     built with Coq 9.0.0.
+-- Coq는 Windows, Linux, OS X에서 동작한다. 필요한 설치 방법은 1권 머리말에 나와 있다. 이 판은 Coq
+-- 9.0.0으로 빌드했다.
+-- 
+--     In addition, two of the chapters ask you to compile and run an
+--     OCaml program; having OCaml installed on your computer is helpful,
+--     but not essential. *)
+-- 두 장에서는 OCaml 프로그램을 컴파일하고 실행한다. OCaml을 설치해 두면 도움이 되지만 필수는
+-- 아니다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Exercises *)
+-- ** 연습문제
+-- 
+-- (** Each chapter includes numerous exercises.  Each is marked with a
+--     "star rating," which can be interpreted as follows:
+-- 각 장에는 연습문제가 여럿 있다. 문제에 붙은 별의 개수는 다음과 같이 해석하면 된다.
+-- 
+--        - One star: easy exercises that underscore points in the text
+--          and that, for most readers, should take only a minute or two.
+--          Get in the habit of working these as you reach them.
+-- - 별 1개: 본문에서 다룬 내용을 확인하는 쉬운 문제다. 대부분의 독자는 1~2분이면 풀 수 있다.
+-- 읽다가 이런 문제가 나오면 바로 풀어 보는 습관을 들이자.
+-- 
+--        - Two stars: straightforward exercises (five or ten minutes).
+-- - 별 2개: 풀이 과정이 비교적 분명한 문제다. 5~10분 정도 걸린다.
+-- 
+--        - Three stars: exercises requiring a bit of thought (ten
+--          minutes to half an hour).
+-- - 별 3개: 조금 더 생각해야 하는 문제다. 10~30분 정도 걸린다.
+-- 
+--        - Four and five stars: more difficult exercises (half an hour
+--          and up).
+-- - 별 4~5개: 난도가 높은 문제다. 30분 이상 걸린다.
+-- 
+--     Also, some exercises are marked "advanced", and some are marked
+--     "optional."  Doing just the non-optional, non-advanced exercises
+--     should provide good coverage of the core material.  Optional
+--     exercises provide a bit of extra practice with key concepts and
+--     introduce secondary themes that may be of interest to some
+--     readers.  Advanced exercises are for readers who want an extra
+--     challenge (and, in return, a deeper contact with the material).
+-- 일부 문제에는 ‘심화’나 ‘선택’ 표시가 있다. 두 표시가 모두 없는 문제만 풀어도 핵심 내용을 충실히
+-- 익힐 수 있다. 선택 문제에서는 주요 개념을 더 연습하거나 관심 있는 독자를 위한 부차적인 주제를
+-- 다룬다. 심화 문제는 더 어려운 도전을 통해 내용을 깊이 이해하고 싶은 독자를 위한 것이다.
+-- 
+--     _Please do not post solutions to the exercises in any public place_:
+--     Software Foundations is widely used both for self-study and for
+--     university courses.  Having solutions easily available makes it
+--     much less useful for courses, which typically have graded homework
+--     assignments.  The authors especially request that readers not post
+--     solutions to the exercises anyplace where they can be found by
+--     search engines.
+-- 연습문제 풀이는 공개된 곳에 게시하지 말아 달라. 《Software Foundations》는 독학뿐 아니라 대학
+-- 강의에서도 널리 쓰인다. 풀이를 쉽게 구할 수 있으면 채점 과제가 있는 강의에서 교재로 활용하기
+-- 어려워진다. 특히 검색 엔진으로 찾을 수 있는 곳에는 풀이를 올리지 않기를 저자들은 부탁한다.
+-- *)
+-- 
+-- (* ================================================================= *)
+-- (** ** Downloading the Coq Files *)
+-- ** Coq 파일 내려받기
+-- 
+-- (** A tar file containing the full sources for the "release version"
+--     of this book (as a collection of Coq scripts and HTML files) is
+--     available at {https://softwarefoundations.cis.upenn.edu}.
+-- 이 책의 배포판 전체 소스(Coq 스크립트와 HTML 파일)를 묶은 tar 파일은 {https://softwarefoundations.cis.upenn.edu}에서
+-- 받을 수 있다.
+-- 
+--     (If you are using the book as part of a class, your professor may
+--     give you access to a locally modified version of the files, which
+--     you should use instead of the release version.) *)
+-- 수업에서 이 책을 사용한다면 담당 교수가 수업에 맞게 수정한 파일을 제공할 수도 있다. 그때는
+-- 배포판 대신 수업용 파일을 사용하자.
+-- 
+-- (* ================================================================= *)
+-- (** ** Lecture Videos *)
+-- ** 강의 영상
+-- 
+-- (** Lectures on for an intensive summer course based on some chapters
+--     of this book at the DeepSpec summer school in 2017 can be
+--     found at {https://deepspec.org/event/dsss17/lecture_appel.html}. *)
+-- 2017년 DeepSpec 여름학교에서 이 책의 일부 장을 바탕으로 진행한 집중 강의 영상은 {https://deepspec.org/event/dsss17/lecture_appel.html}에서
+-- 볼 수 있다.
+-- 
+-- (* ================================================================= *)
+-- (** ** For Instructors and Contributors *)
+-- ** 강의자와 기여자를 위한 안내
+-- 
+-- (** If you plan to use these materials in your own course, you will
+--     undoubtedly find things you'd like to change, improve, or add.
+--     Your contributions are welcome!  Please see the [Preface]
+--     to _Logical Foundations_ for instructions. *)
+-- 이 자료로 강의하다 보면 바꾸거나 개선하거나 추가하고 싶은 부분이 생길 것이다. 기여를 환영한다.
+-- 참여 방법은 《논리적 기초》의 [Preface]에 안내되어 있다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Recommended Citation Format *)
+-- ** 권장 인용 형식
+-- 
+-- (** If you want to refer to this volume in your own writing, please
+--     do so as follows:
+-- 이 책을 인용할 때는 다음 형식을 사용한다.
+-- 
+--     @book            {Appel:SF3,
+--     author       =   {Andrew W. Appel},
+--     editor       =   {Benjamin C. Pierce},
+--     title        =   "Verified Functional Algorithms",
+--     series       =   "Software Foundations",
+--     volume       =   "3",
+--     year         =   "2026",
+--     publisher    =   "Electronic textbook",
+--     note         =   {Version 2.1, \URL{http://softwarefoundations.cis.upenn.edu} },
+--     }
+-- *)
+-- 
+-- (* ################################################################# *)
+-- (** * Thanks *)
+-- * 감사의 말
+-- 
+-- (** Development of the _Software Foundations_ series has been
+--     supported, in part, by the National Science Foundation under the
+--     NSF Expeditions grant 1521523, _The Science of Deep
+--     Specification_. *)
+-- 《Software Foundations》 시리즈의 개발은 미국 국립과학재단의 NSF Expeditions 연구비 1521523,
+-- 《The Science of Deep Specification》의 지원을 일부 받았다.
+-- 
+-- (* 2026-08-24 09:43 *)
+
+end VFA.Preface

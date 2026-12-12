@@ -1,0 +1,201 @@
+-- (** * Postscript *)
+-- * 맺음말
+-- 
+-- (* ################################################################# *)
+-- (** * Looking Back *)
+-- * 돌아보기
+-- 
+-- (** Here is a quick summary of the topics we covered in this volume: *)
+-- 이 권에서 다룬 주제를 간단히 돌아보자.
+-- 
+-- (** ** Noninterference
+-- ** 비간섭성
+-- - definitions for pure functions, state transformers,
+--   and imperative programs
+-- - 순수 함수, 상태 변환기, 명령형 프로그램의 비간섭성 정의
+-- - termination-insensitive noninterference (TINI)
+-- - 종료 비민감 비간섭성(TINI)
+-- - termination-sensitive noninterference (TSNI) *)
+-- - 종료 민감 비간섭성(TSNI)
+-- 
+-- (** ** Secure multi-execution
+-- ** 안전한 다중 실행
+-- - sound and transparent dynamic enforcement of TINI *)
+-- - TINI를 건전하고 투명하게 강제하는 동적 기법
+-- 
+-- (** ** Information-flow control type systems
+-- ** 정보 흐름 제어 타입 시스템
+-- - type-checkers enforcing TINI and TSNI
+-- - TINI와 TSNI를 강제하는 타입 검사기
+-- - for imperative programs with state and outputs *)
+-- - 상태와 출력을 갖는 명령형 프로그램에 적용
+-- 
+-- (** ** Side channels
+-- ** 부채널
+-- - control flow security and type system enforcing it
+-- - 제어 흐름 보안과 이를 강제하는 타입 시스템
+-- - cryptographic constant-time security and type system enforcing it *)
+-- - 암호 연산의 상수 시간 보안과 이를 강제하는 타입 시스템
+-- 
+-- (** ** Speculative execution attacks
+-- ** 추측 실행 공격
+-- - speculative constant-time security definition
+-- - 추측 실행 상수 시간 보안의 정의
+-- - speculative load hardening (SLH) transformation achieving it *)
+-- - 이 성질을 보장하는 추측적 로드 강화(SLH) 변환
+-- 
+-- (* ################################################################# *)
+-- (** * Looking Around *)
+-- * 실제 활용 사례
+-- 
+-- (** The topics above have found practical applications in system security. Below
+--     we highlight a few recent research projects involving machine-checked proofs: *)
+-- 앞에서 살펴본 개념은 실제 시스템 보안에도 쓰인다. 그중 기계로 증명을 검사한 최근 연구 몇 가지를
+-- 살펴보자.
+-- 
+-- (* ================================================================= *)
+-- (** ** Proving Noninterference by Parametricity *)
+-- ** 매개변수성으로 비간섭성 증명하기
+-- 
+-- (** While in [StaticIFC] we showed how to build specialized type systems
+--     for noninterference, research has shown that in functional programming
+--     languages with strong type-abstraction mechanisms, information-flow control
+--     can be implemented as a library. Recent research has shown that in this
+--     setting simple and elegant noninterference proofs can be built by relying on
+--     the theory of parametricity, both for libraries doing static enforcement
+--     [Algehed and Bernardy 2019] (in Bib.v) and for ones doing dynamic enforcement
+--     [Algehed et al 2021] (in Bib.v). These noninterference proofs have been
+--     machine-checked in Agda. *)
+-- [StaticIFC]에서는 비간섭성에 특화된 타입 시스템을 만들었다. 하지만 타입 추상화가 강력한 함수형
+-- 언어에서는 정보 흐름 제어를 라이브러리로 구현할 수도 있다. 최근 연구에서는 이 경우 매개변수성
+-- 이론을 이용해 비간섭성을 간결하게 증명할 수 있음을 보였다. 이 방법은 정적으로 보안을 강제하는
+-- 라이브러리([Algehed and Bernardy 2019], Bib.v 참고)와 동적으로 강제하는 라이브러리([Algehed et al 2021],
+-- Bib.v 참고) 모두에 적용되며, 두 증명은 Agda로 검사했다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Formal verification of a constant-time preserving C compiler *)
+-- ** 상수 시간 성질을 보존하는 C 컴파일러의 형식 검증
+-- 
+-- (** This work [Barthe et al 2020] (in Bib.v) shows that a mildly modified version of
+--     the CompCert verified C compiler preserves cryptographic constant-time
+--     security. In particular the authors prove in Rocq that the compiler does
+--     not introduce secret dependencies into control flow or memory access. Their
+--     Rocq formalization is aimed at maximizing reuse of the CompCert correctness
+--     proof, through the use of novel proof techniques for constant-time
+--     preservation. *)
+-- [Barthe et al 2020](Bib.v 참고)은 검증된 C 컴파일러 CompCert를 조금 수정하면 암호 연산의 상수
+-- 시간 보안을 보존함을 보였다. 구체적으로 저자들은 컴파일러가 제어 흐름이나 메모리 접근에 비밀값에
+-- 대한 의존성을 새로 만들지 않는다는 것을 Rocq로 증명했다. 상수 시간 보존을 증명하는 새로운 기법을
+-- 사용해 CompCert의 기존 정확성 증명을 최대한 재사용했다.
+-- 
+-- (* ================================================================= *)
+-- (** ** Jasmin programming language and compiler *)
+-- ** Jasmin 프로그래밍 언어와 컴파일러
+-- 
+-- (** Jasmin is a low-level domain-specific language for implementing
+--     high-assurance and high-speed cryptography [Jasmin] (in Bib.v). Jasmin programs
+--     can be verified for correctness, cryptographic security, and side-channel
+--     resistance by translation to the EasyCrypt proof assistant
+--     [Almeida et al 2020] (in Bib.v). The Jasmin type checker enforces cryptographic
+--     constant-time [Shivakumar et al 2022] (in Bib.v) and also speculative
+--     constant-time for manually SLH-hardened code [Shivakumar et al 2023b] (in Bib.v).
+--     The Jasmin compiler was formally verified in Rocq to be correct
+--     [Almeida et al 2020] (in Bib.v) [Arranz-Olmos et al 2025b] (in Bib.v), to preserve
+--     constant-time security [Barthe et al 2021] (in Bib.v), and in more recent work
+--     to also preserve cryptographic security [Arranz-Olmos et al 2025b] (in Bib.v).
+--     In recent work also a core compiler inspired by Jasmin was proved in Rocq to
+--     preserve speculative constant-time [Arranz-Olmos et al 2025] (in Bib.v). *)
+-- Jasmin은 높은 신뢰성과 성능이 필요한 암호 구현용 저수준 도메인 특화 언어다([Jasmin], Bib.v
+-- 참고). Jasmin 프로그램은 EasyCrypt 증명 보조기로 번역해 정확성, 암호학적 보안성, 부채널 내성을
+-- 검증할 수 있다([Almeida et al 2020], Bib.v 참고). Jasmin 타입 검사기는 암호 연산의 상수 시간
+-- 성질을 강제하며([Shivakumar et al 2022], Bib.v 참고), 개발자가 SLH를 적용한 코드에는 추측 실행의
+-- 상수 시간 성질도 강제한다([Shivakumar et al 2023b], Bib.v 참고). Jasmin 컴파일러의 정확성([Almeida et al 2020],
+-- [Arranz-Olmos et al 2025b]), 상수 시간 보안의 보존([Barthe et al 2021]), 더 최근에는 암호학적
+-- 보안성의 보존([Arranz-Olmos et al 2025b])까지 Rocq로 검증되었다. Jasmin에서 아이디어를 얻은 핵심
+-- 컴파일러가 추측 실행의 상수 시간 성질을 보존한다는 Rocq 증명도 있다([Arranz-Olmos et al 2025],
+-- 각 문헌은 Bib.v 참고).
+-- 
+-- (* ================================================================= *)
+-- (** ** Mechanized Speculative Load Hardening *)
+-- ** 기계로 검증한 추측적 로드 강화
+-- 
+-- (** The [SpecCT] chapter and the two projects above are
+--     aimed at achieving security for cryptographic code. Yet Spectre attacks
+--     are also a serious threat for non-cryptographic code, since without any
+--     defenses attackers can construct "universal read gadgets" that leak a
+--     sensitive program's entire memory. SLH is, however, not strong enough for
+--     protecting code that does not respect the constant-time discipline, leading
+--     to the introduction of Ultimate SLH [Zhang et al 2023] (in Bib.v), which provides
+--     protection for arbitrary programs, but has too large an overhead for general
+--     use, since it conservatively assumes that all data is secret. More recent
+--     work introduces Flexible SLH [Baumann et al 2025] (in Bib.v), which achieves the
+--     best of both worlds by generalizing both the selective SLH variant from
+--     [SpecCT] and Ultimate SLH. Baumann et al prove in Rocq that Flexible
+--     SLH and Ultimate SLH satisfy a relative security property: any
+--     transformed program running with speculation must not leak more than what
+--     the source program leaks sequentially. Their Rocq formalization originated
+--     as an extension of the simple development from the [SpecCT] chapter.
+--     Another recent extension combines Ultimate SLH with protection against
+--     speculative control-flow hijacking attacks (Spectre BTB and RSB) into a
+--     formally secure defense called Triosecuris [Baumann et al 2026] (in Bib.v). *)
+-- [SpecCT] 장과 위의 두 연구는 암호 코드의 보안을 다룬다. 하지만 Spectre는 일반 코드에도 심각한
+-- 위협이다. 방어 기법이 없으면 이른바 ‘범용 읽기 가젯’을 통해 민감한 프로그램의 메모리 전체가
+-- 노출될 수 있다. 기존 SLH만으로는 상수 시간 원칙을 따르지 않는 코드까지 보호하기 어렵다. 이에
+-- 등장한 Ultimate SLH([Zhang et al 2023], Bib.v 참고)는 임의의 프로그램을 보호하지만, 모든
+-- 데이터를 비밀로 간주하므로 일반적으로 쓰기에는 비용이 너무 크다. 후속 연구의 Flexible SLH([Baumann et al 2025],
+-- Bib.v 참고)는 [SpecCT]의 선택적 SLH와 Ultimate SLH를 모두 일반화해 두 방식의 장점을 결합했다.
+-- Baumann 등은 두 기법이 다음 상대적 보안 성질을 만족함을 Rocq로 증명했다. 변환한 프로그램을 추측
+-- 실행할 때 유출하는 정보는 원래 프로그램을 순차 실행할 때 유출하는 정보를 넘지 않는다. 이
+-- 형식화는 [SpecCT] 장의 간단한 모델을 확장하는 데서 출발했다. 또 다른 후속 연구인 Triosecuris는
+-- Ultimate SLH에 추측 실행의 제어 흐름 탈취(Spectre BTB 및 RSB)를 방어하는 기법을 결합하고 그
+-- 보안성을 형식적으로 증명했다([Baumann et al 2026], Bib.v 참고).
+-- 
+-- (* ================================================================= *)
+-- (** ** Strong Timing Isolation of Hardware Enclaves *)
+-- ** 하드웨어 인클레이브의 강한 타이밍 격리
+-- 
+-- (** This work [Lau et al 2024] (in Bib.v) introduced a RISC-V processor design that is
+--     formally verified in Rocq to achieve strong timing isolation for enclaves,
+--     which is formalized in terms of "air-gapped machines". *)
+-- [Lau et al 2024](Bib.v 참고)는 인클레이브 사이에 강한 타이밍 격리를 제공하는 RISC-V 프로세서
+-- 설계를 제시하고 이를 Rocq로 검증했다. 이 연구는 타이밍 격리를 물리적으로 분리된 기계인 ‘에어갭
+-- 머신’에 빗대어 형식화했다.
+-- 
+-- (* ################################################################# *)
+-- (** * Looking Forward *)
+-- * 다음 단계
+-- 
+-- (** For readers interested in research, here are the main conferences
+--     publishing papers on formal foundations of security:
+-- 이 분야의 연구에 관심 있는 독자를 위해 보안의 형식적 기초를 다룬 논문이 실리는 주요 학회를
+-- 소개한다.
+-- - Computer Security Foundations (CSF)
+-- - 컴퓨터 보안 기초(Computer Security Foundations, CSF)
+-- - Principles of Programming Languages (POPL)
+-- - 프로그래밍 언어 원리(Principles of Programming Languages, POPL)
+-- - International Conference on Functional Programming (ICFP)
+-- - 국제 함수형 프로그래밍 학술대회(ICFP)
+-- - Certified Programs and Proofs (CPP)
+-- - 인증 프로그램 및 증명 학술대회(CPP)
+-- - Interactive Theorem Proving (ITP)
+-- - 대화형 정리 증명 학술대회(ITP)
+-- - Computer and Communications Security (CCS)
+-- - 컴퓨터 및 통신 보안(Computer and Communications Security, CCS)
+--   - Formal Methods and Programming Languages track
+-- - 형식 기법 및 프로그래밍 언어 트랙
+-- - IEEE Security and Privacy (SP)
+-- - IEEE 보안 및 프라이버시(IEEE Security and Privacy, SP)
+-- 
+-- There are also a few workshops in this space:
+-- 이 분야의 워크숍도 몇 가지 있다.
+-- - Principles of Secure Compilation (PriSC)
+-- - 안전한 컴파일의 원리(Principles of Secure Compilation, PriSC)
+-- - Programming Languages and Analysis for Security (PLAS)
+-- - 보안을 위한 프로그래밍 언어와 분석(Programming Languages and Analysis for Security, PLAS)
+-- - Foundations of Computer Security (FCS)
+-- - 컴퓨터 보안의 기초(Foundations of Computer Security, FCS)
+-- 
+--  *)
+-- 
+-- (* 2026-08-24 10:13 *)
+
