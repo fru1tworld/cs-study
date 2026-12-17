@@ -78,6 +78,7 @@ TCP/IP 4계층 기준으로 분류.
 - [RFC 8628](./Auth/RFC8628-OAuth2-Device-Grant.md): Device Authorization Grant: 입력 제약 기기(스마트 TV, CLI)용 OAuth 흐름
 - [RFC 9700](./Auth/RFC9700-OAuth2-Security-BCP.md): OAuth 2.0 Security BCP: OAuth 2.0 보안 최선의 현행 관행
 - [RFC 8705](./Auth/6_oauth2_mtls.md): OAuth 2.0 Mutual-TLS: mTLS 클라이언트 인증 및 인증서 바인딩 액세스 토큰
+- [RFC 7517](./Auth/7_jwk.md): JSON Web Key (JWK): 암호화 키와 키 집합(JWKS)의 JSON 표현, JWT 서명 검증과 키 교체
 - [RFC 7519](./Auth/RFC7519-JWT.md): JWT: JSON 기반 토큰 형식
 - [RFC 8725](./Auth/RFC8725-JWT-BCP.md): JWT Best Practices: JWT 보안 권장사항
 - [RFC 4226](./Auth/RFC4226-HOTP.md): HOTP: HMAC 기반 일회용 비밀번호 알고리즘
