@@ -4,7 +4,7 @@
 
 > 원문: <https://docs.scala-lang.org/overviews/collections-2.13/concrete-immutable-collection-classes.html>
 
-Scala의 불변(immutable) 컬렉션은 맵, 집합, 시퀀스 중 어떤 트레이트를 구현하는지뿐 아니라, 무한한 데이터를 표현할 수 있는지와 각 연산의 비용도 다르다. 아래에서는 흔히 쓰는 컬렉션을 살펴보며 접근과 갱신 방식에 따라 어떤 타입을 선택할지 비교한다.
+Scala의 불변(immutable) 컬렉션은 맵, 집합, 시퀀스 중 어떤 트레이트를 구현하는지뿐 아니라, 무한한 데이터를 표현할 수 있는지와 각 연산의 비용도 다르다. 따라서 데이터에 접근하고 갱신하는 방식에 맞춰 타입을 선택한다.
 
 ### 리스트 (Lists)
 
@@ -18,10 +18,10 @@ Scala의 불변(immutable) 컬렉션은 맵, 집합, 시퀀스 중 어떤 트레
 ### 지연 리스트 (LazyLists)
 
 - [LazyList](https://www.scala-lang.org/api/2.13.18/scala/collection/immutable/LazyList.html): 원소가 지연(lazily) 계산된다는 점만 빼면 리스트와 동일
-- 요청된 원소만 계산됨 → 무한히 길 수 있음
+- 요청된 원소만 계산하므로 무한히 길 수 있음
 - 그 외 성능 특성은 리스트와 동일
 
-- 리스트가 `::` 연산자로 만들어지는 것과 달리, 지연 리스트는 비슷하게 생긴 `#::`로 만들어짐
+- 리스트는 `::` 연산자로 만들지만, 지연 리스트는 비슷하게 생긴 `#::`로 만듦
   - 정수 1, 2, 3을 담은 지연 리스트 예시
 
 ```scala
@@ -47,17 +47,16 @@ scala> fibs.toList
 res9: List[Int] = List(1, 1, 2, 3, 5, 8, 13)
 ```
 
-이처럼 생성 규칙만 정의해 두고 소비하는 쪽에서 `take(7)`로 개수를 정하면, 얼마나 필요할지 미리 알 수 없는 데이터도 표현할 수 있다. 생성 로직이 소비할 개수에 의존하지 않는 것이다. 예전 Scala에서는 `Stream`이 이 역할을 맡았으며, 2.13부터는 머리까지 지연 계산하는 `LazyList`로 대체되었다.
+이처럼 생성 규칙만 정의해 두고 소비하는 쪽에서 `take(7)`로 개수를 정하면, 얼마나 필요할지 미리 알 수 없는 데이터도 표현할 수 있다. 예전 Scala에서는 `Stream`이 이 역할을 맡았으며, 2.13부터는 머리까지 지연 계산하는 `LazyList`로 대체되었다.
 
 ### 불변 ArraySeq (Immutable ArraySeqs)
 
-- 리스트는 알고리즘이 머리 부분만 조심스럽게 처리하는 경우에 매우 효율적
-- 리스트 머리에 접근, 추가, 제거는 상수 시간
-- 리스트 뒤쪽 원소에 접근, 수정은 리스트 안으로 들어간 깊이에 비례하는 선형 시간
+- 리스트는 알고리즘이 머리 부분만 처리하는 경우에 매우 효율적
+  - 리스트 머리의 접근, 추가, 제거는 상수 시간
+  - 리스트 뒤쪽 원소의 접근, 수정은 리스트 안으로 들어간 깊이에 비례하는 선형 시간
 
 - [ArraySeq](https://www.scala-lang.org/api/2.13.18/scala/collection/immutable/ArraySeq.html): 리스트의 임의 접근(random access) 비효율을 해결하기 위해 Scala 2.13에서 도입된 컬렉션 타입
-- 컬렉션의 어떤 원소든 상수 시간에 접근 가능
-- ArraySeq를 사용하는 알고리즘은 컬렉션 머리만 접근하도록 조심할 필요 없음 → 임의 위치의 원소에 접근 가능해 편하게 작성 가능
+- 컬렉션의 어떤 원소든 상수 시간에 접근할 수 있어, 알고리즘이 컬렉션 머리만 접근하도록 제한할 필요 없음
 
 - ArraySeq는 다른 시퀀스와 똑같은 방식으로 만들고 갱신
 
@@ -70,7 +69,7 @@ scala> arr2(0)
 res22: Int = 1
 ```
 
-- ArraySeq는 불변 → 원소를 제자리에서(in place) 바꿀 수 없음
+- ArraySeq는 불변이므로 원소를 제자리에서(in place) 바꿀 수 없음
   - 대신 `updated`, `appended`, `prepended` 연산이 주어진 ArraySeq와 원소 하나만 다른 새 ArraySeq를 생성
 
 ```scala
@@ -86,14 +85,14 @@ ArraySeq는 원소를 비공개 [배열(Array)](https://docs.scala-lang.org/over
 
 ### 벡터 (Vectors)
 
-- 앞 절에서 보았듯 `List`와 `ArraySeq`는 특정 사용 사례에서는 효율적이지만 다른 사용 사례에서는 비효율적
-- 원소 앞에 붙이기: `List`는 상수 시간, `ArraySeq`는 선형 시간
-- 인덱스 접근: `ArraySeq`는 상수 시간, `List`는 선형 시간
+- `List`와 `ArraySeq`는 특정 사용 사례에서는 효율적이지만 다른 사용 사례에서는 비효율적
+  - 원소 앞에 붙이기: `List`는 상수 시간, `ArraySeq`는 선형 시간
+  - 인덱스 접근: `ArraySeq`는 상수 시간, `List`는 선형 시간
 
 - [Vector](https://www.scala-lang.org/api/2.13.18/scala/collection/immutable/Vector.html): 모든 연산에서 좋은 성능을 내는 컬렉션 타입
 - 시퀀스의 어떤 원소든 "사실상"(effectively) 상수 시간에 접근 가능
   - List 머리 접근이나 ArraySeq 원소 읽기보다는 큰 상수지만 그래도 상수
-- 벡터를 사용하는 알고리즘은 시퀀스 머리만 접근하도록 조심할 필요 없음 → 임의 위치의 원소에 접근, 수정 가능해 편하게 작성 가능
+- 임의 위치의 원소에 접근하고 수정할 수 있어, 알고리즘이 시퀀스 머리만 접근하도록 제한할 필요 없음
 
 - 벡터는 다른 시퀀스와 똑같은 방식으로 만들고 수정
 
@@ -119,18 +118,18 @@ res1: Int = 100
   - 세 번 이동 → `2^20`개
   - 네 번 이동 → `2^25`개
   - 다섯 번 이동 → `2^30`개 이하 처리
-- 합리적인 크기의 모든 벡터에서 원소 선택은 최대 5번의 기본 배열 선택으로 끝남 → "사실상 상수 시간"의 의미
+- "사실상 상수 시간"은 합리적인 크기의 모든 벡터에서 원소 선택이 최대 5번의 기본 배열 선택으로 끝난다는 뜻
 
 - 선택과 마찬가지로 함수형 벡터 갱신도 "사실상 상수 시간".
 - 벡터 중간의 원소를 갱신하려면 그 원소를 담은 노드와, 트리의 루트에서 시작해 그 노드를 가리키는 모든 노드를 복사
 - 함수형 갱신 한 번은 각각 최대 32개의 원소, 하위 트리를 담은 노드를 1개에서 5개 사이로 새로 생성
 - 가변(mutable) 배열의 제자리 갱신보다는 확실히 비싸지만, 벡터 전체 복사보다는 훨씬 저렴
 
-- 주의: "사실상 상수 시간"과 이론적 O(1)의 차이
-- 엄밀히는 O(log₃₂ n) → 밑이 32인 로그는 매우 천천히 자라 현실적인 크기(수십억 개)에서도 5를 넘지 않음 → "상수나 다름없다"고 표현
-- 인덱스 접근이 정말로 O(1)인 배열/ArraySeq보다는 느림 → 극단적인 성능이 필요한 안쪽 루프에서는 이 차이가 체감될 수 있음
+- 주의: "사실상 상수 시간"은 이론적 O(1)과 다름
+  - 엄밀히는 O(log₃₂ n)이지만, 밑이 32인 로그는 매우 천천히 자라 현실적인 크기(수십억 개)에서도 5를 넘지 않음
+  - 인덱스 접근이 O(1)인 배열/ArraySeq보다는 느려, 극단적인 성능이 필요한 안쪽 루프에서는 차이가 체감될 수 있음
 
-- 벡터는 빠른 임의 선택과 빠른 임의 함수형 갱신 사이에서 좋은 균형 → 현재 불변 인덱스 시퀀스(immutable indexed sequence)의 기본 구현
+- 벡터는 임의 선택과 임의 함수형 갱신이 모두 빨라, 현재 불변 인덱스 시퀀스(immutable indexed sequence)의 기본 구현으로 쓰임
 
 ```scala
 scala> collection.immutable.IndexedSeq(1, 2, 3)
@@ -174,7 +173,7 @@ has23: scala.collection.immutable.Queue[Int] = Queue(2, 3)
 ```
 
 - `dequeue`는 제거된 원소와 나머지 큐로 이루어진 쌍(pair) 반환
-- 가변 큐라면 큐 자신을 고치고 원소만 돌려주면 되지만, 불변 큐는 자신을 고칠 수 없음 → "꺼내고 남은 새 큐"를 함께 반환해야 함
+- 가변 큐라면 큐 자신을 고치고 원소만 돌려주면 되지만, 불변 큐는 자신을 고칠 수 없으므로 꺼내고 남은 새 큐를 함께 반환해야 함
 
 ### 범위 (Ranges)
 
@@ -196,26 +195,26 @@ scala> 1 until 3
 res2: scala.collection.immutable.Range = Range(1, 2)
 ```
 
-- 범위는 상수 공간(constant space)으로 표현 → 시작값, 끝값, 증가값이라는 숫자 세 개만으로 정의 가능 → 범위에 대한 대부분의 연산이 매우 빠름
+- 범위는 시작값, 끝값, 증가값이라는 숫자 세 개만으로 정의할 수 있어 상수 공간(constant space)으로 표현되고, 대부분의 연산이 매우 빠름
 
 ### 압축 해시-배열 매핑 접두사 트리 (Compressed Hash-Array Mapped Prefix-trees)
 
 - 해시 [트라이(trie)](https://en.wikipedia.org/wiki/Trie): 불변 집합과 맵을 효율적으로 구현하는 표준적인 방법
-- [압축 해시-배열 매핑 접두사 트리](https://github.com/msteindorfer/oopsla15-artifact/): JVM에서 해시 트라이의 지역성(locality) 개선, 트리가 항상 정규적(canonical)이고 조밀한 표현을 유지하도록 만든 설계
+- [압축 해시-배열 매핑 접두사 트리](https://github.com/msteindorfer/oopsla15-artifact/): JVM에서 해시 트라이의 지역성(locality)을 개선하고, 트리가 항상 정규적(canonical)이고 조밀한 표현을 유지하도록 만든 설계
 - [immutable.HashMap](https://www.scala-lang.org/api/2.13.18/scala/collection/immutable/HashMap.html) 클래스가 지원
 - 이 자료 구조는 벡터와 비슷하게 모든 노드가 32개의 원소 또는 32개의 하위 트리를 갖지만, 키는 해시 코드를 기준으로 선택한다.
   - 맵에서 주어진 키를 찾을 때: 먼저 키의 해시 코드를 구함 → 해시 코드의 하위 5비트로 첫 번째 하위 트리 선택 → 그다음 5비트로 그다음 하위 트리 선택 → 반복
   - 어떤 노드에 저장된 모든 원소의 해시 코드가, 그 수준까지 선택에 사용된 비트에서 서로 달라지면 선택 중단
 
-- 해시 트라이는 충분히 빠른 조회와 충분히 효율적인 함수형 삽입(`+`), 삭제(`-`) 사이에서 좋은 균형 → Scala의 불변 맵, 불변 집합 기본 구현이 해시 트라이 기반
+- 해시 트라이는 조회가 충분히 빠르고 함수형 삽입(`+`), 삭제(`-`)도 충분히 효율적이어서, Scala의 불변 맵과 불변 집합 기본 구현에 쓰임
 - Scala에는 원소가 5개 미만인 불변 집합, 맵을 위한 추가 최적화 존재
   - 원소 1개~4개인 집합, 맵: 원소(맵의 경우 키/값 쌍)를 필드로 직접 담은 단일 객체로 저장
-  - 빈 불변 집합, 빈 불변 맵: 각각 단 하나의 객체 → 영원히 비어 있을 것이므로 저장 공간을 중복해서 만들 필요 없음
+  - 빈 불변 집합, 빈 불변 맵: 각각 단 하나의 객체. 항상 비어 있으므로 저장 공간을 중복해서 만들 필요 없음
 
-- 참고: 트라이(trie)의 의미
-- "retrieval"에서 온 말 → 키를 통째로 비교하는 대신 키를 조각(여기서는 해시 코드의 5비트 묶음)으로 나누어 트리의 각 층에서 한 조각씩 따라 내려가며 찾는 트리 구조
-- 5비트 → 2⁵ = 32가지 값 → 각 노드가 32갈래로 갈라짐
-- `Map("a" -> 1)`, `Set(1, 2, 3)`처럼 평범하게 불변 맵/집합을 만들 때 내부에서 실제로 쓰이는 구조
+- 참고: 트라이(trie)는 "retrieval"에서 온 말
+  - 키를 통째로 비교하는 대신 키를 조각(여기서는 해시 코드의 5비트 묶음)으로 나누어 트리의 각 층에서 한 조각씩 따라 내려가며 찾는 트리 구조
+  - 5비트는 2⁵ = 32가지 값을 나타내므로 각 노드가 32갈래로 갈라짐
+  - `Map("a" -> 1)`, `Set(1, 2, 3)`처럼 평범하게 불변 맵/집합을 만들 때 내부에서 실제로 쓰이는 구조
 
 ### 레드-블랙 트리 (Red-Black Trees)
 
@@ -232,7 +231,7 @@ scala> res11 + 1 + 3 + 3
 res12: scala.collection.immutable.TreeSet[Int] = TreeSet(1, 3)
 ```
 
-- 레드-블랙 트리는 Scala에서 `SortedSet`의 표준 구현 → 모든 원소를 정렬된 순서로 반환하는 효율적인 이터레이터(iterator) 제공하기 때문
+- 레드-블랙 트리는 모든 원소를 정렬된 순서로 반환하는 효율적인 이터레이터(iterator)를 제공하므로, Scala에서 `SortedSet`의 표준 구현으로 쓰임
 
 ### 불변 비트 집합 (Immutable BitSets)
 
@@ -244,8 +243,8 @@ res12: scala.collection.immutable.TreeSet[Int] = TreeSet(1, 3)
 - 집합에 든 가장 큰 정수가 수백 정도보다 작으면 비트 집합은 매우 조밀
 
 - 비트 집합에 대한 연산은 매우 빠름
-- 포함 여부 검사: 상수 시간
-- 원소 추가: 비트 집합 배열의 `Long` 개수에 비례하는 시간(보통 작은 수)
+  - 포함 여부 검사: 상수 시간
+  - 원소 추가: 비트 집합 배열의 `Long` 개수에 비례하는 시간(보통 작은 수)
 
 - 간단한 사용 예
 
@@ -284,8 +283,8 @@ res29: Boolean = true
 ### ListMap (ListMaps)
 
 - [ListMap](https://www.scala-lang.org/api/2.13.18/scala/collection/immutable/ListMap.html): 맵을 키-값 쌍의 연결 리스트(linked list)로 표현
-- 리스트 맵에 대한 연산은 리스트 전체를 순회해야 할 수도 있음 → 맵 크기에 비례하는 선형 시간 소요
-- Scala에서 리스트 맵이 쓰일 일은 거의 없음 → 표준 불변 맵이 거의 항상 더 빠르기 때문
+- 리스트 맵에 대한 연산은 리스트 전체를 순회해야 할 수도 있어 맵 크기에 비례하는 선형 시간 소요
+- 표준 불변 맵이 거의 항상 더 빠르므로 Scala에서 리스트 맵이 쓰일 일은 거의 없음
 - 유일한 예외: 어떤 이유로 리스트 앞쪽 원소들이 다른 원소들보다 훨씬 자주 선택되도록 맵이 구성되는 상황
 
 ```scala
@@ -296,22 +295,21 @@ scala> map(2)
 res30: String = "two"
 ```
 
-- 주의: "삽입 순서가 필요하면 ListMap"은 오해
-- ListMap은 성능 때문에 실무에서 권장되지 않음
-- 삽입 순서를 유지하는 불변 맵이 필요하다면 위에서 소개한 `VectorMap`이 사실상의 대안
-- ListMap은 아주 작은 맵이거나 앞쪽 원소만 집중적으로 조회하는 특수한 경우가 아니라면 선택할 이유가 거의 없음
+- 주의: 삽입 순서가 필요하다는 이유로 ListMap을 고를 필요는 없음
+  - 삽입 순서를 유지하는 불변 맵이 필요하다면 위에서 소개한 `VectorMap`이 사실상의 대안
+  - ListMap은 성능 때문에 실무에서 권장되지 않으며, 아주 작은 맵이거나 앞쪽 원소만 집중적으로 조회하는 특수한 경우가 아니라면 선택할 이유가 거의 없음
 
 ## 구체적인 가변 컬렉션 클래스 (Concrete Mutable Collection Classes)
 
 > 원문: <https://docs.scala-lang.org/overviews/collections-2.13/concrete-mutable-collection-classes.html>
 
-앞의 불변 컬렉션은 갱신 결과를 새 컬렉션으로 돌려준다. 이제 기존 컬렉션을 직접 수정하는 가변(mutable) 구현을 살펴본다.
+불변 컬렉션은 갱신 결과를 새 컬렉션으로 돌려주지만, 가변(mutable) 컬렉션은 기존 컬렉션을 직접 수정한다.
 
 ### 배열 버퍼 (Array Buffers)
 
 - [ArrayBuffer](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/ArrayBuffer.html): 배열과 크기(size)를 함께 담음
-- 배열 버퍼의 연산 대부분은 배열과 같은 속도로 동작 → 연산이 내부 배열에 접근해 수정하기만 하면 되기 때문
-- 끝에 데이터를 효율적으로 추가 가능 → 항목 하나를 덧붙이는 데 분할 상환 상수 시간(amortized constant time) 소요
+- 배열 버퍼의 연산 대부분은 내부 배열에 접근해 수정하기만 하면 되므로 배열과 같은 속도로 동작
+- 끝에 항목 하나를 덧붙이는 데 분할 상환 상수 시간(amortized constant time) 소요
 - 새 항목이 항상 끝에 추가되는 방식으로 큰 컬렉션을 효율적으로 만들 때 유용
 
 ```scala
@@ -347,8 +345,8 @@ res37: List[Int] = List(1, 10)
 
 ### StringBuilder
 
-- 배열 버퍼가 배열을 만드는 데 유용하고 리스트 버퍼가 리스트를 만드는 데 유용한 것처럼, [StringBuilder](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/StringBuilder.html)는 문자열을 만드는 데 유용
-- 워낙 흔히 쓰여 기본 네임스페이스(namespace)에 이미 임포트됨
+- 배열 버퍼와 리스트 버퍼가 각각 배열과 리스트를 만드는 데 유용한 것처럼, [StringBuilder](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/StringBuilder.html)는 문자열을 만드는 데 유용
+- 흔히 쓰이므로 기본 네임스페이스(namespace)에 이미 임포트됨
 - `new StringBuilder`로 간단히 생성
 
 - Scala 2:
@@ -382,13 +380,13 @@ res41: String = abcdef
 - [ArrayDeque](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/ArrayDeque.html): 앞과 뒤 양쪽에 요소를 효율적으로 추가할 수 있는 시퀀스(sequence).
 - 내부적으로 크기 조절이 가능한 배열 사용
 
-- 버퍼에 요소 뒤에 덧붙이기(append)와 앞에 붙이기(prepend)가 모두 필요하면 `ArrayBuffer` 대신 `ArrayDeque` 사용
+- 버퍼 뒤에 덧붙이기(append)와 앞에 붙이기(prepend)가 모두 필요하면 `ArrayBuffer` 대신 `ArrayDeque` 사용
 
 ### 큐 (Queues)
 
 - 스칼라는 불변 큐에 더해 가변 큐도 제공
 - 가변 큐는 불변 큐와 비슷하게 사용하지만 `enqueue` 대신 `+=`와 `++=` 연산자로 요소 추가
-- 가변 큐의 `dequeue` 메서드는 큐 머리(head) 요소를 그냥 제거하고 그 값 반환
+- 가변 큐의 `dequeue` 메서드는 큐 머리(head) 요소를 제거하고 그 값을 반환
 
 - Scala 2:
 
@@ -424,9 +422,7 @@ scala> queue
 res14: scala.collection.mutable.Queue[String] = Queue(b, c)
 ```
 
-- 주의: "mQueue" 표기 관련
-- 원문에는 "You use a `mQueue`"라고 되어 있으나 `mQueue`라는 클래스가 따로 있는 것이 아니라 가변(mutable) `Queue`를 줄여 부른 표기(원문의 오기에 가까움)
-- 실제 클래스는 `scala.collection.mutable.Queue`
+- 주의: 원문에는 "You use a `mQueue`"라고 되어 있으나 `mQueue`라는 클래스는 없음. 가변(mutable) `Queue`를 줄여 부른 표기(원문의 오기에 가까움)이며, 실제 클래스는 `scala.collection.mutable.Queue`
 - 불변 큐의 `dequeue`는 "(꺼낸 값, 나머지 큐)" 쌍을 새로 반환한다. 가변 큐는 큐 자체를 제자리에서 수정하므로 꺼낸 값만 반환한다.
 
 ### 스택 (Stacks)
@@ -485,7 +481,7 @@ res11: scala.collection.mutable.Stack[Int] = Stack(1)
 - 배열 시퀀스(array sequence): 크기가 고정된 가변 시퀀스, 요소를 내부적으로 `Array[Object]`에 저장
   - 스칼라에서는 [ArraySeq](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/ArraySeq.html) 클래스로 구현됨
 
-- 배열의 성능 특성은 원하지만 요소의 타입을 알 수 없고 실행 시점에 제공할 `ClassTag`도 없는 상태에서 시퀀스의 제네릭(generic) 인스턴스를 만들고 싶을 때 보통 `ArraySeq` 사용
+- 배열의 성능 특성을 갖춘 시퀀스의 제네릭(generic) 인스턴스가 필요하지만, 요소의 타입을 알 수 없고 실행 시점에 제공할 `ClassTag`도 없을 때 보통 `ArraySeq` 사용
   - 이런 문제는 [배열](05_arrays_and_strings.md) 절에서 설명
 
 ### 해시 테이블 (Hash Tables)
@@ -511,10 +507,10 @@ scala> map contains 2
 res46: Boolean = false
 ```
 
-- 해시 테이블의 순회(iteration)는 특정한 순서를 보장하지 않음 → 내부 배열을 배열에 놓인 순서 그대로 훑을 뿐
+- 해시 테이블의 순회(iteration)는 내부 배열을 놓인 순서 그대로 훑으므로 특정한 순서를 보장하지 않음
 - 순회 순서를 보장받으려면 일반 해시 맵, 집합 대신 연결 해시 맵(linked hash map)이나 연결 해시 집합 사용
-- 연결 해시 맵, 집합은 일반 해시 맵, 집합과 같지만, 요소가 추가된 순서를 기억하는 연결 리스트를 추가로 유지한다는 점이 다름
-- 이런 컬렉션의 순회는 항상 요소가 처음 추가된 순서대로 이루어짐
+  - 일반 해시 맵, 집합과 달리 요소가 추가된 순서를 기억하는 연결 리스트를 추가로 유지
+  - 순회는 항상 요소가 처음 추가된 순서대로 이루어짐
 
 ### 약한 해시 맵 (Weak Hash Maps)
 
@@ -522,14 +518,13 @@ res46: Boolean = false
 - 어떤 키에 대한 다른 참조가 하나도 없으면 그 키와 연관된 값이 맵에서 사라짐
 - 비용이 큰 함수를 같은 키로 다시 호출할 때 이전 결과를 재사용하는 캐싱(caching)에 유용하다.
   - 키와 함수 결과를 일반 해시 맵에 저장하면 맵이 한없이 커질 수 있고, 어떤 키도 가비지가 되지 못함
-  - 약한 해시 맵을 쓰면 이 문제 회피 → 키 객체가 도달 불가능(unreachable)해지는 즉시 그 항목이 약한 해시 맵에서 제거됨
+  - 약한 해시 맵에서는 키 객체가 도달 불가능(unreachable)해지는 즉시 그 항목이 제거되므로 이 문제가 없음
 - 스칼라의 약한 해시 맵은 자바 구현체 `java.util.WeakHashMap`을 감싼 [WeakHashMap](https://www.scala-lang.org/api/2.13.18/scala/collection/mutable/WeakHashMap.html) 클래스로 구현됨
 
 - 참고: 약한 참조가 필요한 이유
-- 가비지 컬렉터는 "어디에서도 참조되지 않는 객체"를 메모리에서 회수
-- 일반 맵에 키를 넣어 두면 맵 자체가 그 키를 참조 → 프로그램의 다른 곳에서 키를 다 잊어버려도 키는 영원히 회수되지 않음
-- 약한 해시 맵은 이 참조를 "약한 참조(weak reference)"로 들고 있음 → 가비지 컬렉터가 회수 여부를 판단할 때 맵의 참조는 없는 셈으로 취급
-- 캐시가 메모리를 무한정 붙들지 않게 됨
+  - 가비지 컬렉터는 어디에서도 참조되지 않는 객체를 메모리에서 회수
+  - 일반 맵에 키를 넣어 두면 맵 자체가 그 키를 참조하므로, 프로그램의 다른 곳에서 키를 더 참조하지 않아도 회수되지 않음
+  - 약한 해시 맵은 키를 약한 참조(weak reference)로 들고 있어, 가비지 컬렉터가 회수 여부를 판단할 때 맵의 참조는 없는 것으로 취급
 
 ### 동시성 맵 (Concurrent Maps)
 
@@ -550,8 +545,8 @@ res46: Boolean = false
 여러 스레드가 맵을 공유할 때 키의 존재 여부 확인과 삽입을 따로 수행하면, 그 사이에 다른 스레드가 끼어들어 경쟁 조건(race condition)이 생긴다. `putIfAbsent`는 확인과 수정을 쪼갤 수 없는 원자적 연산으로 묶는다. 호출하는 쪽에서 락(lock)을 직접 잡지 않고도 확인 후 갱신을 안전하게 수행할 수 있다.
 
 - `concurrent.Map`은 스칼라 컬렉션 라이브러리의 트레이트(trait). 현재 두 가지 구현체 존재
-- 자바의 `java.util.concurrent.ConcurrentMap`: [표준 자바/스칼라 컬렉션 변환](08_creating_and_converting.md)을 사용해 스칼라 맵으로 자동 변환 가능
-- [TrieMap](https://www.scala-lang.org/api/2.13.18/scala/collection/concurrent/TrieMap.html): 해시 배열 매핑 트라이(hash array mapped trie)의 락 프리(lock-free) 구현체
+  - 자바의 `java.util.concurrent.ConcurrentMap`: [표준 자바/스칼라 컬렉션 변환](08_creating_and_converting.md)을 사용해 스칼라 맵으로 자동 변환 가능
+  - [TrieMap](https://www.scala-lang.org/api/2.13.18/scala/collection/concurrent/TrieMap.html): 해시 배열 매핑 트라이(hash array mapped trie)의 락 프리(lock-free) 구현체
 
 ### 가변 비트 집합 (Mutable Bitsets)
 
@@ -569,7 +564,5 @@ scala> bits
 res51: scala.collection.mutable.BitSet = BitSet(1, 3)
 ```
 
-- 주의: 원문 표기와 동작 원리
-- 이 절의 원문 첫 문장 "A mutable bit of type ... set is..."는 어순이 뒤엉킨 오타로, "`mutable.BitSet` 타입의 가변 비트 집합"을 뜻한다.
-- 비트 집합은 음이 아닌 작은 정수들의 집합을 `Long` 배열의 비트로 표현하는 자료구조
-- 불변 버전은 원소 하나를 바꿀 때마다 관련 `Long` 워드를 담은 새 배열을 만들어야 하지만, 가변 버전은 해당 비트만 제자리에서 뒤집으면 된다. 그래서 복사할 필요가 없다.
+- 주의: 이 절의 원문 첫 문장 "A mutable bit of type ... set is..."는 어순이 뒤엉킨 오타로, "`mutable.BitSet` 타입의 가변 비트 집합"을 뜻한다.
+- 비트 집합은 음이 아닌 작은 정수들의 집합을 `Long` 배열의 비트로 표현한다. 불변 버전은 원소 하나를 바꿀 때마다 관련 `Long` 워드를 담은 새 배열을 만들어야 하지만, 가변 버전은 해당 비트만 제자리에서 뒤집으면 된다.

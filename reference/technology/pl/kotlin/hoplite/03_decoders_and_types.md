@@ -102,7 +102,7 @@ duration 타입은 다음 단위 문자열을 지원한다. 소문자만 허용�
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#masked-values
 
-디버깅할 때 참고하려고 애플리케이션 시작 시점에 해석된 설정을 출력하는 경우가 많다. 이때 Kotlin data class가 생성하는 기본 `toString`이 매우 유용하다. 하지만 설정에는 보통 비밀번호나 키 같은 민감한 정보가 들어 있고, 이런 값은 로그에 나오지 않아야 한다.
+디버깅할 때 참고하려고 애플리케이션 시작 시점에 해석된 설정을 출력하는 경우가 많다. 이때 Kotlin data class가 생성하는 기본 `toString`이 유용하다. 하지만 설정에는 보통 비밀번호나 키 같은 민감한 정보가 들어 있고, 이런 값은 로그에 나오지 않아야 한다.
 
 민감한 필드가 로그 출력에 나오지 않도록 Hoplite는 String을 감싸는 `Masked`라는 내장 타입을 제공한다. 필드를 이 타입으로 선언하면 값은 설정 파일에서 그대로 읽지만, 생성된 `toString`에는 포함되지 않는다.
 
@@ -145,9 +145,9 @@ data class Secret(val value: String) {
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#inline-classes
 - https://github.com/sksamuel/hoplite/blob/v3.0.7/changelog.md
 
-필자를 포함한 일부 개발자는 단순한 값도 강한 타입으로 감싸기를 좋아한다. 예를 들어 Int 대신 `Port` 객체를 쓰는 식이다. 이렇게 하면 문자열 위주의 타입 설계를 줄일 수 있다. Kotlin은 이 요구를 채우는 inline class를 지원한다.
+필자를 포함한 일부 개발자는 단순한 값도 강한 타입으로 감싸기를 좋아한다. 예를 들어 Int 대신 `Port` 객체를 쓰는 식이다. 이렇게 하면 문자열 위주의 타입 설계를 줄일 수 있으며, Kotlin에서는 inline class로 구현할 수 있다.
 
-Hoplite는 inline class를 직접 지원한다. inline class를 쓸 때는 설정 키를 한 단계 더 중첩할 필요가 없다.
+Hoplite는 inline class를 직접 지원하므로 설정 키를 한 단계 더 중첩할 필요가 없다.
 
 다음 설정 클래스가 있다고 하자.
 

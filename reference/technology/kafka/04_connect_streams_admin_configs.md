@@ -8,11 +8,11 @@
 
 ### 개요
 
-Kafka Connect는 Apache Kafka와 외부 시스템 사이에서 데이터를 스트리밍하는 프레임워크로, 확장성과 신뢰성을 제공한다. 이를 구성하려면 실행을 담당하는 Worker와 데이터를 연동하는 커넥터의 설정을 함께 살펴봐야 한다.
+Kafka Connect는 Apache Kafka와 외부 시스템 사이에서 데이터를 스트리밍하는 프레임워크로, 확장성과 신뢰성을 제공한다. 설정은 실행을 담당하는 Worker와 데이터를 연동하는 커넥터로 나뉜다.
 
 ### Worker 설정
 
-Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mode)로 실행할 수 있다. 다음 항목에서 실행 모드에 따른 설정과 공통으로 사용하는 주요 파라미터를 살펴본다.
+Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mode)로 실행할 수 있다.
 
 #### 높은 중요도 (High Importance)
 
@@ -83,7 +83,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
   - 타입: int
   - 기본값: 3000 (3초)
   - 설명: 그룹 코디네이터에 하트비트를 보내는 예상 주기임
-    - 하트비트는 Worker 세션을 활성 상태로 유지하고, 새 구성원이 그룹에 참여하거나 떠날 때 리밸런싱을 촉진함
+    - 하트비트는 Worker 세션을 활성 상태로 유지하고, 구성원이 그룹에 참여하거나 떠날 때 리밸런싱을 돕는 데 쓰임
 
 - rebalance.timeout.ms
 
@@ -190,7 +190,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
 
   - 타입: list
   - 기본값: ""
-  - 설명: ConfigProvider 클래스의 쉼표로 구분된 이름 목록임
+  - 설명: ConfigProvider 클래스 이름을 쉼표로 구분한 목록임
     - 외부 소스에서 설정 값을 로드하는 데 사용됨
 
 - config.storage.replication.factor
@@ -247,7 +247,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
 
   - 타입: list
   - 기본값: http://:8083
-  - 설명: REST API가 수신할 쉼표로 구분된 URI 목록임
+  - 설명: REST API가 수신할 URI를 쉼표로 구분한 목록임
 
   ```properties
   listeners=http://0.0.0.0:8083,https://0.0.0.0:8084
@@ -289,7 +289,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
 
   - 타입: long
   - 기본값: 60000 (1분)
-  - 설명: 태스크에 대한 오프셋을 커밋하려고 시도하는 간격임
+  - 설명: 태스크의 오프셋 커밋을 시도하는 간격임
 
 - offset.flush.timeout.ms
 
@@ -321,7 +321,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
 
   - 타입: list
   - 기본값: null
-  - 설명: 플러그인(커넥터, 컨버터, 변환)이 포함된 경로의 쉼표로 구분된 목록임
+  - 설명: 플러그인(커넥터, 컨버터, 변환)이 포함된 경로를 쉼표로 구분한 목록임
 
   ```properties
   plugin.path=/usr/share/kafka-connect-jdbc,/usr/share/kafka-connect-elasticsearch
@@ -657,7 +657,7 @@ Worker는 분산 모드(Distributed Mode)나 독립 실행 모드(Standalone Mod
 
   - 타입: list
   - 기본값: ""
-  - 설명: 소비할 토픽의 쉼표로 구분된 목록임
+  - 설명: 소비할 토픽을 쉼표로 구분한 목록임
 
   ```properties
   topics=topic1,topic2,topic3
@@ -818,7 +818,7 @@ errors.deadletterqueue.context.headers.enable=true
 
 ### 개요
 
-Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구현하는 클라이언트 라이브러리다. 아래 설정은 애플리케이션을 구성할 때 필요한 항목을 찾기 쉽도록 중요도에 따라 세 범주로 나누었다.
+Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구현하는 클라이언트 라이브러리다. 설정은 중요도에 따라 세 범주로 나뉜다.
 
 - 높은 중요도 (High): 필수적이거나 매우 중요한 설정
 - 중간 중요도 (Medium): 일반적으로 사용되는 설정
@@ -869,7 +869,7 @@ Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구�
 #### state.dir
 
 - 상태 저장소(state store)의 디렉토리 위치임
-  - 이 경로는 동일한 기본 시스템에서 실행되는 각 스트림 인스턴스에 대해 고유해야 함
+  - 같은 기반 시스템에서 여러 스트림 인스턴스를 실행하면 인스턴스마다 경로가 달라야 함
 
 - 타입: string
 - 기본값: `${java.io.tmpdir}/kafka-streams`
@@ -1044,8 +1044,7 @@ Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구�
 
 #### processing.guarantee
 
-- 처리 보장 모드임
-  - Kafka Streams가 레코드 처리에 대해 제공하는 보장 수준을 정의함
+- Kafka Streams가 레코드 처리에 대해 제공하는 보장 수준을 정의함
 
 - 타입: string
 - 기본값: at_least_once
@@ -1116,8 +1115,7 @@ Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구�
 
 #### topology.optimization
 
-- 토폴로지 최적화 수준임
-  - 스트림 토폴로지에 적용할 최적화를 제어함
+- 스트림 토폴로지에 적용할 최적화 수준임
 
 - 타입: string
 - 기본값: none
@@ -1453,8 +1451,7 @@ Kafka Streams는 Apache Kafka에서 스트림 처리 애플리케이션을 구�
 
 #### windowstore.changelog.additional.retention.ms
 
-- 윈도우 유지 기간에 더해지는 changelog 추가 보존 시간(밀리초)임
-  - 윈도우 상태 저장소의 changelog 토픽 보존 기간을 추가로 연장함
+- 윈도우 상태 저장소의 changelog 토픽을 윈도우 유지 기간에 더해 추가로 보존하는 시간(밀리초)임
 
 - 타입: long
 - 기본값: 86400000 (24시간)
@@ -1578,8 +1575,8 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 
 - Kafka 클러스터 검색을 위한 초기 연결 지점임
   - 형식은 `host1:port1,host2:port2,...`임
-  - 이 목록은 전체 클러스터 멤버십을 검색하기 위한 초기 호스트로만 사용되며, 동적으로 변경될 수 있음
-  - 이 목록에 모든 서버를 포함할 필요는 없지만, 하나의 서버가 다운되었을 경우를 대비하여 최소 두 개 이상을 지정하는 것이 좋음
+  - 이 목록은 전체 클러스터 멤버십을 검색하기 위한 초기 호스트로만 사용되며, 멤버십은 동적으로 변경될 수 있음
+  - 모든 서버를 나열할 필요는 없지만, 서버 하나가 다운될 경우에 대비해 두 개 이상 지정하는 것이 좋음
 
 #### ssl.key.password
 
@@ -1587,7 +1584,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: high
 
-- 키 저장소 파일 또는 `ssl.keystore.key`에 지정된 PEM 키의 개인 키 비밀번호임
+- 키 저장소 파일에 있는 개인 키 또는 `ssl.keystore.key`에 지정된 PEM 키의 비밀번호임
 
 #### ssl.keystore.certificate.chain
 
@@ -1595,7 +1592,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: high
 
-- `ssl.keystore.type`에 의해 지정된 형식의 인증서 체인임
+- `ssl.keystore.type`에 지정된 형식의 인증서 체인임
   - 기본 SSL 엔진 팩토리는 X.509 인증서 목록이 포함된 PEM 형식만 지원함
 
 #### ssl.keystore.key
@@ -1604,7 +1601,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: high
 
-- `ssl.keystore.type`에 의해 지정된 형식의 개인 키임
+- `ssl.keystore.type`에 지정된 형식의 개인 키임
   - 기본 SSL 엔진 팩토리는 PKCS#8 키가 포함된 PEM 형식만 지원함
   - 키가 암호화된 경우 `ssl.key.password`를 사용하여 키 비밀번호를 지정해야 함
 
@@ -1633,7 +1630,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: high
 
-- `ssl.truststore.type`에 의해 지정된 형식의 신뢰할 수 있는 인증서임
+- `ssl.truststore.type`에 지정된 형식의 신뢰할 수 있는 인증서임
   - 기본 SSL 엔진 팩토리는 X.509 인증서가 포함된 PEM 형식만 지원함
 
 #### ssl.truststore.location
@@ -1651,7 +1648,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: high
 
 - 신뢰 저장소 파일의 비밀번호임
-  - 비밀번호가 설정되지 않은 경우 구성된 신뢰 저장소 파일이 여전히 사용되지만 무결성 검사가 비활성화됨
+  - 비밀번호를 설정하지 않아도 구성된 신뢰 저장소 파일은 사용되지만 무결성 검사는 비활성화됨
   - PEM 형식에서는 신뢰 저장소 비밀번호가 지원되지 않음
 
 <a id="중간-중요도-설정"></a>
@@ -1676,7 +1673,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - 요청 시 서버에 전달할 ID 문자열임
-  - 서버 측 요청 로그에 논리적 애플리케이션 이름을 포함시켜, IP/포트 이상의 정보로 요청 출처를 추적할 수 있음
+  - 서버 측 요청 로그에 논리적 애플리케이션 이름이 포함되므로 IP/포트 외의 정보로도 요청 출처를 추적할 수 있음
 
 #### connections.max.idle.ms
 
@@ -1728,10 +1725,9 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: medium
 
-- JAAS 구성 파일에서 사용되는 형식의 SASL 연결에 대한 JAAS 로그인 컨텍스트 매개변수임
-  - JAAS 구성 파일 형식은 여기에 설명되어 있음
+- SASL 연결에 사용할 JAAS 로그인 컨텍스트 매개변수이며, JAAS 구성 파일과 같은 형식으로 지정함
   - 값의 형식은 `loginModuleClass controlFlag (optionName=optionValue)*;`임
-  - 브로커의 경우 구성 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름이 붙어야 함
+  - 브로커에서는 설정 이름 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름을 붙여야 함
 
 #### sasl.kerberos.service.name
 
@@ -1740,7 +1736,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - Kafka가 실행되는 Kerberos 주체 이름임
-  - 이는 Kafka의 JAAS 구성 또는 Kafka의 구성에서 정의할 수 있음
+  - Kafka의 JAAS 구성이나 Kafka 구성에서 정의할 수 있음
 
 #### sasl.login.callback.handler.class
 
@@ -1749,7 +1745,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - AuthenticateCallbackHandler 인터페이스를 구현하는 SASL 로그인 콜백 핸들러 클래스의 정규화된 이름임
-  - 브로커의 경우 로그인 콜백 핸들러 구성 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름이 붙어야 함
+  - 브로커에서는 설정 이름 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름을 붙여야 함
 
 #### sasl.login.class
 
@@ -1758,7 +1754,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - Login 인터페이스를 구현하는 클래스의 정규화된 이름임
-  - 브로커의 경우 로그인 구성 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름이 붙어야 함
+  - 브로커에서는 설정 이름 앞에 리스너 접두사와 소문자 SASL 메커니즘 이름을 붙여야 함
 
 #### sasl.mechanism
 
@@ -1767,7 +1763,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - 클라이언트 연결에 사용되는 SASL 메커니즘임
-  - 보안 제공자가 사용 가능한 모든 메커니즘이 될 수 있음
+  - 보안 제공자가 있는 메커니즘이면 무엇이든 사용할 수 있음
   - GSSAPI가 기본 메커니즘임
 
 #### sasl.oauthbearer.jwks.endpoint.url
@@ -1776,11 +1772,11 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: null
 - 중요도: medium
 
-- 제공자의 JWKS(JSON Web Key Set) 검색이 가능한 OAuth/OIDC 제공자 URL임
+- 제공자의 JWKS(JSON Web Key Set)를 검색할 수 있는 OAuth/OIDC 제공자 URL임
   - URL은 HTTP(S) 기반이거나 파일 기반일 수 있음
-  - URL이 HTTP(S) 기반인 경우 JWKS 데이터는 브로커 시작 시 구성된 URL을 통해 OAuth/OIDC 제공자로부터 검색됨
-  - 당시 최신이었던 모든 키는 들어오는 요청에 사용할 수 있도록 브로커에 캐시됨
-  - URL이 파일 기반인 경우 브로커는 구성된 위치에서 JWKS 파일을 로드함
+  - URL이 HTTP(S) 기반이면 브로커가 시작할 때 구성된 URL을 통해 OAuth/OIDC 제공자에서 JWKS 데이터를 검색함
+  - 브로커는 그 시점에 최신인 모든 키를 캐시해 들어오는 요청에 사용함
+  - URL이 파일 기반이면 브로커는 구성된 위치에서 JWKS 파일을 로드함
 
 #### sasl.oauthbearer.token.endpoint.url
 
@@ -1789,8 +1785,8 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: medium
 
 - OAuth/OIDC ID 제공자의 URL임
-  - URL이 HTTP(S) 기반인 경우 `sasl.jaas.config`의 구성에 따라 로그인 요청이 이 URL로 전송되어 토큰을 검색하는 `sasl.login.callback.handler.class`의 기본 구현임
-  - URL이 파일 기반인 경우 인가 토큰에 사용할 OAuth/OIDC ID 제공자에서 발급한 액세스 토큰(JWT 직렬화 형식)이 포함된 파일을 지정함
+  - URL이 HTTP(S) 기반이면 `sasl.login.callback.handler.class`의 기본 구현이 `sasl.jaas.config`의 구성에 따라 이 URL로 로그인 요청을 보내 토큰을 검색함
+  - URL이 파일 기반이면 OAuth/OIDC ID 제공자가 발급한 액세스 토큰(JWT 직렬화 형식)이 담긴 파일을 지정하며, 이 토큰을 인가에 사용함
 
 #### security.protocol
 
@@ -1839,7 +1835,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 
 - SSL 연결에 활성화된 프로토콜 목록임
   - Java 11 이상에서 실행할 때 기본값은 'TLSv1.2,TLSv1.3'이고, 그렇지 않으면 'TLSv1.2'임
-  - Java 11의 기본값에서 클라이언트와 서버 모두 TLSv1.3을 지원하는 경우 선호되고, 그렇지 않으면 TLSv1.2로 폴백됨(둘 다 최소 TLSv1.2를 지원한다고 가정).
+  - Java 11의 기본값에서는 클라이언트와 서버가 모두 지원하는 경우 TLSv1.3을 우선 사용하고, 그렇지 않으면 TLSv1.2로 폴백함(둘 다 최소 TLSv1.2를 지원한다고 가정).
 
 #### ssl.keystore.type
 
@@ -1861,7 +1857,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
   - Java 11 이상에서 실행할 때 기본값은 'TLSv1.3'이고, 그렇지 않으면 'TLSv1.2'임
   - 이 값은 대부분의 사용 사례에 적합함
   - 최근 JVM에서 허용되는 값은 'TLSv1.2' 및 'TLSv1.3'임
-  - 'TLS', 'TLSv1.1', 'SSL', 'SSLv2' 및 'SSLv3'은 이전 JVM에서 지원될 수 있지만 알려진 보안 취약성으로 인해 사용이 권장되지 않음
+  - 'TLS', 'TLSv1.1', 'SSL', 'SSLv2' 및 'SSLv3'은 이전 JVM에서 지원될 수 있지만 알려진 보안 취약점이 있으므로 사용을 권장하지 않음
 
 #### ssl.provider
 
@@ -2030,7 +2026,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 유효한 값: [none, rebootstrap]
 - 중요도: low
 
-- 복구 접근 방식임
+- 복구 방식임
   - `none` 또는 `rebootstrap`을 선택할 수 있음
 
 #### metric.reporters
@@ -2078,7 +2074,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: low
 
 - 브로커에 반복적으로 연결 실패할 때 대기할 최대 시간(밀리초)임
-  - 제공되는 경우 호스트당 백오프는 연속적인 연결 실패마다 이 최대값까지 기하급수적으로 증가함
+  - 이 값을 지정하면 연결에 연속으로 실패할 때마다 호스트당 백오프가 이 최대값까지 기하급수적으로 증가함
   - 연결 폭풍을 방지하기 위해 백오프 증가 계산 후 20%의 무작위 지터가 추가됨
 
 #### reconnect.backoff.ms
@@ -2089,7 +2085,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: low
 
 - 주어진 호스트에 재연결을 시도하기 전 대기할 기본 시간임
-  - 타이트한 루프에서 동일 호스트에 반복 연결하는 것을 방지함
+  - 짧은 간격으로 동일 호스트에 반복 연결하는 것을 방지함
   - 이 백오프는 클라이언트가 브로커에 시도하는 모든 연결에 적용됨
   - 이 값은 초기 백오프 값이며 연속적인 연결 실패마다 `reconnect.backoff.max.ms` 값까지 기하급수적으로 증가함
 
@@ -2110,8 +2106,8 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 유효한 값: [0, ...]
 - 중요도: low
 
-- 반복적인 실패 요청 시 대기할 최대 시간(밀리초)임
-  - 제공되는 경우 요청당 백오프는 연속적인 실패마다 이 최대값까지 기하급수적으로 증가함
+- 반복해서 실패한 요청을 재시도할 때 대기할 최대 시간(밀리초)임
+  - 이 값을 지정하면 요청이 연속으로 실패할 때마다 요청당 백오프가 이 최대값까지 기하급수적으로 증가함
   - 연결 폭풍을 방지하기 위해 백오프 증가 계산 후 20%의 무작위 지터가 추가됨
 
 #### retry.backoff.ms
@@ -2122,7 +2118,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: low
 
 - 실패한 요청을 재시도하기 전 대기할 기본 시간임
-  - 일부 실패 시나리오에서 타이트한 루프로 요청이 반복 전송되는 것을 방지함
+  - 일부 실패 시나리오에서 짧은 간격으로 요청을 반복 전송하는 것을 방지함
   - 이 값은 초기 백오프 값이며 연속적인 실패마다 `retry.backoff.max.ms` 값까지 기하급수적으로 증가함
 
 #### sasl.kerberos.kinit.cmd
@@ -2155,7 +2151,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 기본값: 0.8
 - 중요도: low
 
-- 로그인 스레드는 지정된 창 인자에서 마지막 새로 고침부터 티켓 만료까지의 시간이 도달할 때까지 휴면한 후 티켓 갱신을 시도함
+- 로그인 스레드는 마지막 새로 고침부터 티켓 만료까지의 시간 중 지정된 창 인자의 비율에 도달할 때까지 휴면한 후 티켓 갱신을 시도함
 
 #### sasl.login.connect.timeout.ms
 
@@ -2211,7 +2207,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 유효한 값: [0.0, 0.25]
 - 중요도: low
 
-- 로그인 새로 고침 스레드의 휴면 시간에 추가되는 자격 증명 수명에 대한 최대 무작위 지터임
+- 로그인 새로 고침 스레드의 휴면 시간에 추가되는 최대 무작위 지터이며, 자격 증명 수명에 대한 비율로 지정함
   - 유효한 값은 0에서 0.25(25%) 사이이며, 값이 지정되지 않으면 기본값 0.05(5%)가 사용됨
 
 #### sasl.login.retry.backoff.max.ms
@@ -2337,7 +2333,7 @@ Admin Client는 토픽 생성과 삭제, ACL 관리, 설정 변경 등 Kafka 클
 - 중요도: low
 
 - 암호 모음 목록임
-  - 이는 TLS 또는 SSL 네트워크 프로토콜을 사용하여 네트워크 연결의 보안 설정을 협상하는 데 사용되는 인증, 암호화, MAC 및 키 교환 알고리즘의 명명된 조합임
+  - 암호 모음은 TLS 또는 SSL 네트워크 프로토콜로 연결의 보안 설정을 협상할 때 사용하는 인증, 암호화, MAC 및 키 교환 알고리즘의 명명된 조합임
   - 기본적으로 사용 가능한 모든 암호 모음이 지원됨
 
 #### ssl.endpoint.identification.algorithm

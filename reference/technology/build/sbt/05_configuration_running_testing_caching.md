@@ -7,9 +7,9 @@
 <a id="1-runrunmain으로-프로젝트-코드-실행"></a>
 ### 1. run/runMain으로 프로젝트 코드 실행
 
-`run`과 `console` 태스크는 sbt와 동일한 JVM 안에서 사용자 코드를 실행한다. 별도 JVM을 기동하는 오버헤드가 없어 빠르지만, 그만큼 sbt 프로세스와 자원을 공유한다는 제약이 따른다.
+`run`과 `console` 태스크는 sbt와 동일한 JVM 안에서 사용자 코드를 실행한다. 별도 JVM을 기동하는 오버헤드가 없어 빠르지만, sbt 프로세스와 자원을 공유한다.
 
-프로젝트 안에 메인 클래스가 여러 개 있다면 `runMain`으로 실행할 클래스를 지정할 수 있다. `run`의 변형인 이 태스크는 메인 클래스의 완전한 클래스 이름(fully qualified name)을 첫 번째 인자로 추가로 받는다.
+프로젝트 안에 메인 클래스가 여러 개 있다면 `runMain`으로 실행할 클래스를 지정할 수 있다. `run`의 변형인 이 태스크는 첫 번째 인자로 메인 클래스의 완전한 클래스 이름(fully qualified name)을 받는다.
 
 ```
 > run
@@ -129,9 +129,9 @@ Test / testOptions += Tests.Argument(TestFrameworks.ScalaCheck, "-verbosity", "1
 #### 설정(Setup)과 정리(Cleanup)
 
 - `Tests.Setup`, `Tests.Cleanup`은 `() => Unit` 또는 `ClassLoader => Unit` 타입의 함수를 받음
-  - `ClassLoader`를 받는 변형은 테스트 실행에 사용된(혹은 사용됐던) 클래스로더를 전달받아 테스트 클래스와 테스트 프레임워크 클래스에 접근 가능하게 해줌
+  - `ClassLoader`를 받는 변형은 테스트 실행에 사용할(혹은 사용한) 클래스로더를 전달받으므로 테스트 클래스와 테스트 프레임워크 클래스에 접근 가능
 
-- 포킹(forking)을 사용하는 경우 테스트 클래스가 다른 JVM에 있으므로 `ClassLoader`를 넘겨줄 수 없음 → 이때는 `() => Unit` 변형만 사용
+- 포킹(forking)을 사용하는 경우 테스트 클래스가 다른 JVM에 있어 `ClassLoader`를 넘겨줄 수 없으므로 `() => Unit` 변형만 사용
 
 ```scala
 Test / testOptions += Tests.Setup( () => println("Setup") )
@@ -173,7 +173,7 @@ Test / fork := true
   - 포크된 JVM의 표준 옵션 구성은 Forking 문서 참고
   - 포킹된 테스트는 기본적으로 순차 실행됨
 
-- 테스트를 어떤 JVM에 어떻게 배분할지, 어떤 옵션을 넘길지 더 세밀하게 제어하려면 `testGrouping` 키를 씀
+- 테스트를 JVM에 어떻게 배분하고 어떤 옵션을 넘길지 제어하려면 `testGrouping` 키를 씀
 
 ```scala
 import Tests._
@@ -251,7 +251,7 @@ lazy val root = (project in file("."))
 
 - `IntegrationTest` 설정에서 별도로 값을 지정하지 않으면 대부분 `Test` 설정값에 위임됨
   - 예를 들어 `Test / testOptions += ...`로 지정한 옵션은 `Test`뿐 아니라 `IntegrationTest`에도 그대로 적용됨
-  - `IntegrationTest`에만 옵션을 추가하려면 `IntegrationTest / testOptions += ...`처럼 해당 설정에 직접 넣거나, `:=`로 덮어써서 통합 테스트 전용 값으로 확정 가능
+  - `IntegrationTest`에만 옵션을 추가하려면 `IntegrationTest / testOptions += ...`처럼 해당 설정에 직접 넣거나, `:=`로 덮어써서 통합 테스트 전용 값으로 지정
 
 #### 커스텀 테스트 설정
 
@@ -274,9 +274,9 @@ lazy val root = (project in file("."))
   )
 ```
 
-- `config("fun") extend(Test)`는 `FunTest`에 정의되지 않은 설정값을 `Test`에 위임하겠다는 뜻
-  - `inConfig(FunTest)(Defaults.testSettings)`가 `FunTest` 설정에 테스트 관련 태스크/설정값을 추가하는 부분
-  - 사실 `Defaults.itSettings`도 `inConfig(IntegrationTest)(Defaults.testSettings)`를 축약한 정의일 뿐임
+- `config("fun") extend(Test)`는 `FunTest`에 정의되지 않은 설정값을 `Test`에 위임한다는 뜻
+  - `inConfig(FunTest)(Defaults.testSettings)`는 `FunTest` 설정에 테스트 관련 태스크/설정값을 추가함
+  - `Defaults.itSettings`도 `inConfig(IntegrationTest)(Defaults.testSettings)`를 축약한 정의임
 
 - `FunTest` 전용 옵션은 `FunTest / testOptions += ...`로 지정하고, 실행은 다음과 같이 함
 
@@ -311,7 +311,7 @@ lazy val root = (project in file("."))
   )
 ```
 
-- 핵심 차이는 두 가지
+- 앞의 커스텀 설정과 다른 점은 두 가지
 
 - `Defaults.testTasks`만 추가하고 컴파일/패키징 태스크는 추가하지 않음(소스가 이미 공유되므로)
 - 설정별로 `Tests.Filter`를 다르게 지정해 실행할 테스트를 구분
@@ -415,7 +415,7 @@ Test / classLoaderLayeringStrategy := ClassLoaderLayeringStrategy.AllLibraryJars
 ### 13. 클래스로더 계층화로 인한 리플렉션 문제
 
 - 계층화된 클래스로더를 쓰면 자바 리플렉션이 문제를 일으킬 수 있음
-  - 리플렉션으로 다른 클래스를 로드하는 메서드가 속한 클래스로더가 대상 클래스에 접근하지 못하는 경우가 생기기 때문
+  - 리플렉션으로 다른 클래스를 로드하는 메서드의 클래스로더가 대상 클래스에 접근하지 못할 수 있기 때문
   - 특히 `Class.forName`이 아니라 `Thread.currentThread.getContextClassLoader.loadClass`를 쓸 때 자주 발생
 
 ```scala
@@ -619,7 +619,8 @@ val allSources: Seq[Path] =
 - `isSymbolicLink`: 심볼릭 링크인지 여부
   - 기본 `FileTreeView` 구현은 항상 심볼릭 링크를 따라가며, 링크가 깨진 경우 `isSymbolicLink`만 true고 `isDirectory`/`isRegularFile`은 모두 false
 
-- 파일 타입 검사는 시스템 콜을 필요로 해 느릴 수 있는데, 대부분의 데스크톱 OS는 디렉터리를 나열할 때 파일 이름과 노드 타입을 함께 반환하는 API를 제공함 → sbt는 추가 시스템 콜 없이 이 정보 제공 가능
+- 파일 타입 검사는 시스템 콜이 필요해 느릴 수 있음
+  - 대부분의 데스크톱 OS는 디렉터리를 나열할 때 파일 이름과 노드 타입을 함께 반환하는 API를 제공하므로, sbt는 추가 시스템 콜 없이 이 정보를 제공 가능
 
 ```scala
 // attributes.isRegularFile 호출에는 추가 IO가 발생하지 않음
@@ -692,7 +693,7 @@ fileTreeView.value.list(baseDirectory.value / ** / "*.txt")
 
 ### 17. Glob vs PathFinder
 
-sbt에는 기존에 파일 수집 DSL인 `PathFinder` API가 있었다. `Glob`은 이 API보다 표현력은 약하지만 최적화하기 쉽다. `Glob`에는 어떤 파일을 찾을지만 기술하므로 여러 조건을 한 번의 순회로 처리할 수 있다. 반면 `PathFinder`는 무엇을 찾을지와 어떻게 찾을지를 함께 조합하기 때문에 최적화가 어렵다. 다음 두 예제에서 순회 횟수의 차이를 볼 수 있다.
+sbt에는 기존에 파일 수집 DSL인 `PathFinder` API가 있었다. `Glob`은 이 API보다 표현력은 약하지만 최적화하기 쉽다. `Glob`에는 어떤 파일을 찾을지만 기술하므로 여러 조건을 한 번의 순회로 처리할 수 있다. 반면 `PathFinder`는 무엇을 찾을지와 어떻게 찾을지를 함께 조합하기 때문에 최적화가 어렵다. 다음 두 예제는 순회 횟수가 다르다.
 
 ```scala
 // Glob: 파일시스템을 한 번만 순회
@@ -713,7 +714,7 @@ val paths =
 ### 18. 원격 캐시(Remote Caching) 개념과 사용법
 
 - sbt 1.4.0 / Zinc 1.4.0은 증분 컴파일 과정에서 추적하는 파일 경로를 가상화(virtualize)하고, 변경 감지에 콘텐츠 해시를 사용함
-  - 이 두 가지 조합으로 재현 가능한 빌드(build as function) 실현 가능
+  - 이 둘을 조합하면 재현 가능한 빌드(build as function)를 만들 수 있음
 
 이를 바탕으로 개발팀이나 CI 시스템이 빌드 산출물을 공유하는 실험적인(experimental) 원격 캐싱(캐시된 컴파일) 기능을 제공한다. 빌드가 재현 가능하다면 한 머신에서 만든 산출물을 다른 머신이 그대로 재사용할 수 있어 빌드가 훨씬 빨라진다.
 
@@ -739,6 +740,6 @@ ThisBuild / pushRemoteCacheTo := Some(MavenCache("local-cache", file("/tmp/remot
 - 작업 디렉터리나 Coursier 캐시 디렉터리처럼 머신마다 달라지는 경로를 추상화하기 위해, sbt는 `ThisBuild / rootPaths`에 루트 경로들의 맵을 유지함
   - 빌드에서 소스나 출력 디렉터리로 특수한 경로를 추가로 쓴다면 이 경로들을 `ThisBuild / rootPaths`에 등록 필요
 
-- `ThisBuild / rootPaths`가 필요한 경로를 모두 포함하고 있는지 보장하고 싶다면 `ThisBuild / allowMachinePath`를 `false`로 설정
+- `ThisBuild / rootPaths`가 필요한 경로를 모두 포함하도록 보장하려면 `ThisBuild / allowMachinePath`를 `false`로 설정
 
 - sbt 1.4.2부터 `remoteCacheId`는 입력 소스들의 콘텐츠 해시를 모아 만든 해시 값을 사용함

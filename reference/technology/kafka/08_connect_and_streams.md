@@ -11,14 +11,12 @@ Kafka Connect는 Apache Kafka와 외부 시스템 사이에서 데이터를 안�
 
 #### 핵심 기능
 
-- Kafka Connect의 핵심 기능:
-
-- 공통 프레임워크: Kafka 커넥터를 위한 공통 프레임워크로, 외부 데이터 시스템이 Kafka와 통합되는 방식을 표준화 → 커넥터 개발, 배포, 관리의 전체 라이프사이클 단순화
+- 공통 프레임워크: 외부 데이터 시스템을 Kafka와 통합하는 방식을 표준화 → 커넥터 개발, 배포, 관리의 전체 라이프사이클 단순화
 - 배포 유연성: 분산(Distributed) 및 독립 실행(Standalone) 모드로 운영 가능 → 엔터프라이즈 전체 서비스로 확장하거나 개발, 테스트 환경으로 축소 가능
-- REST API: 사용하기 쉬운 REST API를 통해 Kafka Connect 클러스터에 커넥터 제출, 관리 가능
-- 자동 오프셋 관리: 오프셋 커밋 프로세스를 자동으로 관리 → 전통적으로 오류가 발생하기 쉬운 작업에 대한 개발자 부담 감소
-- 확장성: Kafka의 그룹 관리 프로토콜을 기반으로 구축 → 추가 워커를 배치하여 수평 확장 가능
-- 스트리밍/배치 통합: 스트리밍과 배치 시스템을 효과적으로 연결 → 혼합 데이터 처리 워크플로를 관리하는 조직에 적합
+- REST API: Kafka Connect 클러스터에 커넥터를 제출하고 관리
+- 자동 오프셋 관리: 오류가 발생하기 쉬운 오프셋 커밋을 자동으로 처리 → 개발자 부담 감소
+- 확장성: Kafka의 그룹 관리 프로토콜을 기반으로 구축 → 워커를 추가하여 수평 확장 가능
+- 스트리밍/배치 통합: 스트리밍과 배치 시스템을 연결 → 혼합 데이터 처리 워크플로를 관리하는 조직에 적합
 
 #### 사용 사례
 
@@ -60,7 +58,7 @@ bin/connect-standalone.sh config/connect-standalone.properties connector1.proper
 bin/connect-distributed.sh config/connect-distributed.properties
 ```
 
-- 핵심 설정 파라미터:
+- 주요 설정 파라미터:
 
 - `group.id`
   - 기본값: `connect-cluster`
@@ -156,7 +154,7 @@ predicates.IsBar.pattern=bar.*
 
 ### REST API
 
-- Kafka Connect는 커넥터를 관리하기 위한 REST API 제공
+- 커넥터는 REST API로 관리함
 
 - 기본 엔드포인트: `http://localhost:8083` (`listeners` 설정으로 변경 가능)
 
@@ -255,8 +253,6 @@ curl -X POST http://localhost:8083/connectors \
 
 ### 오류 처리
 
-- Kafka Connect는 다양한 오류 처리 옵션 제공
-
 #### 설정 옵션
 
 - `errors.log.enable`: 오류 로깅 활성화 (`true`/`false`)
@@ -303,13 +299,11 @@ errors.tolerance=all
 consumer.isolation.level=read_committed
 ```
 
-- 이 설정 → 중단된(aborted) 트랜잭션 무시
+- 이렇게 설정하면 중단된(aborted) 트랜잭션을 무시함
 
 #### Source 커넥터 (분산 모드에서만)
 
-- Source 커넥터에서 정확히 한 번 시맨틱스를 활성화하려면 워커 설정 필요:
-
-- 워커 설정:
+- Source 커넥터에서 정확히 한 번 시맨틱스를 활성화하려면 다음 워커 설정 필요:
 
 - `exactly.once.source.support=enabled`: 새 클러스터에서 활성화
 - `exactly.once.source.support=preparing`: 기존 클러스터 업그레이드 시 먼저 설정
@@ -413,9 +407,9 @@ com.example.MySinkConnector
 
 #### 구현 요구 사항
 
-- 두 가지 핵심 인터페이스
+- 필수 인터페이스
 
-  - 개발자는 `Connector`와 `Task` 인터페이스 구현 필요
+  - 개발자는 `Connector`와 `Task` 두 인터페이스를 구현해야 함
 
 - ServiceLoader 등록
 
@@ -448,17 +442,17 @@ com.example.MySinkConnector
 
 - 오류 처리
 
-  - `ErrantRecordReporter`를 사용하면 개별 레코드 단위로 안전하게 오류 보고 가능 → 하위 호환성을 위한 null-safe 처리 패턴도 지원
+  - `ErrantRecordReporter`를 사용하면 레코드 단위로 안전하게 오류를 보고할 수 있음. 하위 호환성을 위한 null-safe 처리 패턴도 지원
 
 #### 정확히 한 번 시맨틱스 (v3.3.0+)
 
 - 프레임워크 지원
 
-  - 소스 커넥터는 의미 있는 오프셋을 기록하고 메시지 누락이나 중복 없이 재개 → 정확히 한 번 전달 보장 가능
+  - 소스 커넥터가 의미 있는 오프셋을 기록하고 메시지 누락이나 중복 없이 재개하면 정확히 한 번 전달을 보장할 수 있음
 
 - 트랜잭션 경계
 
-  - 커넥터 설정을 통해 활성화하면 태스크가 `TransactionContext`에 접근하여 트랜잭션 커밋, 중단 시점 직접 제어 가능 → 연관된 레코드를 원자적으로 전달 가능
+  - 커넥터 설정으로 활성화하면 태스크가 `TransactionContext`로 트랜잭션의 커밋과 중단 시점을 직접 제어 가능 → 연관된 레코드를 원자적으로 전달 가능
 
 - 검증 메서드
 
@@ -469,7 +463,7 @@ com.example.MySinkConnector
 
 - ConfigDef 선언
 
-  - 커넥터는 `config()` 메서드를 통해 설정을 노출 → 이 메서드는 모든 파라미터, 타입, 기본값, 검증기, 추천기를 정의한 `ConfigDef` 인스턴스 반환
+  - 커넥터는 `config()` 메서드로 설정을 노출하며, 이 메서드는 모든 파라미터, 타입, 기본값, 검증기, 추천기를 정의한 `ConfigDef` 인스턴스를 반환함
 
   ```java
   public ConfigDef config() {
@@ -481,7 +475,7 @@ com.example.MySinkConnector
 
 - 검증 훅
 
-  - 프레임워크 기본 검증을 넘어서는 사용자 정의 검증 로직이 필요하면 `validate()`를 오버라이드
+  - 프레임워크 기본 검증 외에 사용자 정의 검증 로직이 필요하면 `validate()`를 오버라이드
     - 설정 간 상호 의존성 검사나 동적 가시성 규칙 처리 가능
 
 #### 스키마 관리
@@ -489,12 +483,12 @@ com.example.MySinkConnector
 - 복잡한 데이터 처리
 
   - 구조화된 레코드에는 `Schema`와 `Struct` 클래스를 사용
-    - 소스 커넥터는 가능하면 스키마를 정적으로 생성하는 것이 좋고, 싱크 커넥터는 수신되는 스키마가 예상 형식과 일치하는지 검증 필요
+    - 소스 커넥터는 가능하면 스키마를 정적으로 생성하는 것이 좋고, 싱크 커넥터는 수신한 스키마가 예상 형식과 일치하는지 검증해야 함
 
 - 동적 스키마 진화
 
   - 데이터베이스 커넥터는 동적 스키마의 예
-    - 테이블은 인스턴스마다 다르며 ALTER TABLE 명령을 통해 변경될 수 있어 감지와 적응 필요
+    - 테이블은 인스턴스마다 다르고 ALTER TABLE 명령으로 바뀔 수도 있어, 변경을 감지하고 그에 맞춰야 함
 
 #### 동적 스트림 관리
 
@@ -504,7 +498,7 @@ com.example.MySinkConnector
 
 - 싱크 관점
 
-  - 다운스트림 리소스(데이터베이스 테이블)를 생성하여 새 입력 스트림을 처리 → 여러 태스크가 동시에 추가를 감지할 때 충돌 관리
+  - 다운스트림 리소스(데이터베이스 테이블)를 생성하여 새 입력 스트림을 처리하고, 여러 태스크가 스트림 추가를 동시에 감지할 때 생기는 충돌을 관리
 
 <a id="관리"></a>
 
@@ -527,7 +521,7 @@ com.example.MySinkConnector
 
 - `UNASSIGNED`: 아직 워커에 할당되지 않음
 - `RUNNING`: 활발히 처리 중
-- `PAUSED`: 관리자에 의해 중지됨
+- `PAUSED`: 관리자가 일시 중지함
 - `STOPPED`: 커넥터 종료됨 (3.5.0+)
 - `FAILED`: 예외 발생
 - `RESTARTING`: 활발히 또는 예상대로 재시작 중
@@ -536,7 +530,7 @@ com.example.MySinkConnector
 
 - 모니터링
 
-  - REST 엔드포인트로 커넥터 및 태스크 할당을 워커 ID와 함께 표시함:
+  - REST 엔드포인트로 커넥터와 태스크가 할당된 워커의 ID를 확인함:
 
   ```bash
   curl http://localhost:8083/connectors/file-source/status
@@ -618,9 +612,9 @@ Kafka Streams는 Kafka 클러스터에 저장된 데이터를 읽고 처리 결�
 #### 주요 장점
 
 - 탄력적이고 확장 가능하며 내결함성을 갖춘 아키텍처
-- 컨테이너, VM, 베어메탈, 클라우드 등 유연한 배포 옵션
-- 모든 규모의 프로젝트에 적합
-- 완전한 Kafka 보안 통합
+- 컨테이너, VM, 베어메탈, 클라우드 등에 배포 가능
+- 프로젝트 규모에 관계없이 사용 가능
+- Kafka 보안 기능과 완전히 통합
 - 표준 Java 및 Scala 개발 지원
 - 정확히 한 번 처리 시맨틱(Exactly-once processing semantics) 지원
 - 별도의 처리 클러스터 불필요
@@ -628,7 +622,7 @@ Kafka Streams는 Kafka 클러스터에 저장된 데이터를 읽고 처리 결�
 
 #### 실제 사용 사례
 
-- 주요 기업들이 Kafka Streams를 활용 중:
+- Kafka Streams를 사용하는 기업:
 
 - The New York Times: 실시간 콘텐츠 배포
 - Pinterest: 광고 인프라의 예측 예산 책정
@@ -641,7 +635,7 @@ Kafka Streams는 Kafka 클러스터에 저장된 데이터를 읽고 처리 결�
 #### 스트림 처리 토폴로지 (Stream Processing Topology)
 
 - 스트림(Stream)은 무한하고 지속적으로 업데이트되는 데이터 집합으로, 불변의 키-값 쌍으로 구성됨
-  - 아키텍처가 포함하는 것:
+  - 토폴로지의 구성 요소:
 
 - 소스 프로세서(Source Processor): Kafka 토픽에서 데이터를 소비
 - 스트림 프로세서(Stream Processor): 변환 노드
@@ -676,11 +670,11 @@ Kafka Streams는 Kafka 클러스터에 저장된 데이터를 읽고 처리 결�
 
 #### 처리 보장 (Processing Guarantees)
 
-- Kafka Streams는 정확히 한 번 시맨틱(exactly-once semantics, EOS v2)을 제공함(버전 2.6.0 이후). 입력 오프셋, 상태 업데이트, 출력 쓰기 간의 원자적 조정 보장
-  - 애플리케이션은 `processing.guarantee`를 `exactly_once_v2`로 구성 필요(브로커 버전 2.5 이상 필요).
+- Kafka Streams는 정확히 한 번 시맨틱(exactly-once semantics, EOS v2)을 제공하여(버전 2.6.0 이후) 입력 오프셋, 상태 업데이트, 출력 쓰기가 원자적으로 처리되도록 보장함
+  - 애플리케이션에서 `processing.guarantee`를 `exactly_once_v2`로 구성해야 함(브로커 버전 2.5 이상 필요).
 
-- 순서가 맞지 않는 데이터 처리는 연산 유형에 따라 다름
-  - 윈도우 집계와 스트림-스트림 조인은 기본적으로 이러한 데이터를 처리하지만, 다른 조인 유형은 적절한 처리를 위해 버전화된 상태 저장소 필요
+- 순서가 맞지 않는 데이터의 처리 방식은 연산 유형에 따라 다름
+  - 윈도우 집계와 스트림-스트림 조인은 기본적으로 이러한 데이터를 처리하지만, 다른 조인 유형에서 제대로 처리하려면 버전화된 상태 저장소가 필요함
 
 ### 아키텍처 (Architecture)
 
@@ -692,11 +686,11 @@ Kafka Streams에서 병렬 처리의 기본 단위는 파티션과 태스크다.
 
 - 각 스트림 파티션은 Kafka 토픽 파티션에 직접 매핑됨
 - 데이터 레코드는 개별 Kafka 메시지에 해당
-- 키는 양 시스템에서 특정 파티션으로 데이터가 라우팅되는 방식을 결정
+- 키는 Kafka와 Kafka Streams 양쪽에서 데이터를 어느 파티션으로 보낼지 결정
 
 프레임워크는 입력 스트림 파티션을 기준으로 고정된 수의 태스크를 만든다. 각 태스크에 할당된 파티션은 바뀌지 않으며, 태스크는 자신의 레코드 버퍼에서 메시지를 순차적으로 처리한다. 태스크끼리는 독립적으로 병렬 실행할 수 있다.
 
-따라서 애플리케이션의 최대 병렬성은 입력 토픽의 파티션 수에 의해 제한된다. 사용 가능한 파티션보다 많은 인스턴스를 실행하면 일부는 유휴 상태로 남았다가 활성 인스턴스에 장애가 생겼을 때 작업을 맡는다.
+따라서 애플리케이션의 최대 병렬성은 입력 토픽의 파티션 수로 제한된다. 사용 가능한 파티션보다 많은 인스턴스를 실행하면 일부는 유휴 상태로 남았다가 활성 인스턴스에 장애가 생겼을 때 작업을 맡는다.
 
 #### 스레딩 모델 (Threading Model)
 
@@ -706,20 +700,20 @@ Kafka Streams에서 병렬 처리의 기본 단위는 파티션과 태스크다.
 
 #### 로컬 상태 저장소 (Local State Stores)
 
-- 상태 저장소(State Store)는 애플리케이션이 상태 저장 연산을 위한 데이터를 저장하고 쿼리할 수 있게 함
-  - 프레임워크는 `join()`, `aggregate()`, 윈도잉과 같은 연산을 위해 이러한 저장소를 자동으로 생성, 관리
+- 애플리케이션은 상태 저장 연산에 쓰는 데이터를 상태 저장소(State Store)에 저장하고 쿼리함
+  - `join()`, `aggregate()`, 윈도잉과 같은 연산에 필요한 저장소는 프레임워크가 자동으로 생성하고 관리
 
-- 각 태스크는 API를 통해 접근 가능한 전용 로컬 상태 저장소를 유지함
-  - Kafka Streams는 상태 업데이트를 추적하는 복제된 변경 로그 토픽을 통해 내결함성과 자동 복구 보장
-  - 로그 압축(log compaction)은 무제한 토픽 성장 방지
+- 각 태스크는 API로 접근할 수 있는 전용 로컬 상태 저장소를 유지함
+  - Kafka Streams는 상태 업데이트를 복제된 변경 로그 토픽에 기록하여 내결함성과 자동 복구 보장
+  - 로그 압축(log compaction)은 토픽이 무한정 커지는 것을 방지
 
 #### 내결함성 (Fault Tolerance)
 
-- 아키텍처는 Kafka의 기본 내결함성을 활용함
+- Kafka Streams는 Kafka의 기본 내결함성을 활용함
   - 머신 장애 시 태스크는 남은 인스턴스에서 자동으로 재시작되고, 상태 저장소는 변경 로그 토픽을 재생하여 복원됨
 
-- 사용자는 복구 시간을 최소화하기 위해 대기 복제본(standby replicas) 구성 가능
-  - `rack.aware.assignment.tags`와 `rack.aware.assignment.strategy`를 통해 제어되는 랙 인식 할당은 대기 태스크를 다른 랙에 분배 → 장애 시 크로스 랙 트래픽 감소
+- 복구 시간을 최소화하려면 대기 복제본(standby replicas) 구성 가능
+  - `rack.aware.assignment.tags`와 `rack.aware.assignment.strategy`로 랙 인식 할당을 설정하면 대기 태스크를 다른 랙에 분배 → 장애 시 크로스 랙 트래픽 감소
 
 ### 빠른 시작 (Quick Start)
 
@@ -767,7 +761,7 @@ $ bin/kafka-console-consumer.sh --topic streams-wordcount-output --from-beginnin
 
 #### 예제 출력
 
-"all streams lead to kafka"를 처리하면 각 단어의 개수가 기록된다. 이어서 "hello kafka streams"를 처리하면 기존 항목 중 kafka와 streams의 개수가 각각 1에서 2로 바뀐다. 새 데이터가 들어올 때마다 기존 집계 상태를 갱신하는 과정을 볼 수 있다.
+"all streams lead to kafka"를 처리하면 각 단어의 개수가 기록된다. 이어서 "hello kafka streams"를 처리하면 기존 항목 중 kafka와 streams의 개수가 각각 1에서 2로 바뀐다.
 
 ### 튜토리얼: 스트림 애플리케이션 작성
 
@@ -790,7 +784,7 @@ mvn archetype:generate \
 
 - 목적: 한 Kafka 토픽에서 다른 토픽으로 데이터를 라우팅하는 가장 간단한 Streams 애플리케이션
 
-- 핵심 구성 설정:
+- 구성 설정:
 
 ```java
 Properties props = new Properties();
@@ -800,7 +794,7 @@ props.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass
 props.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());
 ```
 
-- 핵심 컴포넌트:
+- 컴포넌트:
 
 - StreamsBuilder: 처리 토폴로지 구성
 - KStream: 연속적인 레코드 스트림을 나타냄
@@ -824,16 +818,16 @@ source.flatMapValues(value -> Arrays.asList(value.split("\\W+")))
       .to("streams-linesplit-output");
 ```
 
-- `flatMapValues()` 연산자는 문자열 값을 분리하고 여러 출력 레코드를 생성 → 각 레코드 처리
+- `flatMapValues()` 연산자는 레코드마다 문자열 값을 분리하여 여러 출력 레코드를 생성
 
 #### 세 번째 애플리케이션: WordCount
 
-- 목적: 단어 빈도 계산을 통해 상태 저장 처리 시연
+- 목적: 단어 빈도를 계산하며 상태 저장 처리 시연
 
-- 핵심 기술:
+- 처리 과정:
 
 - 1\. 그룹화(Grouping): `groupBy()` 연산자가 키(단어 자체)별로 스트림을 재구성
-- 2\. 집계(Aggregation): `count()` 연산자가 상태 저장소를 사용하여 실행 중인 집계를 유지
+- 2\. 집계(Aggregation): `count()` 연산자가 상태 저장소를 사용하여 누적 집계를 유지
 - 3\. 상태 관리: 결과가 "counts-store"라는 `KeyValueStore`에 저장됨
 
 - 구현 패턴:
@@ -860,12 +854,12 @@ source.flatMapValues(value -> Arrays.asList(value.toLowerCase(Locale.getDefault(
 
 #### GlobalKTable
 
-- 각 애플리케이션 인스턴스가 토픽의 모든 파티션 데이터로 채워지는 특수한 변경 로그 스트림임
-  - KTable의 파티션 방식과 달리 GlobalKTable은 모든 데이터를 모든 인스턴스에 브로드캐스트 → 공동 파티셔닝 요구 사항 없이 효율적인 스타 조인과 외래 키 조회 가능
+- 각 애플리케이션 인스턴스가 토픽의 모든 파티션 데이터를 갖는 특수한 변경 로그 스트림임
+  - 데이터를 파티션별로 나누는 KTable과 달리 GlobalKTable은 모든 데이터를 모든 인스턴스에 브로드캐스트 → 공동 파티셔닝 없이 효율적인 스타 조인과 외래 키 조회 가능
 
 #### 상태 비저장 연산 (Stateless Operations)
 
-- 상태 저장소가 필요 없는 필터링, 매핑, 분기, 병합 포함:
+- 상태 저장소가 필요 없는 필터링, 매핑, 분기, 병합 연산:
 
 - Filter/FilterNot: 조건에 따라 레코드 유지 또는 폐기
 - Map/MapValues: 키-값 쌍 변환 (map은 키 변경 허용; mapValues는 키 유지)
@@ -877,35 +871,35 @@ source.flatMapValues(value -> Arrays.asList(value.toLowerCase(Locale.getDefault(
 
 - 집계, 조인, 윈도잉과 같은 연산에 상태 저장소 필요
 
-- 집계 는 초기화자와 가산자를 사용하여 그룹화된 데이터를 축소함
-  - 롤링 집계(count, reduce, aggregate)는 비윈도우 데이터에서 작동하고, 윈도우 변형은 텀블링, 호핑, 슬라이딩, 세션 윈도우를 지원
+- 집계는 초기화자와 가산자를 사용하여 그룹화된 데이터를 축소함
+  - 롤링 집계(count, reduce, aggregate)는 비윈도우 데이터에서 작동하고, 윈도우 집계는 텀블링, 호핑, 슬라이딩, 세션 윈도우를 지원
 
-- 조인 은 여러 패턴에 걸쳐 스트림과 테이블을 연결함:
+- 조인은 다음 패턴으로 스트림과 테이블을 연결함:
 
 - KStream-KStream: 공동 파티셔닝된 데이터가 필요한 윈도우 조인
 - KTable-KTable: 일치하는 키에 대한 비윈도우 등가 조인
-- KTable-KTable 외래 키: 공동 파티셔닝 요구 사항 없이 파생된 키에 대한 조인
-- KStream-KTable: 스트림 레코드를 통한 비윈도우 테이블 조회
+- KTable-KTable 외래 키: 공동 파티셔닝 없이 파생된 키로 수행하는 조인
+- KStream-KTable: 스트림 레코드로 테이블을 조회하는 비윈도우 조인
 - KStream-GlobalKTable: 공동 파티셔닝 없이 완전히 복제된 테이블에 대한 조회
 
 #### 윈도우 유형 (Window Types)
 
-- 텀블링 윈도우(Tumbling Windows): 에포크에 정렬된 고정 크기의 비중첩, 갭 없는 간격
-- 호핑 윈도우(Hopping Windows): 구성 가능한 진행 간격이 있는 고정 크기의 중첩 간격
+- 텀블링 윈도우(Tumbling Windows): 에포크에 정렬되고 서로 겹치거나 비는 구간이 없는 고정 크기 윈도우
+- 호핑 윈도우(Hopping Windows): 진행 간격을 구성할 수 있고 서로 겹치는 고정 크기 윈도우
 - 슬라이딩 윈도우(Sliding Windows): 조인을 위한 타임스탬프 차이 기반의 연속 윈도우
 - 세션 윈도우(Session Windows): 비활성 갭으로 구분된 동적 크기의 활동 기반 윈도우
 
 ### Processor API
 
-- Processor API는 개발자가 사용자 정의 스트림 프로세서를 구성하고 상태 저장소와 상호 작용할 수 있게 함
+- Processor API로 사용자 정의 스트림 프로세서를 구성하고 상태 저장소와 상호 작용할 수 있음
   - 상태 비저장 및 상태 저장 연산을 모두 지원
 
 #### 스트림 프로세서 정의
 
 - 스트림 프로세서는 프로세서 토폴로지의 노드로 작동하며 한 번에 하나의 레코드를 처리함
-  - 구현체는 `Processor` 인터페이스를 구현하며 다음 핵심 메서드 포함 필요:
+  - `Processor` 인터페이스를 구현하며 다음 메서드를 포함해야 함:
 
-- `init()`: 태스크 생성 시 호출; 레코드 메타데이터 접근 및 펑추에이션 함수 스케줄링을 위한 `ProcessorContext` 수신
+- `init()`: 태스크 생성 시 호출; 레코드 메타데이터에 접근하고 펑추에이션 함수를 스케줄링할 때 쓰는 `ProcessorContext` 수신
 - `process()`: 수신된 각 레코드에 대해 호출
 - `close()`: 처리 완료 후 리소스 정리
 
@@ -934,10 +928,10 @@ public class WordCountProcessor implements Processor<String, String, String, Str
 
 #### 펑추에이션 함수 (Punctuation Functions)
 
-- 스케줄된 펑추에이션은 두 가지 시간 유형에 기반한 주기적 호출 가능:
+- 펑추에이션은 두 가지 시간 유형 중 하나를 기준으로 주기적으로 호출되도록 스케줄링할 수 있음:
 
-- 1\. 스트림 시간(Stream-time): 데이터 도착에 의해 트리거; 레코드가 처리될 때만 진행
-- 2\. 벽시계 시간(Wall-clock-time): 데이터 흐름과 독립적으로 실제 경과 시간에 의해 트리거
+- 1\. 스트림 시간(Stream-time): 데이터가 도착하면 트리거; 레코드가 처리될 때만 진행
+- 2\. 벽시계 시간(Wall-clock-time): 데이터 흐름과 관계없이 실제 경과 시간에 따라 트리거
 
 #### 상태 저장소 (State Stores)
 
@@ -950,9 +944,9 @@ public class WordCountProcessor implements Processor<String, String, String, Str
   - 내결함성: 예 (기본)
   - 사용 사례: 제한된 디스크 가용성 환경
 
-- 상태 저장소는 기본적으로 압축된 변경 로그 토픽으로 지원됨
-  - 기능이 포함하는 것:
-- 장애 간 데이터 지속성
+- 상태 저장소의 데이터는 기본적으로 압축된 변경 로그 토픽에도 저장됨
+  - 이를 통해 제공하는 기능:
+- 장애가 발생해도 데이터 유지
 - 인스턴스 간 상태 마이그레이션
 - 머신 장애로부터의 복구
 
@@ -968,12 +962,11 @@ builder.addSource("Source", "source-topic")
 
 ### 구성 (Configuration)
 
-- Kafka Streams는 사용 전 구성 필요
-  - 설정은 `APPLICATION_ID_CONFIG` 및 `BOOTSTRAP_SERVERS_CONFIG`와 같은 매개변수가 있는 `java.util.Properties` 인스턴스에서 지정
+- Kafka Streams를 사용하기 전에 `java.util.Properties` 인스턴스에 `APPLICATION_ID_CONFIG` 및 `BOOTSTRAP_SERVERS_CONFIG`와 같은 매개변수를 지정해야 함
 
 #### 필수 매개변수
 
-- application.id: 모든 인스턴스에 걸친 스트림 처리 애플리케이션의 고유 식별자
+- application.id: 모든 인스턴스가 공유하는 스트림 처리 애플리케이션의 고유 식별자
 - bootstrap.servers: 초기 Kafka 클러스터 연결을 위한 쉼표로 구분된 브로커 주소 목록
 
 #### 복원력 구성 (Resiliency Configuration)
@@ -1006,14 +999,14 @@ builder.addSource("Source", "source-topic")
   - 설명: 영구 상태 저장소의 디렉토리 위치
 - num.standby.replicas
   - 기본값: 0
-  - 설명: 장애 조치 최소화를 위한 섀도우 상태 저장소 복사본 수
+  - 설명: 장애 조치 시간을 최소화하기 위해 두는 섀도우 상태 저장소 복사본 수
 - max.task.idle.ms
   - 기본값: 0
   - 설명: 입력 파티션 데이터 대기 시간을 제어하여 조인/병합 시 순서 어긋난 레코드 처리 방식 결정
 
 #### 예외 처리
 
-- 세 가지 구성 가능한 예외 핸들러가 다른 실패 시나리오를 관리함:
+- 실패 시나리오별로 예외 핸들러 세 가지를 구성할 수 있음:
 
 - deserialization.exception.handler: 역직렬화 실패 관리
 - production.exception.handler: 브로커 상호 작용 오류 처리
@@ -1035,7 +1028,7 @@ streamsSettings.put("consumer.session.timeout.ms", "60000");
 
 #### 테스트 유틸리티 설정
 
-- 테스팅 기능을 통합하려면 다음 Maven 의존성 추가:
+- 테스트 유틸리티를 사용하려면 다음 Maven 의존성 추가:
 
 ```xml
 <dependency>
@@ -1048,19 +1041,19 @@ streamsSettings.put("consumer.session.timeout.ms", "60000");
 
 #### TopologyTestDriver
 
-- 프레임워크는 `TopologyTestDriver`를 주요 테스팅 메커니즘으로 제공함
-  - 이 도구는 입력 토픽에서 레코드를 지속적으로 읽어 토폴로지를 통해 처리하는 라이브러리 런타임을 시뮬레이션
+- 테스트에는 주로 `TopologyTestDriver`를 사용함
+  - 입력 토픽에서 레코드를 지속적으로 읽어 토폴로지로 처리하는 라이브러리 런타임을 시뮬레이션
 
 - 주요 기능:
 
-- Processor API 또는 DSL로 구축된 토폴로지를 통해 수동으로 파이프된 데이터 처리
+- Processor API 또는 DSL로 구축한 토폴로지에 데이터를 수동으로 넣어 처리
 - 프로세서 결과 및 상태 저장소 업데이트 검증
 - 이벤트 시간 및 벽시계 시간 펑추에이션 지원
 - 임베디드 상태 저장소의 사전 채우기 및 쿼리
 
 #### 입출력 토픽 테스팅
 
-- TestInputTopic은 데이터 주입 가능:
+- TestInputTopic으로 데이터 주입:
 
 ```java
 TestInputTopic<String, Long> inputTopic = testDriver.createInputTopic(
@@ -1071,7 +1064,7 @@ TestInputTopic<String, Long> inputTopic = testDriver.createInputTopic(
 inputTopic.pipeInput("key", 42L);
 ```
 
-- TestOutputTopic은 결과 검증을 용이하게 함:
+- TestOutputTopic으로 결과 검증:
 
 ```java
 TestOutputTopic<String, Long> outputTopic = testDriver.createOutputTopic(
@@ -1106,13 +1099,13 @@ testDriver.close();
 
 ### 대화형 쿼리 (Interactive Queries)
 
-- 대화형 쿼리는 애플리케이션이 애플리케이션 인스턴스 외부에서 상태에 접근할 수 있게 함
-  - Kafka Streams는 로컬 및 원격 컴포넌트 모두를 통해 여러 애플리케이션 인스턴스에 걸쳐 분산된 상태를 쿼리하는 것을 지원
+- 대화형 쿼리를 사용하면 애플리케이션 인스턴스 외부에서 상태에 접근할 수 있음
+  - 여러 애플리케이션 인스턴스에 분산된 상태를 로컬 및 원격 컴포넌트로 쿼리할 수 있음
 
 #### 로컬 상태 쿼리
 
-- 애플리케이션 인스턴스는 로컬로 관리되는 상태 부분을 쿼리하고 자체 로컬 상태 저장소를 직접 쿼리 가능
-  - 이러한 연산은 기본 저장소에 대한 무단 변경을 방지하기 위해 읽기 전용임
+- 애플리케이션 인스턴스는 자신이 로컬로 관리하는 상태를 로컬 상태 저장소에서 직접 쿼리 가능
+  - 내부 저장소를 무단으로 변경하지 못하도록 쿼리는 읽기 전용임
 
 ```java
 ReadOnlyKeyValueStore<String, Long> keyValueStore =
@@ -1125,8 +1118,8 @@ Long value = keyValueStore.get("key");
 전체 애플리케이션 상태를 조회하려면 여러 인스턴스에 분산된 상태를 연결해야 한다. 이를 위한 인스턴스 간 네트워크 통신은 다음 세 단계로 구성한다.
 
 - 1\. RPC 레이어 추가: 애플리케이션 내에 통신 메커니즘(REST API, Thrift 등) 임베드
-- 2\. `application.server` 구성: 각 인스턴스가 네트워크 검색을 가능하게 하는 이 구성 설정에 대한 고유 값을 가짐
-- 3\. 검색 및 라우팅 구현: `StreamsMetadata` 객체를 사용하여 인스턴스를 찾고 쿼리를 적절히 전달
+- 2\. `application.server` 구성: 네트워크에서 인스턴스를 찾을 수 있도록 인스턴스마다 고유한 값을 지정
+- 3\. 검색 및 라우팅 구현: `StreamsMetadata` 객체로 인스턴스를 찾아 쿼리를 전달
 
 #### 검색 메서드
 
@@ -1137,17 +1130,17 @@ Long value = keyValueStore.get("key");
 ### 보안 (Security)
 
 - Kafka Streams는 Kafka의 보안 기능과 기본적으로 통합되며 모든 클라이언트 측 보안 기능을 지원함
-  - 프레임워크는 보안 조치를 구현하기 위해 Java Producer 및 Consumer API를 활용
+  - 보안 기능은 Java Producer 및 Consumer API를 활용해 구현
 
 #### 주요 보안 기능
 
-- 데이터 암호화: Streams 앱과 Kafka 브로커 간의 클라이언트-서버 통신 암호화 활성화
+- 데이터 암호화: Streams 앱과 Kafka 브로커 간의 클라이언트-서버 통신 암호화
 - 클라이언트 인증: 특정 애플리케이션만 Kafka 클러스터에 접근하도록 연결 제한
-- 클라이언트 권한 부여: 어떤 애플리케이션이 특정 토픽에서 읽거나 쓸 수 있는지 정의하는 접근 제어
+- 클라이언트 권한 부여: 특정 토픽을 읽거나 쓸 수 있는 애플리케이션을 정의하는 접근 제어
 
 #### 보안 클러스터를 위한 필수 ACL 설정
 
-- 보안 클러스터에서 Kafka Streams를 실행하는 경우, 애플리케이션을 실행하는 주체에게 내부 토픽을 생성, 읽기, 쓰기할 수 있는 적절한 ACL 권한 필요
+- 보안 클러스터에서 Kafka Streams를 실행하려면 애플리케이션을 실행하는 주체에 내부 토픽을 생성하고 읽고 쓸 수 있는 ACL 권한이 있어야 함
 
 #### 구성 예제
 
@@ -1165,22 +1158,22 @@ ssl.key.password=test1234
 
 #### 4.1.1로 업그레이드
 
-- 버전 3.4 이전에서 업그레이드할 때 가이드는 2단계 롤링 바운스 접근 방식을 권장:
+- 버전 3.4 이전에서 업그레이드할 때는 2단계 롤링 바운스를 권장:
 
 - 1\. 첫 번째 바운스: `upgrade.from` 구성을 현재 버전으로 설정
 - 2\. 두 번째 바운스: `upgrade.from` 구성 제거
 
-- 이 프로세스는 협력적 리밸런싱 프로토콜 도입, 외래 키 조인 직렬화 형식 수정, 내부 리파티션 토픽 직렬화 업데이트라는 세 가지 중요한 변경 사항을 해결
+- 이 절차로 대응하는 변경 사항은 협력적 리밸런싱 프로토콜 도입, 외래 키 조인 직렬화 형식 수정, 내부 리파티션 토픽 직렬화 업데이트 세 가지임
 
 #### 브로커 호환성
 
-- 버전 4.0.0부터 Kafka Streams는 버전 2.1 이상의 브로커에서 실행할 때만 호환됨
-  - 또한 정확히 한 번 시맨틱(EOS)은 브로커가 최소 버전 2.5 이상이어야 함
+- 버전 4.0.0부터 Kafka Streams는 버전 2.1 이상의 브로커와만 호환됨
+  - 정확히 한 번 시맨틱(EOS)을 사용하려면 브로커 버전이 2.5 이상이어야 함
 
 #### 4.1.0 기능
 
-- 이 릴리스는 Streams Rebalance Protocol 의 얼리 액세스를 도입함
-  - 이는 Kafka Streams 애플리케이션을 위해 특별히 설계된 브로커 주도 리밸런싱 시스템임
+- 이 릴리스는 Streams Rebalance Protocol을 얼리 액세스로 도입함
+  - Kafka Streams 애플리케이션용으로 설계된 브로커 주도 리밸런싱 시스템임
 
 - 주요 기능:
 - `group.protocol=streams`를 사용한 Core Streams Group Rebalance Protocol
@@ -1192,7 +1185,7 @@ ssl.key.password=test1234
 
 #### 4.0.0 주요 변경 사항
 
-- 이 릴리스는 EOS 버전 1 지원을 제거하고 버전 3.5까지 누적된 더 이상 사용되지 않는 메서드 제거:
+- 이 릴리스는 EOS 버전 1 지원과, 버전 3.5까지 사용 중단(deprecated)된 다음 항목을 제거함:
 - 이전 프로세서 API
 - `KStream#through()` 메서드
 - Transformer 관련 클래스

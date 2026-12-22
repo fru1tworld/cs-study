@@ -24,7 +24,7 @@
 
 > 원문: [design/domain-modeling](https://arrow-kt.io/learn/design/domain-modeling/)
 
-함수형 도메인 모델링은 타입 안전성을 높이고 컴파일러를 활용하여 버그를 방지하는 데 중점을 둡니다. Kotlin의 `data class`, `sealed class`, `enum class`, `value class`와 Arrow의 `Either`, `Ior` 같은 타입을 활용합니다.
+함수형 도메인 모델링은 타입 안전성을 높여 컴파일러가 버그를 막도록 하는 데 중점을 둡니다. Kotlin의 `data class`, `sealed class`, `enum class`, `value class`와 Arrow의 `Either`, `Ior` 같은 타입을 활용합니다.
 
 ### 1.1 곱 타입 (Product Types) - 데이터 구성
 
@@ -46,7 +46,7 @@ data class Event(
 
 #### 해결책: Value Class 사용
 
-`value class`를 사용하여 전용 타입을 만들면 런타임 오버헤드 없이 컴파일러 검증을 받을 수 있습니다:
+`value class`로 전용 타입을 만들면 런타임 오버헤드 없이 컴파일러가 타입을 검증하므로, `Title`과 `Organizer`를 실수로 바꿔 쓸 수 없습니다:
 
 ```kotlin
 @JvmInline value class EventId(val value: Long)
@@ -62,8 +62,6 @@ data class Event(
   val date: LocalDate
 )
 ```
-
-이제 컴파일러가 타입을 검증하므로 `Title`과 `Organizer`를 실수로 바꿔서 사용할 수 없습니다.
 
 ### 1.2 합 타입 (Sum Types) - 열거형
 
@@ -129,7 +127,7 @@ fun Event.locationInfo(): String = when (this) {
 
 ### 1.4 Arrow의 Either를 활용한 에러 처리
 
-에러 도메인과 성공 도메인을 조합하여 표현합니다:
+`Either`를 사용하면 결과가 에러와 성공 중 "이것 또는 저것"임을 타입으로 모델링할 수 있습니다:
 
 ```kotlin
 sealed class Error {
@@ -142,13 +140,11 @@ interface EventService {
 }
 ```
 
-`Either`를 사용하면 에러 상태와 성공 상태 간의 "이것 또는 저것" 관계를 명확하게 모델링할 수 있습니다.
-
 ### 1.5 도메인 모델링의 장점
 
-- 타입 혼동으로 인한 버그를 제거합니다
-- 유효한 상태에 대한 추론을 개선합니다
-- 정확한 도메인 표현을 통해 코드 명확성을 높입니다
+- 타입을 혼동해 생기는 버그를 없앱니다
+- 어떤 상태가 유효한지 추론하기 쉬워집니다
+- 도메인을 정확하게 표현해 코드가 명확해집니다
 
 ---
 
@@ -156,11 +152,11 @@ interface EventService {
 
 > 원문: [design/effects-contexts](https://arrow-kt.io/learn/design/effects-contexts/)
 
-함수가 필요로 하는 동작을 인터페이스로 정의하고, Kotlin의 수신자를 통해 제공할 수 있습니다. 이 절에서는 이펙트(효과)와 컨텍스트로 이런 의존성을 표현하는 방법을 살펴봅니다.
+함수가 필요로 하는 동작을 인터페이스로 정의하고, Kotlin의 수신자를 통해 제공할 수 있습니다. 이렇게 하면 의존성을 이펙트(효과)와 컨텍스트로 표현할 수 있습니다.
 
 ### 2.1 핵심 문제
 
-함수는 주요 데이터 외에도 부수적인 컨텍스트(데이터베이스 연결, 로거 등)가 필요합니다.
+함수에는 주요 데이터 외에도 부수적인 컨텍스트(데이터베이스 연결, 로거 등)가 필요합니다.
 
 #### 명시적 매개변수의 문제점
 
@@ -199,7 +195,7 @@ suspend fun Database.saveUserInDb(user: User) {
 
 ### 2.3 의존성 주입
 
-구현을 생성하고 `with` 스코프 함수를 통해 제공합니다:
+구현을 생성해 `with` 스코프 함수로 제공합니다:
 
 ```kotlin
 class DatabaseFromConnection(conn: DatabaseConnection) : Database {
@@ -233,15 +229,15 @@ suspend fun <A> db(
 모든 이펙트 함수에 `suspend`를 표시해야 하는 이유는 설명과 실행을 분리하기 때문입니다:
 
 - "이러한 함수는 즉시 실행되지 않습니다"
-- 유연성을 유지하면서 조합을 가능하게 합니다
+- 유연성을 유지하면서 함수를 조합할 수 있습니다
 - 구현자가 스레딩을 도입하거나 실행 매개변수를 수정할 수 있습니다
-- 사용자가 `runBlocking` 등을 통해 최종 실행을 결정합니다
+- 최종 실행은 사용자가 `runBlocking` 등으로 결정합니다
 
 이 패턴은 이펙트 핸들러 역할을 하는 `runBlocking`의 시그니처와 일치합니다.
 
 ### 2.5 다중 의존성
 
-`where` 절을 사용하여 여러 상위 바운드를 정의합니다:
+`where` 절로 여러 상위 바운드를 정의합니다:
 
 ```kotlin
 interface Log {
@@ -265,7 +261,7 @@ with(object : Database by this@db, Log by this@stdoutLogger) {
 
 ### 2.6 미래 방향: 컨텍스트 매개변수
 
-Kotlin의 컨텍스트 매개변수를 사용하면 필요한 의존성을 더 간결하게 선언할 수 있습니다.
+Kotlin의 컨텍스트 매개변수를 사용하면 필요한 의존성을 더 간결하게 선언할 수 있습니다. 복합 객체를 직접 구성하지 않아도 되므로 중첩 호출도 간단해집니다.
 
 ```kotlin
 context(db: Database, logger: Logger)
@@ -275,8 +271,6 @@ fun User.saveInDb() {
 }
 ```
 
-이를 통해 수동 객체 구성 없이 더 간단한 중첩 호출이 가능합니다.
-
 ### 2.7 용어 정리
 
 - 컨텍스트(Contexts): 스코프 함수 내에서 사용 가능한 리시버
@@ -285,11 +279,11 @@ fun User.saveInDb() {
 
 ### 2.8 주요 장점
 
-- 의존성이 타입에 명시적으로 유지됩니다
+- 의존성이 타입에 드러납니다
 - 전통적인 DI의 "숨겨진 계약"을 피합니다
-- 어노테이션 마법 대신 언어 기능을 사용합니다
-- 컴파일러가 정상성 검사를 수행할 수 있습니다
-- 코드 명확성과 유지보수성을 유지합니다
+- 어노테이션이 뒤에서 처리하는 방식 대신 언어 기능을 사용합니다
+- 컴파일러가 의존성이 올바른지 검사할 수 있습니다
+- 코드가 명확하고 유지보수하기 쉽습니다
 
 ---
 
@@ -297,11 +291,11 @@ fun User.saveInDb() {
 
 > 원문: [design/receivers-flatmap](https://arrow-kt.io/learn/design/receivers-flatmap/)
 
-Arrow는 Haskell이나 Scala의 전통적인 모나딕 패턴 대신 코루틴과 컨텍스트 리시버를 통한 이펙트 조합성을 강조하는 Kotlin 프로그래밍 스타일을 권장합니다.
+Arrow는 Haskell이나 Scala의 전통적인 모나딕 패턴 대신, 코루틴과 컨텍스트 리시버로 이펙트를 조합하는 Kotlin 프로그래밍 스타일을 권장합니다.
 
 ### 3.1 핵심 개념
 
-이펙트의 정의: 이펙트는 함수의 "가시적 동작"을 시그니처에 명시적으로 표현합니다. 예외나 I/O 같은 동작을 숨기는 대신 타입이 잠재적 부수 효과를 명확하게 나타내야 합니다.
+이펙트의 정의: 이펙트는 함수의 "가시적 동작"을 시그니처에 명시적으로 표현합니다. 예외나 I/O 같은 동작을 숨기지 않고, 발생할 수 있는 부수 효과를 타입에 드러내야 합니다.
 
 명시적 시그니처의 예:
 
@@ -314,7 +308,7 @@ suspend fun getUserById(id: UserId): User?
 
 #### 코루틴
 
-`suspend`로 표시되며, 세밀한 계산 제어를 가능하게 합니다. 컴파일러가 이를 연속 전달 스타일(CPS)로 변환하여 개발자 개입 없이 정교한 이펙트 관리를 가능하게 합니다.
+`suspend`로 표시하며, 계산을 세밀하게 제어할 수 있습니다. 컴파일러가 코드를 연속 전달 스타일(CPS)로 변환하므로 개발자가 직접 개입하지 않아도 이펙트를 정교하게 관리할 수 있습니다.
 
 #### 컨텍스트 리시버
 
@@ -329,7 +323,7 @@ suspend fun getUserName(id: UserId): String?
 
 ### 3.3 전통적인 모나드 대비 장점
 
-이 접근 방식은 모나딕 "flatMap 피라미드"를 피합니다. 다음과 같은 코드 대신:
+이 방식에서는 다음과 같은 모나딕 "flatMap 피라미드"가 생기지 않습니다:
 
 ```kotlin
 doOneThing().flatMap { x ->
@@ -341,9 +335,9 @@ doOneThing().flatMap { x ->
 }
 ```
 
-suspend 블록에서는 명령형 스타일로 코드를 작성할 수 있습니다. 이펙트를 도입할 때 함수를 다시 작성하지 않아도 되므로 구문이 간결해집니다.
+대신 suspend 블록에서 명령형 스타일로 코드를 작성할 수 있습니다. 이펙트를 도입할 때 함수를 다시 작성하지 않아도 되므로 구문이 간결해집니다.
 
-특히, Kotlin은 주류 언어에서 고급 개념으로 남아 있는 고차 종류 타입(Higher-Kinded Types)이 필요하지 않습니다.
+또한 Kotlin에서는 주류 언어에서 고급 개념으로 남아 있는 고차 종류 타입(Higher-Kinded Types)이 필요하지 않습니다.
 
 ### 3.4 에러 처리
 
@@ -366,7 +360,7 @@ operational 또는 free 모나드 같은 일부 패턴은 코드 생성 없이 �
 
 ### 3.6 결론
 
-이 스타일은 "Kotlin 개발자에게 관용적"이며, JVM 에코시스템에 적합한 실용적인 성능 특성을 유지하면서 조합성 이점을 제공합니다.
+이 스타일은 "Kotlin 개발자에게 관용적"이며, JVM 에코시스템에 맞는 성능을 유지하면서 이펙트를 조합할 수 있습니다.
 
 ---
 
@@ -374,11 +368,9 @@ operational 또는 free 모나드 같은 일부 패턴은 코드 생성 없이 �
 
 > 원문: [design/suspend-io](https://arrow-kt.io/learn/design/suspend-io/)
 
-Arrow는 Scala와 Haskell 같은 다른 에코시스템의 `IO` 모나드 패턴 대신 부수 효과 처리를 위해 `suspend` 함수를 사용하는 것을 권장합니다.
+Arrow는 부수 효과를 처리할 때 Scala와 Haskell 같은 다른 에코시스템의 `IO` 모나드 패턴 대신 `suspend` 함수를 사용하도록 권장합니다.
 
 ### 4.1 인체공학성(Ergonomics)
-
-`suspend`가 더 나은 개발자 경험을 제공합니다.
 
 #### IO 접근 방식 (체이닝 필요)
 
@@ -402,7 +394,7 @@ suspend fun triple(): Triple<Int, Int, Int> =
 
 suspend 모델은 부수효과가 있는 계산을 일반 함수 호출에 가까운 문법으로 조합합니다. 실제 안전성은 취소, 예외 처리와 리소스 관리 규칙을 어떻게 적용하는지에 달려 있습니다.
 
-IO 방식은 모나드 개념과 해당 구현의 평가·실행 규칙을 이해해야 합니다. suspend 방식은 Kotlin의 기본 기능을 사용하므로 Kotlin 코드에서 익숙한 호출 형태를 유지할 수 있습니다.
+IO 방식을 쓰려면 모나드 개념과 해당 구현의 평가·실행 규칙을 이해해야 합니다. suspend 방식은 Kotlin의 기본 기능을 사용하므로 Kotlin 코드에서 익숙한 호출 형태를 유지할 수 있습니다.
 
 ### 4.2 안전성과 참조 투명성
 
@@ -410,7 +402,7 @@ IO 방식은 모나드 개념과 해당 구현의 평가·실행 규칙을 이�
 
 ### 4.3 이펙트 혼합
 
-Suspend는 계산 블록을 통해 `Either` 같은 다른 이펙트와 조합할 수 있습니다.
+suspend 함수는 계산 블록 안에서 `Either` 같은 다른 이펙트와 조합할 수 있습니다.
 
 ```kotlin
 suspend fun suspendProgram(): Either<PersistenceError, ProcessedUser> =
@@ -421,11 +413,11 @@ suspend fun suspendProgram(): Either<PersistenceError, ProcessedUser> =
   }
 ```
 
-의존성 주입은 확장 함수와 인터페이스 위임을 사용하여 변환기 복잡성을 피합니다.
+의존성 주입에는 확장 함수와 인터페이스 위임을 사용하므로 모나드 변환기의 복잡성을 피할 수 있습니다.
 
 ### 4.4 성능
 
-원문은 컴파일러가 suspend 코드를 상태 머신으로 변환하므로 별도 IO 실행 구조의 일부 비용을 줄일 수 있다는 점을 강조합니다. 모든 IO 구현보다 항상 빠르거나 할당이 모두 사라진다는 보장은 아니며, 실제 성능은 사용한 런타임과 작업에 따라 확인해야 합니다.
+원문은 컴파일러가 suspend 코드를 상태 머신으로 변환하므로 별도 IO 실행 구조의 일부 비용을 줄일 수 있다고 설명합니다. 다만 모든 IO 구현보다 항상 빠르거나 할당이 모두 사라진다는 보장은 아니며, 실제 성능은 사용한 런타임과 작업에 따라 확인해야 합니다.
 
 <a id="통합-요약표"></a>
 
@@ -445,22 +437,17 @@ suspend fun suspendProgram(): Either<PersistenceError, ProcessedUser> =
 
 ### Kotest
 
-[Kotest](https://kotest.io/)는 Arrow 타입에 대한 매처(matchers)와 속성 기반 테스트 생성기를 제공합니다.
-
-주요 기능:
-
-- `Either`, `Option` 등 Arrow 타입에 대한 매처
-- 속성 기반 테스트를 위한 생성기(generators)
+[Kotest](https://kotest.io/)는 `Either`, `Option` 등 Arrow 타입용 매처(matchers)와 속성 기반 테스트용 생성기(generators)를 제공합니다.
 
 ### AssertJ
 
-[AssertJ](https://assertj.github.io/doc/)는 서드파티 라이브러리를 통해 `Either`와 `Option`에 대한 어설션(assertions)을 제공합니다.
+[AssertJ](https://assertj.github.io/doc/)에서는 서드파티 라이브러리로 `Either`와 `Option`의 어설션(assertions)을 사용할 수 있습니다.
 
 ---
 
 ## 3. 직렬화 (Serialization)
 
-Arrow Core 타입(`Either`, `NonEmptyList` 등)은 최소한의 라이브러리 크기를 유지하기 위해 내장 직렬화 의존성을 포함하지 않으므로 특별한 처리가 필요합니다.
+Arrow Core는 라이브러리 크기를 작게 유지하기 위해 직렬화 의존성을 포함하지 않습니다. 따라서 `Either`, `NonEmptyList` 등의 타입을 직렬화하려면 별도 설정이 필요합니다.
 
 ### 3.1 kotlinx.serialization
 
@@ -483,7 +470,7 @@ kotlinx.serialization을 사용하려면 Arrow Core 버전과 일치하는 `arro
 data class Book(val title: String, val authors: NonEmptyList<String>)
 ```
 
-실제로 사용하는 타입에 대한 직렬화기만 포함하면 됩니다. 누락된 것이 있으면 플러그인이 알려줍니다.
+실제로 사용하는 타입의 직렬화기만 등록하면 되며, 누락된 것이 있으면 플러그인이 알려줍니다.
 
 #### 런타임 설정
 
@@ -496,13 +483,13 @@ val format = Json { serializersModule = ArrowModule }
 val format = Json { serializersModule = myModule + ArrowModule }
 ```
 
-이를 통해 명시적인 직렬화기 선언 없이 직접 직렬화가 가능합니다:
+이렇게 하면 직렬화기를 명시적으로 선언하지 않고 바로 직렬화할 수 있습니다:
 
 ```kotlin
 format.encodeToString(nonEmptyListOf("hello", "world"))
 ```
 
-> 참고: Arrow Core 타입을 포함하는 필드의 컴파일 타임 직렬화가 런타임 해석을 위해 `@Contextual`로 필드에 어노테이션을 다는 것보다 일반적으로 더 선호됩니다.
+> 참고: Arrow Core 타입을 담은 필드는 `@Contextual` 어노테이션을 붙여 런타임에 해석하기보다 컴파일 타임 직렬화를 사용하는 편이 일반적으로 낫습니다.
 
 ### 3.2 Jackson
 
@@ -543,15 +530,11 @@ val mapper = ObjectMapper()
 
 ### Akkurate
 
-[Akkurate](https://akkurate.dev/)는 Arrow의 타입드 에러 메커니즘과 통합되어 복잡한 유효성 검사 언어를 제공합니다.
-
-Arrow의 `Raise` 프레임워크와 함께 사용하면 유효성 검사 결과를 타입 안전하게 처리할 수 있습니다.
+[Akkurate](https://akkurate.dev/)는 복잡한 유효성 검사를 작성하는 언어를 제공하며 Arrow의 타입드 에러와 통합됩니다. Arrow의 `Raise`와 함께 사용하면 유효성 검사 결과를 타입 안전하게 처리할 수 있습니다.
 
 ### Result4k
 
-[Result4k](https://github.com/fork-handles/forkhandles/tree/trunk/result4k)는 Arrow의 `Raise` 프레임워크 내에서 Result4k를 지원합니다.
-
-기존에 Result4k를 사용하는 코드베이스에서 Arrow의 이펙트 시스템으로 점진적으로 마이그레이션하거나 상호 운용할 수 있습니다.
+[Result4k](https://github.com/fork-handles/forkhandles/tree/trunk/result4k)는 Arrow의 `Raise` 안에서 사용할 수 있습니다. 따라서 기존에 Result4k를 사용하는 코드베이스를 Arrow의 이펙트 시스템으로 점진적으로 마이그레이션하거나 상호 운용할 수 있습니다.
 
 ---
 
@@ -559,9 +542,7 @@ Arrow의 `Raise` 프레임워크와 함께 사용하면 유효성 검사 결과�
 
 ### cache4k
 
-[cache4k](https://github.com/ReactiveCircus/cache4k)는 메모이제이션(memoization) 캐싱 메커니즘으로 통합됩니다.
-
-Arrow와 함께 사용하면 비용이 많이 드는 계산 결과를 효율적으로 캐싱하여 성능을 최적화할 수 있습니다.
+[cache4k](https://github.com/ReactiveCircus/cache4k)를 Arrow 메모이제이션(memoization)의 캐시로 사용할 수 있습니다. 비용이 많이 드는 계산 결과를 캐싱해 성능을 높일 때 사용합니다.
 
 ---
 
@@ -569,21 +550,15 @@ Arrow와 함께 사용하면 비용이 많이 드는 계산 결과를 효율적�
 
 ### Retrofit
 
-[Retrofit](https://square.github.io/retrofit/)은 HTTP 서비스 쿼리를 위한 통합 모듈을 제공합니다.
-
-Arrow의 `Either` 타입을 Retrofit 응답과 함께 사용하여 API 호출의 성공과 실패를 타입 안전하게 처리할 수 있습니다.
+HTTP 서비스를 호출하는 [Retrofit](https://square.github.io/retrofit/)에는 통합 모듈이 있습니다. Retrofit 응답에 Arrow의 `Either` 타입을 사용해 API 호출의 성공과 실패를 타입 안전하게 처리할 수 있습니다.
 
 ### kJWT
 
-[kJWT](https://github.com/nicofank/kjwt)는 JSON 웹 서명(JWS)과 JSON 웹 토큰(JWT) 지원을 추가합니다.
-
-인증 및 권한 부여 시나리오에서 Arrow 타입과 함께 JWT를 안전하게 처리할 수 있습니다.
+[kJWT](https://github.com/nicofank/kjwt)는 JSON 웹 서명(JWS)과 JSON 웹 토큰(JWT) 지원을 추가합니다. 인증과 권한 부여에서 Arrow 타입으로 JWT를 안전하게 처리할 수 있습니다.
 
 ---
 
 ## 8. Ktor
-
-Ktor는 Arrow와 여러 방면에서 통합됩니다.
 
 ### 8.1 그레이스풀 셧다운 (Graceful Shutdown)
 
@@ -591,7 +566,7 @@ Ktor는 Arrow와 여러 방면에서 통합됩니다.
 
 #### 주요 사용 사례
 
-Kubernetes는 Pod에 그레이스풀 셧다운이 필요하다는 신호를 보내기 위해 `SIGTERM`을 보냅니다. 하지만 종료 신호가 도착한 후에도 Pod가 계속 트래픽을 받을 수 있어 백프레셔 메커니즘이 필요합니다.
+Kubernetes는 Pod를 그레이스풀하게 종료하려고 `SIGTERM`을 보냅니다. 하지만 종료 신호가 도착한 후에도 Pod가 계속 트래픽을 받을 수 있어 백프레셔 메커니즘이 필요합니다.
 
 #### 기본 구현
 
@@ -614,8 +589,6 @@ fun main() = SuspendApp {
 
 #### 설정 매개변수
 
-세 가지 셧다운 타이밍 매개변수를 사용할 수 있습니다:
-
 - preWait
   - 기본값: 30초
   - 설명: 중지를 시작하기 전 대기 시간. Kubernetes가 네트워크를 정리할 시간을 확보합니다.
@@ -628,13 +601,13 @@ fun main() = SuspendApp {
 
 #### 중요 고려사항
 
-Ktor의 내장 훅: Ktor는 설정된 `preWait` 기간을 우회하는 기본 셧다운 훅 처리를 포함합니다. JVM에서 이를 비활성화하려면 `io.ktor.server.engine.ShutdownHook` 시스템 속성을 `false`로 설정하세요.
+Ktor의 내장 훅: Ktor의 기본 셧다운 훅은 설정한 `preWait` 기간을 기다리지 않습니다. JVM에서 이 훅을 비활성화하려면 `io.ktor.server.engine.ShutdownHook` 시스템 속성을 `false`로 설정하세요.
 
-개발 모드: Ktor가 개발 모드에서 작동할 때 `preWait` 기간은 무시됩니다.
+개발 모드: Ktor를 개발 모드로 실행하면 `preWait` 기간은 무시됩니다.
 
 ### 8.2 직렬화 - kotlinx.serialization
 
-Ktor와 kotlinx.serialization을 함께 사용할 때 `ArrowModule`을 사용합니다:
+Ktor와 kotlinx.serialization을 함께 사용할 때 `ArrowModule`을 등록하면 `Either`, `Option`, `NonEmptyList` 등의 Arrow 타입을 HTTP 요청/응답에서 자동으로 직렬화/역직렬화할 수 있습니다:
 
 ```kotlin
 install(ContentNegotiation) {
@@ -643,8 +616,6 @@ install(ContentNegotiation) {
   })
 }
 ```
-
-이를 통해 `Either`, `Option`, `NonEmptyList` 등의 Arrow 타입을 HTTP 요청/응답에서 자동으로 직렬화/역직렬화할 수 있습니다.
 
 ### 8.3 직렬화 - Jackson
 
@@ -664,7 +635,7 @@ install(ContentNegotiation) {
 Arrow의 회복탄력성 기능을 Ktor 플러그인으로 사용할 수 있습니다:
 
 - 재시도/반복 (Retry/Repeat): 실패한 요청을 자동으로 재시도
-- 서킷 브레이커 (Circuit Breakers): 연쇄 실패를 방지하기 위한 회로 차단기
+- 서킷 브레이커 (Circuit Breakers): 연쇄 실패를 방지
 
 ```kotlin
 // 예시: 재시도 플러그인 설정

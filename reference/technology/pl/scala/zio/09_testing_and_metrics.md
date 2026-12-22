@@ -11,7 +11,7 @@ ZIO Test는 이펙트를 사용하는 프로그램(effectual programs)을 테스
 
 #### 동기(Motivation)
 
-- 전통적인 Scala 단언(assertion) → 단순한 값에는 잘 동작함
+- 전통적인 Scala 단언(assertion)은 단순한 값에는 잘 동작함
 
 ```scala
 assert(1 + 2 == 2 + 1)
@@ -31,13 +31,12 @@ ZIO Test는 테스트 안에서 "효과를 일급 값(first-class values)"으로
 
 #### 핵심 설계 철학(Core Design Philosophy)
 
-- 이 라이브러리의 핵심 목표: 테스트 자체를 평범한 값(ordinary values)으로 만드는 것
-  - 주요 함의:
+- 이 라이브러리의 목표는 테스트 자체를 평범한 값(ordinary values)으로 만드는 것이며, 이에 따라 다음이 가능함
 
 - 1\. 비동기 테스트(Asynchronous Testing): 테스트가 `Future` 래퍼나 블로킹(blocking) 연산 없이도 ZIO 효과를 자연스럽게 다룸
 - 2\. 네이티브 ZIO 통합(Native ZIO Integration): 재시도(retry), 타임아웃(timeout), 리소스 관리(resource management)를 ZIO의 기존 기능으로 기본 지원
 
-- ZIO Test 다루는 주제:
+- ZIO Test 문서가 다루는 주제:
 
 - 왜 ZIO Test인가
 - 설치
@@ -87,11 +86,10 @@ suite("a test suite with shared kafka layer")(test1, test2, test3)
 ```
 
 - 리소스를 테스트별 또는 스위트 전체에 걸쳐 획득(acquire), 해제(release) 가능
-- 완전한 합성성 보장
 
 #### 프로퍼티 기반 테스트(Property-Based Testing)
 
-- `check`와 제너레이터(generator) 클래스를 통한 기본 지원으로 프로퍼티 검증 자동화 가능
+- 기본 제공하는 `check`와 제너레이터(generator) 클래스로 프로퍼티 검증 자동화 가능
 
 ```scala
 val associativity = check(Gen.int, Gen.int, Gen.int) { (x, y, z) =>
@@ -99,13 +97,13 @@ val associativity = check(Gen.int, Gen.int, Gen.int) { (x, y, z) =>
 }
 ```
 
-- 실패(failure) → 진단을 쉽게 하기 위해 자동으로 최소 반례(minimal counterexample)로 축소(shrink)됨
+- 검증이 실패(failure)하면 진단하기 쉽도록 입력을 최소 반례(minimal counterexample)로 자동 축소(shrink)함
 
 #### 추가 이점(Additional Benefits)
 
 - 서드파티 의존성 제로(Zero third-party dependencies): JVM, ScalaJS, Dotty, Scala Native 전반에서 동작
 - 테스트 애스펙트(Test Aspects): `@@ timeout(60.seconds)`와 같은 합성 가능한 수정자(modifier) 제공
-- 명확한 리포팅(Clear Reporting): 실패 지점을 구체적으로 짚어주는 상세한 단언 실패 정보 제공
+- 명확한 리포팅(Clear Reporting): 실패 지점을 짚어 주는 단언 실패 정보 제공
 
 <a id="3-첫-번째-테스트-작성하기writing-our-first-test"></a>
 
@@ -128,7 +126,7 @@ object HelloWorldSpec extends ZIOSpecDefault {
 }
 ```
 
-- 핵심 요구사항: `ZIOSpecDefault`는 `spec`을 구현한 object가 확장해야 함 → 그렇지 않으면 테스트 러너(test runner)가 테스트를 발견하지 못함
+- 요구사항: object가 `ZIOSpecDefault`를 확장하고 `spec`을 구현해야 함. 그렇지 않으면 테스트 러너(test runner)가 테스트를 발견하지 못함
 
 #### 완전한 예제(Complete Example)
 
@@ -163,7 +161,7 @@ object HelloWorldSpec extends ZIOSpecDefault {
 - `assertTrue()`: 불리언(boolean) 조건을 검증하는 단순한 단언
 - `TestConsole.output`: 실제 입출력(I/O)에 영향을 주지 않고 콘솔 출력을 캡처
 
-- 이 테스팅 프레임워크는 콘솔 출력 같은 효과를 자동으로 가로채어(intercept) → 화면에 표시하는 대신 검증을 위해 버퍼링(buffering)함
+- 이 테스팅 프레임워크는 콘솔 출력 같은 효과를 자동으로 가로채고(intercept), 화면에 표시하는 대신 검증할 수 있도록 버퍼링(buffering)함
 
 <a id="4-spec-데이터-타입the-spec-data-type"></a>
 
@@ -192,7 +190,7 @@ suite("HelloWorldSpec")(
 
 #### 스펙 연산(Spec Operations)
 
-- 스펙은 다른 ZIO 값들처럼 함수형 변환(functional transformation) 지원 → 필터링(filter), 매핑(map), 조작(manipulate) 가능
+- 스펙도 다른 ZIO 값처럼 함수형 변환(functional transformation)을 지원하므로 필터링(filter), 매핑(map), 조작(manipulate) 가능
 
 <a id="5-단언assertions-개요"></a>
 
@@ -246,7 +244,7 @@ val result: TestResult = assertion.run(10)
 
 #### 합성 가능한 중첩 단언(Composable Nested Assertions)
 
-- 단언 → 복잡한 타입에 대해 중첩 합성(nested composition) 지원
+- 단언은 복잡한 타입에 대해 중첩 합성(nested composition)을 지원함
 
 - Option 예제:
 
@@ -265,7 +263,7 @@ test("either value is right(Some(5))") {
 }
 ```
 
-- 이러한 합성은 `TestArrow`의 `>>>` 연산자를 통해 동작 → 단언의 순차 합성(sequential composition) 가능
+- 이러한 합성은 단언을 순차 합성(sequential composition)하는 `TestArrow`의 `>>>` 연산자로 동작함
 
 #### 테스트 방식(Testing Methods)
 
@@ -283,7 +281,7 @@ test("either value is right(Some(5))") {
 - `isLessThan`: 비교 연산자
 - `hasField`: 중첩 필드 접근(nested field access)
 
-- `Assertion`의 컴패니언 객체(companion object) → 미리 정의된 단언들의 포괄적인 라이브러리 제공
+- 미리 정의된 단언들은 `Assertion`의 컴패니언 객체(companion object)에 있음
 
 <a id="6-스마트-단언smart-assertions"></a>
 
@@ -291,13 +289,13 @@ test("either value is right(Some(5))") {
 
 #### 핵심 개념(Core Concept)
 
-- 스마트 단언 → `assertTrue` 함수 사용, 매크로 메커니즘을 통해 "평범한 값과 ZIO 효과를 모두" 통합적이고 읽기 좋은 방식으로 단언
+- 스마트 단언은 매크로로 구현된 `assertTrue` 함수를 사용해 "평범한 값과 ZIO 효과를 모두" 같은 방식으로 읽기 좋게 단언함
 
-> 거의 모든 경우 개발자들은 클래식 단언 대신 스마트 단언 사용 권장.
+> 거의 모든 경우 클래식 단언 대신 스마트 단언 사용 권장.
 
 #### 평범한 값 단언하기(Asserting Ordinary Values)
 
-- 기본 단언 → 단순한 값에 직접 동작
+- 기본 단언은 단순한 값에 직접 동작함
 
 ```scala
 import zio._
@@ -322,7 +320,7 @@ test("multiple assertions"){
 
 #### ZIO 효과 단언하기(Asserting ZIO Effects)
 
-- 매크로는 효과적인 계산(effectful computation)으로 확장됨
+- 이펙트가 있는 계산(effectful computation)에도 매크로를 사용할 수 있음
 
 ```scala
 test("updating ref") {
@@ -334,7 +332,7 @@ test("updating ref") {
 }
 ```
 
-- 이 접근 방식 → 설정(setup), 실행(execution), 단언 검증(assertion verification)이라는 세 단계 테스트 패턴 가능
+- 이 방식으로 설정(setup), 실행(execution), 단언 검증(assertion verification)의 세 단계로 테스트를 구성할 수 있음
 
 #### 논리 연산자(Logical Operators)
 
@@ -359,7 +357,7 @@ test("&&") {
 
 #### 중첩 값 테스트(Nested Value Testing)
 
-- `TestLens` 메커니즘 → 다음 확장 메서드(extension methods)를 통해 깊은 인트로스펙션(introspection) 가능
+- `TestLens`의 다음 확장 메서드(extension methods)로 중첩된 값의 안쪽까지 검사(introspection) 가능
 
 - `.some`: `Option` 값 접근
 - `.right` / `.left`: `Either` 값 접근
@@ -458,7 +456,7 @@ test("updating ref") {
 
 #### 테스트 애스펙트란 무엇인가(What Are Test Aspects?)
 
-`TestAspect`는 하나의 테스트를 다른 테스트로 변환한다. 타임아웃이나 반복 실행처럼 여러 테스트에 공통으로 적용할 동작을 테스트 본문과 분리해 정의하는 방식이다. 변환 과정에서 환경(environment)이나 오류 타입(error type)을 확장할 수도 있는 다형적 함수(polymorphic function)로 동작한다.
+`TestAspect`는 하나의 테스트를 다른 테스트로 변환한다. 타임아웃이나 반복 실행처럼 여러 테스트에 공통으로 적용할 동작을 테스트 본문과 분리해 정의할 때 사용한다. 다형적 함수(polymorphic function)로 동작하며, 변환 과정에서 환경(environment)이나 오류 타입(error type)을 확장할 수도 있다.
 
 #### `@@` 연산자(The @@ Operator)
 
@@ -499,7 +497,7 @@ test("A flaky test that only works on the JVM") {
 } @@ jvmOnly @@ eventually @@ timeout(20.nanos)
 ```
 
-- 이 합성 → 여러 변환(플랫폼 제약, 재시도 로직, 타임아웃 제약)을 순서대로 적용
+- 플랫폼 제약, 재시도 로직, 타임아웃 제약을 순서대로 적용함
 
 #### 8.1 타임아웃(Timeout)
 
@@ -520,7 +518,7 @@ test("effects can be safely interrupted") {
 
 #### 8.2 반복과 재시도(Repeat and Retry)
 
-- `repeat`: 스케줄(schedule)에 따라 테스트를 여러 번 실행 → 매 반복마다 통과해야만 테스트 성공
+- `repeat`: 스케줄(schedule)에 따라 테스트를 여러 번 실행하며, 매 반복마다 통과해야만 테스트 성공
 
 ```scala
 import zio._
@@ -572,13 +570,10 @@ test("random value is always greater than zero") {
 } @@ nonFlaky
 ```
 
-- `flaky` 애스펙트: 테스트가 성공할 때까지 재시도
-  - 여러 회차의 일관된 통과를 요구하는 대신, 결국 통과할 때까지 재시도를 허용하는 반대 접근법
-
-- 핵심 차이:
+- 두 애스펙트의 차이:
 
 - `nonFlaky`: 모든 반복이 성공해야 함(엄격, strict)
-- `flaky`: 성공할 때까지 재시도를 허용(관대, lenient)
+- `flaky`: 테스트가 성공할 때까지 재시도를 허용(관대, lenient)
 
 #### 8.4 실패한 테스트 통과시키기(Passing Failed Tests)
 
@@ -617,7 +612,7 @@ test("a test that will only pass on a specified failure") {
 
 #### 8.5 테스트 무시하기(Ignoring Tests)
 
-- 테스트 실행을 건너뛰는 주된 메커니즘: `ignore` 테스트 애스펙트
+- 테스트 실행을 건너뛸 때는 주로 `ignore` 테스트 애스펙트를 사용함
 
 ```scala
 import zio._
@@ -628,8 +623,8 @@ test("an ignored test") {
 } @@ TestAspect.ignore
 ```
 
-- 더 엄격한 테스트 관행을 강제하려면 → 무시된 테스트를 포함하는 스위트에 `success` 애스펙트 적용
-  - 이 경우 모든 무시된 테스트가 실패 처리됨
+- 무시된 테스트를 허용하지 않으려면 이를 포함하는 스위트에 `success` 애스펙트 적용
+  - 이 경우 무시된 테스트가 모두 실패 처리됨
 
 ```scala
 suite("sample tests")(
@@ -658,7 +653,7 @@ test("repeating a test") {
 } @@ TestAspect.nonFlaky @@ TestAspect.repeats(5)
 ```
 
-- `retries(n: Int)`: 플래키 테스트를 재시도할 횟수를 지정한 값으로 설정하여 각 테스트를 실행
+- `retries(n: Int)`: 플래키 테스트의 재시도 횟수를 지정한 값으로 설정해 각 테스트를 실행
 - `samples(n: Int)`: 프로퍼티 기반 테스트의 반복 횟수 조정
 
 ```scala
@@ -681,11 +676,11 @@ test("customized number of samples") {
 
 프로퍼티 기반 테스트에서는 입력과 기대 결과를 하나씩 정하는 대신, 테스트 대상이 만족해야 할 성질을 정의한다. 제너레이터가 만든 여러 입력으로 그 성질을 검사한다.
 
-- `Gen[R, A]`: 환경 `R`을 요구하는, 타입 `A`의 값을 생성하는 제너레이터(generator). 제너레이터는 결정론적(deterministic) 및 비결정론적(non-deterministic, PRNG) 무작위 값을 생성하는 데 사용
+- `Gen[R, A]`: 환경 `R`을 요구하는, 타입 `A`의 값을 생성하는 제너레이터(generator). 결정론적(deterministic) 및 비결정론적(non-deterministic, PRNG) 무작위 값을 생성하는 데 사용
 
 #### 예제: 덧셈 함수(Addition Function)
 
-- `add` 함수가 만족해야 하는 수학적 프로퍼티를 식별하여 테스트
+- `add` 함수가 만족해야 하는 수학적 프로퍼티를 테스트
 
 - 1\. 교환 법칙(Commutative Property): `add(a, b) == add(b, a)`
 - 2\. 결합 법칙(Associative Property): `add(add(a, b), c) == add(a, add(b, c))`
@@ -731,8 +726,7 @@ object AdditionSpec extends ZIOSpecDefault {
 
 ### 10. 내장 제너레이터(Built-in Generators)
 
-- ZIO Test 프레임워크 → `Gen` 컴패니언 객체를 통해 광범위한 제너레이터 지원 제공
-  - 범주별 개요:
+- ZIO Test는 `Gen` 컴패니언 객체에서 다음 범주의 제너레이터를 제공함
 
 #### 원시 타입(Primitive Types)
 
@@ -798,14 +792,14 @@ val tuples: Gen[Any, (Int, Double)] =
 #### 핵심 개념(Core Concept)
 
 - `Gen[R, A]`: 환경 `R`을 요구하는, 타입 `A`의 값을 생성하는 제너레이터
-  - 선택적 샘플(optional samples)의 스트림으로 인코딩되어 `ZStream[R, Nothing, A]`와 유사하게 동작
+  - 선택적 샘플(optional samples)의 스트림으로 표현되며 `ZStream[R, Nothing, A]`와 유사하게 동작
 
 #### 조합자(Combinators)
 
 - `map`: `Gen(sample.map(f))`로 생성된 값을 변환
 - `flatMap`: 의존적인 제너레이터를 연쇄(chaining)하는 데 사용
 - `const`: `Gen(ZStream.succeed(a))`로 상수 값 생성
-- `elements`: 무작위 선택을 사용하여 지정된 값들로부터 생성
+- `elements`: 지정된 값들 중에서 무작위로 선택해 생성
 - `fromIterable`: 컬렉션으로부터 결정론적 제너레이터 생성
 
 #### 핵심 연산(Key Operations)
@@ -915,7 +909,7 @@ object AdditionSpec extends ZIOSpecDefault {
 }
 ```
 
-- `suite`의 인자로 `Spec` 목록을 담은 효과(`ZIO[Any, Throwable, List[Spec[Any, Nothing]]]`)를 직접 넘길 수 있음 → 스펙 트리(spec tree) 자체가 효과적으로(effectfully) 구성될 수 있기 때문
+- 스펙 트리(spec tree) 자체를 이펙트로(effectfully) 구성할 수 있으므로, `suite`의 인자로 `Spec` 목록을 담은 효과(`ZIO[Any, Throwable, List[Spec[Any, Nothing]]]`)를 직접 넘길 수 있음
   - 실행 결과:
 
 ```
@@ -937,17 +931,17 @@ object AdditionSpec extends ZIOSpecDefault {
 
 ### 13. 테스트 서비스(Test Services)
 
-- `environment` 패키지 → `TestClock`, `TestConsole`, `TestSystem`, `TestRandom` 모듈을 통해 표준 ZIO 환경 타입들의 테스트 가능한(testable) 버전 제공
+- `environment` 패키지는 표준 ZIO 환경 타입들의 테스트 가능한(testable) 버전으로 `TestClock`, `TestConsole`, `TestSystem`, `TestRandom` 모듈을 제공함
   - ZIO Test 사용 시 이 모두를 포함하는 `TestEnvironment`가 각 테스트에 자동으로 주입됨
 
 #### 13.1 TestConsole
 
-- `TestConsole`: 표준 입출력(standard input and output)을 내부 버퍼(internal buffers)로 모델링 → 콘솔과 상호작용하는 애플리케이션을 테스트 가능
+- `TestConsole`은 표준 입출력(standard input and output)을 내부 버퍼(internal buffers)로 모델링해 콘솔과 상호작용하는 애플리케이션을 테스트할 수 있게 함
 
 - 핵심 메서드:
 
-- `feedLines`: 이후의 `readLine` 호출이 반환할 미리 정의된 문자열로 입력 버퍼를 채워, 사용자 입력 시뮬레이션 가능
-- `output`: 테스트 중 수행된 모든 `print` 및 `printLine` 연산으로 누적된 출력 버퍼 내용을 가져옴
+- `feedLines`: 이후의 `readLine` 호출이 반환할 문자열로 입력 버퍼를 미리 채워 사용자 입력을 시뮬레이션함
+- `output`: 테스트 중 모든 `print` 및 `printLine` 연산이 출력 버퍼에 누적한 내용을 가져옴
 - `clearInput` / `clearOutput`: 테스트 섹션 사이에 상태를 리셋하기 위해 각각의 버퍼를 비움
 
 ```scala
@@ -976,7 +970,7 @@ val consoleSuite = suite("ConsoleTest")(
 )
 ```
 
-- 이 접근 방식 → 콘솔 테스트를 실제 I/O 연산으로부터 분리 → 테스트를 결정론적이고 빠르게 만듦
+- 콘솔 테스트가 실제 I/O 연산과 분리되므로 결정론적이고 빠르게 실행됨
 
 #### 13.2 TestClock
 
@@ -986,11 +980,9 @@ val consoleSuite = suite("ConsoleTest")(
 
 - `adjust()`와 `setTime()` 메서드로 클록 진행 제어
 - 특정 시간에 스케줄된 효과는 클록이 그 시간에 도달하면 자동으로 실행됨
-- 클록은 명시적으로 수정되기 전까지는 정지(static) 상태 → 자동으로 진행하지 않음
+- 클록은 "00:00 1/1/70"으로 초기화되며, 명시적으로 조정하기 전까지는 정지(static) 상태로 진행하지 않음
 
-- 포크 패턴(Forking Pattern): 테스트 대상 효과를 포크(fork)하고, 클록 시간을 조정한 뒤, 기대한 효과가 수행되었는지 검증하는 것이 유용한 패턴
-
-- `TestClock`은 "00:00 1/1/70"으로 초기화됨 → 스케줄된 효과를 발동시키려면 시간을 명시적으로 진행 필요
+- 포크 패턴(Forking Pattern): 테스트 대상 효과를 포크(fork)하고, 클록 시간을 조정한 뒤, 기대한 효과가 수행되었는지 검증함
 
 - 예제 1: 기본 시간 진행
 
@@ -1112,8 +1104,7 @@ test("live clock") {
 
 #### 13.3 TestRandom
 
-- `TestRandom`: 무작위성(randomness)을 다루는 코드를 결정론적으로 테스트 가능
-  - 두 가지 모드로 동작
+- `TestRandom`은 무작위성(randomness)을 다루는 코드를 결정론적으로 테스트할 수 있게 하며, 두 가지 모드로 동작함
 
 첫 번째 모드는 시드 기반 의사 난수 생성(Seed-Based Pseudo-Random Generation)이다. `setSeed`로 초기 시드를 지정하면 재현 가능한 값 시퀀스를 얻는다.
 
@@ -1161,11 +1152,11 @@ test("One can provide its own list of ints") {
 }
 ```
 
-- `clearInts`로 버퍼를 리셋하면 두 모드 간에 매끄럽게 전환 가능
+- `clearInts`로 버퍼를 리셋하면 두 모드 간에 전환 가능
 
 #### 13.4 TestSystem
 
-`TestSystem`은 환경 변수와 JVM 시스템 프로퍼티를 사용하는 코드를 테스트한다. 테스트용 값을 설정하고 조회하는 동작이 실제 시스템에 접근하거나 값을 바꾸지 않으므로, 실행 환경과 분리해 애플리케이션 설정을 검증할 수 있다.
+`TestSystem`은 환경 변수와 JVM 시스템 프로퍼티를 사용하는 코드를 테스트한다. 테스트용 값을 설정하고 조회할 때 실제 시스템에 접근하거나 값을 바꾸지 않으므로, 실행 환경과 분리해 애플리케이션 설정을 검증할 수 있다.
 
 ```scala
 import zio._
@@ -1188,7 +1179,7 @@ for {
 실제 콘솔이나 시간이 필요한 연산에는 `Live`를 사용한다. 테스트 환경 안에서 특정 효과만 실제 시스템 서비스에 접근하게 할 수 있다.
 
 - `Live.live()`: 효과를 테스트 환경 대신 라이브 환경에서 실행
-  - 예: 테스트에서 `Clock.currentTime()`을 호출하면 보통 `0L`(테스트 기본값)이 반환됨 → 실제 현재 시간을 얻으려면 다음과 같이 처리
+  - 예: 테스트에서 `Clock.currentTime()`을 호출하면 보통 `0L`(테스트 기본값)이 반환되므로, 실제 현재 시간을 얻으려면 다음과 같이 처리
 
 ```scala
 import zio._
@@ -1204,7 +1195,7 @@ test("live can access real environment") {
 ```
 
 - `Live.withLive()`: 효과 자체는 테스트 환경에서 실행하되, 변환(transformation)에는 라이브 환경을 적용
-  - 테스트 연산에 실제 세계의 동작(예: 타임아웃)을 적용해야 할 때 유용
+  - 테스트 연산에 실제 환경의 동작(예: 타임아웃)을 적용해야 할 때 유용
 
 ```scala
 import zio._
@@ -1220,11 +1211,11 @@ test("withLive provides real environment to a single part of an effect") {
 }
 ```
 
-- 이 접근 방식 → 타임아웃 연산을 테스트 시간이 아닌 실제 시간에 대해 실행
+- 위 예제의 타임아웃은 테스트 시간이 아닌 실제 시간을 기준으로 실행됨
 
 #### 13.6 TestConfig
 
-- `TestConfig` 서비스 → 네 가지 주요 테스팅 구성 관리
+- `TestConfig` 서비스는 네 가지 테스팅 구성을 관리함
 
 - 1\. Repeats: 테스트가 안정적인지 보장하기 위해 테스트를 반복할 횟수
 - 2\. Retries: 플래키 테스트를 재시도할 횟수
@@ -1242,12 +1233,12 @@ TestConfig.live(
 )
 ```
 
-- 이 설정들 → 표준 테스트 환경에서 ZIO 테스트를 실행할 때 자동으로 적용됨
-  - 대부분의 경우 기본값을 그대로 사용하지만, 특정 테스팅 요구사항에 맞게 커스텀 구성도 가능
+- 이 기본값은 표준 테스트 환경에서 ZIO 테스트를 실행할 때 자동으로 적용됨
+  - 대부분의 경우 그대로 사용하지만, 테스팅 요구사항에 맞게 커스텀 구성도 가능
 
 #### 13.7 Sized
 
-- `Sized` 서비스 → 크기가 지정된 제너레이터(sized generators)가 ZIO Test 환경에서 크기(size) 파라미터를 읽을 수 있게 함
+- `Sized` 서비스는 크기가 지정된 제너레이터(sized generators)가 ZIO Test 환경에서 크기(size) 파라미터를 읽을 수 있게 함
 
 - 핵심 인터페이스:
 
@@ -1258,8 +1249,8 @@ trait Sized extends Serializable {
 }
 ```
 
-- `Sized.size`: 환경으로부터 현재 크기 값을 가져옴
-  - `Gen.sized` 같은 크기 지정 제너레이터에 의해 내부적으로 사용됨
+- `Sized.size`: 환경에서 현재 크기 값을 가져옴
+  - `Gen.sized` 같은 크기 지정 제너레이터가 내부적으로 사용함
 
 ```scala
 object Gen {
@@ -1367,8 +1358,8 @@ object SizedSpec extends ZIOSpecDefault {
 
 #### 애스펙트(Aspect)로서의 메트릭
 
-- ZIO에서 메트릭은 ZIO 애스펙트(Aspect)로 정의됨 → 이펙트(effect)의 시그니처(signature)를 변경하지 않고도 메트릭 적용 가능
-  - 메트릭은 `@@` 연산자를 통해 이펙트에 부착됨
+- ZIO에서 메트릭은 ZIO 애스펙트(Aspect)로 정의되므로 이펙트(effect)의 시그니처(signature)를 변경하지 않고도 적용 가능
+  - 메트릭은 `@@` 연산자로 이펙트에 붙임
 
 ```scala
 import zio._
@@ -1397,7 +1388,7 @@ def memoryUsage: ZIO[Any, Nothing, Double] = {
 
 #### 정의(Definition)
 
-- `Counter`: "시간이 지남에 따라 증가될 수 있는 단일 수치값을 나타내는 메트릭(a metric representing a single numerical value that may be incremented over time)". 시점별 스냅숏(point-in-time snapshot)이 아니라 누적값(cumulative value)을 추적 → 오직 증가하기만(monotonically increasing) 하는 수량을 모니터링하는 데 적합
+- `Counter`: "시간이 지남에 따라 증가될 수 있는 단일 수치값을 나타내는 메트릭(a metric representing a single numerical value that may be incremented over time)". 시점별 스냅숏(point-in-time snapshot)이 아니라 누적값(cumulative value)을 추적하므로, 증가하기만(monotonically increasing) 하는 수량을 모니터링하는 데 적합
 
 #### API 메서드
 
@@ -1460,7 +1451,7 @@ val myApp = Random.nextLongBetween(0, 100) @@ countBytes
 
 - 시간이 지나면서 변하는 `Double` 타입의 이름이 붙은 변수(named variable)
 - 절대값(absolute value)으로 설정하거나, 현재 값을 기준으로 상대적으로(relative) 조정 가능
-- 위아래로 변동(fluctuate)하는 메트릭에 이상적
+- 위아래로 변동(fluctuate)하는 메트릭에 적합
 
 #### API
 
@@ -1489,7 +1480,7 @@ for {
 } yield ()
 ```
 
-- 위 예제 → `Double` 값을 산출하는 이펙트에 게이지를 적용하면서, `@@` 연산자를 사용해 추가적인 메트릭 애스펙트를 함께 결합
+- 위 예제는 `Double` 값을 산출하는 이펙트에 게이지를 적용하고, `@@` 연산자로 다른 메트릭 애스펙트를 함께 결합함
 
 <a id="4-히스토그램histogram"></a>
 
@@ -1498,13 +1489,13 @@ for {
 #### 정의(Definition)
 
 - 히스토그램(Histogram): "시간에 걸친 누적값의 분포를 갖는 수치값들의 모음(a collection of numerical with the distribution of the cumulative values over time)"을 나타내는 메트릭
-  - 측정값들을 서로 구별되는 구간(interval), 즉 버킷(bucket)으로 조직화 → 각 버킷에 속하는 값의 빈도(frequency)를 기록
+  - 측정값들을 서로 구별되는 구간(interval)인 버킷(bucket)으로 나누고, 각 버킷에 속하는 값의 빈도(frequency)를 기록
 
 #### 동작 방식(How It Works)
 
-- 히스토그램 → `Double` 값을 관측(observe)하여 미리 정의된 버킷에서 관측값의 개수를 셈
-  - 각 버킷은 상한 경계(upper boundary) `b`를 가짐 → 관측된 값 `v`가 `b` 이하일 때(`v <= b`) 해당 버킷의 카운트가 1 증가
-  - 마지막 버킷은 항상 `Double.MaxValue`로 설정 → 모든 관측값이 빠짐없이 포착되도록 보장
+- 히스토그램은 `Double` 값을 관측(observe)하여 미리 정의된 버킷에서 관측값의 개수를 셈
+  - 각 버킷은 상한 경계(upper boundary) `b`를 가지며, 관측된 값 `v`가 `b` 이하일 때(`v <= b`) 해당 버킷의 카운트가 1 증가
+  - 마지막 버킷은 항상 `Double.MaxValue`로 설정해 모든 관측값을 빠짐없이 기록하도록 보장
 
 #### API
 
@@ -1532,7 +1523,7 @@ object Metric {
 #### 경계(Boundaries)
 
 - 경계는 `MetricKeyType.Histogram.Boundaries.linear(0, 10, 11)`과 같이 생성
-  - 위 호출 → 0부터 100까지 10 단위(step)로 12개의 버킷(0~100 구간의 11개 버킷 + `Double.MaxValue` 버킷)을 만듦
+  - 위 호출은 0부터 100까지 10 단위(step)로 12개의 버킷(0~100 구간의 11개 버킷 + `Double.MaxValue` 버킷)을 만듦
 
 #### 코드 예제: 선형 버킷(Linear Buckets)
 
@@ -1567,11 +1558,11 @@ Random.nextDoubleBetween(0.0d, 120.0d) @@ histogram
 
 #### 분위수와 백분위수(Quantiles and Percentiles)
 
-- 분위수(quantile): `0 <= q <= 1`을 만족하는 `Double` 값 `q`로 정의 → 그 결과 또한 `Double`로 해석(resolve)됨
+- 분위수(quantile): `0 <= q <= 1`을 만족하는 `Double` 값 `q`로 정의하며, 그 결과 또한 `Double`로 해석(resolve)됨
   - 일반적으로 추적되는 분위수: 0.5(중앙값(median))와 0.95.
 
-- 오차 한계(error margin) `e`를 설정하여 유연성을 둘 수 있음
-  - 분위수 `q`는, `n`이 `v` 이하인 값의 개수이고 `s`가 샘플 집합 크기(sample set size)일 때, `(1-e)q * s <= n <= (1+e)q * s`를 만족하면 값 `v`로 해석됨
+- 오차 한계(error margin) `e`를 설정해 허용 범위를 둘 수 있음
+  - `n`이 `v` 이하인 값의 개수이고 `s`가 샘플 집합 크기(sample set size)일 때, `(1-e)q * s <= n <= (1+e)q * s`를 만족하면 분위수 `q`는 값 `v`로 해석됨
 
 #### API 파라미터
 
@@ -1621,7 +1612,10 @@ Random.nextDoubleBetween(100, 500) @@ summary
 
 #### 사용 사례(Use Cases)
 
-- 서머리는 히스토그램의 정확도가 부족한 경우의 지연 시간(latency) 모니터링, 값의 범위를 미리 추정할 수 없는 경우, 또는 인스턴스 간 집계가 필요하지 않은 경우에 적합한 선택
+- 서머리가 적합한 경우:
+  - 히스토그램의 정확도가 부족한 지연 시간(latency) 모니터링
+  - 값의 범위를 미리 추정할 수 없는 경우
+  - 인스턴스 간 집계가 필요하지 않은 경우
 
 <a id="6-프리퀀시frequency"></a>
 
@@ -1636,7 +1630,7 @@ Random.nextDoubleBetween(100, 500) @@ summary
 
 #### 주요 사용 사례(Primary Use Cases)
 
-- 프리퀀시 메트릭은 서로 구별되는 문자열 값의 발생을 추적 → 주로 두 가지 시나리오에서 사용
+- 프리퀀시 메트릭은 서로 구별되는 문자열 값의 발생을 추적하며, 주로 두 가지 시나리오에서 사용
 
 - 1\. 서비스 호출 횟수 집계(Service invocation counting): 이름이 붙은 각 서비스가 몇 번 호출되는지 모니터링
 - 2\. 실패 유형 빈도(Failure type frequency): 서로 다른 실패 유형이 얼마나 자주 발생하는지 측정
@@ -1667,7 +1661,7 @@ import zio._
 (Random.nextIntBounded(10).map(v => s"MyKey-$v") @@ freq).repeatN(100)
 ```
 
-- 위 코드 → 랜덤 키를 생성하고, 100번 반복하는 동안 서로 구별되는 각 값의 발생 횟수를 셈
+- 위 코드는 랜덤 키를 생성하고, 100번 반복하는 동안 서로 구별되는 각 값의 발생 횟수를 셈
 
 <a id="7-메트릭-레이블metriclabel"></a>
 
@@ -1705,11 +1699,11 @@ val counter = Metric.counter("http_requests")
   )
 ```
 
-- `.tagged()` 메서드 → 메트릭에 레이블을 부착
+- `.tagged()` 메서드로 메트릭에 레이블을 붙임
 
 #### 쿼리 측면의 이점(Querying Benefits)
 
-- 레이블이 가능하게 하는 세분화된 모니터링 쿼리:
+- 레이블로 세분화할 수 있는 모니터링 쿼리:
 
 - 엔드포인트별 요청 수(Request counts per endpoint)
 - 존(zone)별 SLA 위반 위험도(SLA violation risk by zone)
@@ -1721,8 +1715,8 @@ val counter = Metric.counter("http_requests")
 
 #### `@@` 연산자로 메트릭 적용하기
 
-- ZIO 메트릭의 핵심 설계: 메트릭이 ZIO 애스펙트(Aspect)로 정의되어 `@@` 연산자를 통해 이펙트에 부착됨
-  - 이렇게 하면 이펙트의 타입 시그니처(type signature)를 바꾸지 않은 채로 관측 가능성(observability) 추가 가능
+- ZIO 메트릭은 ZIO 애스펙트(Aspect)로 정의되며 `@@` 연산자로 이펙트에 붙임
+  - 이펙트의 타입 시그니처(type signature)를 바꾸지 않고 관측 가능성(observability) 추가 가능
 
 - 여러 메트릭 애스펙트를 하나의 이펙트에 연쇄적으로 결합 가능
 
@@ -1753,7 +1747,7 @@ object Metric {
 ```
 
 - 타이머는 `Duration` 값을 입력으로 받아, 그 분포를 히스토그램(`MetricState.Histogram`)으로 집계
-  - 두 번째 오버로드(overload)는 직접 버킷 경계(`boundaries: Chunk[Double]`)를 지정 가능
+  - 두 번째 오버로드(overload)에서는 버킷 경계(`boundaries: Chunk[Double]`)를 직접 지정 가능
 
 <a id="9-prometheus-연동-예제prometheus-integration"></a>
 
@@ -1858,7 +1852,7 @@ ZIO.logSpan("myspan") {
 }
 ```
 
-- ZIO 로깅은 해당 스팬의 실행 소요 시간(running duration)을 계산 → 그 스팬 레이블(span label)에 해당하는 로깅 데이터에 포함
+- ZIO 로깅은 해당 스팬의 실행 소요 시간(running duration)을 계산해 그 스팬 레이블(span label)에 해당하는 로깅 데이터에 포함함
 
 #### 로그 애너테이션(Log Annotations)
 
@@ -1895,20 +1889,20 @@ ZIO.logSpan("myspan") {
 
 #### 정의(Definition)
 
-- `Supervisor[A]`: 파이버(fiber)의 시작(launching)과 종료(termination)를 모니터링하면서, 그 슈퍼비전(supervision) 활동으로부터 타입 `A`의 관측 가능한 값(visible value)을 산출
+- `Supervisor[A]`: 파이버(fiber)의 시작(launching)과 종료(termination)를 모니터링하고, 그 슈퍼비전(supervision) 결과로 타입 `A`의 관측 가능한 값(visible value)을 산출
 
 #### 생성 메서드(Creation Methods)
 
 - `Supervisor.track`
 
   - 자식 파이버들을 하나의 집합(set)에 유지하는 슈퍼바이저를 생성
-    - `weak` 불리언(boolean) 파라미터는 `WeakSet`을 사용할지 표준 집합(standard set)을 사용할지를 결정
+    - `weak` 불리언(boolean) 파라미터로 `WeakSet`과 표준 집합(standard set) 중 무엇을 사용할지 결정
 
   ```scala
   val supervisor = Supervisor.track(true)
   ```
 
-  - `UIO[Supervisor[Chunk[Fiber.Runtime[Any, Any]]]]`을 반환 → 프로그램 파이버들의 상태를 주기적으로 보고(periodic status reporting) 가능
+  - `UIO[Supervisor[Chunk[Fiber.Runtime[Any, Any]]]]`을 반환하므로 프로그램 파이버들의 상태를 주기적으로 보고(periodic status reporting) 가능
 
 - `Supervisor.fibersIn`
 
@@ -1923,8 +1917,8 @@ ZIO.logSpan("myspan") {
 
 #### 파이버 슈퍼비전(Supervising Fibers)
 
-- `ZIO#supervised` 함수 → 이펙트에 슈퍼비전을 적용
-  - 슈퍼바이저를 인자로 받아, 자식 파이버의 동작이 그 슈퍼바이저에게 보고되는 이펙트를 반환
+- `ZIO#supervised` 함수로 이펙트에 슈퍼비전을 적용
+  - 슈퍼바이저를 인자로 받아, 자식 파이버의 동작을 그 슈퍼바이저에게 보고하는 이펙트를 반환
 
 ```scala
 val supervised = supervisor.flatMap(s => fib(20).supervised(s))
@@ -1978,17 +1972,17 @@ object SupervisorExample extends ZIOAppDefault {
 
 #### 정의(Definition)
 
-- `Chunk[A]`: 타입 `A`의 값들로 이루어진 순서 있는 컬렉션(ordered collection). 내부에서는 배열(array)을 사용하지만, 순수 함수형의 안전한 인터페이스(purely functional, safe interface)를 노출하면서도 높은 성능 특성을 유지
-  - 처음에는 ZIO 스트림(stream)을 위해 작성되었으나, 이후 다른 용도로도 유용한 매력적인 범용 컬렉션 타입(general collection type)으로 발전
+- `Chunk[A]`: 타입 `A`의 값들로 이루어진 순서 있는 컬렉션(ordered collection). 내부에서 배열(array)을 사용해 높은 성능을 유지하면서, 순수 함수형의 안전한 인터페이스(purely functional, safe interface)를 제공
+  - 처음에는 ZIO 스트림(stream)을 위해 작성되었으나, 이후 범용 컬렉션 타입(general collection type)으로 발전
 
 #### 왜 Chunk를 사용하는가(Why Use Chunk)
 
 - 불변성(Immutability): 스칼라(Scala)의 가변(mutable) 배열과 달리, Chunk는 성능을 희생하지 않으면서도 불변(immutable) 인터페이스를 제공
-- 원시 타입에 대한 제로 박싱(Zero Boxing for Primitives): Chunk는 내부에서 배열을 사용하므로, 불변 인터페이스를 제공하면서도 원시 타입(primitive)에 대해 박싱(boxing)이 전혀 없음
-- ClassTag 불필요(No ClassTag Requirement): Chunk는 `ClassTag`가 필요 없음 → 제네릭 배열 생성(generic array creation)의 번거로움을 없앰
-- 높은 성능(High Performance): Chunk는 단일 원소를 덧붙이거나(appending) 두 Chunk를 연결(concatenating)하는 것 같은 작업에 대해 특화된 연산(specialized operations)을 가짐 → 표준 라이브러리 구현보다 뛰어난 성능 제공
+- 원시 타입에 대한 제로 박싱(Zero Boxing for Primitives): Chunk는 내부에서 배열을 사용하므로 원시 타입(primitive)에 대해 박싱(boxing)이 전혀 없음
+- ClassTag 불필요(No ClassTag Requirement): 제네릭 배열 생성(generic array creation)과 달리 `ClassTag`가 필요 없음
+- 높은 성능(High Performance): 단일 원소를 덧붙이거나(appending) 두 Chunk를 연결(concatenating)하는 작업 등에 특화된 연산(specialized operations)이 있어 표준 라이브러리 구현보다 빠름
 
-> 참고: 스트림을 다룰 때는 항상 청크(chunk)를 다룸. 개별 원소(individual element)로 이루어진 스트림은 없으며, 스트림의 기반 구현(underlying implementation)에는 항상 청크가 존재함. 따라서 스트림을 평가(evaluate)하여 원소를 꺼낼 때, 실제로는 원소들의 청크(chunk of elements)를 꺼내는 것임.
+> 참고: 스트림의 기반 구현(underlying implementation)에는 항상 청크(chunk)가 있으며, 개별 원소(individual element)로 이루어진 스트림은 없음. 따라서 스트림을 평가(evaluate)하여 원소를 꺼낼 때, 실제로는 원소들의 청크(chunk of elements)를 꺼내는 것임.
 
 #### 생성 메서드(Creation Methods)
 

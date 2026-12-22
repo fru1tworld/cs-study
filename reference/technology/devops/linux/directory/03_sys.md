@@ -85,7 +85,7 @@ mount -t sysfs sysfs /sys
 
 > "the kernel device tree, which is a hierarchy of device structures within the kernel" (`sysfs(5)`)
 
-- 진짜 디바이스 트리 → 다른 디렉터리들의 심링크가 모두 여기로 향함
+- 실제 디바이스 트리 → 다른 디렉터리들의 심링크가 모두 여기로 향함
   - 물리적 토폴로지(PCI/USB 버스 계층)를 반영
 
 ```
@@ -116,7 +116,7 @@ mount -t sysfs sysfs /sys
 
 ### `/sys/fs`
 
-- 파일시스템 자신이 노출하는 인터페이스 → 가장 중요한 것:
+- 파일시스템 자신이 노출하는 인터페이스. 주요 항목:
 
 ```
 /sys/fs/

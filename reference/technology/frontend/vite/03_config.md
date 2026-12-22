@@ -174,7 +174,7 @@ export default defineConfig(({ mode }) => {
 ### input
 
 - 타입: `string | string[] | { [entryAlias: string]: string }`
-- 애플리케이션의 진입점으로 프로젝트 루트 기준 상대 경로로 해석됨
+- 애플리케이션의 진입점이며, 프로젝트 루트 기준 상대 경로로 해석됨
 - `build.rolldownOptions.input`, `build.lib.entry`, `build.ssr`, `optimizeDeps.entries`의 기본값으로 사용됨
 
 ```javascript
@@ -263,9 +263,9 @@ resolve: {
 ### resolve.dedupe
 
 - 타입: `string[]`
-- 나열된 의존성을 프로젝트 루트에서 동일한 복사본으로 강제 해석함
+- 나열된 의존성을 항상 프로젝트 루트에 있는 같은 복사본으로 해석함
 
-모노레포나 링크된 패키지 때문에 같은 의존성이 중복되면 `resolve.dedupe`에 해당 이름을 넣는다. 그러면 프로젝트 루트의 복사본으로 해석을 통일한다.
+모노레포나 링크된 패키지 때문에 같은 의존성이 중복되면 `resolve.dedupe`에 해당 이름을 넣는다.
 
 ### resolve.conditions
 
@@ -566,7 +566,7 @@ define: {
 ### future
 
 - 타입: `Record<string, 'warn' | undefined>`
-- 다음 Vite 메이저 버전으로의 원활한 마이그레이션을 위해 향후 호환성 변경을 미리 활성화함
+- 다음 Vite 메이저 버전으로 원활하게 마이그레이션할 수 있도록 향후 호환성 변경을 미리 활성화함
 
 ## 서버 옵션
 
@@ -804,7 +804,7 @@ createServer()
 
 - 타입: `string[]`
 - `/@fs/`를 통해 서빙되는 파일을 제한함
-- `server.fs.strict`가 `true`일 때 이 목록 외부에서 허용된 파일에서 임포트되지 않은 파일에 접근하면 403이 반환됨
+- `server.fs.strict`가 `true`일 때, 이 목록 밖에 있으면서 허용된 파일이 임포트하지도 않은 파일에 접근하면 403이 반환됨
 - 디렉터리와 파일을 받음
 
 ```js
@@ -991,7 +991,7 @@ npm add -D esbuild
 - 타입: `boolean`
 - 기본값: `false`
 - 상태: 실험적
-- 청크 캐싱 효율성을 최적화하기 위해 import map 기능을 사용할지 여부
+- 청크 캐싱 효율을 높이기 위해 import map 기능을 사용할지 정함
 - `import.meta.resolve` 지원이 필요하며, 구형 브라우저에는 `@vitejs/plugin-legacy`를 사용할 것
 
 ### build.rolldownOptions
@@ -999,7 +999,7 @@ npm add -D esbuild
 - 타입: `RolldownOptions`
 - 기본 Rolldown 번들을 직접 커스터마이즈함
 - Vite의 내부 Rolldown 옵션과 병합됨
-- 개발 및 빌드 일관성을 위해 `build.rolldownOptions.input` 대신 최상위 `input` 옵션을 설정하는 것을 권장함
+- 개발과 빌드가 일관되게 동작하도록 `build.rolldownOptions.input` 대신 최상위 `input` 옵션을 설정하는 것을 권장함
 
 ### build.rollupOptions
 
@@ -1293,7 +1293,7 @@ export default defineConfig({
 
 - 타입: `string[]`
 - `node_modules` 외부의 링크된 패키지를 강제로 사전 번들링함
-- 딥 임포트에 대한 실험적 glob 패턴 지원 (예: `my-lib/components/**/*.vue`)으로 지속적인 재번들링을 방지함
+- 딥 임포트에는 실험적으로 glob 패턴(예: `my-lib/components/**/*.vue`)을 쓸 수 있으며, 이렇게 하면 재번들링이 계속 일어나는 것을 막음
 
 ### optimizeDeps.rolldownOptions
 
@@ -1387,7 +1387,7 @@ export default defineConfig({
 - 타입: `string[]`
 - 기본값: `['node', 'module-sync']`
 - 외부화된 직접 의존성의 SSR 임포트에 적용되는 조건
-- 일관성을 위해 개발과 빌드 모두에서 일치하는 `--conditions` 플래그로 Node를 실행하는 것을 권장함
+- 일관된 동작을 위해 개발과 빌드 모두에서 이 값과 일치하는 `--conditions` 플래그로 Node를 실행하는 것을 권장함
 
 ### ssr.resolve.mainFields
 

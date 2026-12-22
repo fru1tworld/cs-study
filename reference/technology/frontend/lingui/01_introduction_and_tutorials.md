@@ -41,7 +41,7 @@ Lingui는 JavaScript와 TypeScript용 오픈소스 국제화(i18n) 라이브러�
 
 Lingui의 사용감은 세 가지 설계 결정에서 나온다.
 
-첫째, 메시지는 Babel이나 SWC 플러그인이 빌드 타임에 컴파일한다. 대부분의 프레임워크가 둘 중 하나를 이미 쓰고 있어서 Next.js, Vite, Babel 설정에 한 줄을 추가하는 것으로 끝나는 경우가 많다. 덕분에 런타임은 약 2kB에 머물고 메시지 파서를 번들에 싣지 않는다.
+첫째, 메시지는 Babel이나 SWC 플러그인이 빌드 타임에 컴파일한다. 대부분의 프레임워크가 둘 중 하나를 이미 쓰고 있어서 Next.js, Vite, Babel 설정에 한 줄만 추가하면 되는 경우가 많다. 메시지를 미리 컴파일하므로 메시지 파서를 번들에 싣지 않고, 런타임은 약 2kB에 머문다.
 
 둘째, 메시지 ID는 원문에서 생성한다. 개발자가 키 이름을 짓지 않아도 되고, 같은 문장은 자동으로 합쳐지며, UI 문자열을 검색하면 바로 그 문장을 쓴 코드로 이동한다. 대신 원문이 바뀌면 새 메시지로 취급되어 번역가에게 다시 넘어간다. 자주 바뀌는 문장에는 명시적 ID를 써서 ID를 고정할 수 있다.
 
@@ -291,7 +291,7 @@ Lingui는 llms.txt 사양을 따라 문서 색인인 `https://lingui.dev/llms.tx
 
 ### Context7 MCP
 
-Context7은 최신 라이브러리 문서를 실시간으로 제공하는 MCP 서버다. 정적 파일과 달리 필요한 부분만 검색해 돌려주므로 토큰 사용량이 적어, 쓸 수 있다면 가장 권장되는 방법이다. 프롬프트에 `use context7`을 붙이면 Context7을 지원하는 에이전트가 관련 Lingui 문서를 가져온다.
+Context7은 최신 라이브러리 문서를 실시간으로 제공하는 MCP 서버다. 정적 파일과 달리 필요한 부분만 검색해 돌려주므로 토큰 사용량이 적다. 쓸 수 있다면 가장 권장하는 방법이다. 프롬프트에 `use context7`을 붙이면 Context7을 지원하는 에이전트가 관련 Lingui 문서를 가져온다.
 
 ```json
 {
@@ -379,7 +379,7 @@ root.render(
 );
 ```
 
-`i18n.load`와 `i18n.activate`로 언어를 바꾸지만, 번역된 카탈로그가 있어야 바꿀 수 있고 카탈로그를 얻으려면 먼저 소스에서 메시지를 추출해야 한다.
+언어는 `i18n.load`와 `i18n.activate`로 바꾼다. 다만 번역된 카탈로그가 있어야 하고, 카탈로그를 얻으려면 먼저 소스에서 메시지를 추출해야 한다.
 
 ### 정적 메시지와 Trans 매크로
 
@@ -673,7 +673,7 @@ Lingui는 RSC를 지원한다. 튜토리얼은 Next.js App Router를 예로 들�
 
 ### 서버 컴포넌트 설정
 
-Lingui에서는 클라이언트와 서버 컴포넌트 모두에서 `Trans`와 `useLingui`를 똑같이 쓴다. 내부 구현은 둘이다. 클라이언트에서는 `i18n` 인스턴스를 React context로 전달하지만, 서버 컴포넌트에는 context가 없으므로 React `cache`로 요청마다 인스턴스를 유지한다.
+Lingui에서는 클라이언트와 서버 컴포넌트 모두에서 `Trans`와 `useLingui`를 똑같이 쓰지만 내부 구현은 서로 다르다. 클라이언트에서는 `i18n` 인스턴스를 React context로 전달하지만, 서버 컴포넌트에는 context가 없으므로 React `cache`로 요청마다 인스턴스를 유지한다.
 
 그래서 현재 요청의 `lang`으로 `i18n` 인스턴스를 얻어 두 곳에 제공한다.
 
@@ -758,7 +758,7 @@ export function LinguiClientProvider({
 }
 ```
 
-`i18n` 인스턴스를 직접 넘기지 않고 로케일과 메시지를 넘기는 이유는 인스턴스가 직렬화되지 않아 서버에서 클라이언트로 전달할 수 없기 때문이다. 서버 전용 `appRouterI18n.ts`는 로케일마다 `i18n` 인스턴스를 하나씩 보관한다.
+`i18n` 인스턴스는 직렬화되지 않아 서버에서 클라이언트로 전달할 수 없으므로, 인스턴스 대신 로케일과 메시지를 넘긴다. 서버 전용 `appRouterI18n.ts`는 로케일마다 `i18n` 인스턴스를 하나씩 보관한다.
 
 ### 서버와 클라이언트 양쪽에서 렌더링
 
@@ -780,7 +780,7 @@ export function SomeComponent() {
 }
 ```
 
-RSC는 훅을 지원하지 않는데도 동작하는 이유는 RSC에서 `useLingui`가 훅이 아니라 앞서 말한 `cache`를 읽는 일반 함수이기 때문이다. RSC 구현은 서버에서 인스턴스를 얻는 또 다른 방법인 `getI18n`을 쓴다.
+RSC는 훅을 지원하지 않지만, RSC에서 `useLingui`는 훅이 아니라 앞서 말한 `cache`를 읽는 일반 함수이므로 이 컴포넌트가 동작한다. RSC 구현은 서버에서 인스턴스를 얻는 또 다른 방법인 `getI18n`을 쓴다.
 
 ### 페이지와 레이아웃마다 초기화
 
@@ -803,7 +803,7 @@ export default async function Page() {
 
 ### 정적 렌더링 함정
 
-Next.js는 빌드 타임에 한 번만 렌더링해 모든 사용자에게 같은 결과를 주는 정적 렌더링을 쓸 수 있다. 지원 로케일을 모두 반영하려면 `generateStaticParams`를 구현한다. 또 빌드 타임에 로케일이 제대로 초기화되지 않을 수 있는 위치에서 로케일 의존 문자열을 만들면 한 로케일로만 생성될 수 있으므로, 이런 곳에서 전역 `i18n` 객체를 쓰지 않는다.
+Next.js는 빌드 타임에 한 번만 렌더링해 모든 사용자에게 같은 결과를 주는 정적 렌더링을 쓸 수 있다. 지원 로케일을 모두 반영하려면 `generateStaticParams`를 구현한다. 또 빌드 타임에 로케일이 제대로 초기화되지 않을 수 있는 위치에서는 전역 `i18n` 객체를 쓰지 않는다. 이런 곳에서 로케일 의존 문자열을 만들면 한 로케일로만 생성될 수 있다.
 
 ```tsx
 import { i18n } from "@lingui/core";
@@ -839,7 +839,7 @@ React 튜토리얼과 대부분 같으므로 React Native에 특화된 부분만
 
 ### Intl 폴리필
 
-`@lingui/core`는 `Intl` 객체의 여러 API에 의존하는데, React Native와 OS 버전에 따라 지원이 다르다. 2024년 8월 기준으로 `Intl.Locale`은 `@formatjs/intl-locale`, `Intl.PluralRules`는 `@formatjs/intl-pluralrules`로 폴리필해야 한다. 폴리필은 앱이 로드해야 할 JS를 크게 늘릴 수 있고, 저사양 기기에서 초기화가 느려지는 문제를 피하려면 `/polyfill-force`에서 import한다.
+`@lingui/core`는 `Intl` 객체의 여러 API에 의존하는데, React Native와 OS 버전에 따라 지원이 다르다. 2024년 8월 기준으로 `Intl.Locale`은 `@formatjs/intl-locale`, `Intl.PluralRules`는 `@formatjs/intl-pluralrules`로 폴리필해야 한다. 폴리필은 앱이 로드해야 할 JS를 크게 늘릴 수 있다. 저사양 기기에서 초기화가 느려지는 문제를 피하려면 `/polyfill-force`에서 import한다.
 
 ### Provider와 번역
 

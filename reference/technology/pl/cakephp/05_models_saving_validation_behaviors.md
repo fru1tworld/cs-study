@@ -354,7 +354,7 @@ public function add() {
 }
 ```
 
-- 핵심은 키 처리 → 한 모델의 키를 다른 모델의 외래 키 필드에 넣음
+- 한 모델의 키를 다른 모델의 외래 키 필드에 넣어야 함
   - `save()` 후 `$id` 속성을 쓰거나, POST된 폼의 hidden input에서 ID를 받음
 - `saveAssociated()`는 여러 모델을 한 번에 검증·저장하고 트랜잭션을 지원함 → 하나라도 실패하면 나머지도 저장 안 됨
 - 참고: MySQL 트랜잭션은 InnoDB 필요. MyISAM은 미지원
@@ -1206,7 +1206,7 @@ public function dateFormatAfterFind($dateString) {
 
 ### beforeSave(array $options = array())
 
-- 검증 성공 직후, 저장 직전에 실행. 계속하려면 true 반환
+- 검증 성공 직후, 저장 직전에 실행. true를 반환하지 않으면 save 실패
 - 저장 전 데이터 가공에 유용 → `$this->data` 수정
 - 예: 화면은 DD-MM-YYYY, DB는 YYYY-MM-DD
 
@@ -1231,8 +1231,6 @@ public function dateFormatBeforeSave($dateString) {
 }
 ```
 
-- 팁: true를 반환하지 않으면 save 실패
-
 ### afterSave(boolean $created, array $options = array())
 
 - 모든 save 직후 실행. 저장된 데이터는 `$this->data`
@@ -1241,9 +1239,8 @@ public function dateFormatBeforeSave($dateString) {
 
 ### beforeDelete(boolean $cascade = true)
 
-- 삭제 계속이면 true, 중단이면 false 반환
+- 삭제를 계속하려면 true, 중단하려면 false 반환. true를 반환하지 않으면 delete 실패
 - `$cascade`: 의존 레코드도 삭제되면 true
-- 팁: true를 반환하지 않으면 delete 실패
 
 ```php
 // using app/Model/ProductCategory.php
@@ -1500,7 +1497,7 @@ $dataSource->commit();
 - `app/Config/database.php` 설정에 따라 해당 datasource가 투명하게 사용됨
 - 모두 공통 RDB 로직을 모은 `DboSource`를 상속함 → RDBMS용을 만들려면 MySQL, SQLite 구현에서 시작
 - 커뮤니티 datasource: https://github.com/cakephp/datasources/tree/2.0
-- 대부분은 원격 REST API, LDAP 같은 외부 원천용 datasource를 작성하려는 경우임
+- datasource를 직접 작성하는 경우는 대부분 원격 REST API, LDAP 같은 외부 원천용임
 
 ### 기본 API
 
@@ -1854,7 +1851,7 @@ $users = $this->paginate('User');
 ### 개요
 
 - 무제한 하위 카테고리, 다단계 메뉴, ACL 객체 같은 계층 데이터를 저장할 때 사용
-- 얕은 계층은 parent_id만으로 충분하지만, `TreeBehavior`는 MPTT 로직을 세부 기법 없이 쓰게 해 줌
+- 얕은 계층은 parent_id만으로 충분하지만, `TreeBehavior`를 쓰면 세부 기법을 몰라도 MPTT 로직을 사용할 수 있음
 
 ### 요구 사항
 

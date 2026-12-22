@@ -175,14 +175,14 @@ export default function Map() {
 }
 ```
 
-- 접근성: 포탈 사용 시 키보드 포커스 관리가 중요함
+- 접근성: 포탈을 사용할 때는 키보드 포커스를 올바르게 관리해야 함
   - WAI-ARIA Modal Authoring Practices를 따를 것
 
 ### flushSync
 
 > 원문: https://react.dev/reference/react-dom/flushSync
 
-`flushSync`는 React의 상태 업데이트를 동기적으로 강제 반영한다. 호출 직후의 DOM을 외부 API가 사용해야 할 때 활용할 수 있지만, 성능에 악영향을 줄 수 있으므로 드물게 사용해야 한다.
+`flushSync`는 React의 상태 업데이트를 동기적으로 강제 반영한다. 호출 직후의 DOM을 외부 API가 사용해야 할 때 활용할 수 있다.
 
 ```js
 import { flushSync } from 'react-dom';
@@ -320,7 +320,7 @@ preconnect(href)
 
 - 주의사항
 
-- 같은 서버에 대한 여러 번의 호출은 단일 호출과 동일한 효과임
+- 같은 서버에 여러 번 호출해도 단일 호출과 효과가 같음
 - 브라우저에서는 렌더링 중, Effect 내부, 이벤트 핸들러 등 어디서든 호출 가능함
 - SSR 또는 Server Components 렌더링 시에는 컴포넌트 렌더링 중이거나 렌더링에서 비롯된 async context에서만 효과가 있음
   - 그 외 호출은 무시됨
@@ -383,7 +383,7 @@ prefetchDNS(href)
 
 - 주의사항
 
-- 같은 서버에 대한 여러 번의 호출은 단일 호출과 동일한 효과임
+- 같은 서버에 여러 번 호출해도 단일 호출과 효과가 같음
 - 브라우저에서는 렌더링 중, Effect 내부, 이벤트 핸들러 등 어디서든 호출 가능함
 - SSR 또는 Server Components 렌더링 시에는 컴포넌트 렌더링 중이거나 렌더링에서 비롯된 async context에서만 효과가 있음
 - 필요한 리소스를 알고 있다면 즉시 로딩을 시작하는 다른 함수를 사용할 것
@@ -938,7 +938,7 @@ const root = hydrateRoot(domNode, reactNode, options?)
 - `hydrateRoot()`는 렌더링된 콘텐츠가 서버 렌더링 콘텐츠와 동일할 것을 기대함
   - 불일치를 버그로 취급해야 함
 - 개발 모드에서 하이드레이션 중 불일치를 경고함
-  - 속성 차이가 수정되는 것은 보장하지 않음
+  - 속성 차이가 수정된다는 보장은 없음
 - 앱에서 `hydrateRoot` 호출은 보통 하나만 있음
 - 서버 렌더링 없이 클라이언트에서만 렌더링하는 앱이면 `createRoot()` 사용
 
@@ -1438,7 +1438,6 @@ const html = renderToStaticMarkup(reactNode, options?)
 
 - 주의사항
 
-- `renderToStaticMarkup` 출력은 하이드레이션 불가
 - 인터랙티브 앱은 서버에서 `renderToString` + 클라이언트에서 `hydrateRoot` 사용
 - Suspense 지원과 브라우저 사용에 대한 제약은 `renderToString`과 같다. 자세한 내용은 [「renderToString」](#rendertostring)을 참고한다.
 
@@ -1460,8 +1459,6 @@ app.use('/', (request, response) => {
 > 원문: https://react.dev/reference/react-dom/server/renderToString
 
 - React 트리를 HTML 문자열로 렌더링하는 API임
-- 스트리밍 미지원
-  - 즉시 문자열을 반환함
 
 ```js
 import { renderToString } from 'react-dom/server';
@@ -1888,14 +1885,14 @@ export default function SiteMapPage() {
 
 - 선택:
 
-- `async`(boolean): 나머지 문서 처리 후까지 실행 지연 허용(성능에 권장)
+- `async`(boolean): 나머지 문서를 처리할 때까지 브라우저가 스크립트 실행을 미룰 수 있게 함(성능에 권장)
 - `crossOrigin`(문자열): CORS 정책
   - 값: `anonymous`, `use-credentials`
 - `fetchPriority`(문자열): 여러 스크립트 동시 패칭 시 우선순위
   - 값: `"high"`, `"low"`, `"auto"`(기본값)
 - `integrity`(문자열): 스크립트 무결성 검증용 암호화 해시
 - `noModule`(boolean): ES 모듈 지원 브라우저에서 스크립트 비활성화(폴백용)
-- `nonce`(문자열): 엄격한 CSP에서 리소스 허용하는 암호화 논스
+- `nonce`(문자열): 엄격한 CSP에서 리소스를 허용하는 암호화 논스
 - `referrer`(문자열): Referer 헤더 지정
 - `type`(문자열): 클래식 스크립트, ES 모듈, import map 여부 지정
 
@@ -1986,7 +1983,7 @@ export default function Page() {
   - 먼저 발견된 값이 "lower", 나중 값이 "higher". 같은 precedence의 스타일시트(`<link>`, 인라인 `<style>`, `preinit` 함수로 로드)는 함께 그룹화됨
 - `href`(문자열): 같은 `href`를 가진 스타일 중복 제거
 - `media`(문자열): 미디어 쿼리로 스타일시트 제한
-- `nonce`(문자열): 엄격한 CSP에서 리소스 허용하는 암호화 논스
+- `nonce`(문자열): 엄격한 CSP에서 리소스를 허용하는 암호화 논스
 - `title`(문자열): 대체 스타일시트 이름
 
 - 비권장 Props:

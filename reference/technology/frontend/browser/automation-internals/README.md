@@ -1,6 +1,6 @@
 # 브라우저 자동화 내부 동작 정리
 
-Puppeteer, Playwright, MCP 서버처럼 CDP 기반 자동화 도구를 사용할 때 접하는 브라우저 내부 동작을 정리한다. 공식 CDP와 Chrome 문서만으로 파악하기 어려운 부분은 관련 계층의 동작을 함께 살펴본다.
+Puppeteer, Playwright, MCP 서버처럼 CDP 기반 자동화 도구를 사용할 때 접하는 브라우저 내부 동작을 정리한다. 공식 CDP와 Chrome 문서만으로 파악하기 어려운 부분은 관련 계층의 동작까지 함께 다룬다.
 
 - [chrome.debugger와 SW Keepalive](./01_chrome-debugger-and-keepalive.md): 디버거 세션이 확장 SW 생존에 미치는 영향과 Chrome 118 전후 변화
 - [Chrome 권한 목록 개요](./02_chrome-permissions-list.md): 확장 프로그램 권한 분류와 최소 권한 설계

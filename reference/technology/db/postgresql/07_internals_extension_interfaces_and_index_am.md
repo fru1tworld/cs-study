@@ -37,7 +37,7 @@
 
 #### 1.3 참조 구현
 
-- PostgreSQL 표준 배포판의 `contrib` 서브디렉토리에는 자신만의 래퍼를 작성할 때 좋은 참조가 되는 FDW 구현들이 포함되어 있음:
+- PostgreSQL 표준 배포판의 `contrib` 서브디렉토리에 래퍼를 작성할 때 참고할 수 있는 FDW 구현이 있음:
 
 - file_fdw: 서버의 파일 시스템에 있는 데이터 파일 접근
 - postgres_fdw: 다른 PostgreSQL 서버에 접근
@@ -49,12 +49,12 @@
 
 #### 2.1 핸들러 함수 개요
 
-- 외래 데이터 래퍼는 핸들러 함수(handler function) 를 통해 PostgreSQL에 등록됨
-  - 이 함수는 `fdw_handler` 타입을 반환해야 하며, 콜백 함수 포인터들을 포함하는 `FdwRoutine` 구조체를 반환함
+- 외래 데이터 래퍼는 핸들러 함수(handler function)를 통해 PostgreSQL에 등록됨
+  - 이 함수는 반환 타입을 `fdw_handler`로 선언해야 하며, 모든 콜백 함수 포인터를 담은 `FdwRoutine` 구조체를 반환함
 
 #### 2.2 FdwRoutine 구조체
 
-- `FdwRoutine` 구조체는 `src/include/foreign/fdwapi.h`에 정의되어 있으며, 모든 FDW 콜백 함수 포인터를 포함함:
+- `FdwRoutine` 구조체는 `src/include/foreign/fdwapi.h`에 정의되어 있음:
 
 ```c
 typedef struct FdwRoutine
@@ -207,7 +207,7 @@ CREATE FOREIGN TABLE remote_table (
                        Oid foreigntableid);
   ```
 
-  - 목적: 외래 테이블 스캔을 위한 가능한 접근 경로(access paths)를 생성함
+  - 목적: 외래 테이블 스캔에 사용할 수 있는 접근 경로(access paths)를 생성함
 
   - 설명:
   - 최소 하나의 `ForeignPath` 노드를 생성해야 함
@@ -944,7 +944,7 @@ CREATE FOREIGN TABLE remote_table (
   void ExplainForeignScan(ForeignScanState *node, ExplainState *es);
   ```
 
-  - 목적: 외래 테이블 스캔에 대한 추가 EXPLAIN 출력을 인쇄함
+  - 목적: 외래 테이블 스캔에 대한 추가 EXPLAIN 정보를 출력함
 
   ```c
   static void
@@ -968,7 +968,7 @@ CREATE FOREIGN TABLE remote_table (
                             struct ExplainState *es);
   ```
 
-  - 목적: 테이블 업데이트에 대한 추가 EXPLAIN 출력을 인쇄함
+  - 목적: 테이블 업데이트에 대한 추가 EXPLAIN 정보를 출력함
 
 #### 3.8 ANALYZE 콜백
 
@@ -1255,7 +1255,7 @@ example_helper_usage(Oid foreigntableid)
 
 - baserestrictinfo와 비용 절감
 
-  - `root`와 `baserel` 매개변수를 통해 FDW가 데이터 가져오기를 줄일 수 있음:
+  - FDW는 `root`와 `baserel` 매개변수의 정보를 이용해 가져오는 데이터를 줄일 수 있음:
 
   - `baserel->baserestrictinfo`: 행을 필터링해야 하는 제한 조건(WHERE 절)을 포함함
     - FDW는 이를 적용하거나 코어 실행기에 맡길 수 있음
@@ -1318,7 +1318,7 @@ NULL이 발생할 수 있는 필드를 포함한 외부 조인을 푸시다운�
 - Non-NIL: 반환되는 컬럼을 나타내는 Var/표현식으로 구성된 TargetEntry 리스트
 
 - 사용 사례:
-- 쿼리에 필요 없는 생략된 컬럼 문서화
+- 쿼리에 필요하지 않아 생략한 컬럼 명시
 - FDW가 로컬 실행보다 저렴하게 계산하는 표현식 포함
 - `GetForeignJoinPaths`로 생성된 조인 계획에서 필수
 
@@ -1348,7 +1348,7 @@ NULL이 발생할 수 있는 필드를 포함한 외부 조인을 푸시다운�
   - 1\. 원격 실행을 위한 경로 생성
   - 2\. 적절한 상위 릴레이션에 삽입 (예: `UPPERREL_GROUP_AGG`)
   - 3\. `add_path`를 사용하여 비용 기반으로 로컬 처리와 경쟁
-  - 4\. 승리한 경로를 `GetForeignPlan`을 통해 계획으로 변환
+  - 4\. 선택된 경로를 `GetForeignPlan`을 통해 계획으로 변환
 
 #### 5.9 UPDATE/DELETE 계획
 
@@ -1370,7 +1370,7 @@ NULL이 발생할 수 있는 필드를 포함한 외부 조인을 푸시다운�
 
 - 초기 잠금 (Early Locking)
 
-  - 기본 저장소에서 처음 검색될 때 행을 잠금
+  - 기본 저장소에서 행을 처음 가져올 때 잠금
   - 더 간단한 구현, 더 적은 원격 왕복
   - 단점: 불필요한 행을 잠글 수 있어 동시성 감소 또는 교착 상태 발생 가능
 
@@ -1453,9 +1453,9 @@ NULL이 발생할 수 있는 필드를 포함한 외부 조인을 푸시다운�
 
 #### 6.4 잠금되지 않은 외래 테이블용
 
-- UPDATE/DELETE/SELECT FOR UPDATE/SHARE에서 잠금되지 않은 외래 테이블의 경우, `GetForeignRowMarkType`이 다음을 선택하여 기본 전체 행 복사를 재정의:
+- UPDATE/DELETE/SELECT FOR UPDATE/SHARE에서 잠그지 않는 외래 테이블은 기본적으로 행 전체를 복사함. `GetForeignRowMarkType`은 다음 값을 선택해 이 동작을 재정의함:
 
-- `ROW_MARK_REFERENCE` (잠금 강도 = `LCS_NONE`일 때): 새 잠금 획득 없이 재가져오기 위해 `RefetchForeignRow` 호출
+- `ROW_MARK_REFERENCE` (잠금 강도 = `LCS_NONE`일 때): 새 잠금을 얻지 않고 행을 다시 가져오도록 `RefetchForeignRow` 호출
 - `ROW_MARK_COPY`: 전체 행 복사 (기본 동작)
 
 #### 6.5 READ COMMITTED 격리 고려사항
@@ -1463,7 +1463,7 @@ NULL이 발생할 수 있는 필드를 포함한 외부 조인을 푸시다운�
 - `READ COMMITTED` 모드에서 PostgreSQL은 업데이트된 튜플에 대해 조건을 재검사해야 할 수 있음
   - FDW는 다음 방법 중 하나를 선택할 수 있음:
 
-- 1\. 효율적인 재가져오기를 위해 프로젝션된 컬럼에 TID를 포함 (저비용 재가져오기 기능 필요)
+- 1\. 행을 효율적으로 다시 가져오도록 프로젝션된 컬럼에 TID를 포함 (저비용 재가져오기 기능 필요)
 - 2\. 전체 행 복사를 기본으로 사용: 특별한 요구사항은 없지만 병합/해시 조인 성능이 저하될 수 있음
 
 ```c
@@ -2068,16 +2068,14 @@ ANALYZE employees;
 method_name(internal) RETURNS tsm_handler
 ```
 
-이 함수의 특징은 다음과 같다.
-
 - 함수명: `TABLESAMPLE` 절에서 사용할 메서드 이름과 동일해야 함
 - `internal` 인자: SQL에서 직접 호출을 방지하기 위한 더미 인자
 - 반환 타입: `palloc`된 `TsmRoutine` 타입 구조체에 대한 포인터
 
 #### TsmRoutine 구조체
 
-- 반환되는 `TsmRoutine` 구조체는 샘플링 메서드에 필요한 지원 함수들에 대한 포인터를 포함해야 함
-  - 이 지원 함수들은 일반 C 함수로서, SQL에서 직접 호출할 수 없음
+- 반환되는 `TsmRoutine` 구조체는 샘플링 메서드에 필요한 지원 함수의 포인터를 포함해야 함
+  - 지원 함수는 일반 C 함수이므로 SQL에서 직접 호출할 수 없음
 
 - 구조체 필드
 
@@ -2223,7 +2221,6 @@ InitSampleScan(SampleScanState *node,
 
 - 설명
 
-  - 처리 시작 전에 필요한 초기화 작업 수행
   - `SampleScanState` 노드는 이미 생성되어 있으나 `tsm_state` 필드는 `NULL`
   - 내부 상태 데이터를 `palloc`하여 `node->tsm_state`에 저장 가능
   - 테이블 정보는 `SampleScanState`의 다른 필드를 통해 접근 가능
@@ -2246,8 +2243,7 @@ InitSampleScan(SampleScanState *node,
 
 - 선택 사항
 
-  - 이 함수는 선택 사항임
-    - `NULL`로 설정 시 `BeginSampleScan`이 모든 초기화를 수행해야 함
+  - `NULL`로 설정 시 `BeginSampleScan`이 모든 초기화를 수행해야 함
 
 <a id="6013-beginsamplescan"></a>
 
@@ -2283,11 +2279,11 @@ BeginSampleScan(SampleScanState *node,
   - `node->use_bulkread`
     - 기본값: `true`
     - 설명: 버퍼 재활용을 권장
-      - 작은 테이블 비율을 읽을 때는 `false`로 설정
+      - 테이블의 작은 비율만 읽을 때는 `false`로 설정
   - `node->use_pagemode`
     - 기본값: `true`
     - 설명: 페이지당 단일 패스로 가시성 검사 수행
-      - 작은 튜플 비율만 선택 시 `false`로 설정
+      - 튜플의 작은 비율만 선택할 때는 `false`로 설정
 
 - 반복 가능성 요구사항
 
@@ -2342,11 +2338,10 @@ NextSampleBlock(SampleScanState *node,
 
 - 목적
 
-  - 스캔할 다음 페이지(블록)를 반환함
+  - 스캔할 다음 페이지(블록)의 번호를 반환함
 
 - 설명
 
-  - 스캔할 다음 블록 번호를 반환
   - 남은 페이지가 없으면 `InvalidBlockNumber` 반환
 
 - 파라미터
@@ -2356,8 +2351,7 @@ NextSampleBlock(SampleScanState *node,
 
 - 선택 사항
 
-  - 이 함수는 선택 사항임
-    - `NULL`로 설정 시:
+  - `NULL`로 설정 시:
 
   - 코어 코드가 전체 릴레이션 순차 스캔 수행
   - 동기화된 스캔(Synchronized Scanning) 사용
@@ -2400,11 +2394,10 @@ NextSampleTuple(SampleScanState *node,
 
 - 목적
 
-  - 페이지에서 샘플링할 다음 튜플을 반환함
+  - 지정된 페이지에서 샘플링할 다음 튜플의 오프셋 번호를 반환함
 
 - 설명
 
-  - 지정된 페이지에서 샘플링할 다음 튜플의 오프셋 번호 반환
   - 남은 튜플이 없으면 `InvalidOffsetNumber` 반환
   - `maxoffset`은 페이지에서 사용 중인 가장 큰 오프셋 번호
 
@@ -2416,7 +2409,7 @@ NextSampleTuple(SampleScanState *node,
 
 - 중요 참고사항
 
-  - 1\. 유효한 튜플 정보 미제공: 1부터 `maxoffset` 사이에서 유효한 튜플을 포함하는 오프셋이 어떤 것인지 명시적으로 알 수 없음
+  - 1\. 유효한 튜플 정보 미제공: 1부터 `maxoffset`까지의 오프셋 중 어느 것에 유효한 튜플이 있는지 명시적으로 알 수 없음
   - 2\. 누락/비가시 튜플 처리: 코어 코드가 누락되거나 비가시적인 튜플 요청을 자동으로 무시 (편향 없음)
   - 3\. 튜플 유효성 확인: 필요 시 `node->donetuples`로 반환된 튜플의 유효성 검사 가능
   - 4\. 블록 번호 가정 금지: `blockno`가 가장 최근 `NextSampleBlock` 호출의 결과라고 가정하면 안 됨 (프리페칭이 발생할 수 있음)
@@ -2476,8 +2469,7 @@ EndSampleScan(SampleScanState *node);
 
 - 선택 사항
 
-  - 이 함수는 선택 사항임
-    - 외부 리소스가 없다면 `NULL`로 설정 가능함
+  - 외부 리소스가 없다면 `NULL`로 설정 가능함
 
 - 예제 코드
 
@@ -2500,8 +2492,6 @@ EndSampleScan(SampleScanState *node);
   ```
 
 ### 완전한 예제: 사용자 정의 샘플링 메서드
-
-- 다음은 사용자 정의 테이블 샘플링 메서드의 완전한 구현 예제임
 
 #### SQL 정의
 
@@ -2631,7 +2621,7 @@ PostgreSQL은 확장 모듈(Extension Module)이 새로운 스캔 타입을 추�
 
 ### 구현 프로세스 (Implementation Process)
 
-- 커스텀 스캔 프로바이더 작성은 3단계 프로세스로 이루어짐:
+- 커스텀 스캔 프로바이더 작성은 3단계로 이루어짐:
 
 ```
 1. 계획 단계 (Planning Phase)
@@ -2733,7 +2723,7 @@ typedef struct CustomPath
                                             RelOptInfo *child_rel);
   ```
 
-  - 부모에서 자식 릴레이션 매개변수화로 변환할 때 경로를 재매개변수화함
+  - 부모 릴레이션 기준으로 매개변수화된 경로를 자식 릴레이션 기준으로 다시 매개변수화함
 
   - `reparameterize_path_by_child()` 및 `adjust_appendrel_attrs()` 헬퍼 함수 사용 가능
 
@@ -2770,7 +2760,7 @@ typedef struct CustomScan
   - `scan`: 표준 스캔 구조 (예상 비용, 타겟 리스트, 자격 조건 포함)
   - `flags`: `CustomPath`와 동일한 의미의 비트 마스크
   - `custom_plans`: 자식 `Plan` 노드 저장
-  - `custom_exprs`: `setrefs.c`와 `subselect.c`에 의해 수정이 필요한 표현식 트리
+  - `custom_exprs`: `setrefs.c`와 `subselect.c`가 수정해야 하는 표현식 트리
   - `custom_private`: 커스텀 스캔 프로바이더만 사용하는 프라이빗 데이터
   - `custom_scan_tlist`: 실제 스캔 튜플을 설명하는 타겟 리스트 (베이스 릴레이션 스캔의 경우 NIL, 조인의 경우 필수)
   - `custom_relids`: 이 스캔 노드가 처리하는 릴레이션 집합 (범위 테이블 인덱스)
@@ -2798,7 +2788,7 @@ typedef struct CustomScan
   - `CustomScanState`보다 큰 구조체를 할당하여 프로바이더별 필드를 포함시킬 수 있음
   - 노드 태그와 `methods` 필드가 적절히 설정돼야 함
   - 다른 필드는 0으로 초기화돼야 함
-  - `ExecInitCustomScan`이 기본 초기화를 수행한 후, `BeginCustomScan` 콜백이 추가 프로바이더별 설정을 위해 호출됨
+  - `ExecInitCustomScan`이 기본 초기화를 수행한 후, 프로바이더별 추가 설정을 위해 `BeginCustomScan` 콜백이 호출됨
 
 ### 61.3 커스텀 스캔 실행 (Executing Custom Scans)
 
@@ -2830,7 +2820,7 @@ typedef struct CustomScanState
   ```
 
   - `CustomScanState`의 초기화를 완료함
-    - 프라이빗 필드를 여기서 초기화하세요
+    - 프라이빗 필드는 여기서 초기화함
 
   - `node`: 커스텀 스캔 상태
   - `estate`: 실행 상태
@@ -2910,7 +2900,7 @@ typedef struct CustomScanState
   void (*ShutdownCustomScan) (CustomScanState *node);
   ```
 
-  - 노드가 완료되지 않을 때 리소스를 해제함
+  - 노드가 끝까지 실행되지 않을 때 리소스를 해제함
 
   - DSM 세그먼트 파괴 전 정리에 유용
 
@@ -2925,8 +2915,6 @@ typedef struct CustomScanState
   - 표준 스캔 상태 데이터 외에 추가 `EXPLAIN` 정보를 출력하기 위한 선택적 콜백임
 
 ### 예제: 간단한 커스텀 스캔 프로바이더 구현
-
-- 아래는 커스텀 스캔 프로바이더의 기본 구조를 보여주는 예제임
 
 #### 1. 헤더 및 구조체 정의
 
@@ -3133,7 +3121,7 @@ Generic WAL Records(일반 WAL 레코드)는 페이지(Page)의 변경 사항을
 
 #### 중요 사항
 
-> 주의: Generic WAL 레코드는 논리적 디코딩(Logical Decoding) 과정에서 무시됨. 만약 논리적 디코딩이 필요한 경우에는 대신 커스텀 WAL 리소스 매니저(Custom WAL Resource Manager) 를 사용해야 함.
+> 주의: Generic WAL 레코드는 논리적 디코딩(Logical Decoding) 과정에서 무시됨. 논리적 디코딩이 필요하면 커스텀 WAL 리소스 매니저(Custom WAL Resource Manager)를 대신 사용해야 함.
 
 #### API 위치
 
@@ -3143,8 +3131,6 @@ Generic WAL Records(일반 WAL 레코드)는 페이지(Page)의 변경 사항을
 <a id="api-함수"></a>
 
 ### API 함수
-
-Generic WAL의 주요 API 함수는 다음과 같다.
 
 #### GenericXLogStart
 
@@ -3165,7 +3151,7 @@ GenericXLogState *GenericXLogStart(Relation relation)
 Page GenericXLogRegisterBuffer(GenericXLogState *state, Buffer buffer, int flags)
 ```
 
-- 설명: 수정할 버퍼를 등록하고, 해당 버퍼 페이지의 임시 복사본에 대한 포인터를 반환함
+- 설명: 수정할 버퍼를 등록함
 
 - 매개변수:
 - `state`: `GenericXLogStart()`에서 반환된 상태 객체
@@ -3179,7 +3165,7 @@ Page GenericXLogRegisterBuffer(GenericXLogState *state, Buffer buffer, int flags
 - `GENERIC_XLOG_FULL_IMAGE`: 델타(Delta) 업데이트 대신 전체 페이지 이미지(Full-Page Image)를 포함함
   - 새로 생성되거나 완전히 재작성된 페이지에 사용함
 
-> 중요: 반드시 이 함수가 반환한 복사본을 수정해야 함. 원본 버퍼를 직접 수정해서는 안 됨!
+> 중요: 반드시 이 함수가 반환한 복사본을 수정해야 함. 원본 버퍼를 직접 수정해서는 안 됨.
 
 #### GenericXLogFinish
 
@@ -3197,7 +3183,6 @@ XLogRecPtr GenericXLogFinish(GenericXLogState *state)
 - 동작:
 - 버퍼를 자동으로 dirty로 표시
 - LSN을 자동으로 설정
-- 별도의 명시적 호출 불필요
 
 #### GenericXLogAbort
 
@@ -3216,8 +3201,6 @@ void GenericXLogAbort(GenericXLogState *state)
 
 ### 사용 절차
 
-- Generic WAL 레코드를 사용해 WAL에 기록되는 데이터 업데이트를 수행하는 절차임
-
 #### 1단계: 레코드 생성 시작
 
 ```c
@@ -3234,8 +3217,7 @@ Page page;
 page = GenericXLogRegisterBuffer(state, buffer, flags);
 ```
 
-- 수정할 버퍼를 등록함
-  - 여러 페이지를 수정해야 할 경우 이 함수를 여러 번 호출할 수 있음
+- 여러 페이지를 수정해야 할 경우 이 함수를 여러 번 호출할 수 있음
 
 #### 3단계: 페이지 수정
 
@@ -3268,14 +3250,14 @@ GenericXLogAbort(state);
 
 #### 버퍼 수정 규칙
 
-- 직접 수정 금지: 모든 변경은 `GenericXLogRegisterBuffer()`에서 반환된 복사본을 통해서만 이루어져야 함
+- 직접 수정 금지: 모든 변경은 `GenericXLogRegisterBuffer()`가 반환한 복사본에만 적용해야 함
   - `BufferGetPage()`를 직접 호출하여 수정하면 안 됨
 - 락 관리: 호출자가 버퍼의 pin/unpin 및 lock/unlock을 직접 관리해야 함
 - 배타적 락 필요: `GenericXLogRegisterBuffer()` 호출 전부터 `GenericXLogFinish()` 호출 후까지 배타적 락(Exclusive Lock)을 유지해야 함
 
 #### 단계 순서
 
-- 2단계(버퍼 등록)와 3단계(페이지 수정)는 어떤 순서로든 자유롭게 혼합할 수 있음
+- 2단계(버퍼 등록)와 3단계(페이지 수정)는 어떤 순서로든 섞어서 수행할 수 있음
 - 리플레이(Replay) 시 락을 획득할 순서대로 버퍼를 등록해야 함
 
 #### 버퍼 제한
@@ -3297,8 +3279,6 @@ GenericXLogAbort(state);
 - `GenericXLogFinish()`가 자동으로 처리하는 작업:
 - 버퍼를 dirty로 표시
 - LSN 설정
-
-- 별도의 명시적 호출은 필요하지 않음
 
 #### 언로그드 릴레이션 (Unlogged Relations)
 
@@ -3518,21 +3498,21 @@ my_extension_conditional_update(Relation relation, Buffer buffer,
 
 - 1\. 전체 페이지 이미지 (Full-Page Image)
   - `GENERIC_XLOG_FULL_IMAGE` 플래그 사용 시 WAL 크기가 증가함
-  - 새 페이지나 완전히 재작성된 페이지에만 사용하세요
+  - 새 페이지나 완전히 재작성된 페이지에만 사용해야 함
 
 - 2\. 델타 인코딩 한계
   - 바이트 단위 델타는 페이지 내 데이터 이동에 비효율적임
   - 대량의 데이터 재배치 시 전체 페이지 이미지가 더 효율적일 수 있음
 
 - 3\. 버퍼 수 제한
-  - `MAX_GENERIC_XLOG_PAGES` 제한을 고려하여 설계하세요
+  - `MAX_GENERIC_XLOG_PAGES` 제한을 고려해 설계해야 함
   - 대규모 트랜잭션은 여러 Generic WAL 레코드로 분할해야 할 수 있음
 
 #### 디버깅 팁
 
 - WAL 레코드 내용 확인: `pg_waldump` 유틸리티 사용
 - 레코드 타입: `XLOG_GENERIC`로 표시됨
-- 복구 테스트: 크래시 복구 시나리오를 반드시 테스트하세요
+- 복구 테스트: 크래시 복구 시나리오를 반드시 테스트해야 함
 
 ### 참고 자료
 
@@ -3556,7 +3536,7 @@ PostgreSQL의 모든 인덱스는 테이블 파일과 물리적으로 분리된 
 
 #### 1.2 인덱스의 역할
 
-- 인덱스의 주요 역할은 데이터 키 값에서 TID(Tuple Identifiers, 튜플 식별자) 로의 매핑을 제공하는 것임:
+- 인덱스의 주요 역할은 데이터 키 값을 TID(Tuple Identifiers, 튜플 식별자)로 매핑하는 것임:
 
 - TID 구성: 블록 번호(block number)와 해당 블록 내의 항목 번호(item number)
 - 목적: 테이블에서 특정 행 버전(row version)을 가져오는 데 필요한 정보 제공
@@ -3565,7 +3545,7 @@ PostgreSQL의 모든 인덱스는 테이블 파일과 물리적으로 분리된 
 
 - 모든 인덱스 접근 메서드는 다음과 같은 저장소 구조를 따름:
 
-- 인덱스를 표준 크기 페이지(standard-size pages) 로 분할
+- 인덱스를 표준 크기 페이지(standard-size pages)로 분할
 - 일반 저장소 관리자(storage manager) 및 버퍼 관리자(buffer manager) 사용
 - 기존 인덱스 접근 메서드들은 표준 페이지 레이아웃 사용
 
@@ -3588,7 +3568,7 @@ PostgreSQL의 모든 인덱스는 테이블 파일과 물리적으로 분리된 
 #### 2.1 카탈로그 엔트리 (Catalog Entries)
 
 - 인덱스 접근 메서드는 `pg_am` 시스템 카탈로그의 행으로 정의됨
-  - 각 접근 메서드는 이름(name) 과 핸들러 함수(handler function) 를 지정함
+  - 각 접근 메서드는 이름(name)과 핸들러 함수(handler function)를 지정함
 
 - 필수 카탈로그 항목
 
@@ -3717,7 +3697,7 @@ typedef struct IndexAmRoutine
 - amsummarizing
 
   - 블록 단위 이상의 튜플 요약 수행
-  - BRIN 같은 접근 메서드가 HOT 최적화 를 계속 허용
+  - BRIN 같은 접근 메서드가 HOT 최적화를 계속 허용
 
 <a id="3-인덱스-접근-메서드-함수-index-access-method-functions"></a>
 
@@ -3744,7 +3724,7 @@ typedef struct IndexAmRoutine
   ```
 
   - 목적: 빈 인덱스 구축 후 초기화 포크(INIT_FORKNUM)에 작성
-  - 사용처: 로깅되지 않는(unlogged) 인덱스 에만 호출
+  - 사용처: 로깅되지 않는(unlogged) 인덱스에만 호출
 
 - aminsert - 튜플 삽입
 
@@ -3825,7 +3805,7 @@ typedef struct IndexAmRoutine
   ```
 
   - 인덱스 스캔의 비용을 추정함
-    - 자세한 내용은 [7. 인덱스 비용 추정 함수](#7-인덱스-비용-추정-함수-index-cost-estimation-functions)를 참조하세요
+    - 자세한 내용은 [7. 인덱스 비용 추정 함수](#7-인덱스-비용-추정-함수-index-cost-estimation-functions) 참조
 
 - amgettreeheight - 트리 높이 계산
 
@@ -3887,7 +3867,7 @@ typedef struct IndexAmRoutine
   ```
 
   - 인덱스 스캔을 시작하거나 재시작함
-    - 스캔 키 개수는 `ambeginscan`에 전달된 값 이해야 함
+    - 스캔 키 개수는 `ambeginscan`에 전달된 값 이하여야 함
 
 - amgettuple - 튜플 페치
 
@@ -3979,15 +3959,14 @@ StrategyNumber amtranslatecmptype(CompareType cmptype,
 
 #### 4.1 스캔 키 (Scan Keys)
 
-- 인덱스 스캔에서 접근 메서드는 스캔 키(scan keys) 와 일치하는 모든 튜플의 TID를 반환해야 함
+- 인덱스 스캔에서 접근 메서드는 스캔 키(scan keys)와 일치하는 모든 튜플의 TID를 반환해야 함
 
 ```
 index_key operator constant
 ```
 
 - 인덱스 열 중 하나와 해당 인덱스 열의 연산자 패밀리(operator family) 멤버로 구성
-- 스캔 키는 암시적으로 AND 연산됨
-- 반환되는 튜플은 모든 조건을 만족해야 함
+- 여러 스캔 키는 암시적으로 AND로 결합되므로, 반환되는 튜플은 모든 조건을 만족해야 함
 
 #### 4.2 Lossy 인덱스 스캔
 
@@ -4000,7 +3979,7 @@ Lossy 스캔 결과 = 정확한 일치 항목 + 추가 항목 (false positive)
 ```
 
 - `xs_recheck` 플래그로 재확인 필요 여부 표시
-- 재확인 미지정 시 정확한 일치 항목만 반환해야 함
+- 재확인을 지정하지 않으면 정확히 일치하는 항목만 반환해야 함
 
 #### 4.3 정렬된 출력 지원
 
@@ -4069,12 +4048,11 @@ Lossy 스캔 결과 = 정확한 일치 항목 + 추가 항목 (false positive)
 #### 4.6 동시성 고려사항
 
 - 허용되는 상황:
-- 스캔 시작 후 삽입된 항목의 미반환
-- 스캔 중 삭제된 항목의 반영 여부 불확실
+- 스캔 시작 후 삽입된 항목을 반환하지 않음
+- 스캔 중 삭제된 항목이 결과에 반영될지 확실하지 않음
 
 - 필수 조건:
-- 삽입/삭제로 인해 스캔이 항목을 놓치거나 중복 반환하지 않아야 함
-- (삽입/삭제 중인 항목 제외)
+- 삽입/삭제로 인해 스캔이 항목을 놓치거나 중복 반환하지 않아야 함 (삽입/삭제 중인 항목 제외)
 
 <a id="5-인덱스-잠금-고려사항-index-locking-considerations"></a>
 
@@ -4118,7 +4096,7 @@ Lossy 스캔 결과 = 정확한 일치 항목 + 추가 항목 (false positive)
 
 #### 5.3 인덱스 페이지 핀(Pin)
 
-- 인덱스 스캔은 `amgettuple`이 반환한 마지막 항목이 있는 인덱스 페이지에 핀(pin) 을 유지해야 함:
+- 인덱스 스캔은 `amgettuple`이 반환한 마지막 항목이 있는 인덱스 페이지에 핀(pin)을 유지해야 함:
 
 ```c
 /* 핀 유지 이유: VACUUM이 인덱스 항목을 제거한 후
@@ -4159,7 +4137,7 @@ ambulkdelete() // 다른 백엔드가 핀을 유지한 페이지에서 항목 �
 
 - ampredlocks = true
 
-  - 세밀한 술어 잠금을 구현하여 트랜잭션 취소 빈도를 감소시킴
+  - 세밀한 술어 잠금을 구현하여 트랜잭션 취소 빈도를 줄임
 
 <a id="6-인덱스-고유성-검사-index-uniqueness-checks"></a>
 
@@ -4167,7 +4145,7 @@ ambulkdelete() // 다른 백엔드가 핀을 유지한 페이지에서 항목 �
 
 #### 6.1 개요
 
-- PostgreSQL은 고유 인덱스(unique indexes) 를 사용하여 SQL 고유성 제약 조건을 강제함:
+- PostgreSQL은 고유 인덱스(unique indexes)를 사용하여 SQL 고유성 제약 조건을 강제함:
 
 - `amcanunique=true`를 설정하는 접근 메서드만 지원 (현재 B-tree만 지원)
 - `INCLUDE` 절의 컬럼은 고유성 검사 시 고려되지 않음
@@ -4486,14 +4464,14 @@ EXPLAIN SELECT * FROM mytable WHERE column1 = 100;
 
 ### 68.1 소개 (Introduction)
 
-- GiST (Generalized Search Tree, 일반화 검색 트리)는 균형 잡힌 트리 구조의 액세스 메서드로, 다양한 인덱싱 스키마를 구현하기 위한 기본 템플릿 역할을 함
+- GiST (Generalized Search Tree, 일반화 검색 트리)는 균형 잡힌 트리 구조의 액세스 메서드로, 인덱싱 스키마를 구현하는 기본 템플릿 역할을 함
   - B-트리, R-트리를 비롯한 다양한 인덱싱 스키마를 GiST로 구현할 수 있음
 
 #### 주요 장점
 
-- GiST의 가장 큰 장점은 확장성(Extensibility) 임:
+- GiST의 가장 큰 장점은 확장성(Extensibility)임:
 
-- 1\. 도메인 전문가가 커스텀 데이터 타입 개발 가능: 적절한 액세스 메서드를 갖춘 새로운 데이터 타입을 개발할 수 있음
+- 1\. 커스텀 데이터 타입 개발: 도메인 전문가가 적절한 액세스 메서드를 갖춘 새로운 데이터 타입을 개발할 수 있음
 - 2\. 높은 수준의 추상화: 구현자는 데이터 타입의 의미론(semantics)만 구현하면 됨
 - 3\. GiST 계층이 관리: 동시성(concurrency), 로깅(logging), 트리 구조 관리는 GiST 계층이 담당함
 
@@ -5037,8 +5015,6 @@ CREATE INDEX ON my_table USING GIST (my_inet_column inet_ops);
 
 #### GiST 인덱스 빌드 방법
 
-- GiST 인덱스 구축에는 여러 가지 방법이 있으며, 상황에 따라 각각의 장단점이 있음
-
 - 1. 정렬 방법 (Sorted Method) - 기본값
 
   - 조건: 모든 연산자 클래스가 `sortsupport` 함수를 제공할 때 사용됨
@@ -5085,7 +5061,7 @@ CREATE INDEX ON my_table USING GIST (my_inet_column inet_ops);
 
 #### 동시성 제어
 
-- GiST는 동시 접근을 위한 정교한 잠금 메커니즘을 사용함:
+- GiST는 다음과 같은 잠금으로 동시 접근을 제어함:
 
 - 1\. 읽기 작업: 페이지 단위 공유 잠금 사용
 - 2\. 쓰기 작업: 페이지 단위 배타 잠금 사용
@@ -5169,7 +5145,7 @@ WHERE network >>= '192.168.1.0/24';
 
 ### 68.6 contrib 모듈의 GiST 지원
 
-- PostgreSQL `contrib` 컬렉션에는 GiST를 활용하는 여러 유용한 모듈이 있음:
+- PostgreSQL `contrib` 컬렉션에는 GiST를 활용하는 여러 모듈이 있음:
 
 - `btree_gist`
   - 용도: B-트리 동등 기능을 GiST로 제공
@@ -5342,8 +5318,8 @@ WITH (fillfactor = 90);
 <a id="691-소개-introduction"></a>
 ### 69.1. 소개 (Introduction)
 
-- SP-GiST는 Space-Partitioned GiST 의 약자로, 분할 검색 트리(partitioned search trees)를 지원하는 인덱스 접근 방법임
-  - SP-GiST를 사용하면 다음과 같은 다양한 비균형(non-balanced) 디스크 기반 데이터 구조를 구현할 수 있음:
+- SP-GiST는 Space-Partitioned GiST의 약자로, 분할 검색 트리(partitioned search trees)를 지원하는 인덱스 접근 방법임
+  - SP-GiST를 사용하면 다음과 같은 비균형(non-balanced) 디스크 기반 데이터 구조를 구현할 수 있음:
 
 - 쿼드 트리 (Quad-trees): 2차원 공간을 4개의 사분면으로 재귀적으로 분할
 - k-d 트리 (K-d trees): k차원 점 데이터를 이진 분할
@@ -5365,7 +5341,7 @@ SP-GiST는 검색 공간을 서로 다른 크기의 파티션으로 반복해서
 
 - 내부 튜플 (Inner Tuples)
 
-  - 검색 트리의 분기점(branch points)으로, 하나 이상의 노드(nodes) 를 포함함:
+  - 검색 트리의 분기점(branch points)으로, 하나 이상의 노드(nodes)를 포함함:
 
   ```
   내부 튜플 구조:
@@ -5377,7 +5353,7 @@ SP-GiST는 검색 공간을 서로 다른 크기의 파티션으로 반복해서
   - 각 노드는 다음을 포함함:
   - 레이블 (Label): 노드를 설명 (예: 기수 트리에서 다음 문자)
   - 다운링크 (Downlink): 하위 내부 튜플이나 리프 튜플 목록을 가리킴
-  - 접두사 (Prefix): 선택적으로 모든 멤버에 공통적인 값 설명
+  - 접두사 (Prefix): 모든 멤버에 공통된 값을 설명 (선택 사항)
 
 - 리프 튜플 (Leaf Tuples)
 
@@ -5509,7 +5485,7 @@ SP-GiST는 검색 공간을 서로 다른 크기의 파티션으로 반복해서
     - k-d 트리를 사용함
 
   - quad_point_ops와의 차이점:
-  - 균형 잡힌 트리 구조로 더 나은 균형 제공
+  - 더 균형 잡힌 트리 구조 제공
   - 특정 데이터 분포에서 더 효율적일 수 있음
   - 두 클래스 모두 k-NN(k-Nearest Neighbor) 검색 지원
 
@@ -5614,7 +5590,7 @@ SELECT name FROM products WHERE name LIKE 'App%';
 
 #### 필수 사용자 정의 메서드
 
-- 모든 SP-GiST 연산자 클래스는 5개의 필수 메서드와 선택적 메서드를 구현해야 함:
+- 모든 SP-GiST 연산자 클래스는 5개의 필수 메서드를 구현해야 하며, 선택적 메서드도 제공할 수 있음:
 
 - 1. config 메서드
 
@@ -6077,8 +6053,6 @@ GIN은 Generalized Inverted Index(일반화된 역 인덱스)의 약자다. 복�
 
 #### 1.2 핵심 개념
 
-GIN 인덱스에서 사용되는 주요 용어는 다음과 같다.
-
 - 항목 (Item): 인덱싱될 복합 값
 - 키 (Key): 항목 내의 요소 값
 - 포스팅 리스트 (Posting List): 특정 키가 발생하는 행 ID(row ID)의 집합
@@ -6267,7 +6241,7 @@ GIN을 새 데이터 타입에 적용하려면 사용자 정의 연산자 클래
   - `GIN_FALSE`: 확실히 일치하지 않음
   - `GIN_MAYBE`: 키 존재 여부 불확실
 
-  - `triConsistent`만 제공해도 충분하며, `consistent` 기능을 포함함
+  - `triConsistent`는 `consistent` 기능을 포함하므로 단독으로 제공해도 충분함
 
 #### 3.3 키 정렬 메서드
 
@@ -6304,7 +6278,7 @@ GIN을 새 데이터 타입에 적용하려면 사용자 정의 연산자 클래
 
 - 3.4.2 options()
 
-  - 연산자 클래스 동작을 제어하는 사용자 표시 매개변수를 정의함
+  - 연산자 클래스 동작을 제어하는, 사용자에게 노출되는 매개변수를 정의함
 
   ```c
   void options(local_relopts *relopts)
@@ -6323,7 +6297,7 @@ GIN을 새 데이터 타입에 적용하려면 사용자 정의 연산자 클래
 - 키에 대한 B-tree 인덱스 (인덱싱된 항목의 요소)
 - 리프 페이지 튜플:
   - 힙 포인터의 B-tree에 대한 포인터 (포스팅 트리, posting tree)
-  - 또는 작은 리스트의 경우 힙 포인터의 간단한 리스트 (포스팅 리스트, posting list)
+  - 또는 리스트가 작으면 힙 포인터의 단순 리스트 (포스팅 리스트, posting list)
 
 #### 4.2 다중 컬럼 GIN 인덱스
 
@@ -6355,7 +6329,7 @@ CREATE INDEX idx_multi ON documents USING GIN (tags, categories);
 - 단점
 
   - 검색 시 보류 항목을 스캔해야 함 (큰 리스트는 검색을 느리게 함)
-  - "너무 큰" 보류 리스트를 유발하는 업데이트는 즉시 정리됨 (더 느림)
+  - 보류 리스트를 "너무 크게" 만드는 업데이트는 즉시 정리를 유발하므로 더 느림
 
 - 제어
 
@@ -6791,9 +6765,7 @@ CREATE INDEX idx_brin_custom ON sales_orders USING brin (order_date)
 
 - 요약화 트리거 방법
 
-  - 요약화는 다음 방법으로 트리거될 수 있음:
-
-  - 1\. 수동 VACUUM: 테이블을 수동으로 또는 autovacuum을 통해 VACUUM 실행
+  - 1\. VACUUM: 테이블에 수동으로 또는 autovacuum을 통해 VACUUM 실행
 
   - 2\. autosummarize 매개변수: 활성화되면 autovacuum이 채워진 페이지 범위를 자동으로 요약
 
@@ -6974,7 +6946,7 @@ CREATE INDEX idx_location ON locations USING brin (bounding_box box_inclusion_op
 
 #### 71.2.1 연산자 클래스 매개변수 (Operator Class Parameters)
 
-- bloom 과 minmax-multi 연산자 클래스만 매개변수를 지원함
+- bloom과 minmax-multi 연산자 클래스만 매개변수를 지원함
 
 - Bloom 연산자 클래스 매개변수
 
@@ -6986,7 +6958,7 @@ CREATE INDEX idx_location ON locations USING brin (bounding_box box_inclusion_op
   - 최솟값: `16`
 
   - `false_positive_rate`
-  - 블룸 필터 크기 조정을 위한 원하는 위양성률(false positive rate)
+  - 블룸 필터 크기를 정하는 데 사용할 목표 위양성률(false positive rate)
   - 유효 범위: `0.0001` ~ `0.25`
   - 기본값: `0.01` (1% 위양성률)
 
@@ -7024,7 +6996,7 @@ CREATE INDEX idx_location ON locations USING brin (bounding_box box_inclusion_op
 
 #### 필수 메서드 (Required Methods)
 
-- BRIN 연산자 클래스는 네 가지 핵심 메서드를 제공해야 함:
+- BRIN 연산자 클래스는 네 가지 메서드를 제공해야 함:
 
 - 1. `opcInfo`
 
@@ -7293,15 +7265,14 @@ CREATE INDEX idx_location ON locations USING brin (bounding_box box_inclusion_op
 - 매우 작은 인덱스 크기
 - 스캔 중 최소한의 오버헤드
 - 테이블의 큰 부분 스캔 회피
-- 자연적으로 정렬된 대용량 테이블에 이상적
+- 자연적으로 정렬된 대용량 테이블에 적합
 - 사용자 정의 데이터 타입으로 확장 가능
 - 자동 및 수동 요약화 옵션
 
 #### 제한사항
 
 - 손실 인덱스 (후보 튜플의 재확인 필요)
-- 데이터가 물리적 위치와 상관관계가 있을 때만 효과적
-- 무작위 데이터 분포에는 효과가 떨어짐
+- 데이터가 물리적 위치와 상관관계가 있을 때만 효과적이며, 무작위로 분포하면 효과가 떨어짐
 
 ### 실제 사용 예제
 
@@ -7434,7 +7405,7 @@ CREATE INDEX name ON table USING HASH (column);
     - 수백만 행이 있는 테이블에서 이 하강(descent)은 데이터 접근 시간을 증가시킬 수 있음
 
   - 해시 인덱스에서 리프 페이지에 해당하는 것을 버킷 페이지(bucket page)라고 함
-    - 해시 인덱스는 버킷 페이지에 직접 접근할 수 있어, 대용량 테이블에서 인덱스 접근 시간을 잠재적으로 줄일 수 있음
+    - 해시 인덱스는 버킷 페이지에 직접 접근할 수 있어, 대용량 테이블에서 인덱스 접근 시간을 줄일 수 있음
 
   ```
   B-tree 인덱스:  루트 -> 내부 노드 -> ... -> 리프 페이지
@@ -7442,8 +7413,6 @@ CREATE INDEX name ON table USING HASH (column);
   ```
 
 - 최적 사용 사례
-
-  - 해시 인덱스는 다음 상황에 가장 적합함:
 
   - 1\. 유일하거나 거의 유일한 데이터
   - 2\. 해시 버킷당 행 수가 적은 데이터
@@ -7489,8 +7458,8 @@ CREATE INDEX name ON table USING HASH (column);
 
 - 제한 사항
 
-  - 축소 방법 없음: REINDEX 외에는 해시 인덱스를 축소할 방법 없음
-  - 버킷 감소 불가: 버킷 수를 줄이는 방법 없음
+  - REINDEX 외에는 해시 인덱스를 축소할 방법 없음
+  - 버킷 수를 줄이는 방법 없음
 
 #### 72.1.7 확장 (Expansion)
 
@@ -7575,9 +7544,9 @@ WHERE indexrelname LIKE '%hash%';
 
 #### 72.2.5 버킷 분할
 
-- 해시 인덱스를 확장하는 복잡한 분할 알고리즘:
+- 해시 인덱스를 확장하는 분할 알고리즘은 복잡하며, 다음 특성이 있음:
 
-- 1\. 분할 알고리즘은 충돌 안전(crash-safe)
+- 1\. 충돌 안전(crash-safe)
 - 2\. 중단되더라도 재시작 가능
 - 3\. 자세한 정보는 `src/backend/access/hash/README`에 문서화됨
 
@@ -7599,7 +7568,7 @@ REINDEX INDEX CONCURRENTLY index_name;
 
 #### 72.3.2 해시 지원 함수
 
-- 해시 인덱스는 하나의 필수 지원 함수와 두 개의 선택적 함수를 요구함:
+- 해시 인덱스는 하나의 필수 지원 함수와 두 개의 선택적 지원 함수를 사용함:
 
 - 32비트 해시 값 계산
   - 지원 번호: 1
@@ -7629,8 +7598,6 @@ ORDER BY opclass_name;
 ```
 
 #### 72.3.4 주요 내장 해시 연산자 클래스
-
-- 다음은 PostgreSQL에서 제공하는 주요 해시 연산자 클래스임:
 
 - `int2_ops`
   - 인덱싱 타입: smallint

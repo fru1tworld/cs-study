@@ -166,7 +166,7 @@ span.add_event("retry", attributes={"attempt": 2})
 - 상태 전이: "queue.acquired", "lock.released"
 - 마일스톤: "headers.received", "body.parsed"
 
-- Event는 Span을 쪼개지 않고 한 Span 안에서 작은 사건을 표현하는 가벼운 방법
+- 작은 사건은 Span을 쪼개지 않고 Event로 기록하면 가벼움
 
 ### Link
 
@@ -198,7 +198,7 @@ span.add_event("retry", attributes={"attempt": 2})
 
 ## Context Propagation
 
-- 서비스 간에 Trace를 연결하는 핵심 메커니즘
+- 서비스 간에 Trace를 연결하는 메커니즘
 
 ### 흐름
 
@@ -248,13 +248,13 @@ set_global_textmap(
 - HTTP 서버(Express, Spring, FastAPI) → 핸들러 진입 시 extract
 - gRPC, Kafka, RabbitMQ도 동일 패턴
 
-- 수동 호출이 필요한 경우는 비표준 전송을 사용하거나 직접 구현한 RPC 정도
+- 비표준 전송이나 직접 구현한 RPC를 사용할 때 정도만 수동 호출 필요
 
 <a id="w3c-trace-context"></a>
 
 ## W3C Trace Context
 
-- 가장 중요한 표준으로, 두 헤더로 구성
+- Context Propagation의 표준 포맷으로, 두 헤더로 구성
 
 ### traceparent
 
@@ -365,7 +365,7 @@ span.set_attribute("cart.item_count", len(items))
 span.set_attribute("payment.provider", provider)
 ```
 
-- → 백엔드에서 attribute 기반 필터링, 집계를 효과적으로 활용 가능
+- → 백엔드에서 attribute를 기준으로 필터링, 집계 가능
 
 ### 3. 카디널리티 폭발 주의
 

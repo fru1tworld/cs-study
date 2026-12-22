@@ -9,7 +9,7 @@
 
 - `numberOfShards`: 샤드 개수
 
-> **샤드 개수는 어떻게 정할까?**
+> **샤드 개수를 정하는 기준**
 
 >
 
@@ -38,7 +38,7 @@
 
 > Shard Manager는 `serverVersion`으로 기존 파드와 새 파드를 구분하고, 새 파드를 골라 샤드를 할당한다.
 
-- `entityMaxIdleTime`: 이 시간 동안 메시지를 전혀 받지 못하면 엔티티가 중지되는 비활성 시간
+- `entityMaxIdleTime`: 엔티티가 메시지를 받지 않아도 유지되는 최대 비활성 시간, 이 시간 경과 시 엔티티 중지
 
 > **종료 메시지(Termination Message)**
 
@@ -71,7 +71,7 @@ Shard Manager 쪽에서 설정할 수 있는 항목은 다음과 같다.
 - `rebalanceInterval`: 샤드를 정기적으로 리밸런스하는 간격
 - `rebalanceRetryInterval`: 일부 샤드의 리밸런스가 실패했을 때의 재시도 간격
 - `pingTimeout`: 파드가 핑 요청에 응답하기를 기다리는 시간
-- `persistRetryInterval`: 파드와 샤드 할당 정보를 영속화하는 데 대한 재시도 간격
+- `persistRetryInterval`: 파드와 샤드 할당 정보 영속화의 재시도 간격
 - `persistRetryCount`: 파드와 샤드 할당 정보 영속화의 최대 재시도 횟수
 - `rebalanceRate`: 한 번의 반복(iteration)에서 리밸런스할 샤드의 최대 비율
 - `podHealthCheckInterval`: 파드 상태를 확인하는 간격

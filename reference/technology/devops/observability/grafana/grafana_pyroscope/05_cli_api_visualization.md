@@ -457,7 +457,7 @@ GET /api/v1/status/buildinfo
 - `GET /compactor/ring`: compactor ring 상태
 - `GET /store-gateway/ring`: store-gateway ring 상태
 
-- ring 페이지는 HTML로도 표시되므로 어떤 노드가 healthy/unhealthy 상태인지 직관적으로 확인 가능
+- ring 페이지는 HTML로도 표시되므로 어떤 노드가 healthy/unhealthy 상태인지 화면에서 확인 가능
 
 <a id="metrics"></a>
 
@@ -715,18 +715,18 @@ URL: /a/grafana-pyroscope-app/.../service/${__field.labels.service_name}?from=${
 - 5\. Diff: 어제 같은 시간대와 비교 → 회귀 함수 식별
 - 6\. Loki: 그 함수의 로그 패턴 확인 → 가설 검증
 
-- 이 모든 과정이 같은 Grafana UI 안에서 1~2분 내에 가능함
+- 모든 단계를 같은 Grafana UI 안에서 1~2분 내에 진행 가능
 
 ### 라벨 통일 컨벤션
 
 앞의 분석 흐름처럼 메트릭, 트레이스, 로그에서 같은 대상의 프로파일을 찾으려면 신호마다 라벨을 일관되게 사용해야 한다. 서비스와 환경을 구분할 때 사용하는 권장 라벨은 다음과 같다.
 
-- `service_name`: 예시 값 `checkout`, 용도 서비스 식별(필수)
-- `service_namespace`: 예시 값 `payments`, 용도 서비스 그룹
-- `env`: 예시 값 `prod`, `staging`, `dev`, 용도 환경
-- `cluster`: 예시 값 `us-east-1`, 용도 클러스터
-- `version`: 예시 값 `v1.2.3`, 용도 배포 버전(Diff에 핵심)
-- `instance`: 예시 값 `host123`, 용도 인스턴스(고카디널리티 주의)
+- `service_name`: 서비스 식별(필수). 예: `checkout`
+- `service_namespace`: 서비스 그룹. 예: `payments`
+- `env`: 환경. 예: `prod`, `staging`, `dev`
+- `cluster`: 클러스터. 예: `us-east-1`
+- `version`: 배포 버전(Diff에 중요). 예: `v1.2.3`
+- `instance`: 인스턴스(고카디널리티 주의). 예: `host123`
 
 - OTel Resource Attribute 표준(`service.name` 등)에 맞추는 것을 권장함
-  - 라벨 변환 시 `.`은 `_`으로 사용함
+  - 라벨로 변환할 때 `.`은 `_`으로 바꿈

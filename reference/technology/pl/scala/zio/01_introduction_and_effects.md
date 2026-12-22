@@ -124,7 +124,7 @@ object MyApp extends ZIOAppDefault {
 val echo = Console.readLine.flatMap(line => Console.printLine(line))
 ```
 
-- `readLine`이 읽어 들인 한 줄(`line`)을 `flatMap`으로 받아 `printLine`에 전달 → 입력을 그대로 화면에 다시 출력
+- `readLine`이 읽어 들인 한 줄(`line`)을 `flatMap`으로 받아 `printLine`에 전달
 
 <a id="7-기존-애플리케이션에-통합하기runtime"></a>
 
@@ -184,8 +184,6 @@ Unsafe.unsafe { implicit unsafe =>
 - 벤치마크 결과(Benchmarking Results): `benchmarks` 프로젝트는 ZIO를 Scala 및 Java 생태계의 유사 프로젝트들과 비교하는 다양한 벤치마크를 담고 있음 → 일부 경우 2~100배 빠른 성능(2-100x faster performance)
 - 추가 비교(Additional Comparisons): HTTP, GraphQL, RDBMS 등 ZIO 통합 항목의 성능 비교는 각각의 해당 프로젝트에서 확인 가능
 
-- ZIO는 메모리 할당 최소화, 사용되지 않는 연산의 자동 정리, 유사 프레임워크 대비 성능 우위를 통해 효율성 달성
-
 <a id="10-zio-생태계-라이브러리ecosystem"></a>
 
 ### 10. ZIO 생태계 라이브러리(Ecosystem)
@@ -219,7 +217,7 @@ Unsafe.unsafe { implicit unsafe =>
 <a id="1-effect-생성-개요overview"></a>
 ### 1. Effect 생성 개요(Overview)
 
-- 이 섹션에서는 값(values), 계산(computations), 그리고 흔히 쓰이는 Scala 데이터 타입으로부터 ZIO 이펙트(effect)를 생성하는 몇 가지 일반적인 방법을 다룸
+- ZIO 이펙트(effect)는 값(values), 계산(computations), 흔히 쓰이는 Scala 데이터 타입으로부터 생성 가능
 
 - 예제 코드는 다음과 같은 임포트(import)를 전제로 함
 
@@ -270,7 +268,7 @@ val f2 = ZIO.fail(new Exception("Uh oh!"))
 val zoption: IO[Option[Nothing], Int] = ZIO.fromOption(Some(2))
 ```
 
-- 결과 이펙트의 오류 타입은 `Option[Nothing]`. 이는 이러한 이펙트가 실패할 경우 `None` 값(타입이 `Option[Nothing]`)으로 실패함을 의미
+- 결과 이펙트의 오류 타입은 `Option[Nothing]`. 이펙트가 실패하면 오류 값은 `None`(타입이 `Option[Nothing]`)
 
 - `orElseFail`을 사용하면 실패를 다른 오류 값으로 변환 가능
   - 이는 ZIO가 오류 관리(error management)를 위해 제공하는 여러 메서드 중 하나
@@ -279,9 +277,9 @@ val zoption: IO[Option[Nothing], Int] = ZIO.fromOption(Some(2))
 val zoption2: ZIO[Any, String, Int] = zoption.orElseFail("It wasn't there!")
 ```
 
-- ZIO는 `Option`을 다루는 코드와의 연동을 쉽게 만들어 주는 다양한 연산자(operator)를 제공
-  - 다음의 심화 예제에서는 `some`과 `asSomeError` 연산자를 사용해 `Option`을 반환하는 메서드들과의 연동을 더 쉽게 만듦
-  - 이는 일부 Scala 라이브러리의 `OptionT` 타입과 유사
+- ZIO는 `Option`을 다루는 코드와 쉽게 연동할 수 있도록 다양한 연산자(operator)를 제공
+  - 다음 심화 예제는 `some`과 `asSomeError` 연산자로 `Option`을 반환하는 메서드와 연동
+  - 일부 Scala 라이브러리의 `OptionT` 타입과 유사한 방식
 
 ```scala
 trait Team
@@ -403,7 +401,7 @@ val login: ZIO[Any, AuthError, User] =
   }
 ```
 
-- 비동기 이펙트는 콜백 기반 API보다 훨씬 사용하기 쉬움 → 인터럽션(interruption), 리소스 안전성(resource-safety), 오류 관리(error management) 같은 ZIO 기능을 그대로 활용 가능
+- 비동기 이펙트는 인터럽션(interruption), 리소스 안전성(resource-safety), 오류 관리(error management) 같은 ZIO 기능을 그대로 활용할 수 있어 콜백 기반 API보다 훨씬 사용하기 쉬움
 
 <a id="6-블로킹-동기-코드blocking-synchronous-code"></a>
 
@@ -444,8 +442,6 @@ def accept(l: ServerSocket) =
   ZIO.attemptBlockingCancelable(l.accept())(ZIO.succeed(l.close()))
 ```
 
-> **다음 단계**: 값으로부터 이펙트를 생성하고, Scala 타입을 이펙트로 변환하며, 동기 코드와 비동기 코드를 이펙트로 변환하는 데 익숙해졌다면, 다음 단계는 이펙트에 대한 기본 연산(basic operations) 학습.
-
 <a id="7-기본-연산-개요basic-operations-overview"></a>
 
 ### 7. 기본 연산 개요(Basic Operations Overview)
@@ -479,16 +475,15 @@ import zio._
 val succeeded: ZIO[Any, Nothing, Int] = ZIO.succeed(21).map(_ * 2)
 ```
 
-- 이와 유사하게, `ZIO#mapError` 메서드를 사용하면 하나의 오류를 가진 이펙트를 다른 오류를 가진 이펙트로 변환 가능
-  - 이때 변환을 수행할 함수 제공 필요
+- 마찬가지로 `ZIO#mapError` 메서드에 변환 함수를 제공하면 이펙트의 오류를 다른 오류로 변환 가능
 
 ```scala
 val failed: ZIO[Any, Exception, Unit] = 
   ZIO.fail("No no!").mapError(msg => new Exception(msg))
 ```
 
-- 이펙트의 오류 값이나 성공 값을 매핑하는 것은, 그 이펙트가 실패하는지 성공하는지 여부 자체(whether or not)를 바꾸지 않는다는 점에 유의
-  - 이는 Scala의 `Either` 데이터 타입에 대한 매핑이 그 `Either`가 `Left`인지 `Right`인지를 바꾸지 않는 것과 유사
+- 이펙트의 오류 값이나 성공 값을 매핑해도 이펙트의 실패, 성공 여부 자체(whether or not)는 바뀌지 않음
+  - Scala의 `Either`를 매핑해도 `Left`인지 `Right`인지는 바뀌지 않는 것과 유사
 
 <a id="9-연쇄chaining"></a>
 
@@ -531,7 +526,7 @@ val zipped: ZIO[Any, Nothing, (String, Int)] =
   ZIO.succeed("4").zip(ZIO.succeed(2))
 ```
 
-- `zip` 연산에서 좌측이나 우측 중 어느 한쪽이라도 실패하면, 튜플을 구성하는 데 두 값이 모두 필요하므로 결합된 이펙트도 실패
+- 튜플을 구성하려면 두 값이 모두 필요하므로, 좌측이나 우측 중 한쪽이라도 실패하면 결합된 이펙트도 실패
   - 좌측이 실패하면 우측은 실행되지 않음
 
 - 이펙트의 성공 값이 필요하지 않을 때(예: 값이 `Unit`인 경우)는 `ZIO#zipLeft`나 `ZIO#zipRight`를 사용하는 것이 더 편리
@@ -550,8 +545,6 @@ val zipRight2: ZIO[Any, IOException, String] =
   Console.printLine("What is your name?") *>
     Console.readLine
 ```
-
-> **다음 단계**: ZIO 이펙트의 기본 연산에 익숙해졌다면, 다음 단계는 오류 처리(error handling) 학습.
 
 <a id="12-참고-자료"></a>
 
@@ -583,7 +576,7 @@ def validateWeightOrFail(weight: Double): ZIO[Any, String, Double] =
 
 #### 1.2 when: 조건이 참이면 실행
 
-- `ZIO.when`은 "조건이 참이면 실행(execute the effect if the condition is true)"의 의미론적 등가물
+- `ZIO.when`은 "조건이 참이면 실행(execute the effect if the condition is true)"을 뜻함
   - 조건과 효과를 받아, 조건이 참이면 `Some`으로 감싼 결과를, 거짓이면 `None`을 산출하는 새 효과를 반환
 
 ```scala
@@ -683,7 +676,7 @@ def getNames: ZIO[Any, IOException, List[String]] =
 
 ### 3. foreach를 이용한 반복(Iterating with foreach)
 
-- 명시적인 재귀(explicit recursion) 대신, `ZIO.foreach`를 사용하는 고수준(high-level) 접근으로 컬렉션의 각 원소마다 효과를 실행하고 그 결과들을 모을 수 있음
+- 명시적인 재귀(explicit recursion) 대신 고수준(high-level) 연산자인 `ZIO.foreach`로 컬렉션의 각 원소마다 효과를 실행하고 그 결과를 모을 수 있음
 
 ```scala
 Console.printLine("Please enter three names:") *>
@@ -697,14 +690,13 @@ Console.printLine("Please enter three names:") *>
 
 ### 4. acquireReleaseWith 기반 try/catch/finally 패턴
 
-- `ZIO.acquireReleaseWith`는 명령형 프로그래밍의 `try/catch/finally`에 대응하는 함수형 등가물
-  - 세 개의 효과를 받음
+- `ZIO.acquireReleaseWith`는 명령형 프로그래밍의 `try/catch/finally`에 대응하는 함수형 연산자로, 세 개의 효과를 받음
 
 - acquire: 리소스를 획득하는 효과
 - release: 리소스를 해제하는 효과(정리 로직, finalizer)
 - use: 획득한 리소스를 사용하는 효과
 
-- 리소스 획득이 성공하면, `use` 효과의 성공, 실패, 인터럽트 여부와 상관없이 `release`가 항상 실행됨이 보장
+- 리소스 획득이 성공하면, `use` 효과의 성공, 실패, 인터럽트 여부와 상관없이 `release`의 실행을 항상 보장
 
 ```scala
 def wordCount(fileName: String): ZIO[Any, Throwable, Int] = {
@@ -734,8 +726,6 @@ ZIO.acquireReleaseWith {
 // start using resource
 // resource released
 ```
-
-- acquire → use → release 순서가 보장되며, use 도중 실패나 인터럽트가 발생해도 release는 반드시 실행됨
 
 <a id="5-참고-자료"></a>
 
@@ -847,7 +837,7 @@ for {
 
 ### 5. System
 
-- `System` 서비스 → 시스템 환경 변수(environment variable, OS 수준의 전역 변수)와 시스템 프로퍼티(system property, 애플리케이션 수준의 변수)에 접근하는 유용한 함수 제공
+- `System` 서비스 → 시스템 환경 변수(environment variable, OS 수준의 전역 변수)와 시스템 프로퍼티(system property, 애플리케이션 수준의 변수)에 접근하는 함수 제공
 
 - 주요 메서드:
 

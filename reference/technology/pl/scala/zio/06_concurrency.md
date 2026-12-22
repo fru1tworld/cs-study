@@ -157,7 +157,7 @@ val workerLayer: ZLayer[Any, Nothing, Unit] =
   }
 ```
 
-- 핵심 판단 기준은 작업을 시작한 위치가 아니라 작업이 종료되어야 하는 `Scope`임
+- 작업을 시작한 위치가 아니라 작업이 종료되어야 하는 `Scope`를 기준으로 판단함
 
 <a id="6-fiber-기본-연산"></a>
 
@@ -333,7 +333,7 @@ val parent = ZIO.uninterruptibleMask { restore =>
 - `Fiber#interruptFork`: 별도 데몬 Fiber에서 인터럽션 수행
 - `ZIO#disconnect`: 이펙트 실행과 인터럽션 대기를 분리
 
-이 경우에도 finalizer는 백그라운드에서 계속 실행된다. 정리 자체를 생략하는 것이 아니라 호출자가 정리 완료를 기다리지 않는 방식이다.
+이 경우에도 finalizer는 백그라운드에서 계속 실행되며, 호출자가 정리 완료를 기다리지 않을 뿐이다.
 
 #### 블로킹 연산 인터럽트
 
@@ -491,11 +491,11 @@ for {
 - 1\. 공유 상태(Shared State): 여러 스레드가 동일한 메모리 위치를 통해 통신함
 - 2\. 메시지 전달(Message Passing): 각 스레드가 분산된 상태(distributed state)를 유지하고 메시지를 교환함
 
-- 공유 상태 안에서, 전통적인 방식은 락(lock)을 사용하거나 비교-후-교환(compare-and-swap, CAS) 같은 논블로킹(non-blocking) 원자적 연산을 사용함
+- 공유 상태 모델에서는 전통적으로 락(lock)이나 비교-후-교환(compare-and-swap, CAS) 같은 논블로킹(non-blocking) 원자적 연산을 사용함
 
 #### 전통적인 락의 한계
 
-- 락 기반 동시성(lock-based concurrency)에는 다음과 같은 심각한 문제가 있음
+- 락 기반 동시성(lock-based concurrency)의 문제
 
 - 락을 잘못 사용하면 교착 상태(deadlock)로 이어질 수 있으며, 이를 피하려면 세심한 순서 관리(careful ordering)가 필요함
 - 어느 코드 영역이 취약한지(vulnerable) 파악하기가 매우 어려움
@@ -575,7 +575,7 @@ val ioBooleanFailed: UIO[Boolean] = ioPromise2.flatMap(promise => promise.fail(n
 - failCause: `Cause[E]`로 완료함
 - interrupt: Promise를 인터럽트함
 
-> 주의: `complete`와 `completeWith`의 차이에 유의해야 함. `complete`는 이펙트를 한 번만 실행하여 그 결과를 모든 대기 파이버에 동일하게 전달하는 반면, `completeWith`는 대기 중인 각 파이버마다 이펙트를 실행함. 예를 들어 이펙트가 난수를 생성한다면 `complete`는 모두 동일한 값을, `completeWith`는 파이버마다 다른 값을 받게 됨.
+> 주의: `complete`는 이펙트를 한 번만 실행해 모든 대기 파이버에 같은 결과를 전달하지만, `completeWith`는 대기 중인 파이버마다 이펙트를 실행함. 예를 들어 이펙트가 난수를 생성한다면 `complete`에서는 모든 파이버가 같은 값을, `completeWith`에서는 파이버마다 다른 값을 받게 됨.
 
 #### 대기(Awaiting)
 
@@ -616,7 +616,7 @@ val program: ZIO[Any, IOException, Unit] =
   } yield ()
 ```
 
-한 파이버가 1초 뒤 Promise를 완료하면, `promise.await`에서 기다리던 다른 파이버가 결과를 받아 출력한다. 이처럼 Promise의 완료를 통해 두 파이버의 실행을 연결할 수 있다.
+한 파이버가 1초 뒤 Promise를 완료하면, `promise.await`에서 기다리던 다른 파이버가 결과를 받아 출력한다.
 
 <a id="3-queue--비동기-동시성-큐"></a>
 
@@ -752,7 +752,7 @@ val awaitShutdown: UIO[Unit] = for {
 #### 핵심 개념
 
 - 배압(Back-pressure): 유한(bounded) 큐가 가득 차면, `offer` 연산은 공간이 생길 때까지 일시 중단됨
-  - 이는 빠른 생산자(producer)가 느린 소비자(consumer)를 압도하지 못하도록 자연스럽게 속도를 조절함
+  - 빠른 생산자(producer)의 속도가 느린 소비자(consumer)에 맞춰 조절됨
 - fork 패턴: 현재 파이버를 블로킹하지 않고 비동기로 대기하기 위해 `fork`를 사용함
 
 <a id="4-hub--브로드캐스트-메커니즘"></a>
@@ -761,7 +761,7 @@ val awaitShutdown: UIO[Unit] = for {
 
 #### 정의와 핵심 개념
 
-`Hub`는 비동기 메시지 브로드캐스트 시스템이다. `Queue`가 각 값을 하나의 소비자에게 전달하는 데 비해, `Hub`는 같은 값을 모든 활성 구독자에게 전달한다. 여러 소비자가 같은 메시지를 받아야 할 때 사용하는 구조다.
+`Hub`는 비동기 메시지 브로드캐스트 시스템이다. `Queue`가 각 값을 하나의 소비자에게 전달하는 데 비해, `Hub`는 같은 값을 모든 활성 구독자에게 전달한다.
 
 #### 기본 연산자
 
@@ -820,7 +820,7 @@ def sliding[A](requestedCapacity: Int): UIO[Hub[A]] = ???
 ```
 
 - Unbounded Hub: 결코 가득 차지 않음
-  - 발행자 속도 저하 없이 모든 구독자가 모든 메시지를 받음을 보장하지만, 메모리가 무한히 증가(unbounded memory growth)할 위험이 있음
+  - 발행자를 늦추지 않고도 모든 구독자가 모든 메시지를 받도록 보장하지만, 메모리가 무한히 증가(unbounded memory growth)할 위험이 있음
 
 ```scala
 def unbounded[A]: UIO[Hub[A]] = ???
@@ -851,7 +851,7 @@ trait Hub[A] extends Enqueue[A]
 ```
 
 - `Hub`는 `Enqueue`가 필요한 곳 어디에서나 사용할 수 있음
-  - 이를 통해 스트림 연산자(stream operator)로 허브에 쓰기를 할 수 있음
+  - 따라서 스트림 연산자(stream operator)로 허브에 값을 쓸 수 있음
 
 ```scala
 type Transaction = ???
@@ -860,7 +860,7 @@ val hub: Hub[Take[Nothing, Transaction]] = ???
 transactionStream.into(hub)
 ```
 
-- 이제 여러 다운스트림 소비자(downstream consumer)가 구독을 통해 모든 트랜잭션을 받게 됨
+- 여러 다운스트림 소비자(downstream consumer)가 허브를 구독해 모든 트랜잭션을 받을 수 있음
 
 #### Hub와 스트림(Streams) 통합
 
@@ -962,7 +962,7 @@ trait ZStream[-R, +E, +O] {
 #### 핵심 설계 주의사항
 
 - 구독자는 자신이 활성으로 구독 중일 때 발행된 메시지만 받음
-- 타이밍이 중요할 때는 `Promise` 협응(coordination)이나 `fromHubScoped`를 사용한다.
+- 타이밍이 중요할 때는 `Promise` 협응(coordination)이나 `fromHubScoped`를 사용함
 - `Take`로 감싸면 스트림의 완료(completion)나 에러(error)를 허브를 통해 표현할 수 있음
 - 효율을 위해 허브 용량은 2의 거듭제곱이어야 함
 - 실시간(real-time) 애플리케이션은 종종 엄격한 전달 보장(strict delivery guarantee)을 요구하지 않음
@@ -988,7 +988,7 @@ trait ZStream[-R, +E, +O] {
 
 #### 문서 예제
 
-- 다음 예제는 권한이 1개인 세마포어로, 3개의 동일한 작업을 병렬(`collectAllPar`)로 실행하더라도 한 번에 하나의 작업만 임계 구역(critical section)에 진입하도록 직렬화함
+- 다음 예제는 동일한 작업 3개를 병렬(`collectAllPar`)로 실행하지만, 권한이 1개인 세마포어를 사용해 한 번에 하나의 작업만 임계 구역(critical section)에 진입하도록 직렬화함
 
 ```scala
 import java.util.concurrent.TimeUnit
@@ -1024,14 +1024,13 @@ val semTaskN = (sem: Semaphore) => for {
 
 #### 보장(Guarantee)
 
-- 각 획득(acquisition)은 작업의 성공, 실패, 인터럽트 여부와 관계없이 반드시 동일한 횟수의 반환(release)으로 이어짐
-  - 즉, 권한 누수가 발생하지 않음
+- 작업의 성공, 실패, 인터럽트 여부와 관계없이 획득(acquisition)한 횟수만큼 반드시 반환(release)하므로 권한이 누수되지 않음
 
 <a id="6-동기화-보조-도구-개요synchronization-primitives"></a>
 
 ### 6. 동기화 보조 도구 개요(Synchronization Primitives)
 
-- ZIO는 동시성 환경에서 공유 자원을 다룰 때 발생할 수 있는 데이터 불일치(data inconsistency)를 방지하기 위해 `zio-concurrent` 모듈을 통해 동기화 메커니즘을 제공함
+- ZIO는 여러 파이버가 공유 자원을 다룰 때 생길 수 있는 데이터 불일치(data inconsistency)를 막기 위해 `zio-concurrent` 모듈로 동기화 메커니즘을 제공함
 
 #### 설치(Installation)
 
@@ -1152,7 +1151,7 @@ object MainApp extends ZIOAppDefault {
 
 #### 예제: 교착 상태 시나리오(Deadlock Scenario)
 
-- 두 파이버가 두 락을 서로 반대 순서로 획득하려 할 때 교착 상태가 발생할 수 있음을 보여 줌
+- 두 파이버가 두 락을 서로 반대 순서로 획득하려 하면 교착 상태가 발생할 수 있음
 
 ```scala
 import zio._
@@ -1226,7 +1225,7 @@ class CountdownLatch {
 
 #### 코드 예제
 
-- 단순 On/Off 래치: 생산자가 `50`을 생성하는 순간 `countDown`이 호출되어, `await` 중이던 소비자가 비로소 시작됨
+- 단순 On/Off 래치: 생산자가 `50`을 생성하면 `countDown`을 호출하고, `await` 중이던 소비자가 그때 시작됨
 
 ```scala
 import zio._
@@ -1300,8 +1299,7 @@ object CyclicBarrier {
 }
 ```
 
-- 두 가지 생성자가 있음
-  - 하나는 참가자 수(party count)만 받고, 다른 하나는 배리어 해제 시 실행되는 선택적 이펙트(`action`)를 추가로 받음
+- 첫 번째 생성자는 참가자 수(party count)만 받고, 두 번째 생성자는 배리어 해제 시 실행되는 선택적 이펙트(`action`)를 추가로 받음
 
 #### 핵심 연산
 
@@ -1352,7 +1350,7 @@ object MainApp extends ZIOAppDefault {
 - 대기 중인 어떤 파이버가 인터럽트(interruption), 실패(failure), 또는 타임아웃(timeout)을 겪을 때
 - 배리어에 수동으로 `reset`을 호출할 때
 
-- 깨짐(breaking)은 "전부 아니면 전무(all-or-none)" 모델을 통해 대기 중인 모든 파티에 전파됨
+- 배리어가 깨지면(breaking) "전부 아니면 전무(all-or-none)" 모델에 따라 대기 중인 모든 파티에 전파됨
 
 <a id="10-concurrentmap--동시성-맵"></a>
 
@@ -1416,7 +1414,7 @@ ConcurrentMap.fromIterable(List(("foo", 0), ("bar", 1), ("baz", 2)))
 
 #### 정의
 
-- `ConcurrentSet`은 `java.util.concurrent.ConcurrentHashMap`을 기반으로 구현된 Set → ZIO에서 스레드 안전한 집합 연산(set operation)을 제공함
+- `ConcurrentSet`은 `java.util.concurrent.ConcurrentHashMap`을 기반으로 구현한 Set으로, ZIO에서 스레드 안전한 집합 연산(set operation)을 제공함
 
 #### 생성자(Constructors)
 

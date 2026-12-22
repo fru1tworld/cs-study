@@ -21,7 +21,7 @@ OpenTelemetry Collector는 텔레메트리 데이터를 수신하고 가공해 �
 
 SDK가 백엔드로 OTLP를 직접 보내면 백엔드를 바꿀 때 모든 앱을 재배포해야 한다. 인증 정보도 각 앱에 분산되고, 배압과 재시도는 SDK의 로직에 의존한다.
 
-앱과 백엔드 사이에 로컬 Collector를 두면 앱은 localhost로만 전송하고, 백엔드 라우팅은 Collector가 담당한다. 백엔드에 관한 설정을 앱에서 분리하는 것이다.
+앱과 백엔드 사이에 로컬 Collector를 두면 앱은 localhost로만 전송하고, 백엔드 라우팅은 Collector가 담당한다.
 
 ### 2. 데이터 가공
 
@@ -400,7 +400,7 @@ exporters:
 
 ## Connectors
 
-Connector는 한 파이프라인에서 exporter 역할을 하고 다른 파이프라인에서는 receiver 역할을 한다. 이 두 역할을 연결해 시그널을 변환하거나 라우팅한다.
+Connector는 한 파이프라인에서 exporter 역할을 하고 다른 파이프라인에서는 receiver 역할을 하면서 시그널을 변환하거나 라우팅한다.
 
 ### spanmetrics
 
@@ -441,7 +441,7 @@ connectors:
 
 ## Pipelines 설정
 
-- 전체 설정의 핵심은 `service.pipelines` 섹션
+- 정의한 컴포넌트는 `service.pipelines` 섹션에서 시그널별로 연결
 
 ```yaml
 receivers:
@@ -612,7 +612,7 @@ Collector의 모든 컴포넌트를 하나의 바이너리에 포함하면 크�
 ### Custom Distribution (`ocb`)
 
 - OpenTelemetry Collector Builder(`ocb`)로 필요한 컴포넌트만 선택해 자체 바이너리 생성
-  - 보안, 성능을 위해 큰 조직을 중심으로 직접 빌드하는 추세
+  - 큰 조직을 중심으로 보안, 성능을 위해 직접 빌드하는 추세
 
 ### 벤더 배포판
 

@@ -4,7 +4,7 @@
 
 ### 개요
 
-Source(소스)는 Vector가 데이터를 가져오는 위치와 수신 방법을 정의한다. 하나의 토폴로지에 여러 소스를 둘 수 있으며, 수집한 데이터를 이벤트로 정규화해 쉽고 일관되게 처리할 수 있도록 한다.
+Source(소스)는 Vector가 데이터를 가져오는 위치와 수신 방법을 정의한다. 하나의 토폴로지에 여러 소스를 둘 수 있으며, 수집한 데이터를 이벤트로 정규화해 이후 단계에서 일관되게 처리할 수 있도록 한다.
 
 - Vector는 로그, 메트릭, 트레이스 수집을 위한 다양한 소스를 지원함
 
@@ -282,8 +282,8 @@ codec = "json"
 
 ### 3. HTTP Server Source
 
-- HTTP Server 소스는 HTTP 요청을 통해 데이터를 수신함
-  - 웹훅, 다른 HTTP 클라이언트에서 데이터를 받는 용도로 유용
+- HTTP Server 소스는 HTTP 요청으로 데이터를 수신함
+  - 웹훅이나 다른 HTTP 클라이언트가 보내는 데이터를 받을 때 유용
 
 #### 상태 정보
 
@@ -419,7 +419,7 @@ lossy = true
 
 #### 요구사항
 
-- Vector는 Kubernetes API에 대한 액세스가 필요함 → 특히 다음 엔드포인트를 사용:
+- Vector가 Kubernetes API의 다음 엔드포인트에 액세스할 수 있어야 함:
 - `/api/v1/pods`
 - `/api/v1/namespaces`
 - `/api/v1/nodes`
@@ -726,8 +726,7 @@ include_labels = ["com.docker.compose.project=myproject"]
 #### 필터링 동작
 
 - exclude 우선: 컨테이너가 include와 exclude 모두 일치하면 제외됨
-- 접두사 매칭: 옵션들은 접두사 매칭을 사용함
-  - `foo`는 `foo`, `foobar`, `foo-123` 등과 일치함
+- 접두사 매칭: 옵션 값을 접두사로 비교하므로 `foo`는 `foo`, `foobar`, `foo-123` 등과 일치함
 - 기본 동작: 별도 설정이 없으면 Vector는 모든 컨테이너에서 로그를 수집함
 
 #### YAML 구성 예제
@@ -1824,7 +1823,7 @@ sources:
 
 #### 인덱서 승인
 
-- acknowledgements 활성화 시 소스가 Splunk HEC 인덱서 승인 프로토콜을 사용 → 클라이언트가 데이터의 대상 싱크 전달 여부를 확인 가능
+- acknowledgements 활성화 시 소스가 Splunk HEC 인덱서 승인 프로토콜을 사용 → 데이터가 대상 싱크에 전달됐는지 클라이언트에서 확인 가능
 
 #### 구성 예제
 
@@ -1887,11 +1886,11 @@ sources:
 
 #### 레코드 압축
 
-- AWS CloudWatch Logs와 같은 일부 서비스는 AWS Kinesis Firehose로 보내기 전에 gzip으로 이벤트를 압축함 → `record_compression` 옵션을 사용해 다음 컴포넌트로 전달하기 전에 자동으로 압축 해제 가능
+- AWS CloudWatch Logs와 같은 일부 서비스는 이벤트를 gzip으로 압축해 AWS Kinesis Firehose로 보냄 → `record_compression` 옵션을 사용하면 다음 컴포넌트로 전달하기 전에 자동으로 압축 해제 가능
 
 #### TLS 고려사항
 
-- AWS Kinesis Firehose는 HTTP를 통해서만 데이터를 전달함 → TLS 종단 처리는 로드 밸런서를 앞단에 두거나 TLS 옵션을 직접 구성해 해결 필요
+- AWS Kinesis Firehose는 HTTP를 통해서만 데이터를 전달함 → 로드 밸런서를 앞단에 두거나 TLS 옵션을 직접 구성해 TLS 종단 처리 필요
 
 ### 25. AWS S3 Source
 
@@ -2134,7 +2133,7 @@ sources:
 
 ### 30. Fluent Source
 
-- Fluent 소스는 FluentD, Fluent Bit 또는 fluent 프로토콜로 전달할 수 있는 다른 서비스(예: Docker)에서 전달된 로그를 수집함
+- Fluent 소스는 FluentD, Fluent Bit 또는 fluent 프로토콜을 지원하는 다른 서비스(예: Docker)가 전달한 로그를 수집함
 
 #### 상태 정보
 
@@ -2176,11 +2175,11 @@ sources:
 
 #### 사용 사례
 
-- 인프라에 이미 fluent 에이전트(Fluentd 또는 Fluent Bit)를 운용 중이라면 이 소스를 통해 해당 데이터를 간편하게 Vector로 수집 가능
+- 인프라에서 이미 fluent 에이전트(Fluentd 또는 Fluent Bit)를 운용 중이라면 이 소스로 해당 데이터를 Vector로 수집 가능
 
 ### 31. Logstash Source
 
-- Logstash 소스는 Logstash, Elastic Beats 또는 lumberjack 프로토콜로 전달할 수 있는 다른 서비스에서 전달된 로그를 수집함
+- Logstash 소스는 Logstash, Elastic Beats 또는 lumberjack 프로토콜을 지원하는 다른 서비스가 전달한 로그를 수집함
 
 #### 상태 정보
 
@@ -2222,7 +2221,7 @@ sources:
 
 #### Logstash 구성
 
-- Logstash에서 Vector 인스턴스로 데이터를 전달하려면 lumberjack 출력 플러그인 구성 필요 → Logstash 측에서 SSL 설정도 필요
+- Logstash에서 Vector 인스턴스로 데이터를 전달하려면 Logstash에 lumberjack 출력 플러그인과 SSL 설정 필요
 
 #### 고급 구성
 
@@ -2446,7 +2445,7 @@ sources:
 
 #### 연결 재시도 옵션
 
-- Pulsar 클라이언트는 커스텀 연결 재시도 옵션을 지원함
+- Pulsar 클라이언트에서 조정할 수 있는 연결 재시도 옵션:
 - 연결 설정 시간 제한
 - 재연결 재시도 간 최대 지연
 - 최대 연결 재시도 횟수

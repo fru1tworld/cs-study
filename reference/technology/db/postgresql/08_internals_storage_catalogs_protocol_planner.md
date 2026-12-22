@@ -8,7 +8,7 @@
 <a id="1-데이터베이스-파일-레이아웃-database-file-layout"></a>
 ### 1. 데이터베이스 파일 레이아웃 (Database File Layout)
 
-PostgreSQL이 데이터를 저장하는 파일은 클러스터, 데이터베이스, 릴레이션 단위로 나뉜다. 먼저 클러스터의 데이터 디렉토리에서 시작해 테이블과 인덱스 파일이 어디에 놓이는지 살펴본다.
+PostgreSQL이 데이터를 저장하는 파일은 클러스터, 데이터베이스, 릴레이션 단위로 나뉜다.
 
 #### 1.1 클러스터 디렉토리 구조 (PGDATA)
 
@@ -316,9 +316,8 @@ ALTER TABLE large_text_table ALTER COLUMN content SET STORAGE EXTERNAL;
 
 - 리프 레벨 (Leaf Level)
 
-  - 힙 또는 인덱스 페이지의 빈 공간 정보를 저장
+  - 힙 또는 인덱스 페이지의 빈 공간 정보를 저장하는 최하위 레벨
   - 페이지당 1바이트를 사용해 사용 가능한 공간을 표시
-  - 실제 페이지 정보를 포함하는 최하위 레벨
 
 - 상위 레벨 (Upper Levels)
 
@@ -738,13 +737,13 @@ ORDER BY lp;
 <a id="개요"></a>
 ### 개요
 
-시스템 카탈로그(System Catalogs)에는 테이블과 컬럼 같은 스키마 메타데이터와 내부 관리 정보가 저장된다. PostgreSQL에서는 카탈로그도 일반 테이블이므로 기술적으로 삭제하거나 수정할 수 있다. 다만 정상적인 운영에서는 직접 수정하지 않고 표준 SQL 명령을 통해 관리한다.
+시스템 카탈로그(System Catalogs)에는 테이블과 컬럼 같은 스키마 메타데이터와 내부 관리 정보가 저장된다. PostgreSQL에서는 카탈로그도 일반 테이블이므로 기술적으로 삭제하거나 수정할 수 있다.
 
 > 주의사항: 시스템 카탈로그에 컬럼을 추가하거나 값을 직접 삽입/수정하면 시스템에 심각한 문제가 발생할 수 있음.
 
 #### 권장 사항
 
-- 시스템 카탈로그를 직접 조작하는 대신 표준 SQL 명령어 사용 필요:
+- 정상적인 운영에서는 시스템 카탈로그를 직접 수정하지 않고 표준 SQL 명령어로 관리:
 
 ```sql
 -- 직접 카탈로그 조작 (권장하지 않음)
@@ -760,8 +759,7 @@ CREATE DATABASE mydb;
 
 ### 시스템 카탈로그 목록
 
-- PostgreSQL은 50개 이상의 시스템 카탈로그를 제공
-  - 주요 카탈로그 목록:
+- PostgreSQL이 제공하는 50개 이상의 시스템 카탈로그 중 주요 카탈로그:
 
 - `pg_aggregate`: 집계 함수(Aggregate functions)
 - `pg_am`: 접근 방법(Access methods)
@@ -884,7 +882,7 @@ CREATE DATABASE mydb;
 #### pg_attribute
 
 - `pg_attribute` 카탈로그는 테이블 컬럼에 대한 정보를 저장함
-  - 데이터베이스의 모든 테이블의 모든 컬럼에 대해 정확히 하나의 `pg_attribute` 행이 존재
+  - 데이터베이스에 있는 모든 테이블의 컬럼마다 정확히 하나의 `pg_attribute` 행이 존재
 
 > 참고: "속성(Attribute)"이라는 용어는 "컬럼(Column)"과 동일한 의미로, 역사적인 이유로 사용됨.
 
@@ -1056,7 +1054,7 @@ CREATE DATABASE mydb;
   - `indimmediate` (`bool`): 삽입 시 유니크 검사가 즉시 수행되면 true
   - `indisclustered` (`bool`): 테이블이 마지막으로 이 인덱스로 클러스터링되었으면 true
   - `indisvalid` (`bool`): 인덱스가 쿼리에 유효하면 true, false면 불완전
-  - `indcheckxmin` (`bool`): 쿼리가 `xmin`이 `TransactionXmin` 아래가 될 때까지 기다려야 하면 true
+  - `indcheckxmin` (`bool`): `xmin`이 `TransactionXmin`보다 작아질 때까지 쿼리가 기다려야 하면 true
   - `indisready` (`bool`): 인덱스가 삽입 준비가 되면 true
   - `indislive` (`bool`): 인덱스가 삭제 중이면 false
   - `indisreplident` (`bool`): 인덱스가 복제 아이덴티티로 선택되면 true
@@ -1400,7 +1398,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 #### 1. 카탈로그 접근 뷰 (Catalog Access Views)
 
-- 시스템 카탈로그를 자주 사용하는 쿼리에 편리하게 접근하도록 함
+- 시스템 카탈로그를 조회할 때 자주 쓰는 쿼리를 편리하게 이용하도록 함
 
 - `pg_tables` - 테이블 정보
 - `pg_indexes` - 인덱스 정보
@@ -1421,7 +1419,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 #### 정보 스키마 (Information Schema)와의 비교
 
-다른 데이터베이스 시스템으로의 이식성을 고려한다면 SQL 표준을 따르는 정보 스키마(Information Schema)를 먼저 살펴볼 수 있다. 필요한 정보를 모두 얻을 수 있을 때는 PostgreSQL 전용 시스템 뷰 대신 정보 스키마를 사용하는 편이 좋다.
+다른 데이터베이스 시스템으로의 이식성을 고려한다면, SQL 표준을 따르는 정보 스키마(Information Schema)에서 필요한 정보를 모두 얻을 수 있을 때는 PostgreSQL 전용 시스템 뷰 대신 정보 스키마를 사용하는 편이 좋다.
 
 <a id="542-시스템-뷰-목록"></a>
 
@@ -1476,7 +1474,7 @@ ORDER BY pg_database_size(datname) DESC;
 #### 54.3.1 pg_stat_activity
 
 - `pg_stat_activity` 뷰는 서버 프로세스와 현재 활동에 대한 실시간 정보를 제공함
-  - 각 서버 프로세스당 하나의 행이 포함됨
+  - 서버 프로세스마다 행이 하나씩 포함됨
 
 - 컬럼 정의
 
@@ -1693,7 +1691,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 #### 54.3.4 pg_tables
 
-- `pg_tables` 뷰는 데이터베이스의 각 테이블에 대한 유용한 정보를 제공함
+- `pg_tables` 뷰는 데이터베이스의 각 테이블에 대한 정보를 제공함
 
 - 컬럼 정의
 
@@ -1736,7 +1734,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 #### 54.3.5 pg_indexes
 
-- `pg_indexes` 뷰는 데이터베이스의 각 인덱스에 대한 유용한 정보를 제공함
+- `pg_indexes` 뷰는 데이터베이스의 각 인덱스에 대한 정보를 제공함
 
 - 컬럼 정의
 
@@ -2010,7 +2008,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 #### 54.3.12 pg_sequences
 
-- `pg_sequences` 뷰는 데이터베이스의 각 시퀀스에 대한 유용한 정보를 제공함
+- `pg_sequences` 뷰는 데이터베이스의 각 시퀀스에 대한 정보를 제공함
 
 - 컬럼 정의
 
@@ -2177,8 +2175,7 @@ ORDER BY pg_database_size(datname) DESC;
 
 ### 54.4 통계 뷰
 
-- PostgreSQL은 데이터베이스 활동을 모니터링하기 위한 다양한 통계 뷰를 제공함
-  - 이 뷰들은 누적 통계 시스템(Cumulative Statistics System)의 일부임
+- PostgreSQL은 누적 통계 시스템(Cumulative Statistics System)의 일부로 데이터베이스 활동을 모니터링하는 통계 뷰를 제공함
 
 #### 주요 통계 뷰 목록
 
@@ -2392,8 +2389,7 @@ ORDER BY name;
 
 #### 1.2 메시징 개요 (Messaging Overview)
 
-- 모든 통신은 메시지 스트림으로 이루어짐
-  - 각 메시지의 기본 구조:
+- 모든 통신은 다음 구조의 메시지 스트림으로 이루어짐:
 
 ```
 ┌──────────────────┬────────────────────┬──────────────────────┐
@@ -3086,7 +3082,7 @@ def parse_error_response(data):
 
 #### 6.1 개요
 
-단순 쿼리에서는 SQL 문자열 하나로 실행을 요청했다. 확장 쿼리 프로토콜은 이를 Parse, Bind, Execute로 나누어 파싱한 쿼리를 재사용하고 파라미터와 실행 단계를 따로 제어할 수 있게 한다.
+단순 쿼리는 SQL 문자열 하나로 실행을 요청하지만, 확장 쿼리 프로토콜은 이를 Parse, Bind, Execute로 나누어 파싱한 쿼리를 재사용하고 파라미터와 실행 단계를 따로 제어할 수 있게 한다.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -3162,9 +3158,9 @@ cursor.execute("SELECT * FROM users WHERE id = %s", (42,))
 
 #### 6.5 명명된 vs 비명명 객체
 
-- 수명: 명명된(Named)은 세션 종료까지, 비명명(Unnamed)은 다음 Parse/Bind까지
-- 용도: 명명된은 다중 사용, 비명명은 1회성 실행
-- 이름: 이름이 있는 경우 비어 있지 않은 문자열, 이름이 없는 경우 빈 문자열("")
+- 수명: 명명된(Named) 객체는 세션 종료까지, 비명명(Unnamed) 객체는 다음 Parse/Bind까지
+- 용도: 명명된 객체는 다중 사용, 비명명 객체는 1회성 실행
+- 이름: 명명된 객체는 비어 있지 않은 문자열, 비명명 객체는 빈 문자열("")
 
 #### 6.6 부분 실행 (Partial Execution)
 
@@ -3704,13 +3700,13 @@ tcpdump -i lo0 -w pg_traffic.pcap port 5432
 
 ### 개요
 
-PostgreSQL 소스에서는 서버 엔진, 클라이언트 도구, 공통 코드가 디렉토리별로 나뉜다. 코드를 읽거나 수정할 때는 해당 기능이 어느 디렉토리에 있는지 확인한 뒤, 코딩 규칙과 오류 보고 방식, 빌드 절차를 함께 살펴보면 된다.
+PostgreSQL 소스에서는 서버 엔진, 클라이언트 도구, 공통 코드가 디렉토리별로 나뉜다.
 
 ### 1. 소스 코드 디렉토리 구조 (Directory Structure)
 
 #### 1.1 최상위 `src` 디렉토리
 
-- PostgreSQL 소스 코드의 핵심은 `src` 디렉토리 → 다음과 같은 주요 하위 디렉토리로 구성:
+- PostgreSQL 소스 코드의 핵심인 `src` 디렉토리는 다음 주요 하위 디렉토리로 구성:
 
 - `backend`: 핵심 데이터베이스 엔진 및 서버 기능
 - `bin`: 명령줄 유틸리티 및 실행 파일
@@ -3727,7 +3723,7 @@ PostgreSQL 소스에서는 서버 엔진, 클라이언트 도구, 공통 코드�
 
 #### 1.2 `src/backend` 디렉토리 상세
 
-- 백엔드 디렉토리는 PostgreSQL 서버의 핵심을 구성 → 25개 이상의 하위 디렉토리를 포함:
+- PostgreSQL 서버의 핵심을 구성하는 백엔드 디렉토리는 25개 이상의 하위 디렉토리를 포함:
 
 - `access`: 데이터베이스 액세스 방법 (힙, 인덱스 등)
 - `archive`: 아카이브 기능
@@ -3785,7 +3781,7 @@ MemoryContextSwitchTo(MemoryContext context)
 - 탭 간격: 4열 탭 간격 사용 (탭을 공백으로 확장하지 않음)
 - 들여쓰기: 논리적 들여쓰기 수준마다 탭 스탑 하나씩 추가
 - 중괄호: 제어 블록(`if`, `while`, `switch` 등)의 중괄호는 별도 줄에 배치
-- 줄 길이: 80열 너비 기준 가독성을 위해 줄 길이 제한
+- 줄 길이: 80열 너비에서 읽기 쉽도록 제한
 
 ```c
 /* 올바른 포맷팅 예시 */
@@ -4032,7 +4028,7 @@ cannot open file "%s"            /* 불가능한 작업 */
 #### 5.1 Meson 빌드 시스템
 
 - PostgreSQL 16 이상에서 Meson 빌드 시스템을 지원함
-  - Meson은 Ninja를 기본 백엔드로 사용하는 현대적인 빌드 시스템임
+  - Meson은 Ninja를 기본 백엔드로 사용함
 
 - 빠른 시작:
 
@@ -4200,7 +4196,7 @@ ninja world    # 문서 포함 모든 것
 
 #### 5.5 Autoconf 빌드 시스템 (레거시)
 
-- PostgreSQL은 여전히 전통적인 GNU Autoconf 기반 빌드 시스템도 지원함:
+- PostgreSQL은 기존의 GNU Autoconf 기반 빌드 시스템도 계속 지원함:
 
 ```bash
 # 구성
@@ -4237,7 +4233,7 @@ make install
 
 #### 6.2 에디터 설정
 
-- `src/tools/editors` 디렉토리에는 PostgreSQL 코딩 표준을 준수하는 데 도움이 되는 샘플 에디터 설정이 있음:
+- `src/tools/editors` 디렉토리에는 PostgreSQL 코딩 표준을 지키도록 돕는 샘플 에디터 설정이 있음:
 - Emacs
 - XEmacs
 - Vim
@@ -4423,14 +4419,12 @@ example_memory_usage(void)
 
 ### 개요
 
-네이티브 언어 지원(Native Language Support, NLS)은 오류, 경고, 정보 메시지를 사용자의 언어로 표시하는 기능이다. PostgreSQL은 GNU gettext를 기반으로 NLS를 구현하며, 번역자는 메시지 카탈로그를 편집하고 프로그램은 런타임에 사용할 번역을 선택한다.
+네이티브 언어 지원(Native Language Support, NLS)은 오류, 경고, 정보 메시지를 사용자의 언어로 표시하는 기능이다. PostgreSQL은 국제화 프레임워크인 GNU gettext를 기반으로 NLS를 구현하며, 번역자는 메시지 카탈로그를 편집하고 프로그램은 런타임에 사용할 번역을 선택한다.
 
 #### NLS의 주요 특징
 
-- gettext 기반: 널리 사용되는 GNU gettext 국제화 프레임워크 사용
 - 메시지 카탈로그: PO(Portable Object) 및 MO(Machine Object) 파일 형식 지원
 - 복수형 처리: 언어별 복수형 규칙 지원
-- 동적 번역: 런타임에 적절한 번역 선택
 
 <a id="번역자-가이드-for-the-translator"></a>
 
@@ -4603,7 +4597,7 @@ example_memory_usage(void)
 
   - `fuzzy`: 소스 변경으로 인해 번역이 오래되었을 수 있음
     - 번역자가 확인 후 제거해야 함
-    - 중요: Fuzzy 메시지는 최종 사용자에게 제공되지 않음!
+    - fuzzy 메시지는 최종 사용자에게 제공되지 않음
   - `c-format`: printf 형식 문자열임을 나타냄
     - 번역도 동일한 플레이스홀더를 포함해야 함
 
@@ -5272,7 +5266,7 @@ WHERE tablename IN ('tenk1', 'tenk2') AND attname='unique2';
   -- 실제: 100행
   ```
 
-  - 플래너는 컬럼 간 함수적 종속성을 인식하지 못하고 개별 선택도를 단순히 곱함 (1% × 1% = 0.01%).
+  - 0.01%는 플래너가 개별 선택도를 곱한 값임 (1% × 1% = 0.01%).
 
 - 해결책
 
@@ -5531,8 +5525,8 @@ ANALYZE my_table (column1, column2);
 
 - 개체군과 적합도 (Population and Fitness)
 
-  - 가능한 솔루션의 집합은 개체(Individual)들의 개체군(Population)으로 간주됨
-  - 각 개체가 환경에 얼마나 잘 적응했는지는 적합도(Fitness)로 지정됨
+  - 가능한 솔루션의 집합을 개체(Individual)들의 개체군(Population)으로 봄
+  - 각 개체가 환경에 얼마나 잘 적응했는지는 적합도(Fitness)로 나타냄
 
 - 유전적 구조 (Genetic Structure)
 
@@ -5554,7 +5548,7 @@ ANALYZE my_table (column1, column2);
 
 > "GA는 확률적 과정을 사용하지만, 결과는 명백히 비무작위적임(무작위보다 더 나음)."
 
-- 즉, 무작위성이 개입하지만 유전 알고리즘은 세대를 거듭할수록 단순 무작위 탐색보다 체계적으로 더 나은 솔루션을 생성함
+- 유전 알고리즘은 세대를 거듭할수록 단순 무작위 탐색보다 체계적으로 더 나은 솔루션을 생성함
 
 #### 2.5 유전 알고리즘의 흐름도
 
@@ -5771,7 +5765,7 @@ SET geqo_selection_bias = 2.0;
 
 #### 4.7 geqo_seed (floating point)
 
-- 조인 순서 탐색 공간을 통한 무작위 경로를 선택하는 데 사용되는 난수 생성기의 초기값
+- 조인 순서 탐색 공간에서 무작위 경로를 선택할 때 쓰는 난수 생성기의 초기값
 
 ```sql
 -- 특정 시드 설정 (재현 가능한 결과)
@@ -7006,7 +7000,7 @@ const TableAmRoutine heapam_methods = {
 
 ### 개요
 
-데이터 페이지를 디스크에 쓰는 도중 서버가 중단되어도 변경 내용을 복구할 수 있어야 한다. PostgreSQL은 WAL에 변경 내용을 먼저 기록하고, 복구할 때 이 기록을 재생한다. 여기서는 그 순서를 뒷받침하는 레코드 구조와 체크포인트, 복구 과정을 살펴본다.
+데이터 페이지를 디스크에 쓰는 도중 서버가 중단되어도 변경 내용을 복구할 수 있어야 한다. PostgreSQL은 WAL에 변경 내용을 먼저 기록하고, 복구할 때 이 기록을 재생한다.
 
 ### 1. WAL 기본 원리
 
@@ -7016,9 +7010,9 @@ const TableAmRoutine heapam_methods = {
 
 > 데이터 파일(테이블과 인덱스가 저장되는 곳)에 대한 변경은 해당 변경을 설명하는 WAL 레코드가 영구 저장소에 플러시된 후에만 기록 가능.
 
-- 이 원칙을 통해 다음과 같은 이점을 얻음:
+- 이 원칙의 이점:
 
-- 트랜잭션 커밋 시 데이터 페이지를 플러시할 필요가 없음: WAL 레코드가 먼저 기록되므로 데이터 페이지를 즉시 플러시하지 않아도 됨
+- 트랜잭션 커밋: WAL 레코드가 먼저 기록되므로 커밋할 때 데이터 페이지를 즉시 플러시할 필요가 없음
 - 충돌 복구(Crash Recovery): 충돌 시 WAL 레코드를 재생하여 미적용 변경사항을 복구 (roll-forward recovery 또는 REDO)
 
 #### 1.2 성능상의 이점
@@ -7152,7 +7146,7 @@ SELECT lsn FROM page_header(get_raw_page('mytable', 0));
 
 #### 4.2 XLogRecord 구조체
 
-- 모든 XLOG 레코드의 헤더를 정의하는 핵심 구조체:
+- 모든 XLOG 레코드의 헤더를 정의하는 구조체:
 
 ```c
 typedef struct XLogRecord
@@ -7320,7 +7314,7 @@ typedef struct RmgrData
 - `rm_identify`: xl_info 기반으로 레코드 이름 반환
 - `rm_startup`: 시작 시 초기화
 - `rm_cleanup`: 정리 작업
-- `rm_mask`: `wal_consistency_checking`에서 플래그 제외할 비트 마스킹
+- `rm_mask`: `wal_consistency_checking`에서 플래그로 표시하지 않을 비트를 마스킹
 - `rm_decode`: 사용자 정의 WAL 레코드의 논리적 디코딩 처리
 
 #### 5.4 사용자 정의 리소스 관리자
@@ -7928,7 +7922,7 @@ wal_consistency_checking = all  # 또는 특정 리소스 관리자 지정
 
 #### B-tree의 역할
 
-- B-tree 연산자 클래스는 단순한 인덱싱을 넘어 PostgreSQL 시스템 전반에서 정렬 의미론(sorting semantics)을 표현하는 데 사용됨
+- B-tree 연산자 클래스는 인덱싱뿐 아니라 PostgreSQL 시스템 전반에서 정렬 의미론(sorting semantics)을 표현하는 데 사용됨
 
 #### 지원 연산자
 
@@ -7966,8 +7960,6 @@ CREATE UNIQUE INDEX idx_unique ON table_name (column_name);
 <a id="672-b-tree-연산자-클래스의-동작-behavior-of-b-tree-operator-classes"></a>
 
 ### 67.2. B-Tree 연산자 클래스의 동작 (Behavior of B-Tree Operator Classes)
-
-- B-tree 연산자 클래스가 올바르게 작동하려면 특정 규칙과 동작을 따라야 함
 
 #### 필수 연산자 (5개)
 

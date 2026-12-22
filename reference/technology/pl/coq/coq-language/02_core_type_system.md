@@ -66,7 +66,7 @@ Definition id : forall A : Type, A -> A :=
 - `Variable name : type`
   - section의 지역 context에 가정 추가
 
-가정을 추가했을 때 살펴볼 것은 kernel의 신뢰성이 아니라 증명에 사용한 논리적 전제다. 최종 정리가 어떤 가정에 의존하는지는 `Print Assumptions`로 확인할 수 있다.
+가정을 추가했다면 kernel의 신뢰성이 아니라 증명에 사용한 논리적 전제를 살펴봐야 한다. 최종 정리가 어떤 가정에 의존하는지는 `Print Assumptions`로 확인할 수 있다.
 
 ```coq
 Axiom excluded_middle : forall P : Prop, P \/ ~ P.
@@ -131,7 +131,7 @@ Qed.
 
 ## 명제적 등식과 정의적 등식
 
-정의적 등식(definitional equality)은 kernel의 계산으로 같음을 확인하므로 `reflexivity`가 바로 성공할 수 있다. 명제적 등식(propositional equality)은 `eq` 귀납 타입의 항으로 증명하며, 정리를 이용한 `rewrite`가 필요할 수 있다. 이 차이를 구분해야 `reflexivity`가 실패했을 때 계산만으로 해결되는 문제인지 살펴볼 수 있다.
+정의적 등식(definitional equality)은 kernel의 계산으로 같음을 확인하므로 `reflexivity`가 바로 성공할 수 있다. 명제적 등식(propositional equality)은 `eq` 귀납 타입의 항으로 증명하며, 정리를 이용한 `rewrite`가 필요할 수 있다. 이 차이를 알면 `reflexivity`가 실패했을 때 계산만으로 해결되는 문제인지 판단할 수 있다.
 
 ```coq
 Check eq_refl.

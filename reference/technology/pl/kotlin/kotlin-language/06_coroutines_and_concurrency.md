@@ -23,7 +23,7 @@ Kotlin에서는 일시 중단 함수(suspending functions)로 비동기 작업�
 #### 1. 일시 중단 함수와 코루틴 빌더
 
 - 일시 중단 함수:
-- `suspend` 키워드를 기반으로 구축됨
+- `suspend` 키워드로 선언
 - 스레드를 차단하지 않고 코드를 일시 중지, 재개 가능
 - 장기 실행 작업을 비동기적으로 실행 가능
 
@@ -37,7 +37,7 @@ Kotlin에서는 일시 중단 함수(suspending functions)로 비동기 작업�
 
 #### 2. 코루틴 컨텍스트와 동작
 
-- `CoroutineScope`에서 코루틴을 시작하면 실행을 제어하는 컨텍스트 생성 → 빌더 함수가 코루틴 동작을 정의하는 요소들을 자동으로 생성
+- `CoroutineScope`에서 코루틴을 시작하면 실행을 제어하는 컨텍스트 생성 → 코루틴 동작을 정의하는 요소들은 빌더 함수가 자동으로 생성
 
 - 주요 컨텍스트 요소:
 - `Job`: 코루틴의 생명주기를 추적, 구조적 동시성을 가능하게 함
@@ -312,12 +312,12 @@ suspend fun printPeriods() = coroutineScope {
 
 ### 개요
 
-코루틴을 시작했다면 이제 어느 스레드에서 실행되고 누구와 생명주기를 공유하는지 살펴볼 차례다. 이 정보는 Kotlin 표준 라이브러리의 `CoroutineContext`로 표현한다. 컨텍스트는 여러 요소의 집합이며, 주요 요소는 코루틴의 `Job`과 디스패처다.
+코루틴이 어느 스레드에서 실행되고 누구와 생명주기를 공유하는지는 Kotlin 표준 라이브러리의 `CoroutineContext`로 표현한다. 컨텍스트는 여러 요소의 집합이며, 주요 요소는 코루틴의 `Job`과 디스패처다.
 
 ### 디스패처와 스레드
 
-- 코루틴 컨텍스트에는 해당 코루틴이 실행에 사용하는 스레드(또는 스레드들)를 결정하는 코루틴 디스패처(`CoroutineDispatcher`) 포함
-  - 디스패처가 수행 가능한 것:
+- 코루틴 컨텍스트에는 해당 코루틴을 실행할 스레드(하나 또는 여러 개)를 결정하는 코루틴 디스패처(`CoroutineDispatcher`) 포함
+  - 디스패처의 동작:
 - 코루틴 실행을 특정 스레드로 제한
 - 스레드 풀로 디스패치
 - 제한 없이 실행 허용
@@ -356,13 +356,13 @@ main runBlocking : I'm working in thread main
 
 #### 디스패처 유형
 
-- `Dispatchers.Unconfined`: 호출자 스레드에서 시작 → 첫 번째 일시 중단까지만 → 그 후 일시 중단 함수의 스레드에서 재개
+- `Dispatchers.Unconfined`: 첫 번째 일시 중단까지만 호출자 스레드에서 실행 → 그 후 일시 중단 함수의 스레드에서 재개
 - `Dispatchers.Default`: 공유 백그라운드 스레드 풀 사용(지정하지 않을 때 기본값)
 - `newSingleThreadContext(name)`: 전용 스레드 생성(비용이 큰 리소스, `close()`로 해제해야 함)
 
 ### Unconfined vs Confined 디스패처
 
-- `Dispatchers.Unconfined` 디스패처는 호출자 스레드에서 코루틴을 시작하지만 첫 번째 일시 중단 지점까지만 → 일시 중단 후에는 일시 중단 함수가 결정한 스레드에서 재개
+- `Dispatchers.Unconfined` 디스패처는 첫 번째 일시 중단 지점까지만 호출자 스레드에서 코루틴을 실행 → 일시 중단 후에는 일시 중단 함수가 결정한 스레드에서 재개
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -394,7 +394,7 @@ main runBlocking: After delay in thread main
 
 #### IDEA로 디버깅
 
-- IntelliJ IDEA의 코루틴 디버거(Kotlin 플러그인)는 디버깅을 단순화
+- IntelliJ IDEA의 코루틴 디버거(Kotlin 플러그인)
   - 기능:
 - 각 코루틴의 상태 확인
 - 로컬 및 캡처된 변수 보기
@@ -552,7 +552,7 @@ Now processing of the request is complete
 
 ### 디버깅을 위한 코루틴 이름 지정
 
-- 더 나은 디버깅을 위해 `CoroutineName` 컨텍스트 요소 사용:
+- 디버깅할 때 코루틴을 구분하려면 `CoroutineName` 컨텍스트 요소 사용:
 
 ```kotlin
 import kotlinx.coroutines.*
@@ -698,7 +698,7 @@ Post-main, current thread: Thread[main @coroutine#1,5,main], thread local value:
 
 ### 코루틴 취소
 
-- `Job` 핸들에서 [`cancel()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/cancel.html) 함수가 호출되면 코루틴이 취소됨
+- `Job` 핸들에서 [`cancel()`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/cancel.html) 함수를 호출하면 코루틴이 취소됨
 
 - 코루틴이 취소되면 다음에 취소를 확인할 때 [`CancellationException`](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-cancellation-exception/) 던짐
 
@@ -743,7 +743,7 @@ suspend fun main() {
 
 #### 취소 전파
 
-- 구조적 동시성은 코루틴을 취소하면 모든 자식도 취소되도록 보장
+- 코루틴을 취소하면 모든 자식도 취소되도록 구조적 동시성이 보장
 
 ```kotlin
 suspend fun main() {
@@ -781,7 +781,7 @@ suspend fun main() {
 
 #### 일시 중단 지점과 취소
 
-- 코루틴이 취소되면 일시 중단 지점에 도달할 때까지 계속 실행 → 코루틴이 거기서 일시 중단하면 함수는 취소되었는지 확인하고 `CancellationException` 던짐
+- 취소된 코루틴은 일시 중단 지점에 도달할 때까지 계속 실행 → 거기서 일시 중단하면 일시 중단 함수가 취소 여부를 확인하고 `CancellationException` 던짐
 
 ```kotlin
 suspend fun main() {
@@ -922,7 +922,7 @@ suspend fun main() {
 
 ### 코루틴 취소 시 값 안전하게 처리
 
-- 일시 중단된 코루틴이 취소되면 값이 사용 가능하더라도 값을 반환하는 대신 `CancellationException`으로 재개됨 → 즉시 취소(prompt cancellation)라고 함
+- 일시 중단된 코루틴이 취소되면 반환할 값이 이미 준비되었더라도 `CancellationException`으로 재개됨 → 즉시 취소(prompt cancellation)라고 함
 
 #### 예제: 적절한 리소스 처리
 
@@ -1044,19 +1044,17 @@ suspend fun main() {
 }
 ```
 
-- 타임아웃이 지정된 `Duration`을 초과하면 `withTimeoutOrNull()`은 `null` 반환
+- 실행 시간이 지정된 `Duration`을 초과하면 `withTimeoutOrNull()`은 `null` 반환
 
 ## 일시 중단 함수 합성
 
 > 원문: https://kotlinlang.org/docs/composing-suspending-functions.html
 
-- 이 섹션에서는 Kotlin 코루틴에서 일시 중단 함수를 합성하는 다양한 접근 방식을 다룸
-
 ### 1. 기본적으로 순차적
 
 #### 개념
 
-- 기본적으로 코루틴의 코드는 일반 코드처럼 순차적으로 실행됨 → 함수들은 차례대로 호출됨
+- 기본적으로 코루틴의 코드는 일반 코드처럼 순차적으로 실행됨
 
 #### 예제 함수
 
@@ -1101,7 +1099,7 @@ Completed in 2017 ms
 
 #### 개념
 
-- 함수들 간에 의존성이 없을 때, 더 빠른 실행을 위해 `async`로 동시에 실행
+- 함수 간에 의존성이 없으면 `async`로 동시에 실행해 실행 시간 단축
 
 #### 주요 차이점: async vs launch
 
@@ -1212,7 +1210,7 @@ fun main() {
 
 #### 개념
 
-- async 작업과 함께 구조적 동시성을 유지하려면 `coroutineScope` 사용
+- `async`를 쓰면서 구조적 동시성을 유지하려면 `coroutineScope` 사용
 
 #### 예제
 
@@ -1289,7 +1287,7 @@ Computation failed with ArithmeticException
 
 ### 개요
 
-- 이 문서는 데스크톱, 모바일, 서버 측 애플리케이션을 포함해 애플리케이션의 차단을 방지하기 위한 다양한 접근 방식을 다룸
+- 데스크톱, 모바일, 서버 측 등 애플리케이션의 차단을 방지하는 접근 방식을 다룸
 
 ### 비동기 프로그래밍의 주요 접근 방식
 
@@ -1345,7 +1343,7 @@ fun preparePostAsync(callback: (Token) -> Unit) {
 
 #### 3. Futures, Promises 등
 
-- 정의: 호출은 어느 시점에 해결될 `Promise` 객체를 반환
+- 정의: 호출하면 나중에 완료될 `Promise` 객체를 반환
 
 - 예제:
 
@@ -1386,7 +1384,7 @@ fun preparePostAsync(): Promise<Token> {
 
 #### 5. 코루틴 (Kotlin의 접근 방식)
 
-- 정의: 함수가 실행을 일시 중단하고 나중에 재개할 수 있는 일시 중단 가능한 계산
+- 정의: 함수가 실행을 일시 중단했다가 나중에 재개할 수 있는 계산
 
 - 예제:
 
@@ -1413,11 +1411,11 @@ suspend fun preparePost(): Token {
 - 대부분의 기능이 라이브러리에 위임됨(언어에는 `suspend` 키워드만)
 - 구현을 플랫폼 전반에 걸쳐 컴파일러가 처리
 
-- 핵심 이점: 논블로킹 코드를 작성하는 것이 본질적으로 블로킹 코드를 작성하는 것과 같음
+- 핵심 이점: 논블로킹 코드를 블로킹 코드와 본질적으로 같은 방식으로 작성
 
 ### 역사적 맥락
 
-- 코루틴은 새로운 것이 아니며 수십 년 동안 존재해왔고 Go와 같은 언어에서 인기 있음
+- 코루틴은 수십 년 전부터 존재한 개념으로 Go와 같은 언어에서 인기 있음
   - Kotlin의 구현은 C#과 달리 `async`와 `await` 같은 언어 키워드를 피하고 라이브러리 함수를 선호
 
 ### 관련 문서
@@ -1431,7 +1429,7 @@ suspend fun preparePost(): Token {
 
 ### 개요
 
-일시 중단 함수로 단일 값을 비동기적으로 반환할 수 있다면, Flow로는 비동기적으로 계산되는 여러 값을 처리할 수 있다. 여기서는 값을 표현하는 방식부터 Flow의 연산자와 사용 패턴까지 살펴본다.
+일시 중단 함수로 단일 값을 비동기적으로 반환할 수 있다면, Flow로는 비동기적으로 계산되는 여러 값을 처리할 수 있다.
 
 ### 여러 값 표현하기
 
@@ -1519,7 +1517,7 @@ fun main() = runBlocking<Unit> {
 }
 ```
 
-- 출력은 `collect()`가 호출될 때마다 "Flow started"가 나타남을 보여줌 → flow는 각 수집 시 다시 시작됨
+- `collect()`를 호출할 때마다 "Flow started"가 출력됨 → flow는 수집할 때마다 다시 시작됨
 
 ### Flow 취소 기본
 
@@ -1714,7 +1712,7 @@ simple()
 
 ### 최신 값 처리
 
-- 새로운 방출 시 취소하고 다시 시작:
+- 새 값이 방출되면 진행 중인 수집을 취소하고 다시 시작:
 
 ```kotlin
 simple()
@@ -1729,7 +1727,7 @@ simple()
 
 #### Zip
 
-- 두 flow의 해당 값을 결합:
+- 두 flow에서 서로 대응하는 값을 결합:
 
 ```kotlin
 val nums = (1..3).asFlow()
@@ -1741,7 +1739,7 @@ nums.zip(strs) { a, b -> "$a -> $b" }
 
 #### Combine
 
-- 어떤 upstream flow가 방출하든 방출:
+- upstream flow 중 하나라도 값을 방출하면 결합한 값을 방출:
 
 ```kotlin
 val nums = (1..3).asFlow().onEach { delay(300) }
@@ -1959,7 +1957,7 @@ fun main() = runBlocking<Unit> {
 
 ### 개요
 
-- 채널은 코루틴 간에 값의 스트림을 전송하는 방법을 제공 → 단일 값을 전송하는 Deferred 값을 보완
+- 채널은 코루틴 간에 값의 스트림을 전송 → 단일 값을 전송하는 Deferred를 보완
 
 ### 채널 기본
 
@@ -1996,7 +1994,7 @@ Done!
 
 ### 채널 닫기와 반복
 
-- 채널은 더 이상 요소가 오지 않음을 나타내기 위해 닫을 수 있음
+- 더 이상 요소가 오지 않음을 알리려면 채널을 닫을 수 있음
   - 일반 `for` 루프로 요소를 수신:
 
 ```kotlin
@@ -2011,7 +2009,7 @@ println("Done!")
 
 ### 채널 프로듀서 구축
 
-- 프로듀서를 깔끔하게 생성하려면 `produce` 코루틴 빌더 사용:
+- 프로듀서를 생성하려면 `produce` 코루틴 빌더 사용:
 
 ```kotlin
 fun CoroutineScope.produceSquares(): ReceiveChannel<Int> = produce {
@@ -2050,7 +2048,7 @@ fun main() = runBlocking {
 
 ### 파이프라인을 사용한 소수
 
-- 필터를 사용한 실용적인 파이프라인 예제:
+- 필터를 연결한 파이프라인 예제:
 
 ```kotlin
 fun CoroutineScope.numbersFrom(start: Int) = produce<Int> {
@@ -2151,7 +2149,7 @@ BAR!
 
 ### 버퍼가 있는 채널
 
-- 채널은 일시 중단 전에 여러 전송을 허용하는 버퍼를 가질 수 있음:
+- 채널에 버퍼를 두면 송신자가 일시 중단되기 전에 여러 요소를 전송할 수 있음:
 
 ```kotlin
 val channel = Channel<Int>(4) // 용량 4
@@ -2179,7 +2177,7 @@ Sending 4
 
 ### 채널의 공정성
 
-- 작업은 여러 코루틴에 걸쳐 FIFO 순서로 제공됨:
+- 여러 코루틴이 호출한 송수신 작업은 FIFO 순서로 처리됨:
 
 ```kotlin
 data class Ball(var hits: Int)
@@ -2246,7 +2244,7 @@ Next element is ready in 200 ms: kotlin.Unit
 Next element is available immediately after large consumer delay: kotlin.Unit
 ```
 
-- 참고: 티커는 기본적으로 소비자 일시 정지에 맞춰 지연을 조정 → 고정된 요소 간 지연을 위해 `TickerMode.FIXED_DELAY` 사용
+- 참고: 티커는 기본적으로 소비자 일시 정지에 맞춰 지연을 조정 → 요소 간 지연을 고정하려면 `TickerMode.FIXED_DELAY` 사용
 
 ## 코루틴과 채널 튜토리얼
 
@@ -2254,7 +2252,7 @@ Next element is available immediately after large consumer delay: kotlin.Unit
 
 ### 개요
 
-- 스레드를 차단하거나 콜백을 사용하지 않고 네트워크 요청을 수행하기 위해 코루틴과 채널을 사용하는 포괄적인 Kotlin 튜토리얼
+- 코루틴과 채널로 스레드 차단이나 콜백 없이 네트워크 요청을 수행하는 Kotlin 튜토리얼
 
 
 
@@ -2491,8 +2489,8 @@ suspend fun loadContributorsSuspend(
 
 #### 개념
 
-- 코루틴: 일시 중지하고 재개할 수 있는 일시 중단 가능한 계산
-- 일시 중단: 계산을 일시 중지하고 스레드를 다른 작업에 해제
+- 코루틴: 일시 중단했다가 재개할 수 있는 계산
+- 일시 중단: 계산을 일시 중지하고 스레드를 다른 작업이 쓰도록 해제
 - 스레드에 비해 경량
 - `launch`, `async`, 또는 `runBlocking`으로 시작 가능
 
@@ -2778,7 +2776,7 @@ interface Channel<E> : SendChannel<E>, ReceiveChannel<E>
 - 무제한 채널
 - 크기 제한 없음
 - `send()`가 절대 일시 중단되지 않음
-- `receive()`가 비어있으면 일시 중단
+- 채널이 비어 있으면 `receive()`가 일시 중단
 - OutOfMemoryException 위험
 
 ```kotlin
@@ -2787,8 +2785,8 @@ val channel = Channel<String>(UNLIMITED)
 
 - 버퍼가 있는 채널
 - 고정된 크기 제한
-- `send()`가 가득 차면 일시 중단
-- `receive()`가 비어있으면 일시 중단
+- 채널이 가득 차면 `send()`가 일시 중단
+- 채널이 비어 있으면 `receive()`가 일시 중단
 
 ```kotlin
 val channel = Channel<String>(10)
@@ -2797,7 +2795,7 @@ val channel = Channel<String>(10)
 - 랑데뷰 채널
 - 버퍼 없음(크기 = 0)
 - `send()`와 `receive()`가 "만나야" 함
-- 하나가 항상 다른 하나가 호출할 때까지 일시 중단
+- 한쪽은 항상 다른 쪽이 호출될 때까지 일시 중단
 
 ```kotlin
 val channel = Channel<String>()  // 기본값
@@ -2959,7 +2957,7 @@ fun main() = runBlocking {
 }
 ```
 
-- 결과: 동기화되지 않은 동시 접근으로 인해 "Counter = 100000"이 출력될 가능성이 낮음
+- 결과: 동시 접근을 동기화하지 않아 "Counter = 100000"이 출력될 가능성이 낮음
 
 ### Volatile은 도움이 되지 않는다
 
@@ -2977,7 +2975,7 @@ fun main() = runBlocking {
 }
 ```
 
-- 문제: `counter++`가 세 가지 연산(읽기, 증가, 쓰기)이기 때문에 여전히 잘못된 결과 생성
+- 문제: `counter++`가 세 가지 연산(읽기, 증가, 쓰기)이므로 결과가 여전히 잘못됨
 
 ### 스레드 안전 데이터 구조
 
@@ -2997,7 +2995,7 @@ fun main() = runBlocking {
 ```
 
 - 장점: 간단한 카운터, 컬렉션, 표준 연산에 대해 가장 빠른 솔루션
-- 제한사항: 준비된 스레드 안전 구현 없이는 복잡한 상태로 확장이 어려움
+- 제한사항: 이미 준비된 스레드 안전 구현이 없는 복잡한 상태로는 확장하기 어려움
 
 ### 세밀한 스레드 제한
 
@@ -3037,7 +3035,7 @@ fun main() = runBlocking {
 }
 ```
 
-- 장점: 합리적인 성능으로 훨씬 빠르고 올바른 결과 생성
+- 장점: 세밀한 스레드 제한보다 훨씬 빠르고 결과도 올바름
 
 ### 상호 배제
 

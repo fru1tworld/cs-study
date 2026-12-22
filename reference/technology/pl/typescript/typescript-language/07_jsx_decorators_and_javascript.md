@@ -7,9 +7,9 @@
 > **원문:** https://www.typescriptlang.org/docs/handbook/jsx.html
 
 - [JSX](https://facebook.github.io/jsx/): 임베드 가능한 XML 유사 구문
-  - 유효한 JavaScript로 변환되도록 의도됨 → 변환의 의미는 구현에 따라 다름
+  - 유효한 JavaScript로 변환해 사용하며, 변환의 의미는 구현에 따라 다름
   - [React](https://reactjs.org/) 프레임워크와 함께 인기를 얻음 → 이후 다른 구현도 등장
-  - TypeScript는 JSX를 직접 JavaScript에 임베딩, 타입 검사, 컴파일 지원
+  - TypeScript는 JSX의 임베딩과 타입 검사, JavaScript로의 직접 컴파일을 지원
 
 ### 기본 사용법
 
@@ -17,9 +17,9 @@
   - 파일 이름을 `.tsx` 확장자로 지정
   - [`jsx`](https://www.typescriptlang.org/tsconfig#jsx) 옵션 활성화
 - TypeScript가 제공하는 JSX 모드: `preserve`, `react`(클래식 런타임), `react-jsx`(자동 런타임), `react-jsxdev`(자동 개발 런타임), `react-native`
-  - `preserve`: 다른 변환 단계(예: [Babel](https://babeljs.io/))에서 추가로 소비할 수 있도록 JSX를 출력에 그대로 유지 → 출력 파일 확장자는 `.jsx`
-  - `react`: `React.createElement`를 방출 → 사용 전 JSX 변환 불필요 → 출력 파일 확장자는 `.js`
-  - `react-native`: 모든 JSX를 유지한다는 점은 `preserve`와 동등 → 출력 파일 확장자는 `.js`
+  - `preserve`: 다른 변환 단계(예: [Babel](https://babeljs.io/))에서 처리할 수 있도록 JSX를 출력에 그대로 유지 → 출력 파일 확장자는 `.jsx`
+  - `react`: `React.createElement`를 출력 → 사용 전 JSX 변환 불필요 → 출력 파일 확장자는 `.js`
+  - `react-native`: `preserve`처럼 모든 JSX를 유지하지만 출력 파일 확장자는 `.js`
 - 모드별 입력, 출력 예시
   - `preserve`: 입력 `<div />` → 출력 `<div />` (출력 확장자 `.jsx`)
   - `react`: 입력 `<div />` → 출력 `React.createElement("div")` (출력 확장자 `.js`)
@@ -28,7 +28,7 @@
   - `react-jsxdev`: 입력 `<div />` → 출력 `_jsxDEV("div", {}, void 0, false, {...}, this);` (출력 확장자 `.js`)
 - [`jsx`](https://www.typescriptlang.org/tsconfig#jsx) 커맨드 라인 플래그 또는 [tsconfig.json의 `jsx` 옵션](https://www.typescriptlang.org/tsconfig#jsx)으로 모드 지정 가능
 
-> 참고: react JSX 방출을 대상으로 할 때 사용할 JSX 팩토리 함수는 [`jsxFactory`](https://www.typescriptlang.org/tsconfig#jsxFactory) 옵션으로 지정 가능(기본값은 `React.createElement`)
+> 참고: react 방식으로 JSX를 출력할 때 사용할 JSX 팩토리 함수는 [`jsxFactory`](https://www.typescriptlang.org/tsconfig#jsxFactory) 옵션으로 지정 가능(기본값은 `React.createElement`)
 
 ### `as` 연산자
 
@@ -54,11 +54,11 @@ JSX의 `<expr />`에서 `expr`은 DOM의 `div`, `span`처럼 환경이 제공하
 
 #### `JSX` 네임스페이스
 
-- TypeScript의 JSX는 `JSX` 네임스페이스로 타입 지정 → `jsx` 컴파일러 옵션에 따라 정의 위치 다름
+- TypeScript의 JSX 타입은 `JSX` 네임스페이스가 지정 → `jsx` 컴파일러 옵션에 따라 정의 위치가 다름
 - `jsx` 옵션 `preserve`, `react`, `react-native`: 클래식 런타임 타입 정의 사용
   - `jsxFactory` 컴파일러 옵션이 결정하는 변수가 스코프에 있어야 함
-  - `JSX` 네임스페이스는 JSX 팩토리의 최상위 식별자에 지정 필요
-  - 예: React는 기본 팩토리 `React.createElement` 사용 → `JSX` 네임스페이스는 `React.JSX`로 정의 필요
+  - `JSX` 네임스페이스는 JSX 팩토리의 최상위 식별자에 지정해야 함
+  - 예: React는 기본 팩토리 `React.createElement` 사용 → `JSX` 네임스페이스를 `React.JSX`로 정의해야 함
 
 ```ts
 export function createElement(): any;
@@ -68,7 +68,7 @@ export namespace JSX {
 }
 ```
 
-- 사용자는 항상 React를 `React`로 임포트 필요
+- 사용자는 항상 React를 `React`라는 이름으로 임포트해야 함
 
 ```ts
 import * as React from 'react';
@@ -84,7 +84,7 @@ export namespace h.JSX {
 }
 ```
 
-- 사용자는 `h`를 명명된 임포트로 사용 필요
+- 사용자는 `h`를 명명된 임포트로 가져와야 함
 
 ```ts
 import { h } from 'preact';
@@ -118,9 +118,9 @@ export namespace JSX {
 
 #### 내재 요소
 
-- 내재 요소는 특별한 인터페이스 `JSX.IntrinsicElements`에서 조회됨
-  - 이 인터페이스가 지정되지 않으면 → 무엇이든 가능하고 내재 요소는 타입 검사 안 됨
-  - 이 인터페이스가 존재하면 → 내재 요소의 이름은 `JSX.IntrinsicElements` 인터페이스의 속성으로 조회
+- 내재 요소는 특별한 인터페이스 `JSX.IntrinsicElements`에서 조회
+  - 이 인터페이스가 지정되지 않으면 → 무엇이든 가능하고 내재 요소는 타입을 검사하지 않음
+  - 이 인터페이스가 존재하면 → 내재 요소의 이름을 `JSX.IntrinsicElements` 인터페이스의 속성으로 조회
 - 예시:
 
 ```tsx
@@ -148,7 +148,7 @@ declare namespace JSX {
 
 #### 값 기반 요소
 
-- 값 기반 요소는 스코프 내 식별자로 조회됨
+- 값 기반 요소는 스코프 내 식별자로 조회
 
 ```tsx
 import MyComponent from "./myComponent";
@@ -162,7 +162,7 @@ import MyComponent from "./myComponent";
 - 함수 컴포넌트
 
   - 컴포넌트는 첫 번째 인수가 `props` 객체인 JavaScript 함수로 정의됨
-  - TS는 반환 타입이 `JSX.Element`에 할당 가능해야 함을 강제
+  - 반환 타입은 `JSX.Element`에 할당 가능해야 함
 
   ```tsx
   interface FooProp {
@@ -181,7 +181,7 @@ import MyComponent from "./myComponent";
   );
   ```
 
-  - 함수 컴포넌트는 단순 JavaScript 함수 → 함수 오버로드도 사용 가능:
+  - 함수 컴포넌트는 JavaScript 함수이므로 함수 오버로드도 사용 가능:
 
   ```ts
   interface ClickableProps {
@@ -203,15 +203,15 @@ import MyComponent from "./myComponent";
   }
   ```
 
-  > 참고: 함수 컴포넌트는 이전에 상태 비저장 함수 컴포넌트(SFC)로 불림 → 최근 버전 React에서 함수 컴포넌트가 더 이상 상태 비저장으로 간주될 수 없어 `SFC` 타입과 별칭 `StatelessComponent`는 폐기됨
+  > 참고: 함수 컴포넌트는 이전에 상태 비저장 함수 컴포넌트(SFC)로 불림 → 최근 버전 React에서는 함수 컴포넌트를 더 이상 상태 비저장으로 볼 수 없어 `SFC` 타입과 별칭 `StatelessComponent`는 폐기됨
 
 - 클래스 컴포넌트
 
-  - 클래스 컴포넌트의 타입 정의 가능 → 필요 용어: 요소 클래스 타입, 요소 인스턴스 타입
+  - 클래스 컴포넌트의 타입을 정의할 때는 요소 클래스 타입과 요소 인스턴스 타입을 구분
   - `<Expr />`이 주어지면 요소 클래스 타입은 `Expr`의 타입
     - `MyComponent`가 ES6 클래스라면 → 클래스 타입은 해당 클래스의 생성자, 정적 멤버
     - `MyComponent`가 팩토리 함수라면 → 클래스 타입은 해당 함수
-  - 클래스 타입이 설정되면, 인스턴스 타입은 클래스 타입의 생성 또는 호출 시그니처(존재하는 것)의 반환 타입의 유니온으로 결정
+  - 클래스 타입이 정해지면, 인스턴스 타입은 클래스 타입의 생성 또는 호출 시그니처(존재하는 것)가 반환하는 타입의 유니온으로 결정
     - ES6 클래스: 인스턴스 타입은 해당 클래스의 인스턴스 타입
     - 팩토리 함수: 인스턴스 타입은 함수에서 반환된 값의 타입
 
@@ -240,7 +240,7 @@ import MyComponent from "./myComponent";
   ```
 
   - 요소 인스턴스 타입은 `JSX.ElementClass`에 할당 가능해야 함 → 아니면 오류 발생
-  - 기본적으로 `JSX.ElementClass`는 `{}` → JSX 사용을 적절한 인터페이스를 따르는 타입으로만 제한하도록 확장 가능
+  - `JSX.ElementClass`의 기본값은 `{}` → 확장하면 적절한 인터페이스를 따르는 타입만 JSX에서 사용하도록 제한 가능
 
   ```tsx
   declare namespace JSX {
@@ -270,8 +270,8 @@ import MyComponent from "./myComponent";
 
 #### 속성 타입 검사
 
-- 속성 타입 검사의 첫 단계는 요소 속성 타입 결정 → 내재 요소와 값 기반 요소 간 방식이 다름
-- 내재 요소의 경우, `JSX.IntrinsicElements`의 속성 타입 사용
+- 속성 타입 검사의 첫 단계는 요소 속성 타입 결정 → 내재 요소와 값 기반 요소의 결정 방식이 다름
+- 내재 요소는 `JSX.IntrinsicElements`의 속성 타입 사용
 
 ```tsx
 declare namespace JSX {
@@ -284,10 +284,10 @@ declare namespace JSX {
 <foo bar />;
 ```
 
-- 값 기반 요소의 경우 더 복잡함
-  - 이전에 결정된 요소 인스턴스 타입의 속성 타입으로 결정
-  - 사용할 속성은 `JSX.ElementAttributesProperty`로 결정 → 단일 속성으로 선언 필요 → 해당 속성의 이름 사용
-  - TypeScript 2.8부터, `JSX.ElementAttributesProperty`가 없으면 클래스 요소의 생성자 또는 함수 컴포넌트 호출의 첫 번째 매개변수 타입 대신 사용
+- 값 기반 요소는 더 복잡함
+  - 앞에서 결정한 요소 인스턴스 타입의 속성 중 하나의 타입으로 결정
+  - 사용할 속성은 `JSX.ElementAttributesProperty`로 결정 → 이 인터페이스에 속성을 하나만 선언하면 그 이름을 사용
+  - TypeScript 2.8부터, `JSX.ElementAttributesProperty`가 없으면 클래스 요소의 생성자 또는 함수 컴포넌트 호출의 첫 번째 매개변수 타입을 대신 사용
 
 ```tsx
 declare namespace JSX {
@@ -326,11 +326,11 @@ declare namespace JSX {
 
 > 참고: 속성 이름이 유효한 JS 식별자가 아닌 경우(`data-*` 속성 등), 요소 속성 타입에서 찾을 수 없어도 오류로 간주하지 않음
 
-- `JSX.IntrinsicAttributes` 인터페이스: 컴포넌트의 props나 인수에서 일반적으로 사용되지 않는 JSX 프레임워크 전용 추가 속성 지정에 사용 - 예: React의 `key`
-- 제네릭 `JSX.IntrinsicClassAttributes<T>` 타입: 클래스 컴포넌트에만(함수 컴포넌트 제외) 동일 종류의 추가 속성 지정 가능 → 제네릭 매개변수는 클래스 인스턴스 타입에 해당
+- `JSX.IntrinsicAttributes` 인터페이스: JSX 프레임워크가 사용하지만 컴포넌트의 props나 인수로는 일반적으로 사용되지 않는 추가 속성을 지정 - 예: React의 `key`
+- 제네릭 `JSX.IntrinsicClassAttributes<T>` 타입: 같은 종류의 추가 속성을 클래스 컴포넌트에만(함수 컴포넌트 제외) 지정 → 제네릭 매개변수는 클래스 인스턴스 타입에 해당
   - React에서는 `Ref<T>` 타입의 `ref` 속성 허용에 사용
-- 이런 인터페이스의 모든 속성은 원칙적으로 선택적이어야 함 (JSX 프레임워크가 모든 태그에 특정 속성 제공을 의도적으로 강제하는 경우는 예외)
-- 스프레드 연산자도 작동:
+- 이런 인터페이스의 모든 속성은 원칙적으로 선택적이어야 함 (JSX 프레임워크가 모든 태그에 특정 속성을 의도적으로 요구하는 경우는 예외)
+- 스프레드 연산자도 사용 가능:
 
 ```tsx
 const props = { requiredProp: "bar" };
@@ -344,8 +344,8 @@ const badProps = {};
 
 - TypeScript 2.3에서 자식 타입 검사 도입
 - 자식: 요소 속성 타입의 특별한 속성 → 자식 JSXExpression이 이 속성에 삽입됨
-- TS가 `JSX.ElementAttributesProperty`로 props의 이름을 결정하듯, `JSX.ElementChildrenAttribute`로 해당 props 내 자식의 이름 결정
-- `JSX.ElementChildrenAttribute`는 단일 속성으로 선언 필요
+- TS는 `JSX.ElementAttributesProperty`로 props의 이름을 결정하듯, `JSX.ElementChildrenAttribute`로 해당 props 안에서 자식의 이름을 결정
+- `JSX.ElementChildrenAttribute`에는 속성을 하나만 선언해야 함
 
 ```ts
 declare namespace JSX {
@@ -410,13 +410,13 @@ class Component extends React.Component<PropsType, {}> {
 
 ### JSX 결과 타입
 
-- 기본적으로 JSX 표현식의 결과는 `any`로 타입 지정
-- `JSX.Element` 인터페이스 지정으로 타입 커스터마이즈 가능 → 단 이 인터페이스에서 JSX의 요소, 속성, 자식에 대한 타입 정보 검색은 불가(블랙박스)
+- JSX 표현식의 결과 타입은 기본적으로 `any`
+- `JSX.Element` 인터페이스를 지정해 타입 커스터마이즈 가능 → 단 이 인터페이스에서 JSX의 요소, 속성, 자식의 타입 정보를 얻을 수는 없음(블랙박스)
 
 ### JSX 함수 반환 타입
 
-- 기본적으로 함수 컴포넌트는 `JSX.Element | null` 반환 필요 → 단 항상 런타임 동작을 나타내지는 않음
-- TypeScript 5.1부터 `JSX.ElementType` 지정으로 유효한 JSX 컴포넌트 타입 재정의 가능
+- 기본적으로 함수 컴포넌트는 `JSX.Element | null`을 반환해야 하지만, 이 타입이 런타임 동작과 항상 일치하지는 않음
+- TypeScript 5.1부터 `JSX.ElementType`을 지정해 유효한 JSX 컴포넌트 타입 재정의 가능
   - 어떤 props가 유효한지는 정의하지 않음 → props 타입은 항상 전달되는 컴포넌트의 첫 번째 인수로 정의
 - 기본값:
 
@@ -437,7 +437,7 @@ namespace JSX {
 
 ### 표현식 삽입
 
-- JSX는 중괄호(`{ }`)로 표현식을 둘러싸 태그 사이에 삽입 가능
+- 중괄호(`{ }`)로 감싼 표현식을 JSX 태그 사이에 삽입 가능
 
 ```tsx
 const a = (
@@ -486,7 +486,7 @@ class MyComponent extends React.Component<Props, {}> {
 
 #### JSX 구성
 
-- JSX 커스터마이즈용 컴파일러 플래그 여러 개 존재 → 컴파일러 플래그, 파일별 인라인 프래그마 모두로 작동 가능
+- JSX를 커스터마이즈하는 설정이 여러 개 있으며, 컴파일러 플래그나 파일별 인라인 프래그마로 지정 가능
 - 상세 내용은 tsconfig 참조 페이지 참고:
 
 - [`jsxFactory`](https://www.typescriptlang.org/tsconfig#jsxFactory)
@@ -503,12 +503,12 @@ class MyComponent extends React.Component<Props, {}> {
 
 ### 소개
 
-- TypeScript와 ES6에서 클래스 도입 → 클래스, 클래스 멤버에 주석, 수정을 지원할 추가 기능이 필요한 시나리오 존재
-- 데코레이터는 클래스 선언과 멤버에 주석, 메타프로그래밍 구문을 추가하는 방법 제공
+- TypeScript와 ES6에 클래스가 도입되면서, 클래스와 클래스 멤버에 주석을 달거나 이를 수정하는 추가 기능이 필요한 경우가 생김
+- 데코레이터는 클래스 선언과 멤버에 주석과 메타프로그래밍 구문을 추가하는 방법을 제공
 
 > 추가 읽기 (stage 2): [TypeScript 데코레이터 완벽 가이드](https://saul-mirone.github.io/a-complete-guide-to-typescript-decorator/)
 
-- 데코레이터의 실험적 지원 활성화: 커맨드 라인 또는 `tsconfig.json`에서 [`experimentalDecorators`](https://www.typescriptlang.org/tsconfig#experimentalDecorators) 컴파일러 옵션 활성화 필요
+- 데코레이터의 실험적 지원을 활성화하려면 커맨드 라인 또는 `tsconfig.json`에서 [`experimentalDecorators`](https://www.typescriptlang.org/tsconfig#experimentalDecorators) 컴파일러 옵션을 켜야 함
 
 - 커맨드 라인:
 
@@ -529,8 +529,8 @@ tsc --target ES5 --experimentalDecorators
 
 ### 데코레이터
 
-- 데코레이터: [클래스 선언](#클래스-데코레이터), [메서드](#메서드-데코레이터), [접근자](#접근자-데코레이터), [속성](#속성-데코레이터), [매개변수](#매개변수-데코레이터)에 첨부 가능한 특별한 선언
-- 형식은 `@expression` → `expression`은 데코레이트된 선언 정보와 함께 런타임에 호출될 함수로 평가 필요
+- 데코레이터: [클래스 선언](#클래스-데코레이터), [메서드](#메서드-데코레이터), [접근자](#접근자-데코레이터), [속성](#속성-데코레이터), [매개변수](#매개변수-데코레이터)에 붙일 수 있는 특별한 선언
+- 형식은 `@expression` → `expression`을 평가한 결과는 함수여야 하며, 이 함수는 데코레이트된 선언 정보와 함께 런타임에 호출됨
 - 예: 데코레이터 `@sealed`가 주어지면 다음처럼 `sealed` 함수 작성 가능
 
 ```ts
@@ -573,10 +573,10 @@ function color(value: string) {
 x
 ```
 
-- 여러 데코레이터가 단일 선언에 적용될 때 평가는 [수학의 함수 합성](https://wikipedia.org/wiki/Function_composition)과 유사 → 함수 f와 g를 합성한 결과 (f ∘ g)(x)는 f(g(x))와 동등
-- TypeScript에서 단일 선언에 여러 데코레이터를 평가할 때 수행 단계
+- 단일 선언에 적용된 여러 데코레이터는 [수학의 함수 합성](https://wikipedia.org/wiki/Function_composition)과 비슷하게 평가 → 함수 f와 g를 합성한 결과 (f ∘ g)(x)는 f(g(x))와 동등
+- TypeScript에서 단일 선언의 여러 데코레이터를 평가하는 단계
   - 1\. 각 데코레이터의 표현식을 위에서 아래로 평가
-  - 2\. 그 결과를 아래에서 위로 함수로 호출
+  - 2\. 그 결과를 함수로서 아래에서 위로 호출
 - [데코레이터 팩토리](#데코레이터-팩토리)로 이 평가 순서 관찰 가능:
 
 ```ts
@@ -626,11 +626,11 @@ first(): called
 - 클래스의 생성자에 적용 → 클래스 정의 관찰, 수정, 대체 용도
 - 선언 파일이나 다른 앰비언트 컨텍스트(예: `declare` 클래스)에서 사용 불가
 - 클래스 데코레이터의 표현식은 런타임에 함수로 호출 → 데코레이트된 클래스의 생성자가 유일한 인수로 전달
-- 클래스 데코레이터가 값을 반환하면 → 제공된 생성자 함수로 클래스 선언 대체
+- 클래스 데코레이터가 값을 반환하면 → 반환된 생성자 함수로 클래스 선언 대체
 
 > 참고: 새로운 생성자 함수를 반환하는 경우 원래 프로토타입 유지에 주의 필요
 
-> 런타임에 데코레이터를 적용하는 로직은 이를 대신해주지 않음
+> 런타임에 데코레이터를 적용하는 로직은 프로토타입을 대신 유지해주지 않음
 
 - `BugReport` 클래스에 적용된 클래스 데코레이터(`@sealed`) 예:
 
@@ -655,9 +655,9 @@ function sealed(constructor: Function) {
 }
 ```
 
-- `@sealed` 실행 시 생성자와 프로토타입을 모두 봉인 → 런타임에 `BugReport.prototype` 접근이나 `BugReport` 자체에 속성을 정의해 클래스에 기능을 추가, 제거하는 것을 방지(ES2015 클래스는 프로토타입 기반 생성자 함수의 문법적 설탕일 뿐)
-  - 이 데코레이터는 `BugReport`를 서브클래싱하는 것은 방지하지 않음
-- 새 기본값 설정을 위해 생성자를 재정의하는 방법 예:
+- `@sealed`는 실행될 때 생성자와 프로토타입을 모두 봉인 → 런타임에 `BugReport.prototype`에 접근하거나 `BugReport` 자체에 속성을 정의해 클래스의 기능을 추가, 제거하는 것을 방지(ES2015 클래스는 프로토타입 기반 생성자 함수의 문법적 설탕)
+  - 이 데코레이터는 `BugReport`를 서브클래싱하는 것은 막지 않음
+- 생성자를 재정의해 새 기본값을 설정하는 예:
 
 ```ts
 // 오류: BugReport 타입에는 데코레이터가 추가한 reportingURL 속성이 없다.
@@ -741,11 +741,11 @@ function enumerable(value: boolean) {
 - 접근자의 속성 설명자에 적용 → 접근자 정의 관찰, 수정, 대체 용도
 - 선언 파일이나 다른 앰비언트 컨텍스트(예: `declare` 클래스)에서 사용 불가
 
-> 참고: TypeScript는 단일 멤버에 대해 `get`과 `set` 접근자를 모두 데코레이트하는 것을 허용하지 않음
+> 참고: TypeScript는 단일 멤버의 `get`과 `set` 접근자를 모두 데코레이트하는 것을 허용하지 않음
 
-> 대신 멤버에 대한 모든 데코레이터는 문서 순서상 첫 번째 접근자에 적용 필요
+> 대신 멤버의 모든 데코레이터를 문서 순서상 첫 번째 접근자에 적용해야 함
 
-> 이유: 데코레이터가 `get`과 `set` 접근자를 별도로 결합하는 것이 아니라 _속성 설명자_에 적용되기 때문
+> 이유: 데코레이터는 각 선언이 아니라, `get`과 `set` 접근자를 결합한 _속성 설명자_에 적용되기 때문
 
 - 접근자 데코레이터의 표현식은 런타임에 다음 세 인수와 함께 함수로 호출
   - 1\. 정적 멤버는 클래스의 생성자 함수, 인스턴스 멤버는 클래스의 프로토타입
@@ -807,7 +807,7 @@ function configurable(value: boolean) {
 
 > 따라서 속성 데코레이터는 특정 이름의 속성이 클래스에 선언되었음을 관찰하는 용도로만 사용 가능
 
-- 이 정보로 다음 예제처럼 속성에 대한 메타데이터를 기록할 수 있음:
+- 이 정보로 다음 예제처럼 속성의 메타데이터를 기록할 수 있음:
 
 ```ts
 class Greeter {
@@ -842,8 +842,8 @@ function getFormat(target: any, propertyKey: string) {
 ```
 
 - `@format("Hello, %s")` 데코레이터는 [데코레이터 팩토리](#데코레이터-팩토리)
-  - 호출 시 `reflect-metadata` 라이브러리의 `Reflect.metadata` 함수로 속성에 대한 메타데이터 항목 추가
-  - `getFormat` 호출 시 형식에 대한 메타데이터 값을 읽음
+  - 호출 시 `reflect-metadata` 라이브러리의 `Reflect.metadata` 함수로 속성의 메타데이터 항목 추가
+  - `getFormat` 호출 시 형식 메타데이터의 값을 읽음
 
 > 참고: 이 예제는 `reflect-metadata` 라이브러리 필요
 
@@ -926,14 +926,14 @@ function validate(target: any, propertyName: string, descriptor: TypedPropertyDe
 ### 메타데이터
 
 - 일부 예제는 [실험적 메타데이터 API](https://github.com/rbuckton/ReflectDecorators)의 폴리필을 추가하는 `reflect-metadata` 라이브러리 사용
-- 이 라이브러리는 아직 ECMAScript(JavaScript) 표준의 일부가 아님 → 데코레이터가 공식적으로 ECMAScript 표준에 채택되면 이러한 확장도 채택 제안될 예정
+- 이 라이브러리는 아직 ECMAScript(JavaScript) 표준의 일부가 아님 → 데코레이터가 공식적으로 ECMAScript 표준에 채택되면 이러한 확장도 채택을 제안할 예정
 - npm 설치:
 
 ```shell
 npm i reflect-metadata --save
 ```
 
-- TypeScript는 데코레이터가 있는 선언에 특정 유형의 메타데이터를 방출하는 실험적 지원 포함
+- TypeScript는 데코레이터가 있는 선언의 특정 메타데이터를 출력하는 기능을 실험적으로 지원
 - 활성화: 커맨드 라인이나 `tsconfig.json`에서 [`emitDecoratorMetadata`](https://www.typescriptlang.org/tsconfig#emitDecoratorMetadata) 컴파일러 옵션 설정 필요
 
 - 커맨드 라인:
@@ -954,7 +954,7 @@ tsc --target ES5 --experimentalDecorators --emitDecoratorMetadata
 }
 ```
 
-- 활성화되면 `reflect-metadata` 라이브러리가 임포트된 한, 추가 설계 시간 타입 정보가 런타임에 노출됨
+- 활성화하고 `reflect-metadata` 라이브러리를 임포트하면 추가 설계 시간 타입 정보가 런타임에 노출됨
 - 작동 예:
 
 ```ts
@@ -1044,15 +1044,15 @@ class Line {
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/mixins.html
 
-- 전통적인 OO 계층 구조와 함께, 더 간단한 부분 클래스를 결합해 재사용 가능한 컴포넌트로부터 클래스를 빌드하는 방법도 인기 있음
-- Scala 등에서 믹스인, 트레이트 아이디어에 익숙할 수 있음 → JavaScript 커뮤니티에서도 인기
+- 전통적인 OO 계층 구조 외에, 더 간단한 부분 클래스를 재사용 가능한 컴포넌트로 삼아 결합하는 방식으로 클래스를 만드는 방법도 널리 쓰임
+- Scala 등의 언어에 있는 믹스인, 트레이트와 같은 개념으로, JavaScript 커뮤니티에서도 인기를 얻음
 
 ### 믹스인은 어떻게 작동하나요?
 
-- 이 패턴은 클래스 상속과 제네릭을 함께 사용해 베이스 클래스를 확장하는 것에 의존
-- TypeScript의 가장 좋은 믹스인 지원은 클래스 표현식 패턴을 통해 수행
+- 이 패턴은 클래스 상속과 제네릭을 함께 사용해 베이스 클래스를 확장
+- TypeScript는 클래스 표현식 패턴으로 작성한 믹스인을 가장 잘 지원
 - JavaScript에서의 작동 방식은 [여기](https://justinfagnani.com/2015/12/21/real-mixins-with-javascript-classes/)에서 추가로 확인 가능
-- 시작을 위해 믹스인이 위에 적용될 클래스 필요:
+- 먼저 믹스인을 적용할 클래스가 필요:
 
 ```ts
 class Sprite {
@@ -1066,7 +1066,7 @@ class Sprite {
 }
 ```
 
-- 이어서 베이스 클래스를 확장하는 클래스 표현식을 반환하는 타입과 팩토리 함수 필요:
+- 이어서 타입과, 베이스 클래스를 확장하는 클래스 표현식을 반환하는 팩토리 함수가 필요:
 
 ```ts
 // 시작하려면, 다른 클래스에서 확장하는 데 사용할 타입이 필요합니다.
@@ -1126,7 +1126,7 @@ type Spritable = GConstructor<Sprite>;
 type Loggable = GConstructor<{ print: () => void }>;
 ```
 
-- 빌드할 특정 베이스가 있을 때만 작동하는 믹스인 생성 가능:
+- 특정 베이스가 있을 때만 작동하는 믹스인도 생성 가능:
 
 ```ts
 function Jumpable<TBase extends Positionable>(Base: TBase) {
@@ -1142,7 +1142,7 @@ function Jumpable<TBase extends Positionable>(Base: TBase) {
 
 ### 대안적 패턴
 
-- 이 문서의 이전 버전에서는 런타임과 타입 계층 구조를 별도로 생성한 후 마지막에 병합하는 방식의 믹스인 작성을 권장:
+- 이 문서의 이전 버전에서는 런타임 계층 구조와 타입 계층 구조를 따로 만든 뒤 마지막에 병합하는 방식으로 믹스인을 작성하도록 권장:
 
 ```ts
 // 각 믹스인은 전통적인 ES 클래스입니다
@@ -1185,12 +1185,11 @@ function applyMixins(derivedCtor: any, constructors: any[]) {
 }
 ```
 
-- 이 패턴은 컴파일러에 덜 의존 → 런타임과 타입 시스템 동기화는 코드베이스가 더 책임
+- 이 패턴은 컴파일러에 덜 의존하는 대신, 런타임과 타입 시스템을 코드베이스에서 직접 맞춰야 하는 부분이 더 많음
 
 ### 제약 사항
 
-- 믹스인 패턴은 TypeScript 컴파일러 내 코드 흐름 분석으로 네이티브 지원됨
-- 네이티브 지원의 한계에 도달하는 경우 존재
+- TypeScript 컴파일러는 코드 흐름 분석으로 믹스인 패턴을 네이티브로 지원하지만, 이 지원이 미치지 못하는 경우도 있음
 
 - 데코레이터와 믹스인 [`#4881`](https://github.com/microsoft/TypeScript/issues/4881)
 
@@ -1227,7 +1226,7 @@ function applyMixins(derivedCtor: any, constructors: any[]) {
 - 정적 속성 믹스인 [`#17829`](https://github.com/microsoft/TypeScript/issues/17829)
 
   - 제약보다는 함정에 해당
-  - 클래스 표현식 패턴은 싱글톤을 생성 → 다른 변수 타입을 지원하기 위해 타입 시스템에서 매핑 불가
+  - 클래스 표현식 패턴은 싱글톤을 생성 → 타입 시스템에서 여러 변수 타입을 지원하도록 매핑할 수 없음
   - 해결: 제네릭에 따라 다른 클래스를 반환하는 함수 사용:
 
   ```ts
@@ -1257,22 +1256,22 @@ function applyMixins(derivedCtor: any, constructors: any[]) {
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html
 
-- TypeScript의 타입 시스템은 코드베이스 작업 시 다양한 엄격함 수준 지원
-  - JavaScript 코드로만 추론에 기반한 타입 시스템
+- TypeScript의 타입 시스템은 여러 수준의 엄격함을 지원
+  - JavaScript 코드에서 추론한 타입에만 기반한 타입 시스템
   - [JSDoc을 통한](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html) JavaScript에서의 점진적 타이핑
   - JavaScript 파일에서 `// @ts-check` 사용
   - TypeScript 코드
   - [`strict`](https://www.typescriptlang.org/tsconfig#strict)가 활성화된 TypeScript
-- 각 단계는 더 안전한 타입 시스템으로의 이동을 의미 → 단 모든 프로젝트가 그 수준의 검증을 필요로 하지는 않음
+- 단계가 올라갈수록 타입 시스템이 더 안전해지지만, 모든 프로젝트에 그 수준의 검증이 필요한 것은 아님
 
 ### JavaScript와 함께하는 TypeScript
 
-- 자동 완성, 심볼로 이동, 이름 바꾸기 같은 리팩토링 도구 제공을 위해 TypeScript를 사용하는 편집기를 쓰는 경우에 해당
-- [홈페이지](https://www.typescriptlang.org/)에 TypeScript 플러그인을 가진 편집기 목록 존재
+- TypeScript를 이용해 자동 완성, 심볼로 이동, 이름 바꾸기 같은 리팩토링 도구를 제공하는 편집기를 쓰는 경우에 해당
+- TypeScript 플러그인이 있는 편집기 목록은 [홈페이지](https://www.typescriptlang.org/)에서 확인 가능
 
 ### JSDoc을 통한 JS에서의 타입 힌트 제공
 
-- `.js` 파일에서 타입은 종종 추론 가능 → 추론 불가 시 JSDoc 구문으로 지정 가능
+- `.js` 파일의 타입은 대개 추론할 수 있고, 추론할 수 없으면 JSDoc 구문으로 지정 가능
 - 선언 앞에 오는 JSDoc 주석이 해당 선언의 타입을 설정
   - 예:
 
@@ -1300,7 +1299,7 @@ x = 0; // OK
 x = false; // Not OK
 ```
 
-- 오류를 추가하려는 JavaScript 파일이 많다면 [`jsconfig.json`](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) 사용으로 전환 가능 → 특정 파일은 `// @ts-nocheck` 주석으로 검사 제외 가능
+- 오류를 표시하려는 JavaScript 파일이 많다면 [`jsconfig.json`](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html) 사용으로 전환 가능 → 특정 파일은 `// @ts-nocheck` 주석으로 검사 제외 가능
 - TypeScript가 동의하기 어려운 오류를 낼 수도 있음 → 그런 경우 이전 줄에 `// @ts-ignore` 또는 `// @ts-expect-error` 추가로 해당 줄 오류 무시 가능
 
 ```js
@@ -1319,13 +1318,13 @@ x = false; // Not OK
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/type-checking-javascript-files.html
 
-- `.ts` 파일과 비교해 `.js` 파일에서 검사가 작동하는 방식에 몇 가지 주목할 차이점 존재
+- `.js` 파일의 타입 검사는 `.ts` 파일과 몇 가지 점에서 다르게 작동
 
 ### 속성은 클래스 본문의 할당에서 추론됨
 
 - ES2015에는 클래스에 속성을 선언하는 수단이 없음 → 속성은 객체 리터럴처럼 동적으로 할당
 - `.js` 파일에서 컴파일러는 클래스 본문 내부의 속성 할당에서 속성을 추론
-  - 속성의 타입: 생성자에서 주어진 타입, 생성자에서 정의되지 않았거나 타입이 undefined/null인 경우 이러한 할당의 모든 오른쪽 값 타입의 유니온
+  - 속성의 타입: 생성자에서 주어진 타입. 생성자에서 정의되지 않았거나 타입이 undefined/null이면, 클래스 본문의 할당에 쓰인 모든 오른쪽 값 타입의 유니온
   - 생성자에서 정의된 속성은 항상 존재한다고 가정, 메서드/getter/setter에서만 정의된 것은 선택적으로 간주
 
 ```js
@@ -1348,7 +1347,7 @@ class C {
 ```
 
 - 속성이 클래스 본문에서 절대 설정되지 않으면 unknown으로 간주
-- 읽기만 하는 속성이 있는 경우, 타입 지정을 위해 JSDoc으로 생성자에서 선언을 추가하고 주석 필요 → 나중에 초기화될 경우 값을 줄 필요도 없음:
+- 읽기만 하는 속성이 있다면, 생성자에 선언을 추가하고 JSDoc 주석으로 타입을 지정해야 함 → 나중에 초기화한다면 값을 줄 필요도 없음:
 
 ```js
 // 컴파일러 설정: checkJs: true
@@ -1386,8 +1385,8 @@ C.prototype.method = function () {
 
 ### CommonJS 모듈 지원됨
 
-- `.js` 파일에서 TypeScript는 CommonJS 모듈 형식 이해
-  - `exports`, `module.exports`에 대한 할당은 내보내기 선언으로 인식
+- `.js` 파일에서 TypeScript는 CommonJS 모듈 형식을 인식
+  - `exports`, `module.exports`에 할당하는 코드는 내보내기 선언으로 인식
   - `require` 함수 호출은 모듈 가져오기로 인식
 - 예:
 
@@ -1463,7 +1462,7 @@ var obj = { a: 1 };
 obj.b = 2; // 허용됨
 ```
 
-- 객체 리터럴은 닫힌 객체 대신 열린 맵으로 취급 가능한 `[x:string]: any` 인덱스 시그니처를 가진 것처럼 동작
+- 객체 리터럴은 `[x:string]: any` 인덱스 시그니처가 있는 것처럼 동작하므로, 닫힌 객체가 아니라 열린 맵으로 취급 가능
 - 다른 특별한 JS 검사 동작과 마찬가지로, 변수에 JSDoc 타입을 지정해 이 동작 변경 가능
   - 예:
 
@@ -1496,7 +1495,7 @@ foo.l.push("end");
 
 ### 함수 매개변수는 기본적으로 선택적임
 
-- ES2015 이전 JavaScript에는 매개변수 선택성 지정 방법이 없음 → `.js` 파일의 모든 함수 매개변수는 선택적으로 간주 → 선언된 매개변수 수보다 적은 인수로 호출 허용
+- ES2015 이전 JavaScript에는 매개변수를 선택적으로 지정하는 방법이 없음 → `.js` 파일의 모든 함수 매개변수는 선택적으로 간주 → 선언된 매개변수 수보다 적은 인수로 호출 가능
 - 단 너무 많은 인수로 호출하는 것은 오류
 - 예:
 
@@ -1617,7 +1616,7 @@ p; // Promise<any>;
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html
 
-JavaScript 파일에 타입 정보를 제공하는 JSDoc 태그를 타입, 클래스, 문서, 기타 용도로 나누어 살펴본다. 아래에 명시하지 않은 태그(예: `@async`)는 아직 지원하지 않는다. 문서 태그는 TypeScript와 JavaScript 모두에서 작동하지만, 나머지 태그는 JavaScript 파일에서만 지원한다.
+JavaScript 파일에 타입 정보를 제공하는 JSDoc 태그를 타입, 클래스, 문서, 기타 용도로 나누어 설명한다. 아래에 명시하지 않은 태그(예: `@async`)는 아직 지원하지 않는다. 문서 태그는 TypeScript와 JavaScript 모두에서 작동하지만, 나머지 태그는 JavaScript 파일에서만 지원한다.
 
 태그의 의미는 일반적으로 [jsdoc.app](https://jsdoc.app)의 정의와 같거나 이를 확장한 것이다. 아래 코드에서 차이점과 태그별 사용 예를 확인할 수 있다.
 
@@ -1730,8 +1729,7 @@ var question;
 
 - 캐스트
 
-  - TypeScript는 Google Closure에서 캐스트 구문을 빌려옴
-  - 괄호로 묶인 표현식 앞에 `@type` 태그를 추가해 타입을 다른 타입으로 캐스팅 가능
+  - Google Closure에서 빌려온 캐스트 구문으로, 괄호로 묶인 표현식 앞에 `@type` 태그를 추가해 다른 타입으로 캐스팅 가능
 
   ```js
   /**
@@ -1767,7 +1765,7 @@ var question;
   }
   ```
 
-  - 타입을 모르거나 타이핑이 귀찮을 정도로 큰 타입이 있는 경우, import 타입으로 모듈에서 값의 타입을 가져올 수 있음:
+  - 타입을 모르거나 직접 적기 번거로울 만큼 큰 타입인 경우, import 타입으로 모듈에서 값의 타입을 가져올 수 있음:
 
   ```js
   // 파일: accounts.d.ts
@@ -1951,7 +1949,7 @@ let c = new Cache()
 
 #### `@satisfies`
 
-- `@satisfies`는 TypeScript의 후위 [연산자 `satisfies`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html) 접근 제공
+- `@satisfies`는 TypeScript의 후위 [연산자 `satisfies`](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html)를 JavaScript에서 사용하는 방법을 제공
 - Satisfies는 값이 타입을 구현한다고 선언 → 값의 타입 자체에는 영향 없음
 
 ```js
@@ -2039,9 +2037,9 @@ const c = new Car();
 console.log(c.identifier);
 ```
 
-- `@public`: 항상 암시되어 생략 가능 → 속성이 어디서나 접근 가능함을 의미
-- `@private`: 속성이 포함 클래스 내에서만 사용 가능함을 의미
-- `@protected`: 속성이 포함 클래스와 모든 파생 하위 클래스 내에서 사용 가능하나, 포함 클래스의 다른 인스턴스에서는 사용 불가함을 의미
+- `@public`: 어디서나 속성에 접근 가능. 항상 암시되므로 생략 가능
+- `@private`: 속성을 선언한 클래스 내에서만 사용 가능
+- `@protected`: 속성을 선언한 클래스와 모든 파생 하위 클래스 내에서 사용 가능하나, 선언한 클래스의 다른 인스턴스에서는 사용 불가
 
 #### `@readonly`
 
@@ -2088,7 +2086,7 @@ class D extends C {
 
 #### `@extends`
 
-- JavaScript 클래스가 제네릭 기본 클래스를 확장할 때, 타입 인수 전달을 위한 JavaScript 구문이 없음 → `@extends` 태그가 이를 가능하게 함:
+- JavaScript 클래스가 제네릭 기본 클래스를 확장할 때 타입 인수를 전달하는 JavaScript 구문이 없음 → `@extends` 태그로 전달 가능:
 
 ```js
 /**
@@ -2106,7 +2104,7 @@ class SortableSet extends Set {
 
 #### `@implements`
 
-- TypeScript 인터페이스 구현을 위한 JavaScript 구문도 없음 → `@implements` 태그가 TypeScript와 동일하게 작동:
+- TypeScript 인터페이스를 구현하는 JavaScript 구문도 없음 → `@implements` 태그가 TypeScript와 동일하게 작동:
 
 ```js
 /** @implements {Print} */
@@ -2121,7 +2119,7 @@ class TextBook {
 
 #### `@constructor`
 
-- 컴파일러는 this-속성 할당 기반으로 생성자 함수를 추론 → `@constructor` 태그 추가 시 검사를 더 엄격히 하고 제안 품질도 향상:
+- 컴파일러는 this-속성 할당을 보고 생성자 함수를 추론하지만, `@constructor` 태그를 추가하면 더 엄격하게 검사하고 제안 품질도 향상:
 
 ```js
 // 컴파일러 설정: checkJs: true
@@ -2157,14 +2155,14 @@ c.size;
 var result = C(1);
 ```
 
-- `@constructor` 사용 시 생성자 함수 `C` 내부의 `this`가 검사됨 → `initialize` 메서드에 대한 제안을 받고 숫자를 전달하면 오류 발생
-  - 편집기는 `C`를 생성 대신 호출하면 경고를 표시할 수도 있음
+- `@constructor`를 사용하면 생성자 함수 `C` 내부의 `this`를 검사 → `initialize` 메서드가 제안에 나오고, 숫자를 전달하면 오류 발생
+  - `C`를 `new`로 생성하지 않고 호출하면 편집기가 경고를 표시할 수도 있음
 
 <a id="this"></a>
 
 #### `@this`
 
-- 컴파일러는 일반적으로 작업 컨텍스트가 있으면 `this`의 타입을 파악 가능 → 그렇지 않은 경우 `@this`로 명시적 지정 가능:
+- 컴파일러는 참고할 컨텍스트가 있으면 일반적으로 `this`의 타입을 파악 → 그렇지 않은 경우 `@this`로 명시적 지정 가능:
 
 ```js
 /**
@@ -2183,7 +2181,7 @@ function callbackForLater(e) {
 #### `@deprecated`
 
 - 함수, 메서드, 속성이 더 이상 사용되지 않을 때 `/** @deprecated */` JSDoc 주석으로 표시 → 사용자에게 알림
-- 해당 정보는 완성 목록과 편집기가 특별히 처리 가능한 제안 진단으로 표시
+- 해당 정보는 완성 목록에 표시되고, 편집기가 특별히 처리할 수 있는 제안 진단으로도 제공
 - VS Code 등 편집기에서 더 이상 사용되지 않는 값은 일반적으로 ~~이것처럼~~ 취소선 스타일로 표시
 
 ```js
@@ -2208,7 +2206,7 @@ type Box<T> = { t: T }
 type Boxify<T> = { [K in keyof T]: Box<T> };
 ```
 
-- 일부 편집기는 `Box`를 링크로 바꿔 쉬운 이동, 복귀를 지원
+- 일부 편집기는 `Box`를 링크로 바꿔 쉽게 이동하고 돌아올 수 있게 지원
 
 <a id="link"></a>
 
@@ -2230,7 +2228,7 @@ function box<U>(u: U): Box<U> {
 
 #### `@enum`
 
-- `@enum` 태그로 멤버가 모두 지정된 타입인 객체 리터럴 생성 가능 → JavaScript의 대부분 객체 리터럴과 달리 다른 멤버는 허용 안 함
+- `@enum` 태그로 모든 멤버가 지정한 타입인 객체 리터럴 생성 가능 → JavaScript의 대부분 객체 리터럴과 달리 다른 멤버는 허용하지 않음
 - `@enum`은 Google Closure의 `@enum` 태그와의 호환성을 위한 것
 
 ```js
@@ -2332,7 +2330,7 @@ function fn9(p1) {
 
 #### 지원되지 않는 패턴
 
-- 객체 리터럴 타입의 속성 타입에 후위 equals는 선택적 속성을 지정하지 않음:
+- 객체 리터럴 타입에서는 속성 타입 뒤에 등호(equals)를 붙여도 선택적 속성이 되지 않음:
 
 ```js
 /**
@@ -2386,7 +2384,7 @@ var normal;
 #### 지원되지 않는 태그
 
 - TypeScript는 지원되지 않는 JSDoc 태그를 무시
-- 다음 태그들은 지원을 위한 열린 이슈 존재
+- 다음 태그는 지원을 요청하는 이슈가 열려 있음
 
 - `@memberof` ([이슈 #7237](https://github.com/Microsoft/TypeScript/issues/7237))
 - `@yields` ([이슈 #23857](https://github.com/Microsoft/TypeScript/issues/23857))

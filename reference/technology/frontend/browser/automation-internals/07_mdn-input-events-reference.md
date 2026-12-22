@@ -4,7 +4,7 @@
 
 ## 1. Event.isTrusted
 
-`Event.isTrusted`는 이벤트가 브라우저 자체(실제 사용자 조작 또는 [CDP Input 도메인](../cdp/05_input.md) 같은 브라우저 프로세스 수준 API)에 의해 생성되었는지, 아니면 페이지 JavaScript가 `dispatchEvent()`로 합성했는지를 구분하는 읽기 전용 불리언 속성이다.
+`Event.isTrusted`는 이벤트를 누가 만들었는지 구분하는 읽기 전용 불리언 속성이다. 실제 사용자 조작이나 [CDP Input 도메인](../cdp/05_input.md) 같은 브라우저 프로세스 수준 API를 통해 브라우저가 생성한 이벤트인지, 페이지 JavaScript가 `dispatchEvent()`로 합성한 이벤트인지를 나타낸다.
 
 ```javascript
 document.addEventListener("click", (e) => {
@@ -23,17 +23,13 @@ User Activation은 사용자의 실제 조작 여부를 추적하는 브라우�
 
 ## 3. compositionstart
 
-한글, 일본어, 중국어처럼 IME(입력기)로 문자를 조합하는 입력은 조합 시작부터 확정까지 여러 단계를 거친다. 조합을 시작하면 `compositionstart`가 발생하고, 자음과 모음을 눌러 글자를 만드는 동안에는 `compositionupdate`가 반복된다. 글자가 확정되면 `compositionend`로 조합이 끝났음을 알린다.
+한글, 일본어, 중국어처럼 IME(입력기)로 문자를 조합하는 입력은 조합 시작부터 확정까지 여러 단계를 거친다. 조합을 시작하면(예: 한글 자음 첫 입력) `compositionstart`가 발생하고, 자음과 모음을 눌러 글자를 만드는 동안에는 `compositionupdate`가 반복된다. 글자가 확정되면 `compositionend`로 조합이 끝났음을 알린다.
 
 ```javascript
 input.addEventListener("compositionstart", () => console.log("조합 시작"));
 input.addEventListener("compositionupdate", (e) => console.log("조합 중:", e.data));
 input.addEventListener("compositionend", (e) => console.log("조합 확정:", e.data));
 ```
-
-- `compositionstart`: IME 조합 시작 시점(예: 한글 자음 첫 입력)
-- `compositionupdate`: 조합 중인 글자가 바뀔 때마다
-- `compositionend`: 조합 완료, 최종 문자 확정 시점
 
 브라우저 자동화에서 [CDP Input.dispatchKeyEvent](../cdp/05_input.md)만으로 실제 IME 조합 과정을 재현하기는 어렵다. 그래서 한글 등 조합형 문자는 보통 `Input.insertText`로 최종 문자열을 한 번에 삽입한다. 이 방식은 조합 과정을 생략하므로, 일부 자동완성이나 맞춤법 검사기처럼 `compositionstart`나 `compositionend`에 의존하는 페이지 로직은 실행되지 않을 수 있다.
 

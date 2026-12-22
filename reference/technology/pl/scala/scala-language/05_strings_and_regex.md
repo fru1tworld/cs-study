@@ -14,8 +14,6 @@ Scala의 `String`은 Java의 `java.lang.String`을 그대로 사용하면서 두
 - 컬렉션처럼 다루기: `map`, `reverse`, `slice` 같은 시퀀스 연산을 문자열에 바로 사용 가능
 - 보간법(interpolation): `s"...$name..."`처럼 문자열 리터럴 안에 변수, 표현식을 직접 삽입 가능
 
-두 기능을 이해하려면 문자열 자체의 기능과 컴파일러가 변환해 주는 코드를 함께 봐야 한다.
-
 <a id="2-문자열은-컬렉션처럼-동작한다"></a>
 
 ### 2. 문자열은 컬렉션처럼 동작함
@@ -50,9 +48,9 @@ val chars: Seq[Char] = str   // WrappedString으로 변환되어 Seq[Char]에 �
 
 - `reverse`, `map`, `filter`, `drop`, `take`, `slice`처럼 `List`나 `Vector`에서 쓰던 연산을 문자열에도 그대로 사용
 - `Seq[Char]`가 필요한 위치에 문자열을 넘기면 자동 변환
-- 결과 타입은 대부분 다시 `String`으로 환원 (`map`의 결과가 `Char`들의 시퀀스이면 `String`으로 재구성)
+- 결과 타입은 대부분 다시 `String` (`map`의 결과가 `Char`들의 시퀀스이면 `String`으로 재구성)
 
-- 즉 "문자열 전용 메서드(`length`, `substring` 등)"와 "컬렉션이라서 딸려오는 메서드(`reverse`, `map` 등)"를 구분 없이 한 객체에서 사용
+- 문자열 전용 메서드(`length`, `substring` 등)와 컬렉션 메서드(`reverse`, `map` 등)를 구분 없이 한 객체에서 사용
 
 <a id="4-문자열-보간법-개요"></a>
 
@@ -177,7 +175,7 @@ hi"안녕 $user"   // StringContext("안녕 ", "").hi(user) 로 디슈가링
 
 ### 10. 패턴 매칭에서의 보간자
 
-- 보간자는 값을 만드는 것뿐 아니라, `match`의 추출자(extractor)로도 사용 가능
+- 보간자는 `match`의 추출자(extractor)로도 사용 가능
   - `s`와 커스텀 보간자는 기본 추출자를 제공 → `f`와 `raw`는 기본으로 추출자가 없어 패턴 매칭에 쓰려면 직접 구현 필요
 
 ```scala
@@ -202,7 +200,7 @@ println(name)   // "world"
 <a id="1-regex-만들기"></a>
 ### 1. `Regex` 만들기
 
-- Scala는 별도의 정규식 리터럴 문법 없이, 문자열에 `.r` 메서드를 붙이는 것만으로 정규 표현식 객체(`scala.util.matching.Regex`)를 생성
+- Scala는 별도의 정규식 리터럴 문법 없이, 문자열에 `.r` 메서드를 붙여 정규 표현식 객체(`scala.util.matching.Regex`)를 생성
 
 ```scala
 import scala.util.matching.Regex
@@ -221,7 +219,7 @@ val phone: Regex = """\d{3}-\d{3}-\d{4}""".r   // 삼중 따옴표: \ 이스케�
 ### 2. 첫 번째 일치 찾기
 
 - `findFirstMatchIn`: 문자열 안에서 패턴과 처음 일치하는 부분을 찾아 `Option[Match]`로 반환
-  - 일치가 없으면 `None` → 결과가 있을 수도 없을 수도 있는 상황을 `Option`으로 안전하게 처리
+  - 일치가 없으면 `None`
 
 ```scala
 val digit: Regex = "[0-9]".r
@@ -232,7 +230,7 @@ def hasDigit(password: String): Boolean =
     case None    => false
 ```
 
-- 참고: "일치 여부만 필요하고 실제 매치 값은 필요 없는" 상황에서는 굳이 `match`를 쓰지 않고 `digit.findFirstMatchIn(password).isDefined`처럼 `Option`의 메서드로 축약 가능
+- 참고: 실제 매치 값 없이 일치 여부만 필요하면 `match`를 쓰지 않고 `digit.findFirstMatchIn(password).isDefined`처럼 `Option`의 메서드로 축약 가능
 
 <a id="3-그룹으로-부분-추출하기"></a>
 
@@ -296,7 +294,7 @@ classify("kim@example.com")   // 이메일 (사용자=kim, 도메인=example)
 classify("010-1234-5678")     // 전화번호 (010-1234-5678)
 ```
 
-`Regex`는 `unapply`를 구현한 추출자(extractor)이므로 `case class`처럼 패턴 매칭에 사용할 수 있다. `case Email(user, domain, _)`는 문자열이 이메일 형태인지 검사하면서 사용자와 도메인을 추출하고, 필요 없는 마지막 그룹은 `_`로 무시한다.
+`Regex`는 `unapply`를 구현한 추출자(extractor)이므로 `case class`처럼 패턴 매칭에 사용할 수 있다. `case Email(user, domain, _)`는 문자열이 이메일 형태인지 검사하면서 사용자와 도메인을 추출한다.
 
 <a id="6-요약"></a>
 

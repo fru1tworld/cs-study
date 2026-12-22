@@ -9,7 +9,7 @@ DESCRIBE SELECT * FROM read_csv('orders.csv');
 SELECT * FROM read_csv('orders.csv') ORDER BY order_id;
 ```
 
-CSV에는 열 타입 정보가 없다. DuckDB는 입력 일부를 읽어 구분 문자, 헤더 유무, 열 타입을 추론한다. 주문 번호에 앞자리 0이 의미가 있다면 숫자로 변환하는 순간 그 정보가 사라진다. 이때는 원본을 읽는 단계에서 해당 열을 `VARCHAR`로 지정한다.
+CSV에는 열 타입 정보가 없다. DuckDB는 입력 일부를 읽어 구분 문자, 헤더 유무, 열 타입을 추론한다. 주문 번호의 앞자리 0에 의미가 있다면 숫자로 변환하는 순간 그 정보가 사라진다. 이때는 원본을 읽는 단계에서 해당 열을 `VARCHAR`로 지정한다.
 
 > 원본 https://duckdb.org/docs/2.0/data/csv/overview
 
@@ -56,7 +56,7 @@ FROM read_json('orders.ndjson', format = 'newline_delimited')
 ORDER BY order_id;
 ```
 
-위 파일에서 객체 하나는 결과의 한 행, 객체의 키는 열 이름이 된다. 입력이 객체 배열 하나로 감싸진 파일이면 `format = 'array'`를 사용한다. 형식이 일정하지 않은 파일을 처음 살펴볼 때는 `read_json`의 자동 감지로 시작할 수 있다.
+위 파일에서 객체 하나는 결과의 한 행, 객체의 키는 열 이름이 된다. 객체들을 배열 하나로 감싼 파일이면 `format = 'array'`를 사용한다. 형식이 일정하지 않은 파일을 처음 살펴볼 때는 `read_json`의 자동 감지로 시작할 수 있다.
 
 > 원본 https://duckdb.org/docs/2.0/data/json/loading_json  
 > 원본 https://duckdb.org/docs/2.0/sql/statements/copy

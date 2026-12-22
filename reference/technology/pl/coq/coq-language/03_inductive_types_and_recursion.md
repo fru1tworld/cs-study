@@ -54,7 +54,7 @@ Inductive vector (A : Type) : nat -> Type :=
   | vcons : forall n, A -> vector A n -> vector A (S n).
 ```
 
-위 예제에서 `A`는 parameter이고, `vector`의 길이를 나타내는 `nat`은 index다. 이런 indexed family를 match하면 각 branch에서 index에 관한 정보가 정제된다.
+`vector`처럼 index를 가진 indexed family를 match하면 각 branch에서 index에 관한 정보가 정제된다.
 
 ## 귀납적 명제
 

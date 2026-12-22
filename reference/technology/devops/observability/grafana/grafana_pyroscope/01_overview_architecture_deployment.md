@@ -67,9 +67,9 @@ Grafana Pyroscope는 연속 프로파일링(continuous profiling) 데이터를 �
 
 #### Flame Graph 기반 시각화
 
-- 함수 호출 스택을 직관적으로 표현하는 플레임 그래프
+- 함수 호출 스택을 표현하는 플레임 그래프
 - 비교(Diff), 샌드위치(Sandwich) 뷰로 정밀 분석 지원
-- 테이블, 트리 뷰 등 다양한 표현
+- 테이블, 트리 뷰 등으로도 표현 가능
 
 #### 다중 신호 상관관계
 
@@ -135,17 +135,17 @@ Grafana Pyroscope는 연속 프로파일링(continuous profiling) 데이터를 �
 
 ### 지원 프로파일 타입
 
-- Pyroscope는 다양한 자원 사용 측면을 프로파일링 가능
+- 타입별 측정 대상과 주요 용도는 다음과 같음
   - 자세한 내용은 [04_profile_types.md](./02_profile_types_and_flamegraphs.md) 참조
 
-- `cpu` / `process_cpu`: 측정 대상 CPU 사용 시간, 주요 사용 핫스팟 식별, CPU 비용 절감
-- `memory` / `inuse_objects`: 측정 대상 살아있는 객체 수, 주요 사용 메모리 누수 탐지
-- `memory` / `inuse_space`: 측정 대상 살아있는 객체 크기, 주요 사용 메모리 사용량 분석
-- `memory` / `alloc_objects`: 측정 대상 누적 할당 객체 수, 주요 사용 GC 부담 분석
-- `memory` / `alloc_space`: 측정 대상 누적 할당 바이트, 주요 사용 할당 핫스팟
-- `goroutines`: 측정 대상 활성 고루틴(Go), 주요 사용 고루틴 누수 탐지
-- `mutex`: 측정 대상 락 대기 시간, 주요 사용 컨텐션(contention) 분석
-- `block`: 측정 대상 I/O 블록 시간, 주요 사용 동기화 병목 분석
+- `cpu` / `process_cpu`: CPU 사용 시간 → 핫스팟 식별, CPU 비용 절감
+- `memory` / `inuse_objects`: 살아있는 객체 수 → 메모리 누수 탐지
+- `memory` / `inuse_space`: 살아있는 객체 크기 → 메모리 사용량 분석
+- `memory` / `alloc_objects`: 누적 할당 객체 수 → GC 부담 분석
+- `memory` / `alloc_space`: 누적 할당 바이트 → 할당 핫스팟 식별
+- `goroutines`: 활성 고루틴(Go) → 고루틴 누수 탐지
+- `mutex`: 락 대기 시간 → 컨텐션(contention) 분석
+- `block`: I/O 블록 시간 → 동기화 병목 분석
 
 <a id="pyroscope와-다른-프로파일링-도구-비교"></a>
 
@@ -157,7 +157,7 @@ Grafana Pyroscope는 연속 프로파일링(continuous profiling) 데이터를 �
 - 멀티 테넌시: Pyroscope 네이티브, Parca 부분 지원, Polar Signals Cloud 매니지드, Datadog Profiler 매니지드
 - Grafana 통합: Pyroscope 네이티브, Parca 데이터 소스, Polar Signals Cloud 데이터 소스, Datadog Profiler 외부
 - eBPF 지원: Pyroscope Alloy 기반, Parca 네이티브, Polar Signals Cloud 네이티브, Datadog Profiler 네이티브
-- 언어 SDK: Pyroscope Go, Java, Python, Node, Ruby, .NET, Rust, Parca 제한적, Polar Signals Cloud 다수, Datadog Profiler 다수
+- 언어 SDK: Pyroscope 지원(Go, Java, Python, Node, Ruby, .NET, Rust), Parca 제한적, Polar Signals Cloud 다수, Datadog Profiler 다수
 - 확장성: Pyroscope 페타바이트 규모, Parca 중간, Polar Signals Cloud 매니지드, Datadog Profiler 매니지드
 
 #### Pyroscope의 핵심 차별점
@@ -165,7 +165,7 @@ Grafana Pyroscope는 연속 프로파일링(continuous profiling) 데이터를 �
 - "Grafana 스택과의 일관성": Loki/Mimir/Tempo와 동일한 아키텍처와 운영 모델을 따름
 
 - 동일한 마이크로서비스 패턴, 해시 링, 오브젝트 스토리지 모델
-- 동일한 Grafana UI에서 트레이스→프로파일, 메트릭→프로파일 간 자연스러운 이동
+- 동일한 Grafana UI에서 트레이스→프로파일, 메트릭→프로파일로 이동
 - Helm 차트, 설정 양식이 다른 LGTM 컴포넌트와 유사
 
 ## Pyroscope 아키텍처
@@ -368,7 +368,7 @@ Querier는 Ingester의 최근 데이터와 Store-Gateway의 장기 데이터를 
 
 - 테넌트별 또는 글로벌 보존 기간 설정
 - Compactor가 만료된 블록을 정기 삭제
-- "라벨 카디널리티 한도" 와 함께 비용 통제의 핵심 수단
+- "라벨 카디널리티 한도" 와 함께 비용을 통제하는 주요 수단
 
 <a id="멀티-테넌시"></a>
 
@@ -399,9 +399,9 @@ Querier는 Ingester의 최근 데이터와 Store-Gateway의 장기 데이터를 
 
 Pyroscope는 실행 시 `-target` 플래그로 활성화할 컴포넌트를 선택한다. 따라서 배포 규모가 달라져도 같은 바이너리의 실행 옵션을 바꾸어 다음 모드를 구성할 수 있다.
 
-- Monolithic: `-target` 값 `all`(기본), 특징 모든 컴포넌트가 한 프로세스
-- Read/Write 분리: `-target` 값 `read`, `write`, 특징 읽기/쓰기 경로만 분리
-- Microservices: `-target` 값 `distributor`, `ingester`, ..., 특징 컴포넌트별 독립 프로세스
+- Monolithic(`-target` 값 `all`, 기본): 모든 컴포넌트가 한 프로세스
+- Read/Write 분리(`-target` 값 `read`, `write`): 읽기/쓰기 경로만 분리
+- Microservices(`-target` 값 `distributor`, `ingester`, ...): 컴포넌트별 독립 프로세스
 
 <a id="monolithic-모드"></a>
 
@@ -441,13 +441,13 @@ pyroscope -config.file=pyroscope.yaml -target=all
 
 #### 일반적인 구성
 
-- Distributor: 상태 Stateless, 권장 복제 수 2~
-- Ingester: 상태 Stateful(PVC), 권장 복제 수 3~(RF에 맞춤)
-- Querier: 상태 Stateless, 권장 복제 수 2~
-- Query-Frontend: 상태 Stateless, 권장 복제 수 2
-- Query-Scheduler: 상태 Stateless, 권장 복제 수 2
-- Store-Gateway: 상태 Stateful(캐시), 권장 복제 수 2~
-- Compactor: 상태 Stateful, 권장 복제 수 1~
+- Distributor: Stateless, 권장 복제 수 2~
+- Ingester: Stateful(PVC), 권장 복제 수 3~(RF에 맞춤)
+- Querier: Stateless, 권장 복제 수 2~
+- Query-Frontend: Stateless, 권장 복제 수 2
+- Query-Scheduler: Stateless, 권장 복제 수 2
+- Store-Gateway: Stateful(캐시), 권장 복제 수 2~
+- Compactor: Stateful, 권장 복제 수 1~
 
 #### 장점
 
@@ -604,7 +604,7 @@ volumes:
 
 #### 대규모 (일 인제스트 > 1TB)
 
-- 본격적인 Microservices + Shuffle Sharding
+- 모드: Microservices + Shuffle Sharding
 - Ingester를 zone-aware로 배포 (예: 3 AZ × N replicas)
 - Query-Scheduler 도입
 - Compactor 다중 인스턴스

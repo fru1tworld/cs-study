@@ -10,7 +10,7 @@
 def iterator: Iterator[A]
 ```
 
-`Iterable`을 구현하는 컬렉션 클래스는 `iterator`만 정의하고 나머지 메서드는 상속받는다. 원소를 순회하는 방법만 제공하면 `map`, `filter`, `foldLeft` 같은 연산을 함께 얻는 구조다. 새 컬렉션마다 수십 개의 메서드를 다시 구현할 필요가 없어 중복이 줄고, 서로 다른 컬렉션도 동일한 연산 집합을 일관되게 제공한다.
+`Iterable`을 구현하는 컬렉션 클래스는 `iterator`만 정의하고 `map`, `filter`, `foldLeft` 같은 나머지 메서드는 상속받는다. 새 컬렉션마다 수십 개의 메서드를 다시 구현할 필요가 없어 중복이 줄고, 서로 다른 컬렉션도 동일한 연산 집합을 일관되게 제공한다.
 
 이렇게 `Iterable`이 제공하는 구체(concrete) 메서드는 다음과 같이 나눌 수 있다.
 
@@ -19,20 +19,20 @@ def iterator: Iterator[A]
 - 맵 연산 `map`, `flatMap`, `collect`
   - 컬렉션의 원소에 어떤 함수를 적용하여 새로운 컬렉션을 만듦
 - 변환 연산 `to`, `toList`, `toVector`, `toMap`, `toSet`, `toSeq`, `toIndexedSeq`, `toBuffer`, `toArray`
-  - `Iterable` 컬렉션을 더 구체적인 무언가로 변환
+  - `Iterable` 컬렉션을 더 구체적인 타입으로 변환
   - 변환 대상이 가변(mutable) 컬렉션이면(`to(collection.mutable.X)`, `toArray`, `toBuffer`) 원본 원소를 복사하여 새 컬렉션을 만듦
-  - 컬렉션의 런타임 타입이 요구된 컬렉션 타입과 이미 일치하는 경우, 수신자(receiver) 인자를 그대로 반환 → 예: 리스트에 `toList`를 적용하면 그 리스트 자신이 반환됨
+  - 컬렉션의 런타임 타입이 요구된 컬렉션 타입과 이미 일치하는 경우, 수신자(receiver) 인자를 그대로 반환. 예: 리스트에 `toList`를 적용하면 그 리스트 자신이 반환됨
 - 복사 연산 `copyToArray`
-  - 이름 그대로 컬렉션의 원소를 배열(array)로 복사
+  - 컬렉션의 원소를 배열(array)로 복사
 - 크기 정보 연산 `isEmpty`, `nonEmpty`, `size`, `knownSize`, `sizeIs`
   - 컬렉션의 원소 개수를 구하려면 경우에 따라 순회(traversal)가 필요할 수 있음(예: `List`)
   - 어떤 경우에는 컬렉션이 무한 개의 원소를 가질 수도 있음(예: `LazyList.from(1)`)
 - 원소 조회 연산 `head`, `last`, `headOption`, `lastOption`, `find`
   - 컬렉션의 첫 번째 또는 마지막 원소를 선택하거나, 조건을 만족하는 첫 번째 원소를 선택
-  - 모든 컬렉션에서 "첫 번째"와 "마지막"의 의미가 잘 정의되어 있는 것은 아님 → 예를 들어 해시 집합(hash set)은 원소를 해시 키에 따라 저장하는데, 이 해시 키는 실행할 때마다 달라질 수 있음 → 그 경우 해시 집합의 "첫 번째" 원소도 프로그램을 실행할 때마다 달라질 수 있음
+  - 모든 컬렉션에서 "첫 번째"와 "마지막"의 의미가 잘 정의되어 있는 것은 아님. 예를 들어 해시 집합(hash set)은 원소를 해시 키에 따라 저장하는데, 이 해시 키가 실행할 때마다 달라질 수 있어 "첫 번째" 원소도 실행할 때마다 달라질 수 있음
   - 어떤 컬렉션이 항상 같은 순서로 원소를 내어 주면 그 컬렉션은 순서가 있다(ordered)고 함
-  - 대부분의 컬렉션은 순서가 있지만, 일부(예: 해시 집합)는 그렇지 않음 → 순서를 포기하면 약간의 효율을 더 얻기 때문
-  - 순서는 재현 가능한 테스트를 작성하고 디버깅을 돕는 데 필수적인 경우가 많음 → 그래서 스칼라 컬렉션은 모든 컬렉션 타입에 대해 순서가 있는 대안을 제공 → 예: `HashSet`의 순서 있는 대안 = `LinkedHashSet`
+  - 대부분의 컬렉션은 순서가 있지만, 일부(예: 해시 집합)는 약간의 효율을 더 얻기 위해 순서를 포기
+  - 순서는 재현 가능한 테스트를 작성하고 디버깅하는 데 필수적인 경우가 많아, 스칼라 컬렉션은 모든 컬렉션 타입에 순서가 있는 대안을 제공. 예: `HashSet`의 순서 있는 대안은 `LinkedHashSet`
 - 부분 컬렉션 조회 연산 `tail`, `init`, `slice`, `take`, `drop`, `takeWhile`, `dropWhile`, `filter`, `filterNot`, `withFilter`
   - 인덱스 범위나 어떤 술어(predicate)로 식별되는 부분 컬렉션을 반환
 - 분할 연산 `splitAt`, `span`, `partition`, `partitionMap`, `groupBy`, `groupMap`, `groupMapReduce`
@@ -52,7 +52,7 @@ def iterator: Iterator[A]
   - 예를 들어 `xs.filter(x => x > 0)`에서 `x => x > 0`이 술어이고, `filter`는 이 술어가 `true`를 돌려주는 원소만 남김
   - 위 목록에서 `p`로 표기된 인자는 전부 술어
 
-`grouped`와 `sliding`도 이터레이터를 반환하지만, 한 번에 내어 주는 값은 원소 하나가 아니라 부분 시퀀스(subsequence)다. 인자로 이 부분 시퀀스의 최대 크기를 지정하면 `grouped`는 원소를 덩어리(chunk)로 나누고, `sliding`은 원소 위를 이동하는 창(window)을 만든다. 같은 리스트에 크기 3을 지정해 보면 두 방식의 차이를 확인할 수 있다.
+`grouped`와 `sliding`도 이터레이터를 반환하지만, 한 번에 내어 주는 값은 원소 하나가 아니라 부분 시퀀스(subsequence)다. 인자로 이 부분 시퀀스의 최대 크기를 지정하면 `grouped`는 원소를 덩어리(chunk)로 나누고, `sliding`은 원소 위를 이동하는 창(window)을 만든다. 다음은 같은 리스트에 크기 3을 지정한 예다.
 
 ```scala
 scala> val xs = List(1, 2, 3, 4, 5)
@@ -173,33 +173,28 @@ res7: List[Int] = List(3, 4, 5)
   - 컬렉션이 비어 있을 가능성이 있다면 `headOption`, `lastOption`, `minOption`, `maxOption`처럼 `Option`을 돌려주는 안전한 변형을 쓰는 편이 좋음
   - 또 `size`는 `List`처럼 전체 순회가 필요한 컬렉션에서는 비용이 크므로, "길이가 42보다 큰가?" 같은 비교만 필요하다면 무한 컬렉션에서도 동작하는 `sizeIs`나 `sizeCompare`를 쓰는 것이 낫음
 
-- `Iterable` 아래의 상속 계층에는 세 개의 트레이트가 있음 → [Seq](https://www.scala-lang.org/api/2.13.18/scala/collection/Seq.html), [Set](https://www.scala-lang.org/api/2.13.18/scala/collection/Set.html), [Map](https://www.scala-lang.org/api/2.13.18/scala/collection/Map.html).
+- `Iterable` 아래의 상속 계층에는 세 개의 트레이트가 있음: [Seq](https://www.scala-lang.org/api/2.13.18/scala/collection/Seq.html), [Set](https://www.scala-lang.org/api/2.13.18/scala/collection/Set.html), [Map](https://www.scala-lang.org/api/2.13.18/scala/collection/Map.html).
 
-- `Seq`와 `Map`은 `apply` 메서드와 `isDefinedAt` 메서드를 가진 [PartialFunction](https://www.scala-lang.org/api/2.13.18/scala/PartialFunction.html) 트레이트를 구현, 각자 다른 방식으로 구현
+- `Seq`와 `Map`은 `apply` 메서드와 `isDefinedAt` 메서드를 가진 [PartialFunction](https://www.scala-lang.org/api/2.13.18/scala/PartialFunction.html) 트레이트를 각자 다른 방식으로 구현
 - `Set`은 [SetOps](https://www.scala-lang.org/api/2.13.18/scala/collection/SetOps.html)로부터 `apply` 메서드를 얻음
 
-- 시퀀스에서 `apply`는 위치 기반 인덱싱, 원소 번호는 항상 `0`부터 시작 → `Seq(1, 2, 3)(1)`은 `2`를 돌려줌
-  - 집합에서 `apply`는 멤버십 검사(membership test) → 예: `Set('a', 'b', 'c')('b')`는 `true`, `Set()('a')`는 `false`. 맵에서 `apply`는 값의 선택 → 예: `Map('a' -> 1, 'b' -> 10, 'c' -> 100)('b')`는 `10`을 돌려줌
-
-- 참고: 스칼라에서 `xs(1)`처럼 객체를 함수처럼 호출하는 문법은 사실 `xs.apply(1)` 호출의 축약
-  - 따라서 "`Seq`, `Set`, `Map`이 `apply`를 구현한다"는 말은, 세 컬렉션 모두 `컬렉션(인자)` 형태로 쓸 수 있되 그 의미가 각각 인덱싱, 멤버십 검사, 키 조회로 다르다는 뜻
-
-- 이어지는 문서들에서 이 세 가지 컬렉션 각각을 더 자세히 다룸
+- 스칼라에서 `xs(1)`처럼 객체를 함수처럼 호출하는 문법은 `xs.apply(1)` 호출의 축약. 세 컬렉션 모두 `컬렉션(인자)` 형태로 쓸 수 있지만 의미는 서로 다름
+  - 시퀀스에서 `apply`는 위치 기반 인덱싱, 원소 번호는 항상 `0`부터 시작. 예: `Seq(1, 2, 3)(1)`은 `2`를 돌려줌
+  - 집합에서 `apply`는 멤버십 검사(membership test). 예: `Set('a', 'b', 'c')('b')`는 `true`, `Set()('a')`는 `false`
+  - 맵에서 `apply`는 키로 값을 선택. 예: `Map('a' -> 1, 'b' -> 10, 'c' -> 100)('b')`는 `10`을 돌려줌
 
 ## 시퀀스 트레이트 Seq, IndexedSeq, LinearSeq (The sequence traits)
 
 > 원문: <https://docs.scala-lang.org/overviews/collections-2.13/seqs.html>
 
-- `Seq` 트레이트(trait) = 시퀀스(sequence)를 나타냄
+- `Seq` 트레이트(trait)는 시퀀스(sequence)를 나타냄
 - 시퀀스는 `length`(길이)를 가지며, 원소들이 `0`부터 시작하는 고정된 인덱스 위치를 갖는 반복 가능(iterable) 컬렉션의 한 종류
-
-- 참고: 시퀀스는 "순서가 있고, 몇 번째 원소인지 번호로 가리킬 수 있는" 컬렉션
   - Java의 `List`, Python의 `list`에 해당하는 개념이 Scala에서는 `Seq`라는 공통 트레이트로 추상화되어 있고, `List`, `Vector`, `ArrayBuffer` 같은 구체 클래스들이 이를 구현
 
-- 시퀀스의 연산은 아래 목록에 정리, 다음 범주로 분류:
+- 시퀀스의 연산은 다음 범주로 분류:
 
 - 인덱싱과 길이(indexing and length) 연산: `apply`, `isDefinedAt`, `length`, `indices`, `lengthCompare`
-  - `Seq`에서 `apply` 연산은 인덱싱을 의미 → `Seq[T]` 타입의 시퀀스는 `Int` 인자(인덱스)를 받아 `T` 타입의 시퀀스 원소를 돌려주는 부분 함수(partial function) → 즉 `Seq[T]`는 `PartialFunction[Int, T]`를 확장
+  - `Seq`에서 `apply` 연산은 인덱싱을 의미. `Seq[T]`는 `Int` 인자(인덱스)를 받아 `T` 타입의 시퀀스 원소를 돌려주는 부분 함수(partial function)이며, `PartialFunction[Int, T]`를 확장
   - 시퀀스의 원소는 0부터 시퀀스의 `length` 빼기 1까지 인덱싱됨
   - 시퀀스의 `length` 메서드는 일반 컬렉션의 `size` 메서드의 별칭
   - `lengthCompare` 메서드를 사용하면 시퀀스가 무한 길이라 하더라도 시퀀스의 길이를 `Int` 또는 `Iterable`과 비교 가능
@@ -218,8 +213,8 @@ res7: List[Int] = List(3, 4, 5)
 - 다중 집합(multiset) 연산: `intersect`, `diff`, `distinct`, `distinctBy`
   - 두 시퀀스의 원소에 대해 집합과 유사한 연산을 수행하거나 중복을 제거
 
-- 참고: 부분 함수(partial function)란 "모든 입력에 대해 정의되지는 않은 함수". 예를 들어 길이 3짜리 시퀀스는 인덱스 0, 1, 2에 대해서만 값이 있음 → 인덱스 5를 넣으면 예외 발생
-  - `isDefinedAt(i)`는 바로 "이 인덱스에 값이 있는가"를 미리 확인하는 메서드
+- 참고: 부분 함수(partial function)란 모든 입력에 대해 정의되지는 않은 함수. 예를 들어 길이 3짜리 시퀀스는 인덱스 0, 1, 2에만 값이 있으므로 인덱스 5를 넣으면 예외 발생
+  - `isDefinedAt(i)`는 해당 인덱스에 값이 있는지 미리 확인하는 메서드
 
 가변(mutable) 시퀀스는 원소를 제자리에서(in place) 바꾸는 `update`도 제공한다. `seq(idx) = elem`은 `seq.update(idx, elem)`의 단축 표기이므로, `update`를 정의하면 대입 문법으로 원소를 갱신할 수 있다. 이 연산은 원본에 부수 효과(side effect)를 일으키고 `Unit`을 반환한다.
 
@@ -278,9 +273,8 @@ res7: List[Int] = List(3, 4, 5)
   - `xs.distinctBy(f)`: 변환 함수 `f`를 적용했을 때 중복 원소가 없는 `xs`의 부분 시퀀스
     - 예: `List("foo", "bar", "quux").distinctBy(_.length) == List("foo", "quux")`
 
-- 주의: "다중 집합"(multiset) 연산이라는 표현은, 일반 집합(set)과 달리 같은 원소가 여러 번 나올 수 있음을 뜻함
-  - 예를 들어 `List(1, 1, 2).diff(List(1))`은 `1`을 하나만 제거해 `List(1, 2)`가 됨
-  - 집합처럼 "1을 전부 제거"하지 않는다는 점에 주의
+- 주의: 다중 집합(multiset)에서는 일반 집합(set)과 달리 같은 원소가 여러 번 나올 수 있음
+  - 예를 들어 `List(1, 1, 2).diff(List(1))`은 `1`을 전부 제거하지 않고 하나만 제거해 `List(1, 2)`가 됨
 
 - `Seq` 트레이트에는 `LinearSeq`와 `IndexedSeq`라는 두 하위 트레이트가 있음
   - 이들은 불변 계열에 새로운 연산을 추가하지는 않지만, 서로 다른 성능 특성을 제공
@@ -289,11 +283,11 @@ res7: List[Int] = List(3, 4, 5)
   - 자주 쓰이는 예: `scala.collection.immutable.List`, `scala.collection.immutable.LazyList`
 - 인덱스 시퀀스(indexed sequence): 효율적인 `apply`, `length`, (가변이라면) `update` 연산을 가짐
   - 자주 쓰이는 예: `scala.Array`, `scala.collection.mutable.ArrayBuffer`
-- `Vector` 클래스는 인덱스 접근과 선형 접근 사이의 흥미로운 절충안을 제공 → 사실상 상수 시간의 인덱싱 오버헤드와 상수 시간의 선형 접근 오버헤드를 모두 가짐 → 인덱스 접근과 선형 접근이 함께 쓰이는 혼합 접근 패턴에 좋은 기반이 됨(자세한 내용은 나중에 다룸)
+- `Vector` 클래스는 인덱스 접근과 선형 접근 사이의 절충안. 인덱싱 오버헤드는 사실상 상수 시간, 선형 접근 오버헤드는 상수 시간이어서 두 접근 방식을 섞어 쓰는 패턴에 적합(자세한 내용은 나중에 다룸)
 
 `LinearSeq`와 `IndexedSeq`를 구분하는 이유는 자료 구조마다 유리한 접근 방식이 다르기 때문이다. 연결 리스트(`List`)는 맨 앞에 원소를 붙이거나 떼는 데 O(1)이 걸리지만, `xs(1000000)`에 접근하려면 백만 번 따라가야 한다. 배열 기반 구조는 그 반대다. 두 트레이트가 이런 접근 특성을 타입으로 드러내므로, 코드를 읽는 사람과 라이브러리는 그에 맞는 알고리즘을 선택할 수 있다.
 
-- 가변 계열에서는 `IndexedSeq`가 원소를 제자리에서 변환하는 연산들을 추가(루트 `Seq`에서 사용할 수 있는 `map`이나 `sort` 같은 변환 연산이 새 컬렉션 인스턴스를 반환하는 것과 대비됨).
+- 가변 계열에서는 `IndexedSeq`가 원소를 제자리에서 변환하는 연산들을 추가. 루트 `Seq`에서 사용할 수 있는 `map`이나 `sort` 같은 변환 연산은 새 컬렉션 인스턴스를 반환
 
 - mutable.IndexedSeq 클래스의 연산 (Operations in Class mutable.IndexedSeq)
 
@@ -305,25 +299,21 @@ res7: List[Int] = List(3, 4, 5)
 
 #### 버퍼 (Buffers)
 
-- 가변 시퀀스의 중요한 하위 범주로 버퍼(buffer)가 있음
-  - 버퍼는 기존 원소의 갱신뿐 아니라 원소의 추가, 삽입, 제거까지 허용
+- 버퍼(buffer)는 가변 시퀀스의 중요한 하위 범주
+  - 기존 원소의 갱신뿐 아니라 원소의 추가, 삽입, 제거까지 허용
   - 버퍼가 지원하는 주요 새 메서드:
+    - 끝에 원소를 추가하는 `append`와 `appendAll`
+    - 앞에 추가하는 `prepend`와 `prependAll`
+    - 원소를 삽입하는 `insert`와 `insertAll`
+    - 원소를 제거하는 `remove`, `subtractOne`, `subtractAll`
 
-- 끝에 원소를 추가하는 `append`와 `appendAll`
-- 앞에 추가하는 `prepend`와 `prependAll`
-- 원소를 삽입하는 `insert`와 `insertAll`
-- 원소를 제거하는 `remove`, `subtractOne`, `subtractAll`
+- 자주 쓰이는 버퍼 구현체
+  - `ListBuffer`: `List`를 기반으로 하며, 원소들을 `List`로 효율적으로 변환 가능
+  - `ArrayBuffer`: 배열을 기반으로 하며, 배열로 빠르게 변환 가능
 
-- 이 연산들은 아래 목록에 정리
-
-- 자주 쓰이는 버퍼 구현체 두 가지 = `ListBuffer`와 `ArrayBuffer`.
-
-- `ListBuffer`: `List`를 기반, 원소들을 `List`로 효율적으로 변환 가능
-- `ArrayBuffer`: 배열을 기반, 배열로 빠르게 변환 가능
-
-- 왜 필요한가: Scala는 기본적으로 불변 컬렉션을 권장하지만, "루프를 돌며 결과를 하나씩 쌓아 올리는" 작업은 불변 컬렉션으로 하면 매번 복사가 일어나 비효율적일 수 있음
+- Scala는 기본적으로 불변 컬렉션을 권장하지만, 루프를 돌며 결과를 하나씩 쌓는 작업을 불변 컬렉션으로 하면 매번 복사가 일어나 비효율적일 수 있음
   - 버퍼는 이런 점진적 구축 단계에서만 가변으로 작업한 뒤, 완성되면 `toList` 등으로 불변 컬렉션으로 변환해 외부에 공개하는 패턴에 쓰임
-  - Java의 `StringBuilder`로 문자열을 만들어 마지막에 `toString()`을 호출하는 것과 같은 발상
+  - Java의 `StringBuilder`로 문자열을 만들어 마지막에 `toString()`을 호출하는 것과 같은 방식
 
 - Buffer 클래스의 연산 (Operations in Class Buffer)
 
@@ -351,4 +341,4 @@ res7: List[Int] = List(3, 4, 5)
   - 주의: 불변 `Seq`의 추가 연산자(`:+`, `+:`)와 버퍼의 연산자(`+=`, `+=:`)를 혼동하기 쉬움
     - 콜론(`:`)이 들어간 `:+`, `+:`는 새 시퀀스를 반환하고 원본은 그대로 둠
     - 등호(`=`)가 들어간 `+=`, `-=`는 버퍼 자신을 직접 변경
-    - 또한 `+:`나 `+=:`처럼 콜론으로 끝나는 연산자는 오른쪽 피연산자의 메서드로 호출된다는 점(`x +: xs`는 `xs.prepended(x)`)도 기억해 두면 좋음
+    - `+:`나 `+=:`처럼 콜론으로 끝나는 연산자는 오른쪽 피연산자의 메서드로 호출됨(`x +: xs`는 `xs.prepended(x)`)

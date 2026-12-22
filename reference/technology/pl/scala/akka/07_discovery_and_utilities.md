@@ -137,7 +137,7 @@ akka {
 }
 ```
 
-위 설정에서는 먼저 DNS로 조회한다. DNS 조회가 실패하거나 결과가 없으면 설정 파일에 정의한 서비스로 폴백한다.
+위 설정에서는 먼저 DNS로 조회하고, 조회가 실패하거나 결과가 없으면 설정 파일에 정의한 서비스로 폴백한다.
 
 #### 1.8 프로젝트 정보
 
@@ -220,7 +220,7 @@ EventBus 인터페이스는 `subscribe()`, `unsubscribe()`, `publish()`, 일괄 
 
 - 액터 분류(Actor Classification)
 
-  - 구독자와 분류자 모두에 `ActorRef` 사용에 특화 → 주로 DeathWatch 구현을 위해 설계
+  - 구독자와 분류자 모두 `ActorRef`인 경우에 특화 → 주로 DeathWatch 구현을 위해 설계
   - `ManagedActorClassification`: 종료된 액터의 구독을 자동으로 해제
 
 #### 2.7 분산 환경에서의 제약
@@ -248,12 +248,12 @@ Akka 타입드(typed) 액터는 SLF4J로 로그를 남기며, `ActorContext`를 
 - 기본 설정
 
   - 로깅 사용 조건: `akka-actor-typed` 의존성 + Logback 같은 SLF4J 백엔드(backend)
-  - `ActorContext`: 개별 액터별로 `org.slf4j.Logger` 접근 가능
-  - 핵심 원칙: 로깅이 성능에 미치는 영향 최소화 → SLF4J 백엔드에 비동기 어펜더 설정 필요
+  - `ActorContext`: 액터별로 `org.slf4j.Logger` 접근 가능
+  - 비동기 어펜더는 SLF4J 백엔드에 설정
 
 - 로깅하는 방법
 
-  - 개발자는 `ActorContext`를 통해 로거 접근
+  - `ActorContext`를 통해 로거 접근
 
   ```scala
   Behaviors.receive[String] { (context, message) =>
@@ -272,7 +272,7 @@ Akka 타입드(typed) 액터는 SLF4J로 로그를 남기며, `ActorContext`를 
 
 - 중요한 구현 세부사항
 
-  - `context.log` 또는 `context.getLog()`를 통해 로거를 여러 번 가져오는 것은 오버헤드가 낮음 → 캐싱 불필요
+  - `context.log` 또는 `context.getLog()`로 로거를 여러 번 가져와도 오버헤드가 낮음 → 캐싱 불필요
   - `ActorContext`의 로깅 관련 메서드는 스레드 안전(thread-safe)하지 않음 → 반드시 액터의 메시지 처리 스레드에서만 호출, `Future`나 `CompletionStage` 콜백 안에서 호출 금지
 
 - 플레이스홀더(Placeholder) 인자
@@ -605,7 +605,7 @@ context.spawn(myBehavior, "MyActor", ActorTags("processing"))
 
 #### 4.2 3-상태(Three-State) 모델
 
-- 서킷 브레이커는 세 가지 명확한 상태로 동작
+- 서킷 브레이커의 세 가지 상태
 
 - 닫힘 상태(Closed State, 정상 동작)
   - 예외 발생 또는 설정된 타임아웃 초과 호출 → 실패 카운터 증가
@@ -1150,8 +1150,8 @@ Akka Coordination은 분산 코디네이션을 위한 도구 모음이다. 그�
 
 - 모든 리스 구현체가 제공해야 하는 두 가지 핵심 보장
 
-- 1\. 같은 이름의 리스를, 심지어 서로 다른 노드에서, 여러 번 로드하더라도 동일한 리스임
-- 2\. 한 번에 단 하나의 소유자(owner)만이 리스를 획득(acquire) 가능
+- 1\. 같은 이름의 리스를 여러 번 로드하면, 서로 다른 노드에서 로드하더라도 동일한 리스임
+- 2\. 한 번에 하나의 소유자(owner)만 리스를 획득(acquire) 가능
 
 #### 6.5 리스 사용하기
 
@@ -1181,7 +1181,6 @@ Akka Coordination은 분산 코디네이션을 위한 도구 모음이다. 그�
 - Check Lease(리스 확인): 리스 획득 후 `checkLease` 호출로 리스가 여전히 유효한지 확인 가능
   - 이 호출은 동기(synchronous) → 리스가 필요한 연산을 수행하기 전에 호출
 - Reentrant(재진입 가능): 같은 소유자가 리스를 여러 번 획득 시도 → 성공
-  - 즉 리스는 재진입 가능(reentrant)
 
 #### 6.7 고유한 리스 이름 짓기
 
@@ -1331,7 +1330,7 @@ Akka 확장(extension)은 ActorSystem 전체에서 특정 클래스의 인스턴
 
 #### 7.2 핵심 구현 요구사항
 
-- 확장은 Akka 자체에 후킹(hook)하는 방법 → 확장 구현자는 스레드 안전(thread safety)과 논블로킹(non-blocking)을 반드시 보장 필요
+- 확장은 Akka 자체에 후킹(hook)하는 방법 → 확장 구현자가 스레드 안전(thread safety)과 논블로킹(non-blocking)을 반드시 보장해야 함
 
 #### 7.3 확장 만들기: 단계별 안내
 

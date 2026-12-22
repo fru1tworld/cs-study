@@ -7,9 +7,9 @@
 - cgroup: 리소스 제한이 묶이는 프로세스 집합
 - controller(= subsystem): 특정 리소스(CPU, 메모리, I/O 등)의 동작을 변경하는 커널 모듈
 - hierarchy: cgroup이 형성하는 트리 → 컨트롤러가 부착되어 작동
-- core: 계층 구조 자체를 관리하는 부분
+- core: 프로세스를 계층적으로 조직하고 계층 구조 자체를 관리하는 부분
 
-- cgroup 두 부분: core(프로세스를 계층적으로 조직) + controllers(특정 리소스 분배). 모든 프로세스는 정확히 하나의 cgroup에 속하며, 한 프로세스의 모든 스레드는 같은 cgroup에 있음
+- 모든 프로세스는 정확히 하나의 cgroup에 속하며, 한 프로세스의 모든 스레드는 같은 cgroup에 있음
 
 이 계층에서 자식에 컨트롤러를 활성화하면 리소스 분배는 더 제한된다. 루트 가까이에서 설정한 제약을 더 깊은 곳에서 풀 수는 없다(top-down).
 
@@ -97,7 +97,7 @@ mount -t cgroup2 none /sys/fs/cgroup
 - `cgroup.type`에 `threaded` 쓰면 도메인 → 스레드 cgroup 변환(일방통행)
 - `cgroup.threads`로 TID 단위 마이그레이션
 - 같은 도메인 안에서만 스레드 이동 가능
-- "threaded controllers"(cpu, perf_event, pids 등)만 스레드 모드 지원 → memory 같은 도메인 컨트롤러는 지원 금지
+- "threaded controllers"(cpu, perf_event, pids 등)만 스레드 모드 지원 → memory 같은 도메인 컨트롤러는 지원하지 않음
 
 ## 6. Populated 알림
 
@@ -178,7 +178,7 @@ frozen 0
 - `cpu.stat`: `usage_usec`, `user_usec`, `system_usec`, `nr_periods`, `nr_throttled`, `throttled_usec`, `nr_bursts`, `burst_usec`
 - `cpu.weight`: `[1, 10000]`, 기본 100인 fair-class 스케줄러 가중치
 - `cpu.weight.nice`: `[-20, 19]` 범위의 nice 값 형식 가중치
-- `cpu.max`: `"$MAX $PERIOD"`(기본 `"max 100000"`). 100ms 중 50ms = 0.5 CPU
+- `cpu.max`: `"$MAX $PERIOD"`(기본 `"max 100000"`). 예를 들어 100ms 중 50ms를 허용하면 0.5 CPU
 - `cpu.max.burst`: `[0, $MAX]`, 기본 0인 burst 허용량
 - `cpu.pressure`: PSI
 - `cpu.uclamp.min`: utilization 보호(%)
@@ -193,7 +193,7 @@ frozen 0
 - `memory.peak`: 최대 기록(리셋 가능)
 - `memory.min`: hard protection. 이 값까지는 절대 reclaim 안 함(OOM 발생 가능)
 - `memory.low`: best-effort protection
-- `memory.high`: throttle 한도. 넘으면 reclaim 적극화(OOM은 발생 금지)
+- `memory.high`: throttle 한도. 넘으면 reclaim 적극화(OOM은 발생시키지 않음)
 - `memory.max`: hard limit. 초과 시 OOM
 - `memory.reclaim`: 강제 reclaim 트리거(`echo 1G > ...`)
 - `memory.oom.group`: `1`이면 OOM 시 cgroup 단위로 한꺼번에 죽임

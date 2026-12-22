@@ -490,7 +490,7 @@ curl -H "X-Scope-OrgID: tenant-1" \
 
 #### `DELETE /loki/api/v1/delete?request_id=<id>`
 
-앞서 생성한 삭제 요청을 취소한다. 요청이 `processed` 상태에 도달하기 전에만 취소할 수 있다.
+생성한 삭제 요청을 취소한다. 요청이 `processed` 상태가 되기 전에만 취소할 수 있다.
 
 <a id="관리헬스-api"></a>
 

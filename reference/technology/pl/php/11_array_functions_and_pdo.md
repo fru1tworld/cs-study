@@ -1518,7 +1518,7 @@ $dbh = new PDO($dsn, $user, $password);
 > 원문: https://www.php.net/manual/en/pdo.transactions.php
 
 - 트랜잭션은 원자성(Atomicity), 일관성(Consistency), 고립성(Isolation), 지속성(Durability), 즉 ACID를 제공함
-  - 단계적으로 수행한 작업도 커밋 시 다른 연결의 간섭 없이 안전하게 적용됨이 보장됨
+  - 단계적으로 수행한 작업도 커밋하면 다른 연결의 간섭 없이 안전하게 적용된다고 보장함
   - 커밋 전이면 요청에 따라 자동으로 되돌릴 수 있어 에러 처리가 쉬워짐
 - 트랜잭션은 보통 변경 사항을 모아 한 번에 적용하므로 업데이트 효율도 크게 높아짐
 - 모든 DB가 트랜잭션을 지원하지는 않으므로 PDO는 연결을 처음 열 때 "auto-commit" 모드로 동작함

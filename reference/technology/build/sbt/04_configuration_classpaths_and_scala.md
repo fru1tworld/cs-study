@@ -31,14 +31,14 @@ val af: Attributed[File] = Attributed.blank(rawFile)
 
 ### 2. Unmanaged vs Managed, Internal vs External
 
-sbt의 클래스패스 키를 이해하려면 파일을 누가 만들었는지와 어디에서 왔는지를 구분해야 한다. sbt는 이 두 기준으로 클래스패스 요소를 분류한다.
+sbt는 파일을 누가 만들었는지와 어디에서 왔는지를 기준으로 클래스패스 요소를 분류한다.
 
 - 생성 주체 기준
   - `Unmanaged`: 개발자가 직접 놓아둔, 빌드가 추적하지 않는 파일
   - `Managed`: 빌드 도구가 의존성 해석이나 소스 생성을 통해 만들어낸 파일
 - 출처 기준
   - `Internal`: 같은 빌드 안의 다른 프로젝트에서 온 산출물
-  - `External`: 빌드 바깥에서 온 것 → Unmanaged와 Managed 클래스패스를 합친 것
+  - `External`: 빌드 바깥에서 온 것. Unmanaged와 Managed 클래스패스를 합친 것
 
 이 구분에 따라 의존성을 모으고 합치는 키가 나뉜다.
 
@@ -56,9 +56,9 @@ sbt의 클래스패스 키를 이해하려면 파일을 누가 만들었는지�
 Runtime / unmanagedClasspath += baseDirectory.value / "config"
 ```
 
-- 이렇게 하면 `config` 디렉터리에 있는 `.properties` 파일 등을 런타임에 클래스패스 리소스로 읽어들일 수 있음
+- 이렇게 하면 `config` 디렉터리에 있는 `.properties` 파일 등을 런타임에 클래스패스 리소스로 읽을 수 있음
 
-- 각 키가 실제로 어떤 값을 갖는지 궁금하면 `inspect` 명령으로 세부 구성과 의존 관계를 확인
+- 각 키의 실제 값, 세부 구성, 의존 관계는 `inspect` 명령으로 확인
 
 ```bash
 sbt> inspect Compile / fullClasspath
@@ -266,10 +266,10 @@ Compile / unmanagedJars ++= scalaInstance.value.jars
 
 ### 7. sbt 자체의 Scala 버전
 
-- `scalaVersion`이 조정하는 것은 어디까지나 프로젝트가 빌드에 사용할 Scala 버전
+- `scalaVersion`은 프로젝트가 빌드에 사용할 Scala 버전만 조정
   - sbt 런처 자체가 내부적으로 실행되는 Scala 버전은 별개이며 사용자가 변경 불가
   - 예를 들어 sbt 1.10.10은 내부적으로 Scala 2.12.18을 사용해 동작함
-  - 이 버전과 관련한 리소스 관리는 sbt 런처가 전담하므로, 빌드 정의에서 신경 쓸 필요 없음
+  - 이 버전과 관련한 리소스는 sbt 런처가 관리하므로, 빌드 정의에서 신경 쓸 필요 없음
 
 <a id="8-forking으로-별도-jvm에서-실행"></a>
 
@@ -279,7 +279,7 @@ sbt는 기본적으로 `run`이나 `test` 태스크를 자신과 같은 JVM 프�
 
 #### fork 활성화
 
-- `fork` 키는 스코프에 따라 적용 범위를 세밀하게 조절 가능
+- `fork` 키의 적용 범위는 스코프로 조절
 
 ```scala
 fork := true                  // 모든 run/test 태스크에 forking 적용
@@ -358,7 +358,7 @@ val mainClass: String = ...
 val exitCode: Int = Fork.java(options, mainClass +: arguments)
 ```
 
-- `ForkOptions`에는 환경 변수, 작업 디렉터리, JVM 경로 등을 세밀하게 지정 가능
+- `ForkOptions`에는 환경 변수, 작업 디렉터리, JVM 경로 등을 지정 가능
 
 ```scala
 val cwd: File = ...
@@ -370,7 +370,7 @@ val options = ForkOptions(
 )
 ```
 
-- 이 API는 태스크 안에서 임의의 메인 클래스를 실행하거나, 별도 프로세스로 스크립트를 돌리는 등 `run`/`test`가 다루지 않는 상황에서 직접 프로세스 격리 실행을 제어할 때 사용
+- 태스크 안에서 임의의 메인 클래스를 실행하거나 별도 프로세스로 스크립트를 돌리는 경우 등에 사용
 
 ## 전역 설정, Java 혼합 빌드, 파일 매핑, 로컬 Scala
 
@@ -379,8 +379,7 @@ val options = ForkOptions(
 <a id="1-전역-설정-sbt"></a>
 ### 1. 전역 설정 (~/.sbt)
 
-- sbt는 특정 프로젝트에 국한되지 않고 사용자의 모든 프로젝트에 공통으로 적용할 설정을 `$HOME/.sbt` 아래에 둘 수 있게 지원함
-  - 방법은 두 가지
+- 사용자의 모든 프로젝트에 공통으로 적용할 설정은 `$HOME/.sbt` 아래에 두며, 방법은 두 가지
 
 - 전역 설정 파일: `$HOME/.sbt/1.0/global.sbt`에 단순 키-값 설정을 주로 둔다.
 - 전역 플러그인: `$HOME/.sbt/1.0/plugins/`에 코드(AutoPlugin)까지 포함해 모든 프로젝트에 주입한다.
@@ -428,8 +427,7 @@ object ShellPrompt extends AutoPlugin {
 
 - `trigger = allRequirements`로 지정했으므로 이 플러그인은 별도 설정 없이 모든 프로젝트에 자동 적용됨
 
-- `$HOME/.sbt/1.0/plugins/` 디렉터리는 개별 프로젝트의 `project/` 디렉터리와 사실상 동일한 위치를 가짐
-  - 즉 여기서 정의한 설정과 코드는 마치 모든 프로젝트의 `project/` 디렉터리 안에 있는 것처럼 취급됨
+- `$HOME/.sbt/1.0/plugins/`에서 정의한 설정과 코드는 모든 프로젝트의 `project/` 디렉터리 안에 있는 것처럼 취급됨
   - 이 성질을 이용하면 새 플러그인을 정식으로 퍼블리시하기 전에 전역 플러그인 디렉터리에서 먼저 실험해볼 수 있음
 
 전역 설정은 개인 로컬 환경에만 적용된다. 팀이 함께 사용하는 설정은 저장소의 빌드 설정에 두어야 한다.
@@ -438,8 +436,8 @@ object ShellPrompt extends AutoPlugin {
 
 ### 2. Java 소스와 혼합 빌드
 
-- sbt는 Scala 전용 빌드 도구가 아니라 Java 소스도 함께 컴파일할 수 있는 혼합 빌드 도구
-  - 별도 설정 없이도 관례적인 디렉터리 구조를 따르는 Java 소스가 자동으로 인식됨
+- sbt는 Scala 소스와 Java 소스를 함께 컴파일할 수 있음
+  - 관례적인 디렉터리 구조를 따르는 Java 소스는 별도 설정 없이 자동으로 인식됨
 
 - `src/main/java`: `compile` 태스크 대상
 - `src/test/java`: `test:compile` 태스크 대상
@@ -491,8 +489,7 @@ Test / compileOrder := CompileOrder.Mixed
 
 #### 2.4 Java 전용 프로젝트로 좁히기
 
-- 프로젝트에 Scala 소스가 전혀 없는 순수 Java 프로젝트라면, 굳이 존재하지도 않는 `src/main/scala` 디렉터리를 소스 경로 목록에 포함시킬 이유 없음
-  - `unmanagedSourceDirectories`를 Java 소스 디렉터리만으로 재설정하면 됨
+- Scala 소스가 없는 순수 Java 프로젝트에서는 `src/main/scala` 디렉터리를 소스 경로 목록에 포함할 필요가 없으므로, `unmanagedSourceDirectories`를 Java 소스 디렉터리만으로 재설정
 
 ```scala
 Compile / unmanagedSourceDirectories := (Compile / javaSource).value :: Nil
@@ -590,13 +587,13 @@ val mappings: Seq[(File, String)] = files pair (relativeTo(baseDirectories) | fl
 
 - 위 예에서 `C.scala`는 `/a` 아래에 있으므로 `relativeTo`가 성공해 `"b/C.scala"`로 매핑되지만, `D.scala`는 `/zzz` 아래에 있어 `relativeTo`가 실패하고 `flat`으로 넘어가 `"D.scala"`로 매핑됨
 
-이 함수들을 조합해 `package` 계열 태스크의 `mappings` 키를 구성하면 파일을 원하는 아티팩트 경로에 배치할 수 있다.
+이렇게 만든 매핑은 `package` 계열 태스크의 `mappings` 키에 지정한다.
 
 <a id="4-로컬-커스텀-scala-배포판-사용"></a>
 
 ### 4. 로컬 커스텀 Scala 배포판 사용
 
-- 빌드 도구가 저장소에서 내려받은 표준 Scala 배포판이 아니라, 로컬에 직접 빌드해둔 커스텀 Scala 배포판으로 프로젝트를 컴파일하고 싶은 경우가 있음(예: Scala 컴파일러나 표준 라이브러리 자체를 수정하며 개발할 때). sbt는 이를 위해 `scalaHome` 설정을 제공
+- 로컬에 직접 빌드해둔 커스텀 Scala 배포판으로 프로젝트를 컴파일하려면(예: Scala 컴파일러나 표준 라이브러리 자체를 수정하며 개발할 때) `scalaHome` 설정을 사용
 
 #### 4.1 scalaHome 설정
 
@@ -610,20 +607,19 @@ scalaHome := Some(file("/path/to/scala"))
 
 #### 4.2 제약 사항
 
-- `scalaHome`을 지정하면 이 값이 `scalaVersion` 설정보다 우선 → `scalaVersion`은 사실상 무시됨
+- `scalaHome`을 지정하면 이 값이 `scalaVersion` 설정보다 우선하므로 `scalaVersion`은 사실상 무시됨
 - 로컬 Scala 배포판을 사용하는 프로젝트는 여러 Scala 버전을 대상으로 하는 크로스 빌드(`+` 명령, `crossScalaVersions`)와 함께 사용 불가
   - 크로스 빌드는 저장소에서 여러 버전의 표준 아티팩트를 받아오는 방식으로 동작하는데, `scalaHome`은 항상 고정된 하나의 로컬 배포판만 가리키기 때문
 
 #### 4.3 대화형 세션에서 변경 사항 반영하기
 
-- 로컬 Scala 배포판의 소스를 수정하고 다시 빌드한 뒤, 이미 실행 중인 sbt 대화형 세션에 그 변경을 반영하려면 클래스 로더를 새로 고쳐야 함
-  - `reload` 명령을 사용
+- 로컬 Scala 배포판의 소스를 수정하고 다시 빌드한 뒤, 이미 실행 중인 sbt 대화형 세션에 그 변경을 반영하려면 `reload` 명령으로 클래스 로더를 새로 고쳐야 함
 
 ```
 > reload
 ```
 
-- `reload`를 실행하면 sbt가 클래스패스를 다시 읽어들이므로, 방금 재컴파일한 로컬 Scala 배포판의 최신 결과물이 이후 컴파일 작업에 곧바로 반영됨
+- sbt가 클래스패스를 다시 읽으므로, 재컴파일한 결과물이 이후 컴파일 작업부터 반영됨
 
 ## sbt 매크로 프로젝트, 경로 API, 병렬 실행, 외부 프로세스
 
@@ -672,7 +668,6 @@ lazy val macroSub = (project in file("macro"))
 ```
 
 - `core`는 `.dependsOn(macroSub)`로 `macro`를 참조하므로, sbt는 `macro`를 먼저 컴파일한 뒤 `core`를 컴파일함
-  - 이 순서 보장이 매크로 분리 구조의 핵심
 
 #### 1.3 공용 인터페이스 프로젝트 추가하기
 
@@ -691,8 +686,8 @@ lazy val macroSub = (project in file("macro"))
 
 #### 1.4 매크로 프로젝트를 별도로 퍼블리시하지 않기
 
-- 매크로 구현은 라이브러리 사용자 입장에서 별도 아티팩트로 노출할 필요가 없는 경우가 많음
-  - 이때는 `macro`의 컴파일 결과물을 `core` JAR에 병합하면서, `macro` 자체는 저장소에 퍼블리시되지 않도록 막을 수 있음
+- 매크로 구현은 라이브러리 사용자에게 별도 아티팩트로 노출할 필요가 없는 경우가 많음
+  - 이때는 `macro`의 컴파일 결과물을 `core` JAR에 병합하고 `macro` 자체는 퍼블리시하지 않을 수 있음
 
 ```scala
 lazy val core = (project in file("core"))
@@ -712,7 +707,7 @@ lazy val macroSub = (project in file("macro"))
   )
 ```
 
-- 핵심은 세 가지
+- 각 설정의 역할은 다음과 같음
 
 - `dependsOn(macroSub % "compile-internal, test-internal")`: `macro`를 컴파일/테스트 시점에만 참조하고, `core`를 사용하는 외부 프로젝트의 클래스패스에는 `macro`가 별도로 노출되지 않음
 - `packageBin`/`packageSrc`의 `mappings`에 `macro`의 결과물을 추가: 컴파일된 클래스와 소스가 `core` 아티팩트 안에 함께 패키징됨
@@ -724,7 +719,7 @@ lazy val macroSub = (project in file("macro"))
 
 #### 2.1 기본 타입
 
-- sbt의 경로 처리는 `java.io.File`을 중심에 두고 다음 세 가지 보조 개념으로 확장됨
+- sbt는 `java.io.File`로 경로를 다루며, 다음 타입으로 기능을 확장함
 
 - `RichFile`: `File`에 경로 조합 연산자(`/` 등)를 추가
 - `PathFinder`: `File`과 `Seq[File]`에 검색, 필터링 연산자를 추가
@@ -859,7 +854,7 @@ write := {
 read := IO.read(write.value)
 ```
 
-- 이렇게 하면 `read`는 `write.value`를 참조하므로 sbt가 `write`를 먼저 완료한 뒤 `read`를 실행하도록 순서를 보장함
+- `read`가 `write.value`를 참조하므로 sbt는 `write`를 완료한 뒤 `read`를 실행함
 
 #### 3.2 태스크 태깅과 동시성 제한
 
@@ -930,7 +925,7 @@ Global / concurrentRestrictions := {
 }
 ```
 
-- 즉 `parallelExecution` 설정값이 `true`면 사용 가능한 코어 수만큼, `false`면 1개로 전체 동시 실행 개수를 제한함
+- `parallelExecution` 설정값이 `true`면 사용 가능한 코어 수만큼, `false`면 1개로 전체 동시 실행 개수를 제한함
   - 기존에 널리 쓰이던 `Test / parallelExecution := false` 같은 설정도 이 체계 위에서 그대로 동작함
 
 #### 3.6 커스텀 태그 정의하기

@@ -2,7 +2,7 @@
 
 ## 에러 처리와 로깅 (errors/log/log-slog)
 
-Go는 예외 대신 `error` 값을 반환하며, 표준 라이브러리만으로 에러를 감싸고 검사한 뒤 로그로 남길 수 있다. 먼저 이 흐름에 쓰이는 `errors`, `log`, `log/slog` 세 패키지를 살펴본다.
+Go는 예외 대신 `error` 값을 반환하며, 표준 라이브러리만으로 에러를 감싸고 검사한 뒤 로그로 남길 수 있다. 이 흐름에는 `errors`, `log`, `log/slog` 세 패키지가 쓰인다.
 
 ## errors 패키지
 
@@ -15,7 +15,7 @@ Go는 예외 대신 `error` 값을 반환하며, 표준 라이브러리만으로
   - 감싸진 에러 검사: `Is`, `As`, `Unwrap`
   - 여러 에러를 하나로 결합: `Join`
 
-실제 래핑은 `fmt.Errorf`의 `%w` 포맷 동사로 수행하고, `errors`의 도구로 그렇게 만들어진 에러 트리를 순회한다. `Join`으로 여러 에러를 묶으면 한 에러가 여러 자식을 갖게 되므로, `Is`와 `As`는 단순 체인이 아니라 트리를 훑는다.
+에러는 `fmt.Errorf`의 `%w` 포맷 동사로 감싸고, 그렇게 만들어진 에러 트리는 `errors`의 함수로 순회한다. `Join`으로 여러 에러를 묶으면 한 에러가 여러 자식을 갖게 되므로, `Is`와 `As`가 훑는 구조는 체인이 아니라 트리다.
 
 ### 에러 생성: New
 
@@ -45,7 +45,7 @@ fmt.Println(errors.Unwrap(wrapped) == baseErr) // true
 - `errors.Is(err, target error) bool`: 트리에서 `target`과 같은 값을 찾음
   - 값이 같거나, 그 에러가 `Is(error) bool` 메서드를 구현하고 `true`를 돌려주면 매칭
 - `errors.As(err error, target any) bool`: 트리에서 `target`이 가리키는 타입과 일치하는 첫 에러를 찾아 `target`에 대입
-  - `target`은 반드시 에러 타입이나 인터페이스를 가리키는 0이 아닌 포인터 필요, 조건 위반 시 패닉
+  - `target`은 에러 타입이나 인터페이스를 가리키는, 0이 아닌 포인터여야 하며 아니면 패닉
 
 ```go
 if _, err := os.Open("missing.txt"); err != nil {
@@ -60,7 +60,7 @@ if _, err := os.Open("missing.txt"); err != nil {
 }
 ```
 
-- `errors.Is`는 `err == target` 대신, `errors.As`는 `err.(*SomeType)` 타입 단언 대신 쓰는 관용구 → 래핑된 트리 안쪽까지 훑어줌
+- `errors.Is`는 `err == target` 대신, `errors.As`는 `err.(*SomeType)` 타입 단언 대신 쓰는 관용구
 
 ### 다중 에러 결합: Join
 
@@ -96,7 +96,7 @@ if errors.Is(err, errors.ErrUnsupported) {
 
 ### 개요
 
-`log`는 단순 텍스트 로그를 남기는 `Logger` 타입을 제공한다. 별도로 로거를 만들 필요가 없다면 패키지 레벨 함수로 표준 로거를 바로 사용할 수 있다. 간단한 CLI 도구나 서버 초기화 로그에는 이것만으로 충분한 경우가 많고, 구조화된 로그가 필요하면 뒤에서 다룰 `log/slog`가 적합하다.
+`log`는 단순 텍스트 로그를 남기는 `Logger` 타입을 제공한다. 별도로 로거를 만들 필요가 없다면 패키지 레벨 함수로 표준 로거를 바로 사용할 수 있다. 간단한 CLI 도구나 서버 초기화 로그에는 이것만으로 충분한 경우가 많고, 구조화된 로그가 필요하면 `log/slog`가 적합하다.
 
 ### Logger 타입과 생성
 
@@ -211,7 +211,7 @@ type Attr struct {
 }
 ```
 
-- 타입별 생성 함수로 값 변환 비용과 오류 감소:
+- 타입별 생성 함수를 쓰면 값 변환 비용과 오류가 줄어듦:
 
 ```go
 slog.String("user", "alice")
@@ -311,7 +311,7 @@ level.Set(slog.LevelDebug)
 
 - `Type`: 값의 정적 타입 정보(이름, 종류, 필드, 메서드 등)를 나타내는 인터페이스
 - `Value`: 값 자체를 감싸서 읽기/쓰기/호출 등을 가능하게 하는 구조체
-- 대부분의 코드는 `encoding/json`, ORM, 직렬화 라이브러리처럼 제네릭하게 임의 구조체를 다뤄야 할 때만 리플렉션 사용
+- 리플렉션은 대부분 `encoding/json`, ORM, 직렬화 라이브러리처럼 임의 구조체를 제네릭하게 다뤄야 할 때만 사용
 - Rob Pike의 격언: "리플렉션은 절대 명확하지 않다(reflection is never clear)" → 필요할 때만 최소한으로 사용 권장
 
 ### Type과 Kind: 타입 정보 얻기
@@ -421,7 +421,7 @@ v.SetInt(20)
 fmt.Println(i) // 20
 ```
 
-`ValueOf(i)`처럼 값을 그대로 넘기면 원본의 복사본을 다루므로 원본을 수정할 수 없다. 위 예제는 포인터를 넘기고 `Elem()`으로 역참조해 원본을 변경할 수 있는 `Value`를 얻는다. 리플렉션으로 값을 읽는 코드와 수정하는 코드가 달라지는 지점이다.
+`ValueOf(i)`처럼 값을 그대로 넘기면 원본의 복사본을 다루므로 원본을 수정할 수 없다. 위 예제는 포인터를 넘기고 `Elem()`으로 역참조해 원본을 변경할 수 있는 `Value`를 얻는다.
 
 ### 포인터, 인터페이스 다루기: Elem, Addr
 
@@ -496,7 +496,7 @@ if v, ok := f.Tag.Lookup("validate"); ok {
 }
 ```
 
-- `encoding/json` 같은 라이브러리가 구조체 필드마다 붙은 `json:"..."` 태그를 읽어 직렬화 규칙을 정하는 것이 이 메커니즘
+- `encoding/json` 같은 라이브러리도 이 방식으로 구조체 필드의 `json:"..."` 태그를 읽어 직렬화 규칙을 정함
 
 ### 메서드 호출: Method, Call
 
@@ -561,7 +561,7 @@ u := nv.Interface().(*User)
 fmt.Println(u.Name) // New Gopher
 ```
 
-- `MakeFunc`은 함수 시그니처(`Type`)만 있고 구현은 클로저로 주는 경우에 사용 → 어댑터나 미들웨어를 리플렉션으로 감쌀 때 쓰임
+- `MakeFunc`은 함수 시그니처(`Type`)만 있고 구현은 클로저로 주는 경우에 사용 (예: 어댑터나 미들웨어를 리플렉션으로 감쌀 때)
 
 ```go
 swap := func(in []reflect.Value) []reflect.Value {
@@ -574,7 +574,7 @@ a, b := intSwap(1, 2)
 fmt.Println(a, b) // 2 1
 ```
 
-- 관련해서 `ArrayOf`, `SliceOf`, `MapOf`, `ChanOf`, `PointerTo`, `FuncOf`, `StructOf` 같은 `*Of` 함수들은 기존 `Type`을 조합해 새로운 `Type`을 동적으로 정의할 때 사용
+- `ArrayOf`, `SliceOf`, `MapOf`, `ChanOf`, `PointerTo`, `FuncOf`, `StructOf` 같은 `*Of` 함수들은 기존 `Type`을 조합해 새로운 `Type`을 동적으로 정의할 때 사용
 
 ### 비교와 기타 유틸리티
 
@@ -592,7 +592,7 @@ func Swapper(slice any) func(i, j int)
 
 ### 실전 패턴: 임의 구조체를 map으로 변환
 
-- 각 개념을 조합하면 아래처럼 리플렉션으로 임의 구조체를 순회하는 코드를 짤 수 있음
+- 필드 순회, 태그 조회, `Interface()`를 조합해 임의 구조체를 순회하는 코드
 
 ```go
 func toMap(v any) map[string]any {
@@ -615,11 +615,11 @@ func toMap(v any) map[string]any {
 - 리플렉션 코드는 컴파일 타임 타입 검사를 우회 → 잘못된 `Kind`에 메서드를 호출하면 런타임 panic으로 이어짐
   - 호출 전에 `Kind()`를 확인하는 방어 코드 필수
 - 값을 수정하려면 반드시 포인터를 거쳐 `Elem()`으로 얻은 addressable한 `Value`여야 함
-- 리플렉션은 일반 코드보다 느림 → 성능이 중요한 경로에서는 코드 생성이나 제네릭 등 대안을 먼저 고려 권장
+- 리플렉션은 일반 코드보다 느림 → 성능이 중요한 경로에서는 코드 생성이나 제네릭 등 대안을 먼저 고려
 
 ## 테스트와 커맨드라인 플래그 (testing/flag)
 
-Go는 별도 프레임워크 없이 `testing` 패키지와 `go test` 명령만으로 단위 테스트, 벤치마크, 퍼즈 테스트를 실행한다. 여기서는 이 테스트 기능을 살펴본 뒤, 커맨드라인 도구의 옵션을 파싱하는 `flag` 패키지로 이어간다.
+Go는 별도 프레임워크 없이 `testing` 패키지와 `go test` 명령만으로 단위 테스트, 벤치마크, 퍼즈 테스트를 실행한다. 커맨드라인 도구의 옵션은 `flag` 패키지로 파싱한다.
 
 ## testing 패키지
 
@@ -669,7 +669,7 @@ func TestDivide(t *testing.T) {
 }
 ```
 
-- `Fatal` 계열은 반드시 테스트 자신의 고루틴에서 호출해야 한다. 별도로 띄운 고루틴에서 호출하면 안 되며, 제어용 메서드는 원본 고루틴 전용이고 보고용 메서드만 동시 호출할 수 있다.
+- `Fatal` 계열 같은 제어용 메서드는 반드시 테스트 자신의 고루틴에서 호출해야 한다. 별도로 띄운 고루틴에서는 보고용 메서드만 동시에 호출할 수 있다.
 
 ### Skip: 조건부 건너뛰기
 
@@ -826,7 +826,7 @@ func FuzzReverse(f *testing.F) {
 - `F.Add(args ...any)`: 퍼즈 타겟 시그니처와 같은 타입의 시드 값을 등록
   - `go test`로 실행할 때는 이 시드들만 순회
 - `F.Fuzz(ff any)`: 퍼즈 타겟을 등록
-  - `ff`는 `func(t *testing.T, args...)` 형태 필요, 지원 타입은 `string`, `[]byte`, `bool`, 각종 정수/부동소수점 등으로 제한
+  - `ff`는 `func(t *testing.T, args...)` 형태여야 하며, 지원 타입은 `string`, `[]byte`, `bool`, 각종 정수/부동소수점 등으로 제한
 - `go test -fuzz=FuzzReverse`로 실행하면 무작위 입력을 생성해 실패 케이스를 찾음 → 발견되면 `testdata/fuzz/FuzzReverse/` 아래에 회귀 테스트용으로 저장
 - 퍼즈 타겟 함수 안에서는 `*F`의 다른 메서드 호출 불가 (등록 단계와 실행 단계가 분리되어 있기 때문)
 
@@ -887,7 +887,7 @@ func main() {
 ```
 
 - `flag.Parse()`: 정의된 모든 플래그를 읽어 들이고, 첫 번째 플래그가 아닌 인자(또는 `--`)를 만나면 멈춤
-- 반드시 모든 플래그를 정의한 뒤, 값을 읽기 전에 호출 필요
+- 반드시 모든 플래그를 정의한 뒤, 값을 읽기 전에 호출
 - `Parsed() bool`: 이미 `Parse`를 호출했는지 조회
 
 ### 커맨드라인 문법 규칙
@@ -1020,7 +1020,6 @@ flag.Usage = func() {
   - 해시 함수를 위한 공통 인터페이스(`hash`)
   - 그 인터페이스를 구현하는 여러 구현체(`crypto/sha256`, `crypto/md5` 등)
   - 암호학적으로 안전한 난수를 생성하는 `crypto/rand`
-- 이 문서는 이 네 패키지의 핵심 사용법을 다룸
 
 ## hash: 해시 함수 공통 인터페이스
 
@@ -1060,7 +1059,7 @@ func printSum(h hash.Hash, data []byte) {
 
 ### Hash32 / Hash64
 
-- 체크섬류(CRC32, FNV 등)처럼 결과를 정수로 바로 쓰고 싶을 때를 위한 확장 인터페이스
+- 체크섬류(CRC32, FNV 등)처럼 결과를 `[]byte`가 아닌 고정폭 정수로 바로 쓰고 싶을 때를 위한 확장 인터페이스
 
 ```go
 type Hash32 interface {
@@ -1073,8 +1072,6 @@ type Hash64 interface {
     Sum64() uint64
 }
 ```
-
-- `[]byte` 형태의 `Sum` 대신 고정폭 정수를 바로 얻고 싶을 때 사용
 
 ### Cloner / XOF (최신 버전 추가)
 
@@ -1104,7 +1101,7 @@ fmt.Printf("%x\n", sum) // [32]byte 고정 배열 반환
 ```
 
 - `Sum224`도 시그니처는 동일하되 `[Size224]byte`를 반환
-  - 반환 타입이 슬라이스가 아니라 고정 크기 배열이라는 점이 특징 → 필요하면 `sum[:]`로 슬라이스화해서 사용
+  - 두 함수 모두 슬라이스가 아니라 고정 크기 배열을 반환 → 필요하면 `sum[:]`로 슬라이스화해서 사용
 
 ### 스트리밍 계산: New / New224
 
@@ -1159,7 +1156,7 @@ fmt.Printf("%x\n", h.Sum(nil))
 - `Sum(data []byte) [Size]byte`: 즉시 계산
 - `New() hash.Hash`: 스트리밍 계산, `Write`/`Sum`/`Reset` 등 `hash.Hash` 전체 인터페이스 사용 가능
 
-- `sha256`, `md5`뿐 아니라 `crypto/sha1`, `crypto/sha512` 등도 전부 같은 `Sum*` / `New*` 패턴을 따름 → 한 패키지의 사용법을 익히면 나머지는 이름만 바꿔서 그대로 적용 가능
+- `sha256`, `md5`뿐 아니라 `crypto/sha1`, `crypto/sha512` 등도 전부 같은 `Sum*` / `New*` 패턴을 따름
 
 ## crypto/rand: 암호학적으로 안전한 난수
 
@@ -1176,7 +1173,7 @@ var Reader io.Reader
 
 - 운영체제가 제공하는 안전한 난수 소스(리눅스 `getrandom`, macOS `arc4random_buf`, 윈도우 `ProcessPrng` 등)를 감싼 `io.Reader`
 - 동시성 환경에서도 안전하게 공유해서 쓸 수 있음
-- 아래 `Read`, `Int`, `Prime`의 내부 구현이자, 다른 API에 `io.Reader`가 필요할 때 그대로 넘기는 용도로도 쓰임
+- 아래 `Read`, `Int`, `Prime`의 내부 구현에 쓰이며, `io.Reader`가 필요한 다른 API에도 그대로 넘길 수 있음
 
 ### Read: 임의 바이트 채우기
 
@@ -1202,7 +1199,7 @@ func Text() string
 ```
 
 - RFC 4648 base32 알파벳으로 인코딩된, 128비트 이상의 엔트로피를 가진 랜덤 문자열을 바로 반환
-  - API 키, 임시 비밀번호, CSRF 토큰처럼 사람이 다루는 랜덤 문자열이 필요할 때 `Read` + 인코딩을 직접 조합하지 않아도 되는 편의 함수
+  - API 키, 임시 비밀번호, CSRF 토큰처럼 사람이 다루는 랜덤 문자열이 필요할 때 `Read`와 인코딩을 직접 조합하지 않아도 됨
 
 ```go
 token := rand.Text()

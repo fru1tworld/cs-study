@@ -18,7 +18,7 @@
 
 > 원문: https://www.jooq.org/doc/3.21/manual/sql-execution/fetching/
 
-결과 조회는 레코드를 순회하거나 목록으로 받는 작업에 그치지 않는다. jOOQ는 타입이 정해진 레코드, 배열·맵·리스트, 매핑 콜백, 사용자 POJO, 지연 조회, 여러 결과 집합, 비동기·리액티브 조회를 제공한다.
+jOOQ는 레코드 순회와 목록 조회 외에도 타입이 정해진 레코드, 배열·맵·리스트, 매핑 콜백, 사용자 POJO, 지연 조회, 여러 결과 집합, 비동기·리액티브 조회를 제공한다.
 
 결과를 가져오는 중심 API는 `ResultQuery`다. 같은 쿼리도 결과 개수에 대한 기대에 따라 다른 메서드로 실행할 수 있다.
 
@@ -33,7 +33,7 @@
 | `stream()` | Stream으로 조회 |
 | `fetchMany()` | 여러 결과 집합 조회 |
 
-`fetchOne()`이나 `fetchOptional()`이 최대 한 행을 기대한다는 것은 여러 행 중 하나를 임의로 고른다는 뜻이 아니다. 최대 한 행을 기대한 조회에서 여러 행이 나오면 `TooManyRowsException`이 발생한다. `fetchSingle()`에서 결과가 없으면 `NoDataFoundException`이 발생한다.
+`fetchOne()`이나 `fetchOptional()`처럼 최대 한 행을 기대하는 조회에서 여러 행이 나오면, 그중 하나를 임의로 고르지 않고 `TooManyRowsException`이 발생한다. `fetchSingle()`에서 결과가 없으면 `NoDataFoundException`이 발생한다.
 
 예외 원문: https://www.jooq.org/doc/3.21/manual/sql-execution/exception-handling/
 
@@ -83,7 +83,7 @@ BookRecord book = record.into(BOOK);
 AuthorRecord author = record.into(AUTHOR);
 ```
 
-필요한 컬럼 일부만 선택한 경우에도 테이블 레코드로 매핑할 수 있다. 다만 결과에서 가져오지 않은 컬럼까지 데이터베이스에서 자동으로 추가 조회한다는 뜻은 아니다.
+필요한 컬럼 일부만 선택한 경우에도 테이블 레코드로 매핑할 수 있다. 다만 결과에서 가져오지 않은 컬럼을 데이터베이스에서 자동으로 추가 조회하지는 않는다.
 
 ## RecordMapper
 
@@ -165,7 +165,7 @@ List<MyBook2> myBooks = create.select(BOOK.ID, BOOK.TITLE)
     .fetchInto(MyBook2.class);
 ```
 
-이 예제에서는 선택한 필드와 생성자 인자가 정확히 맞아야 한다. 원문은 `@ConstructorProperties`로 이름을 명시하는 다른 매핑 방식도 설명한다. 여기의 규칙을 모든 매핑 설정에 공통으로 적용해서는 안 된다.
+이 예제에서는 선택한 필드와 생성자 인자가 정확히 맞아야 한다. 원문은 `@ConstructorProperties`로 이름을 명시하는 다른 매핑 방식도 설명하므로, 여기의 규칙이 모든 매핑 설정에 공통으로 적용되지는 않는다.
 
 ### POJO를 다시 저장하기
 
@@ -186,7 +186,7 @@ book.store();
 
 > 원문: https://www.jooq.org/doc/3.21/manual/sql-execution/fetching/lazy-fetching/
 
-일반 `Result`는 모든 값을 메모리에 담은 Java List다. 사용 후 닫아야 하는 열린 JDBC 커서가 아니다. 결과가 크거나 작은 단위로 처리하고 싶다면 `Cursor`를 사용한다.
+일반 `Result`는 모든 값을 메모리에 담은 Java List이며, 사용 후 닫아야 하는 열린 JDBC 커서가 아니다. 결과가 크거나 작은 단위로 처리하고 싶다면 `Cursor`를 사용한다.
 
 ```java
 try (Cursor<BookRecord> cursor =

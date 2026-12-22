@@ -33,7 +33,7 @@ Lean 4는 dependent type theory 기반의 대화형 정리 증명기이자 stric
 
 ## 신뢰 모델
 
-Elaborator는 사용자 syntax와 automation의 결과를 core term으로 변환하고, 작은 kernel이 그 term의 type을 검사한다. Tactic 역시 proof를 직접 신뢰시키는 대신 kernel이 검사할 proof term을 생성한다. 이 때문에 parser, macro, elaborator, tactic의 bug가 일반적으로 잘못된 theorem을 kernel에 등록할 수는 없다.
+Elaborator는 사용자 syntax와 automation의 결과를 core term으로 변환하고, 작은 kernel이 그 term의 type을 검사한다. Tactic도 스스로 proof를 보증하지 않고 kernel이 검사할 proof term을 생성한다. 이 때문에 parser, macro, elaborator, tactic의 bug가 일반적으로 잘못된 theorem을 kernel에 등록할 수는 없다.
 
 다만 axiom, `sorry`, unsafe definition을 사용하거나 compiler와 runtime으로 실행할 때는 각각의 신뢰 경계를 별도로 고려해야 한다.
 

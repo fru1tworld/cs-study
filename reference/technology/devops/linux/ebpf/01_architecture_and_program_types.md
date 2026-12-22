@@ -91,7 +91,7 @@ eBPF는 64비트 RISC 형태의 가상머신 명령어 집합을 정의한다. �
 
 ### Verifier
 
-Verifier는 eBPF의 안전성을 보장하는 핵심 컴포넌트다. 모든 BPF 프로그램은 이 검사를 통과해야 로드할 수 있다.
+Verifier는 eBPF의 안전성을 보장하기 위해 프로그램을 검사한다. 모든 BPF 프로그램은 이 검사를 통과해야 로드할 수 있다.
 
 #### 검증 항목
 
@@ -124,7 +124,7 @@ if (r1 < 100) {
 }
 ```
 
-- 사용자가 명시적으로 범위 검사(bound check)만 해두면 → verifier가 메모리 안전성을 자동으로 검증
+- 사용자가 범위 검사(bound check)를 명시하면 verifier가 메모리 안전성을 자동으로 검증
 
 #### 검증 한도
 
@@ -146,7 +146,7 @@ bpftool prog load my.o /sys/fs/bpf/myprog \
   log_level 2
 ```
 
-- `log_level 2` 지정 시 모든 명령어와 레지스터 상태 출력 → 디버깅 필수
+- `log_level 2` 지정 시 모든 명령어와 레지스터 상태 출력 → 디버깅에 필요
 
 <a id="jit-컴파일러"></a>
 
@@ -511,7 +511,7 @@ struct sock_filter filter[] = {
 
 #### KSYSCALL (`BPF_PROG_TYPE_KPROBE` 변형)
 
-- 5.16+. syscall에 보다 깔끔하게 hook → ABI 차이를 자동으로 처리
+- 5.16+. syscall에 hook할 때 ABI 차이를 자동으로 처리
 
 ```c
 SEC("ksyscall/openat")

@@ -6,8 +6,8 @@
 
 - 4.1 이후 메이저 Netty 릴리스의 주목할 만한 변경사항과 새 기능 정리
 
-- 3.x와 4.0 사이의 변경과 달리 5.0은 설계 단순성 면에서 상당한 도약 → 변경 규모 자체는 크지 않음
-- 4.x → 5.0 전환을 최대한 매끄럽게 만들도록 노력 → 마이그레이션 중 문제 발생 시 커뮤니티에 알릴 것
+- 5.0은 설계가 상당히 단순해졌지만, 변경 규모 자체는 3.x와 4.0 사이의 변경만큼 크지 않음
+- 4.x → 5.0 전환을 최대한 매끄럽게 만들려고 했으므로, 마이그레이션 중 문제가 발생하면 커뮤니티에 알릴 것
 
 ### 코어 변경
 
@@ -21,8 +21,8 @@
     - 대신 `split`, `readSplit`, `send` 같은 새 API 도입 → 이 메서드들의 계약이 aliasing을 방지
   - 참조 카운팅이 사실상 사라짐
     - `retain`과 `release` 메서드 제거 → 대신 버퍼는 라이프사이클 종료 시점에 호출하는 `close` 메서드를 가짐
-    - API와 통합 코드는 버퍼가 항상 단일하고 명확한 소유권을 갖도록 설계 필요 → 런타임에 참조 카운팅으로 차용/참조를 추적할 수 없으므로, API에서 버퍼 "차용(borrowing)"은 최소화, 지양
-    - `retain`을 사용하던 대부분의 위치 → 사실 슈퍼클래스의 무조건적 `release` 효과를 상쇄하기 위한 것 → 이런 경우 대개 버퍼의 readable 부분만 전달하고 싶은 것이므로 `split` 사용 가능
+    - API와 통합 코드는 버퍼의 소유자가 항상 하나로 명확하도록 설계해야 함 → 런타임에 참조 카운팅으로 차용/참조를 추적할 수 없으므로, API에서 버퍼 "차용(borrowing)"은 최소화, 지양
+    - `retain`은 대부분 슈퍼클래스의 무조건적 `release` 효과를 상쇄하려고 사용했음 → 이런 경우 대개 버퍼의 readable 부분만 전달하려는 것이므로 `split` 사용 가능
   - `send` 메서드와 `Send` 인터페이스로 타입 시스템에 소유권 이전 표현 가능
   - 버퍼는 항상 big-endian이며 `*LE` 메서드들이 사라짐
     - little-endian 읽기/쓰기가 필요하면 `Integer`, `Long` 등의 `reverseBytes` 메서드와 버퍼의 big-endian 읽기/쓰기 메서드를 함께 사용
@@ -70,14 +70,14 @@
 
 - `ChannelHandlerContext`가 더 이상 `AttributeMap`을 상속하지 않음
 
-  - `ChannelHandlerContext`가 더 이상 `AttributeMap`을 상속하지 않음 → attribute를 사용하려면 여전히 `AttributeMap`을 상속하는 `Channel`을 직접 사용 필요
+  - attribute를 사용하려면 여전히 `AttributeMap`을 상속하는 `Channel`을 직접 사용해야 함
 
 - `ChannelPipeline.add*(EventExecutorGroup...)` 제거
 
-  - netty 4.x에서는 `EventExecutorGroup`을 명시적으로 지정해 `ChannelPipeline`에 `ChannelHandler`를 추가 가능 → 라이프사이클 관점에서 여러 문제 존재
-    - `handlerRemoved(...)`, `handlerAdded(...)`가 "잘못된 시점"에 호출될 수 있음 → 최악의 경우 `handlerRemoved(...)`가 호출되어 핸들러가 더 이상 사용되지 않을 것이라 가정하고 native 메모리를 해제했는데, 이후 `channelRead(...)`가 호출되어 이미 해제된 메모리에 접근하다 JVM 크래시 가능
+  - netty 4.x에서는 `EventExecutorGroup`을 명시적으로 지정해 `ChannelPipeline`에 `ChannelHandler`를 추가할 수 있었지만, 라이프사이클 관점에서 여러 문제가 있었음
+    - `handlerRemoved(...)`, `handlerAdded(...)`가 "잘못된 시점"에 호출될 수 있음 → 최악의 경우 `handlerRemoved(...)`가 호출되어 핸들러가 더 이상 사용되지 않는다고 보고 native 메모리를 해제했는데, 이후 `channelRead(...)`가 호출되어 이미 해제된 메모리에 접근하다 JVM 크래시 가능
     - 파이프라인의 동시 접근/수정에서 "가시성"을 올바르게 구현하는 것도 상당히 까다로움
-  - 검토 결과 → 사용자가 실제로 원하는 것은 비즈니스 로직 처리를 위해 수신 메시지를 다른 스레드에서 처리하는 것 → 이는 사용자가 직접 만든 커스텀 구현으로 처리하는 편이 낫음(무엇이 언제 해제될 수 있는지는 사용자가 더 잘 알기 때문)
+  - 사용자가 실제로 원하는 것은 수신 메시지의 비즈니스 로직을 다른 스레드에서 처리하는 것 → 무엇이 언제 해제될 수 있는지는 사용자가 더 잘 알기 때문에, 직접 만든 커스텀 구현으로 처리하는 편이 나음
 
 - `Channel.eventLoop()`이 `Channel.executor()`로 이름 변경
 
@@ -111,15 +111,15 @@
 - `ProgressiveFuture`/`ProgressivePromise`와 `ChannelProgressiveFuture`/`ChannelProgressivePromise` 제거
 
   - netty 5에서 Progressive*Future / Progressive*Promise 지원 완전 제거
-  - 가끔 유용할 수 있었지만 → promise를 체이닝할 때 파이프라인의 모든 핸들러가 특별한 처리 필요 → 실제로는 그렇게 하지 못하는 경우가 많아 현실적으로 매우 불편
-  - 사용량 자체도 많지 않았음 → "가끔만" 동작하는 기능을 유지하는 것보다 완전히 제거하는 것이 낫다는 판단 → 유지보수해야 할 코드도 줄어드는 이점
+  - 가끔 유용할 수 있었지만, promise를 체이닝할 때 파이프라인의 모든 핸들러가 특별히 처리해야 했고 실제로는 그렇게 하지 못하는 경우가 많아 매우 불편했음
+  - 사용량도 많지 않아 "가끔만" 동작하는 기능을 유지하기보다 완전히 제거하기로 판단 → 유지보수할 코드도 줄어듦
 
 - `VoidChannelPromise` 제거
 
-  - netty 4.1.x에서는 `voidPromise()` 메서드로 특수한 `ChannelPromise` 구현을 얻어 `write` 등 다양한 IO 연산에 사용 → 객체 생성 감소가 취지였으나 실제로는 많은 문제 야기
+  - netty 4.1.x에서는 `voidPromise()` 메서드로 특수한 `ChannelPromise` 구현을 얻어 `write` 등 다양한 IO 연산에 사용 → 객체 생성을 줄이려는 취지였으나 실제로는 많은 문제를 일으킴
     - 이 promise에 `ChannelFutureListener`를 추가하는 모든 `ChannelHandler`는 리스너 추가 전에 먼저 `unvoid()` 호출 필요 → 그렇지 않으면 `addListener` 호출 시 `RuntimeException` 발생
     - `wait()` / `sync()` 연산이 전혀 지원되지 않음
-    - 일부 연산은 `VoidChannelPromise` 사용을 허용하고 다른 연산은 허용하지 않는 불일관성 존재
+    - 연산에 따라 `VoidChannelPromise` 사용을 허용하기도 하고 허용하지 않기도 해 일관성이 없음
 
 - `Promise`와 `Future`의 API 변경
 
@@ -128,7 +128,7 @@
   - `Future.isFailed()` 메서드 추가 → future가 완료되었고 실패했는지 확인, 기존 `Future.isSuccess()`(완료+성공 확인)와 대칭
   - `Promise.setUncancellable()`은 이제 promise가 "incomplete"에서 "uncancellable" 상태로 전이될 때만 `true` 반환 → 이미 완료된 promise에는 `false` 반환(4.1에서는 그런 경우에도 `true` 반환)
   - `Future.map()`과 `Future.flatMap()` 메서드 추가 → 기존 future를 기반으로 새 future를 손쉽게 합성 가능, 실패와 취소를 적절히 전파
-  - `Future` 인터페이스에서 모든 블로킹 메서드 제거 → `EventLoop`을 잘못 블록하는 실수 방지 목적 → `EventLoop` 외부에서 블록이 필요하면 `Future.asStage()`로 변환한 뒤 반환된 `FutureCompletionStage`의 블로킹 메서드 사용
+  - `EventLoop`을 잘못 블록하는 실수를 막기 위해 `Future` 인터페이스에서 모든 블로킹 메서드 제거 → `EventLoop` 외부에서 블록이 필요하면 `Future.asStage()`로 변환한 뒤 반환된 `FutureCompletionStage`의 블로킹 메서드 사용
 
 ### 코덱 변경
 
@@ -193,16 +193,16 @@ Netty 4.1의 `ByteBuf`는 쓰기 공간이 부족하면 정해진 최대 용량�
 
 #### API 변경
 
-- 새 `Buffer` API의 핵심 차이 → aliasing이 더 이상 허용되지 않음(두 개 이상의 버퍼 객체가 같은 기반 메모리를 가리키는 상황)
-  - `slice()`, `duplicate()` 같은 메서드는 더 이상 제공되지 않음 → 대신 라이프사이클 처리가 단순해지고, API에서 참조 카운트를 완전히 제거 가능
-- `slice()`, `duplicate()`와 그 `retain*` 변형, 그리고 `retain()` 패밀리를 사용하던 곳 → 이제 `split()`, `readSplit()`, `copy()`를 대신 사용
+- 새 `Buffer` API는 aliasing(두 개 이상의 버퍼 객체가 같은 기반 메모리를 가리키는 상황)을 더 이상 허용하지 않음
+  - `slice()`, `duplicate()` 같은 메서드가 없어진 대신, 라이프사이클 처리가 단순해지고 API에서 참조 카운트를 완전히 제거할 수 있음
+- `slice()`, `duplicate()`와 그 `retain*` 변형, 그리고 `retain()` 패밀리를 사용하던 곳에서는 `split()`, `readSplit()`, `copy()`를 대신 사용
 - `split` 패밀리는 `slice()`와 비슷하지만 버퍼의 끝에서만 자를 수 있고, 반환된 버퍼 슬라이스는 원본 버퍼에서 제거됨 → 그 결과 aliasing 방지
 - `retain()`과 `release()` 메서드는 사라짐 → 대신 버퍼는 라이프사이클 끝에 호출될 `close()` 메서드를 가짐
-  - 버퍼가 완전히 로컬 스코프와 라이프사이클을 가질 때를 위해 버퍼는 `AutoCloseable`도 구현
-- `retain()`을 사용하던 대부분의 위치 → 슈퍼/서브 클래스의 무조건적 `release()` 효과를 상쇄하기 위한 것 → 이런 경우 `split()`으로 대체 가능
-  - 일반적으로 버퍼의 readable 부분을 전달하는 패턴 → `split()`은 두 개의 버퍼를 생성하고 각각이 별도로 닫혀야 함
-- 새 `send()` 메서드는 버퍼의 "소유권"이 한 곳에서 다른 곳으로 이동함을 타입 시스템에 인코딩하는 데 사용
-  - 예: `CompositeBuffer` 팩토리 메서드는 합성 버퍼가 컴포넌트 버퍼에 대한 배타적 접근을 얻도록 보장하기 위해 이를 사용 → 버퍼 합성을 통한 aliasing 방지
+  - 스코프와 라이프사이클이 완전히 로컬인 경우를 위해 버퍼는 `AutoCloseable`도 구현
+- `retain()`은 대부분 슈퍼/서브 클래스의 무조건적 `release()` 효과를 상쇄하려고 사용했으며, 이런 경우 `split()`으로 대체 가능
+  - 일반적으로 버퍼의 readable 부분을 전달하는 패턴 → `split()`은 두 개의 버퍼를 만들므로 각각 따로 닫아야 함
+- 새 `send()` 메서드는 버퍼의 "소유권" 이동을 타입 시스템으로 표현하는 데 사용
+  - 예: `CompositeBuffer` 팩토리 메서드는 합성 버퍼가 컴포넌트 버퍼에 배타적으로 접근하도록 보장하기 위해 이를 사용 → 버퍼 합성을 통한 aliasing 방지
 - 버퍼는 이제 항상 big-endian이며 `*LE` 접근자 메서드는 사라짐 → little-endian 읽기/쓰기를 수행하려면 `Integer`나 `Long`의 `reverseBytes` 메서드와 big-endian 읽기/쓰기를 함께 사용
 
 ### Future / Promise
@@ -217,15 +217,15 @@ Netty 5에서는 Progressive*Future / Progressive*Promise 지원을 제거했다
 
 #### VoidChannelPromise 제거
 
-- netty 4.1.x에서는 `voidPromise()` 메서드로 특수한 `ChannelPromise` 구현을 얻어 다양한 IO 연산(`write` 등)에 사용 → 객체 생성 수 감소가 취지였으나 실제로는 많은 문제 야기
+- netty 4.1.x에서는 `voidPromise()` 메서드로 특수한 `ChannelPromise` 구현을 얻어 다양한 IO 연산(`write` 등)에 사용 → 객체 생성 수를 줄이려는 취지였으나 실제로는 많은 문제를 일으킴
 
 #### Promise와 Future의 API 변경
 
-- `Future.addListeners()`, `Future.removeListeners()`, `Future.removeListener()` 제거 → 이전에 추가한 리스너를 제거하는 기능이었으나 거의 사용되지 않아 복잡도와 API 표면 감소
+- `Future.addListeners()`, `Future.removeListeners()`, `Future.removeListener()` 제거 → 이전에 추가한 리스너를 제거하는 기능이었으나 거의 사용되지 않아, 제거로 복잡도와 API 표면이 줄어듦
 - `Future.isFailed()` 메서드 추가 → future가 완료되었고 실패했는지 확인, 기존 `Future.isSuccess()`(완료+성공 확인)와 유사
-- 새 `Future.map()`과 `Future.flatMap()` 메서드 추가 → 기존 future를 기반으로 새 future를 손쉽게 합성, 생성 가능, 실패와 취소를 적절히 전파 처리
+- 새 `Future.map()`과 `Future.flatMap()` 메서드 추가 → 기존 future를 기반으로 새 future를 손쉽게 합성, 생성할 수 있으며 실패와 취소도 적절히 전파
 - `CompletionStage`로 변환하는 새 메서드들 추가 → 다른 API와의 상호운용이 쉬워짐
-- `EventLoop`을 실수로 블록하기 쉬운 구조 → `Future` 인터페이스에서 모든 블로킹 메서드 제거 → `EventLoop` 외부에서 블로킹이 필요하면 `Future.asStage()`로 변환, 반환된 `FutureCompletionStage`가 블로킹 메서드 제공
+- `EventLoop`을 실수로 블록하기 쉬웠기 때문에 `Future` 인터페이스에서 모든 블로킹 메서드 제거 → `EventLoop` 외부에서 블로킹이 필요하면 `Future.asStage()`로 변환, 반환된 `FutureCompletionStage`가 블로킹 메서드 제공
 
 ### Channel
 
@@ -248,7 +248,7 @@ Netty 5에서는 Progressive*Future / Progressive*Promise 지원을 제거했다
 
 #### `ChannelHandlerContext`가 더 이상 `AttributeMap`을 상속하지 않음
 
-- `ChannelHandlerContext`가 더 이상 `AttributeMap`을 상속하지 않도록 변경 → attribute를 사용한다면 여전히 `AttributeMap`을 상속하는 `Channel`을 직접 사용 필요
+- attribute를 사용한다면 여전히 `AttributeMap`을 상속하는 `Channel`을 직접 사용해야 함
 
 #### `Channel.Unsafe` 제거
 
@@ -267,18 +267,16 @@ Netty 5에서는 Progressive*Future / Progressive*Promise 지원을 제거했다
 
 #### `ChannelPipeline.add*(EventExecutorGroup...)` 제거
 
-- netty 4.x에서는 `EventExecutorGroup`을 명시적으로 지정해 `ChannelPipeline`에 `ChannelHandler`를 추가 가능 → 라이프사이클 관점에서 여러 문제 존재
-  - `handlerRemoved(...)`, `handlerAdded(...)`가 "잘못된 시점"에 호출될 수 있음 → 최악의 경우 `handlerRemoved(...)`가 호출되어 핸들러가 다시 사용되지 않을 것이라 가정하고 native 메모리를 해제했는데, 이후 `channelRead(...)`가 호출되어 이미 해제된 메모리에 접근하려다 JVM 크래시 가능
+- netty 4.x에서는 `EventExecutorGroup`을 명시적으로 지정해 `ChannelPipeline`에 `ChannelHandler`를 추가할 수 있었지만, 라이프사이클 관점에서 여러 문제가 있었음
+  - `handlerRemoved(...)`, `handlerAdded(...)`가 "잘못된 시점"에 호출될 수 있음 → 최악의 경우 `handlerRemoved(...)`가 호출되어 핸들러가 다시 사용되지 않는다고 보고 native 메모리를 해제했는데, 이후 `channelRead(...)`가 호출되어 이미 해제된 메모리에 접근하려다 JVM 크래시 가능
   - 파이프라인의 동시 접근/수정에서의 "가시성"을 올바르게 구현하는 것도 꽤 까다로움
-- 검토 결과 → 사용자가 실제로 원하는 것은 비즈니스 로직 처리를 위해 수신 메시지를 다른 스레드에서 처리하는 것 → 커스텀 구현으로 처리하는 편이 낫음(무엇이 언제 소멸될 수 있는지는 사용자가 더 잘 알기 때문)
+- 사용자가 실제로 원하는 것은 수신 메시지의 비즈니스 로직을 다른 스레드에서 처리하는 것 → 무엇이 언제 소멸될 수 있는지는 사용자가 더 잘 알기 때문에, 커스텀 구현으로 처리하는 편이 나음
 
 #### 반환 타입이 `ChannelFuture`에서 `Future<Void>`로 변경
 
 - `ChannelFuture`/`ChannelPromise` 제거에 따라 메서드들의 반환 타입도 `Future<Void>`로 변경
 
 ### ChannelHandler
-
-- Netty 5는 `ChannelHandler`의 타입 계층을 크게 단순화
 
 #### 단순화된 핸들러 타입 계층
 
@@ -354,21 +352,21 @@ Netty 5에서는 Progressive*Future / Progressive*Promise 지원을 제거했다
 
 #### 문제
 
-- 서로 통신하기 위해 범용 애플리케이션이나 라이브러리 사용 → 예: 웹 서버에서 정보를 가져오거나 웹 서비스를 통해 원격 프로시저를 호출하기 위한 HTTP 클라이언트 라이브러리
+- 애플리케이션 간 통신에는 범용 애플리케이션이나 라이브러리를 사용 → 예: 웹 서버에서 정보를 가져오거나 웹 서비스를 통해 원격 프로시저를 호출하기 위한 HTTP 클라이언트 라이브러리
 - 범용 프로토콜이나 그 구현은 때때로 잘 확장되지 않음
-  - 거대한 파일이나 이메일, 금융 정보, 멀티플레이어 게임 데이터처럼 거의 실시간성을 요구하는 메시지를 교환할 때 범용 HTTP 서버를 쓰지 않는 것과 같은 이치
-  - 필요한 것은 특정 목적에 맞춰 고도로 최적화된 프로토콜 구현 → 예: AJAX 기반 채팅 애플리케이션, 미디어 스트리밍, 대용량 파일 전송에 최적화된 HTTP 서버
-  - 더 나아가 필요에 정확히 맞는 완전히 새로운 프로토콜을 설계, 구현하고 싶은 경우도 있음
-- 또 한 가지 피할 수 없는 경우 → 오래된 시스템과의 상호 운용성을 위해 레거시 독점 프로토콜을 다뤄야 할 때
-  - 이 경우 중요한 것 → 결과 애플리케이션의 안정성과 성능을 희생하지 않으면서 얼마나 빠르게 그 프로토콜을 구현할 수 있느냐
+  - 예를 들어 거대한 파일이나 이메일, 그리고 금융 정보, 멀티플레이어 게임 데이터처럼 거의 실시간성을 요구하는 메시지를 교환할 때는 범용 HTTP 서버를 쓰지 않음
+  - 이때는 특정 목적에 맞춰 고도로 최적화된 프로토콜 구현이 필요 → 예: AJAX 기반 채팅 애플리케이션, 미디어 스트리밍, 대용량 파일 전송에 최적화된 HTTP 서버
+  - 필요에 정확히 맞는 완전히 새로운 프로토콜을 설계, 구현하고 싶은 경우도 있음
+- 오래된 시스템과의 상호 운용성을 위해 레거시 독점 프로토콜을 다뤄야 하는 경우도 피할 수 없음
+  - 이때는 결과 애플리케이션의 안정성과 성능을 희생하지 않으면서 그 프로토콜을 빠르게 구현해야 함
 
 ### 해결책
 
 [Netty 프로젝트](http://netty.io/)는 프로토콜 서버와 클라이언트를 개발하는 데 필요한 비동기 이벤트 기반 프레임워크와 도구를 제공한다. 이 NIO 클라이언트-서버 프레임워크로 TCP, UDP 소켓 서버를 구현하면 네트워크 처리 코드를 단순화하면서 성능, 확장성, 유지보수성을 확보할 수 있다.
-- '빠르고 쉽다'는 것이 결과 애플리케이션이 유지보수성이나 성능 문제로 고생한다는 뜻은 아님
-  - Netty는 FTP, SMTP, HTTP를 비롯한 다양한 바이너리/텍스트 기반 레거시 프로토콜의 구현 경험을 바탕으로 신중하게 설계됨 → 개발 편의성, 성능, 안정성, 유연성을 어느 하나도 타협하지 않고 동시에 달성
-- 같은 장점을 주장하는 다른 네트워크 애플리케이션 프레임워크와의 차이 → Netty가 기반으로 삼는 철학에 있음
-  - Netty는 API를 사용하거나 구현을 다룰 때 개발자가 겪는 부담을 줄이도록 설계됨 → 이 가이드에서는 예제를 통해 그 설계 방식을 살펴봄
+- 개발이 빠르고 쉽다고 해서 결과 애플리케이션의 유지보수성이나 성능이 떨어지는 것은 아님
+  - Netty는 FTP, SMTP, HTTP를 비롯한 다양한 바이너리/텍스트 기반 레거시 프로토콜의 구현 경험을 바탕으로 설계됨 → 개발 편의성, 성능, 안정성, 유연성을 어느 하나도 희생하지 않고 함께 달성
+- 같은 장점을 주장하는 다른 네트워크 애플리케이션 프레임워크와의 차이는 설계 철학에 있음
+  - Netty는 API를 사용하거나 구현을 다룰 때 개발자가 겪는 부담을 줄이도록 설계됨
 
 #### 시작 전 준비물
 
@@ -416,7 +414,7 @@ public class DiscardServerHandler extends ChannelHandlerAdapter { // (1)
   - 이 예제에서 받은 메시지의 타입은 [`ByteBuf`]
 - 3\. `DISCARD` 프로토콜을 구현하려면 핸들러는 받은 메시지를 무시해야 함
   - [`ByteBuf`]는 참조 카운트(reference-counted) 객체이며 `release()` 메서드로 명시적으로 해제 필요
-  - 핸들러로 전달된 모든 참조 카운트 객체를 해제하는 것은 핸들러의 책임
+  - 핸들러로 전달된 모든 참조 카운트 객체는 핸들러가 해제할 책임을 짐
   - 일반적으로 `channelRead()` 핸들러 메서드는 다음과 같이 구현
 
    ```java
@@ -433,7 +431,7 @@ public class DiscardServerHandler extends ChannelHandlerAdapter { // (1)
 - 4\. `exceptionCaught()` 이벤트 핸들러 메서드는 I/O 오류로 인해 Netty가 예외를 일으키거나, 이벤트를 처리하던 핸들러 구현체에서 예외가 던져졌을 때 `Throwable`과 함께 호출됨
   - 대부분의 경우 잡힌 예외를 로깅하고 관련 채널을 닫아야 하지만, 예외 상황에 어떻게 대응할지에 따라 구현은 달라질 수 있음(예: 연결을 닫기 전에 에러 코드를 담은 응답 메시지를 보내는 경우).
 
-지금까지 받은 데이터를 버리는 `DiscardServerHandler`를 구현했다. 이제 이 핸들러를 연결하고 서버를 시작하는 `main()` 메서드를 작성한다.
+다음은 `DiscardServerHandler`를 연결하고 서버를 시작하는 `main()` 메서드다.
 
 ```java
 package io.netty.example.discard;
@@ -516,13 +514,10 @@ public class DiscardServer {
 - 5\. `Channel` 구현체에 특화된 파라미터도 설정 가능
   - TCP/IP 서버 작성 중이므로 `tcpNoDelay`, `keepAlive` 같은 소켓 옵션을 설정 가능
   - 지원되는 `ChannelOption`의 개요는 [`ChannelOption`] apidoc과 구체적인 [`ChannelConfig`] 구현체 참고
-- 6\. `option()`과 `childOption()`의 차이 → `option()`은 들어오는 연결을 수락하는 [`NioServerSocketChannel`]을 위한 것, `childOption()`은 부모 [`ServerChannel`](여기서는 [`NioServerSocketChannel`])이 수락한 `Channel`들을 위한 것
-- 7\. 이제 준비가 끝났음
-  - 남은 일은 포트에 바인드하고 서버를 시작하는 것
+- 6\. `option()`은 들어오는 연결을 수락하는 [`NioServerSocketChannel`]에, `childOption()`은 부모 [`ServerChannel`](여기서는 [`NioServerSocketChannel`])이 수락한 `Channel`들에 적용
+- 7\. 포트에 바인드하고 서버를 시작
   - 여기서는 머신에 있는 모든 NIC(network interface card)의 `8080` 포트에 바인드
   - (서로 다른 바인드 주소로) `bind()` 메서드를 원하는 만큼 호출 가능
-
-- Netty 위에서 첫 번째 서버 완성
 
 #### 받은 데이터 들여다보기
 
@@ -551,7 +546,7 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
 #### Echo 서버 작성하기
 
-이번에는 받은 데이터를 그대로 돌려보내는 [`ECHO`](http://tools.ietf.org/html/rfc862) 프로토콜로 응답 메시지를 작성해 본다. 앞의 Discard 서버에서 콘솔에 출력하던 데이터를 클라이언트로 보내면 되므로 `channelRead()`만 수정한다.
+[`ECHO`](http://tools.ietf.org/html/rfc862) 프로토콜은 받은 데이터를 그대로 돌려보낸다. 앞의 Discard 서버에서 콘솔에 출력하던 데이터를 클라이언트로 보내면 되므로 `channelRead()`만 수정한다.
 
 ```java
     @Override
@@ -563,20 +558,19 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
 - 1\. [`ChannelHandlerContext`] 객체는 다양한 I/O 이벤트와 동작을 트리거할 수 있는 여러 연산을 제공
   - 여기서는 받은 메시지를 그대로 쓰기 위해 `write(Object)`를 호출
-  - `DISCARD` 예제와 달리 받은 메시지를 해제하지 않은 점에 주목 → Netty가 메시지를 회선(wire)에 써낼 때 대신 해제해줌
+  - `DISCARD` 예제와 달리 받은 메시지를 직접 해제하지 않음 → Netty가 메시지를 회선(wire)에 써낼 때 대신 해제하기 때문
 - 2\. `ctx.write(Object)`는 메시지를 회선까지 내보내지 않음
   - 내부적으로 버퍼링되었다가 `ctx.flush()`에 의해 회선으로 flush됨
-  - 간결하게 `ctx.writeAndFlush(msg)`를 호출해도 됨
+  - 두 호출을 `ctx.writeAndFlush(msg)` 하나로 줄일 수 있음
 
 - 다시 telnet 명령을 실행하면 보낸 내용을 그대로 돌려받는 것을 확인 가능
 - Echo 서버의 전체 소스 코드는 배포본의 [`io.netty.example.echo`] 패키지에 있음
 
 #### Time 서버 작성하기
 
-- 구현할 프로토콜 → [`TIME`](http://tools.ietf.org/html/rfc868) 프로토콜
+- 구현할 프로토콜은 [`TIME`](http://tools.ietf.org/html/rfc868) 프로토콜
   - 어떤 요청도 받지 않은 상태에서 32비트 정수를 담은 메시지를 보내고, 메시지를 보낸 후 연결을 닫는다는 점에서 이전 예제들과 다름
-  - 이 예제에서는 메시지를 구성, 전송하고 완료 시 연결을 닫는 방법 학습
-- 받은 데이터는 모두 무시하고 연결이 수립되자마자 메시지를 보낼 것이므로 이번에는 `channelRead()` 메서드를 사용할 수 없음 → 대신 `channelActive()` 메서드를 오버라이드
+- 받은 데이터는 모두 무시하고 연결이 수립되자마자 메시지를 보내야 하므로 `channelRead()` 메서드를 사용할 수 없음 → 대신 `channelActive()` 메서드를 오버라이드
 
 ```java
 package io.netty.example.time;
@@ -673,14 +667,14 @@ public class TimeClientHandler extends ChannelHandlerAdapter {
 }
 ```
 
-이 핸들러는 데이터를 받자마자 4바이트 정수를 읽는다. 하지만 한 번에 도착한 데이터가 4바이트보다 적으면 `IndexOutOfBoundsException`이 발생한다. 이유를 이해하려면 TCP가 데이터를 전달하는 단위를 살펴봐야 한다.
+이 핸들러는 데이터를 받자마자 4바이트 정수를 읽는다. 하지만 한 번에 도착한 데이터가 4바이트보다 적으면 `IndexOutOfBoundsException`이 발생한다. 원인은 TCP가 데이터를 전달하는 단위에 있다.
 
 #### 스트림 기반 전송 다루기
 
 - 소켓 버퍼의 작은 함정
 
   - TCP/IP 같은 스트림 기반 전송에서는 받은 데이터가 소켓 수신 버퍼에 저장됨
-  - 안타깝게도 스트림 기반 전송의 버퍼는 패킷의 큐가 아니라 바이트의 큐 → 자세한 내용은 [4.x User Guide](./02_user_guide_4x.md) 참고
+  - 스트림 기반 전송의 버퍼는 패킷의 큐가 아니라 바이트의 큐 → 자세한 내용은 [4.x User Guide](./02_user_guide_4x.md) 참고
 
 - 첫 번째 해결책
 
@@ -753,13 +747,13 @@ public class TimeClientHandler extends ChannelHandlerAdapter {
   }
   ```
 
-  - 추가로 Netty는 대부분의 프로토콜을 매우 쉽게 구현할 수 있게 해주는 즉시 사용 가능한 디코더들을 제공
+  - Netty는 대부분의 프로토콜을 쉽게 구현할 수 있도록 즉시 사용 가능한 디코더들도 제공
     - 바이너리 프로토콜의 경우 [`io.netty.example.factorial`]
     - 텍스트 라인 기반 프로토콜의 경우 [`io.netty.example.telnet`]
 
 #### `ByteBuf` 대신 POJO로 말하기
 
-- `UnixTime` 같은 POJO를 도입하면 핸들러가 더 유지보수 가능하고 재사용 가능해짐
+- `UnixTime` 같은 POJO를 도입하면 핸들러를 유지보수하고 재사용하기 쉬워짐
 
 ```java
 package io.netty.example.time;
@@ -845,7 +839,7 @@ public class TimeEncoder extends MessageToByteEncoder<UnixTime> {
 }
 ```
 
-- 마지막으로 남은 작업 → 서버 측 [`ChannelPipeline`]에서 `TimeServerHandler` 앞에 `TimeEncoder`를 끼워 넣는 것
+- 마지막으로 서버 측 [`ChannelPipeline`]에서 `TimeServerHandler` 앞에 `TimeEncoder`를 추가
 
 #### 애플리케이션 종료하기
 

@@ -40,7 +40,7 @@ sbt < commands.txt
 
 ### 2. 커맨드, 태스크, 세팅
 
-sbt 셸에 입력하는 명령을 이해하려면 커맨드, 태스크, 세팅을 구분해야 한다. 각각 빌드 정의를 조작하는 동작, 빌드 안에서 실행하는 작업, 빌드에 사용하는 값을 담당한다.
+sbt 셸에 입력하는 이름은 커맨드, 태스크, 세팅으로 구분한다.
 
 - 커맨드(command): 빌드 정의 자체를 조작하는 최상위 동작
   - `reload`, `project`, `set` 등
@@ -112,8 +112,8 @@ sbt 셸에 입력하는 명령을 이해하려면 커맨드, 태스크, 세팅�
 - `++ <version|path> <command>`: Scala 버전을 임시로 전환한 뒤 실행
   - 예: `++ 2.13.0 compile`
 
-- `~`는 파일 변경을 감지해 반복 실행하며 Ctrl+C로 감시를 중단
-  - `+`와 `++`의 자세한 차이는 7절에서 다룸
+- `~`의 감시는 Ctrl+C로 중단
+- `+`와 `++`의 자세한 차이는 7절 참고
 
 - 셸에서 커맨드에 공백이나 특수문자가 있으면 따옴표로 감싸는 것이 안전
 
@@ -508,11 +508,9 @@ lazy val core = (project in file("core"))
 > show libraryDependencies
 ```
 
-값만 확인하려면 `show`가 가장 간단하다. 다만 값이 어디서 정의되었는지, 어떤 의존 관계를 갖는지까지 알아야 한다면 다음의 `inspect`를 사용한다.
-
 #### 8.3 inspect 명령어
 
-- `inspect <key>`는 세팅/태스크의 값, 정의 위치, 의존 관계까지 종합적으로 보여줌
+- `inspect <key>`는 세팅/태스크의 값과 함께 정의 위치, 의존 관계까지 보여줌
 
 - Value and Provided By: 타입과 실제 정의 위치
 
@@ -606,13 +604,13 @@ lazy val core = (project in file("core"))
 
 #### 1.1 개념
 
-sbt 콘솔에서 명령 앞에 물결표(`~`)를 붙이면 관련 소스 파일이 바뀔 때마다 그 명령을 자동으로 재실행한다. sbt가 파일 시스템을 감시(watch)하다가 변경을 감지하면 즉시 태스크를 실행하므로, 파일을 저장할 때마다 `compile`, `test`를 다시 입력할 필요가 없다.
+sbt 콘솔에서 명령 앞에 물결표(`~`)를 붙이면 sbt가 파일 시스템을 감시(watch)하다가 관련 소스 파일이 바뀔 때마다 그 명령을 즉시 재실행한다. 파일을 저장할 때마다 `compile`, `test`를 다시 입력할 필요가 없다.
 
 ```
 > ~ compile
 ```
 
-- 위 명령을 실행하면 sbt는 `compile` 태스크가 참조하는 소스 파일들을 감시하다가, 파일이 바뀌는 즉시 다시 `compile`을 수행
+- 위 명령은 `compile` 태스크가 참조하는 소스 파일들을 감시
   - 종료하려면 Enter를 누르면 됨
 
 #### 1.2 자주 쓰는 조합
@@ -652,7 +650,7 @@ foo / watchTriggers += baseDirectory.value.toGlob / "*.txt"
 Global / onChangedBuildSource := ReloadOnSourceChanges
 ```
 
-- 이 설정을 켜면 빌드 소스가 바뀔 때 세션을 재시작할 필요 없이 sbt가 자동으로 빌드를 재로드한 뒤 triggered execution 모드로 복귀
+- 세션을 재시작할 필요 없이, 재로드가 끝나면 triggered execution 모드로 복귀
 
 #### 1.4 동작 커스터마이징 키
 
@@ -794,7 +792,7 @@ Content-Length: ...\r\n
 - TCP: TCP 소켓 대상
   - 설정: `serverConnectionType := ConnectionType.Tcp`
 
-- 서버를 처음 발견하려면 `project/target/active.json` 파일을 읽음
+- 클라이언트는 `project/target/active.json` 파일을 읽어 서버를 찾음
   - 도메인 소켓 모드(Unix)에서는 다음과 같은 형태
 
 ```json
@@ -904,7 +902,7 @@ Global / serverIdleTimeout := Some(new FiniteDuration(5, TimeUnit.MINUTES))
 
 - sbt server가 사용하는 LSP 기반 프로토콜은 이후 여러 빌드 도구가 공통으로 채택하는 Build Server Protocol(BSP)의 기반이 됨
   - BSP는 IDE가 특정 빌드 도구(sbt, Mill, Bazel 등)의 세부 구현을 몰라도 컴파일, 테스트, 의존성 조회 같은 요청을 동일한 프로토콜로 보낼 수 있게 표준화한 것
-  - sbt server의 exec/setting/completion/diagnostics 개념은 BSP가 정의하는 빌드 타겟 컴파일, 진단 발행, 의존성 조회 요청들과 맥락을 같이함
+  - sbt server의 exec/setting/completion/diagnostics 개념은 BSP가 정의하는 빌드 타겟 컴파일, 진단 발행, 의존성 조회 요청과 비슷함
 
 <a id="4-증분-컴파일zinc-원리"></a>
 
@@ -912,10 +910,9 @@ Global / serverIdleTimeout := Some(new FiniteDuration(5, TimeUnit.MINUTES))
 
 #### 4.1 목표
 
-- 증분 컴파일의 목표는 한 파일을 고쳤을 때 프로젝트 전체가 아니라 실제로 영향을 받는 파일만 다시 컴파일하는 것
-  - 두 축으로 접근
+- 증분 컴파일의 목표는 한 파일을 고쳤을 때 프로젝트 전체가 아니라 실제로 영향을 받는 파일만 다시 컴파일하는 것. 이를 위해 두 가지 방법을 사용
 
-- Scalac을 매번 새 JVM에서 띄우지 않고, 컴파일러 자체를 계속 살려 둬 JIT 워밍업 이점을 활용
+- Scalac을 매번 새 JVM에서 띄우지 않고 컴파일러를 계속 살려 둬 JIT 워밍업 이점을 활용
 - 소스 파일 사이의 인터페이스(공개 API) 변경 여부만 추적해, 구현부만 바뀐 경우 하위 의존 파일은 건드리지 않음
 
 #### 4.2 의존성 두 종류
@@ -978,7 +975,7 @@ A에 `dec`이 새로 생겼지만 B.scala의 usedNames에는 `dec`이 없다. A�
 - Name hashing이 통하지 않는 대표적인 경우 두 가지
 
 - 1\. 상속 관계: 부모에 추상 메서드가 추가되면 자식이 그 구현을 갖추지 못해 컴파일 자체가 깨질 수 있으므로 이름 사용 여부와 무관하게 무조건 재컴파일
-- 2\. 암시적 변환(enrich-my-library 패턴): `implicit` 변환으로 확장 메서드를 제공하는 구조에서는 호출부 코드에 원래 이름이 등장하지 않을 수 있어, 변환 대상 클래스의 변경이 은근히 넓게 영향을 미침 → sbt는 이런 경우도 usedNames 추적 범위에 포함시켜 처리
+- 2\. 암시적 변환(enrich-my-library 패턴): `implicit` 변환으로 확장 메서드를 제공하는 구조에서는 호출부 코드에 원래 이름이 등장하지 않을 수 있어, 변환 대상 클래스의 변경이 예상보다 넓게 영향을 미침. sbt는 이런 경우도 usedNames 추적 범위에 포함해 처리
 
 #### 4.4 컴파일러 확장 페이즈
 
@@ -992,7 +989,7 @@ A에 `dec`이 새로 생겼지만 B.scala의 usedNames에는 `dec`이 없다. A�
 
 #### 4.5 인터페이스로 취급되는 요소들
 
-- 다음과 같은 변경은 "구현 세부사항"이 아니라 "인터페이스 변경"으로 취급되어 하위 파일 재컴파일을 유발 가능
+- 다음 변경은 "인터페이스 변경"으로 취급되어 하위 파일의 재컴파일을 유발할 수 있음
 
 - 메서드 파라미터 이름 변경 (named argument 호출이 가능하므로 이름 자체가 API의 일부)
 - 트레이트에 정의된 메서드의 시그니처 변경
@@ -1001,7 +998,7 @@ A에 `dec`이 새로 생겼지만 B.scala의 usedNames에는 `dec`이 없다. A�
 
 #### 4.6 타입 추론이 만드는 함정
 
-- 반환 타입을 명시하지 않은 메서드는 구현을 바꾸는 것만으로 추론된 반환 타입이 달라질 수 있고, 이는 곧 인터페이스 변경으로 이어져 예상치 못한 넓은 범위의 재컴파일을 유발
+- 반환 타입을 명시하지 않은 메서드는 구현만 바꿔도 추론된 반환 타입이 달라질 수 있음. 이는 인터페이스 변경이므로 예상보다 넓은 범위의 재컴파일을 유발
 
 ```scala
 // 변경 전: 추론 타입은 List[FileWriter]
@@ -1030,13 +1027,13 @@ def openFiles(list: List[File]): Seq[Writer] =
 
 #### 4.8 디버깅
 
-- API 변경 추적 로그를 보고 싶다면 `apiDebug` 옵션을 켬
+- 어떤 API 차이 때문에 재컴파일이 유발됐는지 보려면 `apiDebug` 옵션을 켬
 
 ```
 sbt> set incOptions := incOptions.value.withApiDebug(true)
 ```
 
-- 이 옵션을 켜면 어떤 API 차이 때문에 재컴파일이 유발됐는지 diff 형태로 로그에 출력됨
+- API 차이가 diff 형태로 로그에 출력됨
 
 ```
 [debug] Detected a change in a public API:

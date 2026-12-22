@@ -10,8 +10,6 @@
 
 ### 세 가지 빌드 단계
 
-- Gradle 빌드는 언제나 아래 세 단계를 순서대로 거침
-
 #### 1단계: 초기화(Initialization)
 
 - `settings.gradle(.kts)` 설정 파일을 찾아 `Settings` 인스턴스 생성
@@ -29,7 +27,7 @@
 - 구성 단계에서 만들어진 태스크 그래프를 바탕으로 선택된 태스크만 스케줄링해서 실행
 - 필요한 경우 여러 태스크를 병렬로 실행 가능
 
-세 단계를 구분했다면 빌드 스크립트의 각 코드가 어느 단계에서 실행되는지도 살펴보자. 아래 예제는 구성 블록과 `doLast` 안에 각각 출력을 넣어 차이를 보여 준다.
+아래 예제는 구성 블록과 `doLast` 안에 각각 출력을 넣어, 빌드 스크립트의 각 코드가 어느 단계에서 실행되는지 보여 준다.
 
 ```kotlin
 // 구성 단계에서 실행
@@ -48,9 +46,8 @@ tasks.register("test") {
 }
 ```
 
-- 태스크 등록 블록(`tasks.register { ... }`) 본문 자체는 구성 단계에서 실행됨
-- `doFirst`/`doLast`로 감싼 코드만 실행 단계로 미뤄짐
-- Gradle은 실행하도록 요청받은 태스크와 그 의존 태스크만 구성함 → `./gradlew test`를 실행하면 `test`와 관련 없는 다른 태스크(`configured` 등)는 구성조차 되지 않음 → 대규모 멀티 프로젝트 빌드에서도 필요 없는 부분을 건너뛰어 구성 시간 절약 가능
+- Gradle은 실행하도록 요청받은 태스크와 그 의존 태스크만 구성함 → 대규모 멀티 프로젝트 빌드에서도 필요 없는 부분을 건너뛰어 구성 시간 절약 가능
+  - 예를 들어 `./gradlew test`를 실행하면 `test`와 관련 없는 다른 태스크(`configured` 등)는 구성하지 않음
 
 ### 태스크 그래프(Task Graph)
 
@@ -61,7 +58,7 @@ tasks.register("test") {
 - 빌드에 참여하는 모든 프로젝트의 태스크를 통틀어 하나의 방향성 비순환 그래프(DAG, Directed Acyclic Graph)를 이룸
   - 순환 의존이 있으면 그래프를 만들 수 없어 빌드 실패
 
-빌드 로직이 복잡해지면 특정 단계가 시작되거나 끝날 때 커스텀 동작을 실행해야 할 수 있다. Gradle은 이를 위해 초기화, 구성, 실행 단계의 주요 이벤트를 감지하는 리스너와 콜백 API를 제공한다. 구체적인 후킹 지점과 사용법은 별도의 "Lifecycle API" 문서에서 다루며, 여기서는 세 단계의 흐름과 태스크 그래프에 집중한다.
+빌드 로직이 복잡해지면 특정 단계가 시작되거나 끝날 때 커스텀 동작을 실행해야 할 수 있다. Gradle은 이를 위해 초기화, 구성, 실행 단계의 주요 이벤트를 감지하는 리스너와 콜백 API를 제공한다. 구체적인 후킹 지점과 사용법은 별도의 "Lifecycle API" 문서에서 다룬다.
 
 ## 빌드 스크립트 작성하기: 중급 (Writing Build Scripts)
 
@@ -69,7 +66,7 @@ tasks.register("test") {
 
 ### 개요
 
-빌드 스크립트(`build.gradle` / `build.gradle.kts`)는 Gradle이 특정 API 객체(주로 `Project`)를 대상으로 실행하는 설정 코드다. 이 실행 방식을 알면 블록 안에서 객체 이름을 생략한 호출이 어떻게 동작하는지 이해할 수 있다.
+빌드 스크립트(`build.gradle` / `build.gradle.kts`)는 Gradle이 특정 API 객체(주로 `Project`)를 대상으로 실행하는 설정 코드다.
 
 ### 블록과 위임(Delegate) / 수신자(Receiver)
 
@@ -110,14 +107,14 @@ ext {
 }
 ```
 
-Extra Property는 소유 객체(`project` 등)에 붙으므로 서브프로젝트에서 부모 프로젝트의 확장 속성을 읽는 방식으로 값을 공유할 수 있다. 여러 태스크나 스크립트 조각이 같은 값을 써야 할 때 이런 차이를 고려해 선택한다.
+Extra Property는 소유 객체(`project` 등)에 붙으므로, 여러 태스크나 스크립트 조각이 같은 값을 써야 할 때 서브프로젝트에서 부모 프로젝트의 확장 속성을 읽는 방식으로 값을 공유할 수 있다.
 
 ### 실행 순서: 위에서 아래로
 
 - Gradle은 빌드 스크립트를 위에서 아래로 순차 평가함
   - 설정 블록 바깥의 코드는 즉시(eager) 실행됨
 - 즉 변수를 태스크 설정 블록보다 먼저 선언해야 하며, 선언 순서가 실제 동작에 영향을 줌
-- "지금 당장" 실행되는 것이 아니라 "나중에, 필요할 때" 평가되어야 하는 값은 `Provider` 같은 지연(lazy) API 사용 필요
+- 즉시 계산하지 않고 나중에 필요할 때 평가해야 하는 값에는 `Provider` 같은 지연(lazy) API 사용 필요
   - 이는 태스크 설정 회피(configuration avoidance)와도 연결되는 개념
 
 ### 예제로 보는 구성 요소별 역할
@@ -153,12 +150,11 @@ tasks.register<Zip>("zip-reports") {
 - `repositories {}`: 의존성을 어디서 내려받을지 지정
 - `dependencies {}`: `implementation`, `testImplementation` 같은 컨피규레이션에 라이브러리 등록
 - `application {}` 같은 확장(extension) 블록: 플러그인이 `Project`의 `ExtensionContainer`에 추가해 둔 설정 영역
-  - 플러그인을 적용하면 이런 커스텀 설정 블록이 새로 생김
 - `tasks.register(...)`: 새 태스크 등록
   - 즉시 인스턴스를 만드는 옛 방식인 `create()`보다, 필요할 때까지 생성을 미루는 `register()` 권장(태스크 설정 회피)
 - `tasks.named(...)`: 이미 존재하는 태스크(예: 플러그인이 만들어 둔 `test` 태스크)를 찾아 추가로 설정
 
-`register()`는 새 태스크를 등록하고, `named()`는 이미 등록된 태스크를 찾아 설정한다. 두 API 모두 필요한 시점까지 태스크 인스턴스 생성을 미루므로, 대규모 빌드에서 사용하지 않는 태스크를 생성하고 설정하는 비용을 줄일 수 있다.
+`register()`와 `named()`는 모두 필요한 시점까지 태스크 인스턴스 생성을 미루므로, 대규모 빌드에서 사용하지 않는 태스크를 생성하고 설정하는 비용을 줄일 수 있다.
 
 ### 프로퍼티 접근: 한정자 없이 쓰는 이유
 
@@ -190,9 +186,10 @@ println(name)  // settings 스크립트에서는 보통 rootProject.name을 가�
 
 ### 개요
 
-- Gradle에서 태스크를 만드는 방법은 크게 두 갈래로 나뉨
+- Gradle에서 태스크를 만드는 방법은 크게 두 가지임
   - 하나는 즉석에서 동작을 정의하는 인라인 등록이고, 다른 하나는 재사용 가능한 커스텀 태스크 타입(클래스)을 만들어 등록하는 방식
-  - 어떤 방식을 쓰든 태스크는 "무슨 타입인가"와 "무엇을 실행하는가"라는 두 가지 요소로 구성되며, 여기에 입력, 출력을 선언해두면 Gradle이 변경 여부를 추적해 불필요한 재실행을 건너뛸 수 있음
+  - 어떤 방식을 쓰든 태스크는 타입과 실행할 동작으로 구성됨
+  - 입력, 출력을 선언해두면 Gradle이 변경 여부를 추적해 불필요한 재실행을 건너뛸 수 있음
 
 ### 태스크를 등록하는 두 가지 방식
 
@@ -265,7 +262,7 @@ abstract class CreateAFileTask : DefaultTask() {
 ### 그룹과 설명 부여하기
 
 - `group`: `./gradlew tasks` 실행 시 태스크가 어떤 카테고리 아래 표시될지 결정
-- `description`: 해당 태스크가 무슨 일을 하는지 한 줄로 설명하는 문서 역할
+- `description`: 해당 태스크가 무슨 일을 하는지 한 줄로 설명
 
 ```kotlin
 tasks.register<HelloTask>("hello") {
@@ -274,7 +271,7 @@ tasks.register<HelloTask>("hello") {
 }
 ```
 
-- 두 속성 모두 빌드 동작에는 영향을 주지 않지만, 다른 개발자가 `tasks` 목록만 보고도 태스크 용도를 파악하도록 돕는 기본적인 설명
+- 두 속성 모두 빌드 동작에는 영향을 주지 않지만, 다른 개발자가 `tasks` 목록만 보고도 태스크 용도를 파악하도록 도움
 
 ### 태스크 의존성: dependsOn
 
@@ -316,14 +313,14 @@ tasks.named("hello") {
 - 라이프사이클 태스크(lifecycle task): 자신은 아무 액션도 갖지 않고, 여러 하위 태스크를 `dependsOn`으로 묶어 "묶음 실행 지점" 역할만 하는 태스크
   - 예) `build`, `assemble`, `check`
 
-- 이 구분을 알면 `build`를 실행했을 때 왜 로그에 별다른 출력 없이 하위 태스크들만 줄줄이 실행되는지 이해 가능
+- 그래서 `build`를 실행하면 로그에 `build` 자체의 별다른 출력 없이 하위 태스크들만 차례로 실행됨
 
 ### 태스크 작성 시 성능 체크리스트
 
 - `register()`를 기본으로 사용: `create()`는 즉시 태스크를 설정하지만 `register()`는 실제로 필요해질 때까지 설정을 지연시켜, 사용하지 않는 태스크의 구성 비용 절감
 - 입력/출력을 반드시 선언: 그래야 Gradle이 최신 상태 검사를 수행해 불필요한 재실행을 건너뜀
 - 실행 로직은 `@TaskAction`/`doLast` 안에만 배치: 설정 블록(구성 단계)에서 무거운 작업을 수행하면 태스크를 실행하지 않아도 매 빌드마다 그 비용 발생
-- `group`과 `description`을 채움: 태스크 탐색성과 협업 편의성을 높이는 최소한의 관행
+- `group`과 `description`을 채움: 태스크를 찾기 쉽고 협업에도 편리함
 
 ## Gradle 관리형 타입 (Gradle Managed Types)
 
@@ -333,7 +330,7 @@ tasks.named("hello") {
 
 - 빌드 스크립트를 작성할 때 흔히 Groovy나 Kotlin의 일반 타입(`String`, `File` 등)을 그대로 쓰게 되지만, Gradle은 이를 대체할 자체 타입 집합을 제공함
   - `Property<T>`, `Provider<T>` 같은 이 타입들을 관리형 타입(Managed Types)이라 부르며, 값을 즉시 계산하지 않고 필요한 시점까지 미뤄두는 지연(lazy) 평가 방식으로 동작함
-  - 관리형 타입을 쓰면 증분 빌드, 빌드 캐시, 설정 캐시(Configuration Cache)가 제대로 작동하고, 태스크의 입력, 출력을 Gradle이 정확히 추적 가능
+  - 관리형 타입을 쓰면 Gradle이 태스크의 입력, 출력을 정확히 추적할 수 있고 증분 빌드, 빌드 캐시, 설정 캐시(Configuration Cache)가 제대로 작동함
 
 ### 왜 일반 타입이 아니라 관리형 타입인가
 
@@ -350,12 +347,13 @@ val outputFile: RegularFileProperty = project.objects.fileProperty()
 outputFile.set(layout.buildDirectory.file("output.txt"))
 ```
 
-- 문서가 제시한 데모 태스크를 보면 차이가 뚜렷함
-  - `String`으로 만든 값(eager)은 설정 단계에서 이미 `"Hello from eager"`라는 실제 문자열로 확정되지만, `objects.property(String)`로 만든 값(lazy)은 설정 단계에서는 아직 `DefaultProperty`라는 "값을 담을 그릇" 상태일 뿐이고, `doLast` 블록에서 `.get()`을 호출해야 비로소 `"Hello from lazy"`라는 실제 값이 계산됨
+- 문서가 제시한 데모 태스크에서는 다음과 같은 차이가 나타남
+  - `String`으로 만든 값(eager)은 설정 단계에서 이미 `"Hello from eager"`라는 실제 문자열로 확정됨
+  - `objects.property(String)`로 만든 값(lazy)은 설정 단계에서는 값을 담을 `DefaultProperty` 객체일 뿐이고, `doLast` 블록에서 `.get()`을 호출할 때 `"Hello from lazy"`라는 실제 값이 계산됨
 
 - Eager 값은 태스크가 실제로 실행되지 않아도 이미 계산이 끝나 있음 → 설정 단계에서 불필요한 연산 발생
 - 이렇게 미리 확정된 값은 Gradle이 설정 캐시에 안전하게 저장할 수 없어 설정 캐시 호환성을 깨뜨림
-- 반대로 Lazy 값은 계산을 미뤄두는 덕분에 Gradle이 캐싱, 병렬 실행, 설정 단계 회피(configuration avoidance) 같은 최적화를 적용할 여지를 만들어 줌
+- 반대로 Lazy 값은 계산을 미뤄두므로 Gradle이 캐싱, 병렬 실행, 설정 단계 회피(configuration avoidance) 같은 최적화를 적용할 수 있음
 
 ### 자주 쓰는 관리형 타입
 

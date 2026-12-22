@@ -389,7 +389,7 @@ array(4) {
 
 - `header()` 함수로 "Authentication Required" 메시지를 보내면 클라이언트 브라우저가 사용자명/비밀번호 입력 창을 띄움
 - 사용자가 입력하면 같은 PHP 스크립트 URL이 다시 호출되며, `$_SERVER`의 `PHP_AUTH_USER`, `PHP_AUTH_PW`, `AUTH_TYPE`에 각각 사용자명, 비밀번호, 인증 방식이 설정됨
-- 현재 매뉴얼 기준 "Basic" 인증 방식만 지원한다고 명시함
+- 현재 매뉴얼은 "Basic" 인증 방식만 지원한다고 명시함
   - `$_SERVER['PHP_AUTH_DIGEST']`에는 Digest 인증 시 `Authorization` 헤더 값이 들어오므로, Digest는 이 값을 직접 파싱·검증해야 함
 
 ```php
@@ -998,7 +998,7 @@ session_start();
 
 #### 세션 보안
 
-- 세션 모듈은 세션에 저장된 정보를 세션을 만든 사용자만 본다고 보장할 수 없음. 값의 중요도에 따라 추가 보호가 필요하며 보통 사용자 편의성 저하가 따름
+- 세션 모듈은 세션에 저장된 정보를 세션을 만든 사용자만 본다고 보장할 수 없음. 값의 중요도에 따라 추가 보호가 필요하며, 그러면 보통 사용자 편의성이 떨어짐
 - 단순한 소셜 엔지니어링 공격을 막으려면 `session.use_only_cookies`를 켜야 함. 이 경우 클라이언트에서 쿠키가 반드시 켜져 있어야 세션이 동작함
 - 기존 세션 ID 유출 경로: JavaScript 인젝션, URL의 세션 ID, 패킷 스니핑, 기기 물리 접근 등
   - 세션 ID가 포함된 URL로 외부 사이트 링크를 따라가면 외부 사이트의 리퍼러 로그에 남을 수 있음
@@ -1007,7 +1007,7 @@ session_start();
 
 #### 비적응형(Non-adaptive) 세션 관리
 
-- PHP 세션 관리자는 기본적으로 적응형(adaptive)이며, 이는 추가 위험을 가짐
+- PHP 세션 관리자는 기본적으로 적응형(adaptive)이어서 추가 위험이 있음
 - `session.use_strict_mode`가 켜져 있고 저장 핸들러가 지원하면 초기화되지 않은 세션 ID는 거부되고 새 ID가 생성됨
   - 공격자가 `http://example.com/page.php?PHPSESSID=123456789` 같은 링크로 알려진 세션 ID를 강제하는 공격(`use_trans_sid`가 켜진 경우)을 막음
 - 사용자 정의 저장 핸들러도 세션 ID 검증을 구현해 strict 모드를 지원해야 함
@@ -1030,10 +1030,10 @@ session_start();
 - `session.gc_maxlifetime`에 의한 세션 ID 만료에 의존하면 안 됨. 공격자가 주기적으로 접근해 만료를 막을 수 있음. 타임스탬프 기반 세션 데이터 관리를 직접 구현해야 함
 - 활성 세션에 대해 `session_regenerate_id(true);`와 `session_destroy()`를 함께 호출하면 절대 안 됨
   - `session_regenerate_id()`는 기본적으로 이전 세션을 삭제하지 않음
-  - 활성 세션의 갑작스러운 삭제는 동시 연결·불안정 네트워크에서 세션이 사라지는 부작용을 낳고, 악의적 접근 탐지도 불가능하게 함
+  - 활성 세션을 갑자기 삭제하면 동시 연결·불안정 네트워크에서 세션이 사라지는 부작용이 생기고, 악의적 접근도 탐지할 수 없게 됨
   - 대신 `$_SESSION`에 짧은 만료 타임스탬프를 설정해 직접 접근을 차단해야 함
   - 재생성 직후가 아니라 나중에 차단해야 함. 유선처럼 안정적인 네트워크는 수 초 후, 모바일·Wi-Fi는 수 분 후
-- `use_only_cookies`와 `session_regenerate_id()`의 올바른 사용이 공격자가 심은 삭제 불가 쿠키로 인한 개인 DoS를 일으킬 수 있으나, 이는 계정이 공격받는 경우에만 해당함. `use_strict_mode=On`은 여전히 필수
+- `use_only_cookies`와 `session_regenerate_id()`를 올바르게 사용하면 공격자가 심은 삭제 불가 쿠키 때문에 개인 DoS가 발생할 수 있으나, 계정이 공격받는 경우에만 해당함. `use_strict_mode=On`은 여전히 필수
 
 #### 세션 데이터 삭제
 
@@ -1048,7 +1048,7 @@ session_start();
 - 세션 잠금을 악용한 DoS를 완화하려면 잠금을 최소화해야 함
   - 세션 데이터를 갱신하지 않으면 읽기 전용 세션 사용: `session_start(['read_and_close'=>1]);` (7.0+)
   - `$_SESSION` 갱신 후 가능한 빨리 `session_commit()`으로 닫음
-- 세션이 비활성 상태일 때 `$_SESSION`을 수정해도 세션 모듈은 감지하지 못함. 수정하지 않는 것은 개발자 책임
+- 세션이 비활성 상태일 때 `$_SESSION`을 수정해도 세션 모듈은 감지하지 못함. 이때 수정하지 않도록 하는 것은 개발자 책임
 
 #### 활성 세션
 
@@ -1322,9 +1322,8 @@ fclose($putdata);
 - 원격 클라이언트가 연결을 끊으면(보통 사용자가 STOP 버튼을 누름) ABORTED 플래그가 켜짐
 - PHP 시간 제한(`set_time_limit()`)에 도달하면 TIMEOUT 플래그가 켜짐
 - 클라이언트 연결 해제 시 스크립트 중단 여부
-  - 기본 동작은 원격 클라이언트가 연결을 끊으면 스크립트를 중단함
+  - 기본적으로 원격 클라이언트가 연결을 끊으면 스크립트를 중단함
   - php.ini의 `ignore_user_abort`, Apache `httpd.conf`의 `php_value ignore_user_abort`, `ignore_user_abort()` 함수로 변경 가능
-  - 사용자 중단을 무시하도록 설정하지 않으면 스크립트가 종료됨
   - 예외: `register_shutdown_function()`으로 shutdown 함수를 등록한 경우, 다음 출력 시도 때 연결 중단을 감지하고 shutdown 함수를 호출함
   - shutdown 함수는 정상 종료 시에도 호출되므로, 연결 해제 시 다르게 처리하려면 `connection_aborted()`(중단되었으면 `true`)를 사용
 - 내장 스크립트 타이머로도 종료될 수 있음

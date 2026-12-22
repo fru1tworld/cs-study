@@ -65,8 +65,6 @@ fun main() {
 
 - ![컬렉션 인터페이스 계층](https://kotlinlang.org/docs/images/collections-diagram.png)
 
-- `Collection`, `List`, `Set`, `Map` 각각의 인터페이스와 구현을 아래에서 설명
-
 #### Collection
 
 - [`Collection<T>`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/-collection/index.html): 컬렉션 계층의 루트
@@ -123,7 +121,7 @@ fun main() {
 }
 ```
 
-- 리스트 요소(null 포함)는 중복 가능 → 동일 객체 또는 단일 객체의 발생을 원하는 수만큼 포함 가능
+- 리스트 요소(null 포함)는 중복 가능 → 서로 같은 객체 여러 개나 하나의 객체를 원하는 수만큼 포함 가능
 - 두 리스트가 같은 크기 + 같은 위치에 [구조적으로 동일한](https://kotlinlang.org/docs/equality.html#structural-equality) 요소 → 동일한 것으로 간주
 
 ```kotlin
@@ -567,7 +565,7 @@ fun main() {
 
 - [정의](https://kotlinlang.org/docs/collections-overview.html#set)상 셋은 순서가 있는 컬렉션이 아님
   - Kotlin의 `Set`은 요소를 특정 순서로 저장(구현 타입에 따라: 순서 유지 `LinkedHashSet` / 순서 없는 `HashSet`)
-  - 순서를 몰라도 위치로 요소를 조회하는 것이 유용할 수 있음(어떤 요소가 반환될지 알 수 없을 뿐) → 랜덤 요소가 필요할 때 유용
+  - 순서를 몰라 어떤 요소가 반환될지 알 수 없더라도 위치로 요소를 조회하는 것이 유용할 수 있음 → 예: 랜덤 요소가 필요할 때
 
 ### 위치로 조회
 
@@ -729,7 +727,7 @@ fun main() {
 
 > 원문: https://kotlinlang.org/docs/collection-ordering.html
 
-- 요소의 순서는 특정 컬렉션 타입에서 중요한 측면 → 동일 요소를 가진 두 리스트도 순서가 다르면 같지 않음
+- 특정 컬렉션 타입에서는 요소의 순서가 중요 → 동일 요소를 가진 두 리스트도 순서가 다르면 같지 않음
 - Kotlin에서 객체의 순서는 여러 방식으로 정의 가능
 
 - 대부분의 내장 타입에는 자연 순서 존재:
@@ -979,7 +977,7 @@ fun main() {
 }
 ```
 
-위 예제에서 `fold()`는 각 요소를 두 배로 늘린 뒤 합산한다. 같은 함수를 `reduce()`에 전달하면 첫 단계의 인수로 리스트의 첫 번째와 두 번째 요소를 사용하므로 첫 요소는 두 배가 되지 않는다. 이 차이 때문에 두 연산의 결과가 달라진다.
+위 예제에서 `fold()`는 각 요소를 두 배로 늘린 뒤 합산한다. 같은 함수를 `reduce()`에 전달하면 첫 단계의 인수로 리스트의 첫 번째와 두 번째 요소를 사용하므로 첫 요소는 두 배가 되지 않아 결과가 달라진다.
 
 - 역순으로 함수를 적용 → [`reduceRight()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce-right.html), [`foldRight()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fold-right.html) 함수 사용
   - `fold()`, `reduce()`와 유사하게 작동하지만 마지막 요소부터 시작해 이전 요소로 계속
@@ -1229,7 +1227,7 @@ fun main() {
 
 - `Grouping`이 지원하는 연산:
   - [`eachCount()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/each-count.html): 각 그룹의 요소 수 계산
-  - [`fold()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fold.html), [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html): 각 그룹에 대해 별도 컬렉션으로 [fold 및 reduce](https://kotlinlang.org/docs/collection-aggregate.html#fold-and-reduce) 연산 수행, 결과 반환
+  - [`fold()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/fold.html), [`reduce()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reduce.html): 각 그룹을 별도 컬렉션으로 다뤄 [fold 및 reduce](https://kotlinlang.org/docs/collection-aggregate.html#fold-and-reduce) 연산 수행, 결과 반환
   - [`aggregate()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/aggregate.html): 각 그룹의 모든 요소에 주어진 연산을 순차적으로 적용, 결과 반환 - `Grouping`에 대한 일반적인 연산 수행 방법, fold나 reduce가 부족할 때 사용자 정의 연산 구현에 사용
 
 ```kotlin
@@ -1364,7 +1362,7 @@ fun main() {
 
 > 원문: https://kotlinlang.org/docs/collection-transformations.html
 
-Kotlin 표준 라이브러리의 변환 함수는 주어진 규칙에 따라 기존 컬렉션에서 새 컬렉션을 만든다. 각 요소를 바꾸는 `map()`부터 두 컬렉션을 묶거나 중첩을 펼치는 연산까지 차례로 살펴본다.
+Kotlin 표준 라이브러리의 변환 함수는 주어진 규칙에 따라 기존 컬렉션에서 새 컬렉션을 만든다. 각 요소를 바꾸는 `map()` 외에 두 컬렉션을 묶거나 중첩을 펼치는 연산도 있다.
 
 ### Map
 
@@ -1625,7 +1623,6 @@ fun main() {
 
 > 원문: https://kotlinlang.org/docs/collection-filtering.html
 
-- 필터링은 컬렉션 처리에서 가장 인기 있는 작업 중 하나
 - Kotlin에서 필터링 조건은 술어(predicate)로 정의 → 요소를 받아 불리언 값을 반환하는 람다 함수(`true`: 일치, `false`: 불일치)
 
 - 표준 라이브러리 → 단일 호출로 필터링 가능한 확장 함수 그룹 존재
@@ -1717,7 +1714,7 @@ fun main() {
 
 ### 술어 테스트
 
-- 요소에 대해 술어를 단순히 테스트하는 함수:
+- 요소가 술어와 일치하는지만 테스트하는 함수:
   - [`any()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/any.html): 최소 하나의 요소가 술어와 일치하면 `true`
   - [`none()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/none.html): 어떤 요소도 술어와 일치하지 않으면 `true`
   - [`all()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/all.html): 모든 요소가 술어와 일치하면 `true`
@@ -1760,8 +1757,8 @@ fun main() {
 
 > 원문: https://kotlinlang.org/docs/list-operations.html
 
-- [`List`](https://kotlinlang.org/docs/collections-overview.html#list)는 Kotlin에서 가장 인기 있는 내장 컬렉션 타입
-  - 리스트 요소에 대한 인덱스 접근 → 강력한 연산 세트 제공
+- [`List`](https://kotlinlang.org/docs/collections-overview.html#list)는 Kotlin에서 가장 널리 쓰이는 내장 컬렉션 타입
+  - 리스트 요소에 인덱스로 접근하는 여러 연산 제공
 
 ### 인덱스로 요소 조회
 
@@ -1892,12 +1889,10 @@ fun main() {
 
 - 비교 이진 검색
 
-  - 명시적 검색 값 없이 비교 함수를 사용하는 이진 검색 → 자연 순서, `Comparator`가 필요 없는 요소를 찾을 수 있음
+  - 명시적 검색 값 없이 비교 함수를 사용하는 이진 검색 → 자연 순서나 `Comparator`로 전체 순서에 대한 비교 연산을 구현하지 않고도 정렬된 리스트에서 요소 조회 가능
     - 요소를 `Int` 값에 매핑하는 비교 함수를 받음
     - 함수는 검색된 요소보다 작은 요소에 양수, 큰 요소에 음수, 같으면 0을 반환해야 함
     - 제공된 비교기에 따라 리스트가 오름차순으로 정렬되어 있어야 함
-
-  - 이러한 검색은 전체 순서에 대한 비교 연산을 구현하지 않고도 정렬된 리스트에서 요소를 조회 가능하게 함
 
   ```kotlin
   import kotlin.math.sign
@@ -1989,7 +1984,7 @@ fun main() {
 
 - 제자리 정렬 함수는 `sorted*` 대신 `sort*` 이름 사용: [`sort()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sort.html), [`sortDescending()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sort-descending.html), [`sortBy()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/sort-by.html) 등
 
-- 참조를 별도 변수에 복사하지 않고 가변 리스트의 요소 순서를 뒤집는 [`shuffle()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/shuffle.html), [`reverse()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reverse.html)도 존재
+- 가변 리스트의 요소를 제자리에서 섞는 [`shuffle()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/shuffle.html), 순서를 뒤집는 [`reverse()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/reverse.html)도 존재
 
 ```kotlin
 fun main() {
@@ -2022,7 +2017,7 @@ fun main() {
 
 > 원문: https://kotlinlang.org/docs/set-operations.html
 
-- Kotlin 컬렉션 패키지 → 셋에서 인기 있는 연산을 위한 확장 함수 포함: 교집합, 합집합, 차집합 찾기
+- Kotlin 컬렉션 패키지 → 셋에서 자주 쓰는 연산을 위한 확장 함수 포함: 교집합, 합집합, 차집합 찾기
 
 - 두 컬렉션을 하나로 병합 → [`union()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.collections/union.html) 함수(중위 형태 `a union b`도 가능)
   - 순서가 있는 컬렉션의 경우 피연산자 순서가 중요 → 결과에서 첫 번째 피연산자의 요소가 두 번째 피연산자의 요소 앞에 옴
@@ -2179,7 +2174,7 @@ fun main() {
 }
 ```
 
-- `minus`: 키가 오른쪽 피연산자에서 가져오는지에 따라 왼쪽 `Map`의 엔트리에서 `Map` 생성
+- `minus`: 왼쪽 `Map`의 엔트리 중 키가 오른쪽 피연산자에 있는 것을 제외한 `Map` 생성
   - 오른쪽 피연산자는 단일 키이거나 키 컬렉션(리스트, 셋 등) 가능
 
 ```kotlin
@@ -2350,7 +2345,7 @@ val numbersSequence = numbers.asSequence()
 
 - 요소를 계산하는 함수로 시퀀스 빌드 → 이 함수를 인수로 [`generateSequence()`](https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.sequences/generate-sequence.html) 호출
   - 선택적으로 명시적 값이나 함수 호출 결과인 첫 요소 지정 가능
-  - 제공된 함수가 `null`을 반환하면 시퀀스 생성 중지 → 아래 예제의 시퀀스는 무한
+  - 제공된 함수가 `null`을 반환하면 시퀀스 생성 중지 → 아래 예제의 함수는 `null`을 반환하지 않으므로 시퀀스가 무한
 
 ```kotlin
 fun main() {
@@ -2404,13 +2399,11 @@ fun main() {
 
 - 시퀀스 연산이 다른 시퀀스를 반환하며 지연 생성되면 중간 연산
   - 그렇지 않으면 터미널 연산(예: [`toList()`](https://kotlinlang.org/docs/constructing-collections.html#copy), [`sum()`](https://kotlinlang.org/docs/collection-aggregate.html))
-  - 시퀀스 요소는 터미널 연산으로만 검색 가능
+  - 시퀀스 요소는 터미널 연산으로만 조회 가능
 
 - 시퀀스는 여러 번 반복 가능 → 단 일부 구현은 한 번만 반복 가능하도록 제한될 수 있음(문서에 구체적으로 명시)
 
 ### 시퀀스 처리 예제
-
-- Iterable과 Sequence의 차이점을 예제로 확인
 
 #### Iterable
 
@@ -2430,7 +2423,7 @@ fun main() {
 }
 ```
 
-이 코드를 실행하면 모든 요소에 대한 `filter:` 출력이 먼저 나온다. 필터링이 끝난 뒤 남은 요소에 `map()`을 적용하므로 그다음에 `length:`가 출력되고, 마지막 두 줄에서 결과를 출력한다. `filter()`와 `map()`이 컬렉션 전체를 한 단계씩 처리하는 순서다.
+이 코드를 실행하면 모든 요소에 대한 `filter:` 출력이 먼저 나온다. 필터링이 끝난 뒤 남은 요소에 `map()`을 적용하므로 그다음에 `length:`가 출력되고, 마지막 두 줄에서 결과를 출력한다.
 
 - 리스트 처리 흐름:
 
@@ -2460,7 +2453,7 @@ fun main() {
 
 - 이 코드의 출력 → `filter()`, `map()` 함수가 결과 리스트가 빌드될 때만 호출됨을 보여줌
   - 먼저 "Lengths of.." 텍스트 줄 출력 → 시퀀스 처리 시작
-  - 필터링 후 남은 요소는 다음 요소를 필터링하기 전에 맵이 실행됨
+  - 필터링을 통과한 요소에는 다음 요소를 필터링하기 전에 맵 적용
   - 결과 크기가 4에 도달하면(`take(4)`의 최대 크기) 처리 중지
 
 - 시퀀스 처리 흐름:

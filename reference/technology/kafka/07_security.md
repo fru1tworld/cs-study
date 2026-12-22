@@ -7,7 +7,7 @@
 <a id="1-보안-개요"></a>
 ### 1. 보안 개요
 
-Kafka의 보안 설정은 연결 상대를 확인하는 인증, 전송 데이터를 보호하는 암호화, 허용할 작업을 정하는 권한 부여로 나뉜다. 각 기능을 선택적으로 적용할 수 있으므로 먼저 무엇을 보호할지 구분해야 한다.
+Kafka의 보안 설정은 연결 상대를 확인하는 인증, 전송 데이터를 보호하는 암호화, 허용할 작업을 정하는 권한 부여로 나뉜다. 각 기능은 선택적으로 적용할 수 있다.
 
 #### 1.1 인증 (Authentication)
 
@@ -22,7 +22,7 @@ Kafka의 보안 설정은 연결 상대를 확인하는 인증, 전송 데이터
 #### 1.2 암호화 (Encryption)
 
 - SSL을 사용하여 브로커-클라이언트, 브로커 간, 브로커-도구 간 전송 데이터를 암호화
-  - 암호화를 활성화하면 CPU 유형과 JVM 구현에 따라 성능 영향 발생 가능
+  - 암호화를 활성화하면 CPU 유형과 JVM 구현에 따라 성능이 떨어질 수 있음
 
 #### 1.3 권한 부여 (Authorization)
 
@@ -32,7 +32,7 @@ Kafka의 보안 설정은 연결 상대를 확인하는 인증, 전송 데이터
 #### 1.4 유연성
 
 - 보안 기능은 선택적으로 적용 가능
-  - 개발 환경에서는 보안 설정 없이 클러스터를 운영하거나, 인증/비인증 클라이언트, 암호화/비암호화 클라이언트를 단일 배포에서 혼합하여 지원 가능
+  - 개발 환경에서는 보안 설정 없이 클러스터를 운영하거나, 한 배포에서 인증/비인증 클라이언트와 암호화/비암호화 클라이언트를 함께 지원 가능
 
 <a id="2-리스너-구성"></a>
 
@@ -42,7 +42,7 @@ Kafka 클러스터를 보호하려면 서버 통신에 사용하는 채널부터
 
 #### 2.1 리스너 구성 형식
 
-- Kafka 서버는 `listeners` 속성에 쉼표로 구분된 값을 지정하여 여러 포트 연결을 허용:
+- `listeners` 속성에 값을 쉼표로 구분해 지정하면 Kafka 서버가 여러 포트에서 연결을 받음:
 
 ```
 {LISTENER_NAME}://{hostname}:{port}
@@ -76,7 +76,7 @@ listener.security.protocol.map=CLIENT:SSL,BROKER:PLAINTEXT
 listeners=SSL://localhost:9092,PLAINTEXT://localhost:9093
 ```
 
-- 그러나 명확성을 위해 명시적 이름 지정 권장
+- 다만 용도가 명확히 드러나도록 리스너 이름을 직접 지정하는 방식 권장
 
 #### 2.4 브로커 간 통신
 
@@ -115,16 +115,16 @@ listener.security.protocol.map=BROKER:SASL_SSL,CONTROLLER:SASL_SSL
 
 #### 2.6 클라이언트 연결
 
-- 일반적으로 클라이언트 리스너는 클러스터 내부 통신과 분리하여 네트워크 격리 제공
-  - 컨트롤러는 클라이언트와 직접 통신하지 않으므로 격리된 상태로 유지 필요
-  - 클라이언트 요청이 컨트롤러를 대상으로 하는 경우에는 자동으로 전달됨
+- 일반적으로 클라이언트 리스너를 클러스터 내부 통신과 분리하여 네트워크를 격리함
+  - 컨트롤러는 클라이언트와 직접 통신하지 않으므로 격리된 상태로 유지해야 함
+  - 컨트롤러를 대상으로 하는 클라이언트 요청은 자동으로 전달됨
 
 <a id="3-ssl을-사용한-암호화-및-인증"></a>
 
 ### 3. SSL을 사용한 암호화 및 인증
 
-- Apache Kafka는 클라이언트의 트래픽 암호화 및 인증에 SSL 지원
-  - 기본적으로 SSL은 비활성화 상태이며 필요에 따라 활성화 가능
+- Apache Kafka는 클라이언트 트래픽 암호화와 인증에 SSL을 지원함
+  - SSL은 기본적으로 비활성화되어 있으며 필요하면 활성화 가능
 
 #### 3.1 각 Kafka 브로커용 SSL 키 및 인증서 생성
 
@@ -137,7 +137,7 @@ $ keytool -keystore {keystorefile} -alias localhost -validity {validity} -genkey
 ```
 
 - 매개변수:
-- `keystorefile`: 브로커의 키와 나중에 인증서를 저장하며, 개인 키와 공개 키를 포함하므로 안전하게 저장 필요
+- `keystorefile`: 브로커의 키를 저장하고 나중에 인증서도 저장하는 파일. 개인 키와 공개 키를 포함하므로 안전하게 보관해야 함
 - `validity`: 키 유효 기간(일 단위), 서명 시 결정되는 인증서 유효 기간과 다름
 
 - 인증서 서명 요청 생성:
@@ -158,13 +158,13 @@ $ keytool -keystore server.keystore.jks -alias localhost -validity {validity} -g
 $ bin/kafka-configs.sh --bootstrap-server localhost:9093 --entity-type brokers --entity-name 0 --alter --add-config "listener.name.internal.ssl.endpoint.identification.algorithm="
 ```
 
-> 참고: 일반적으로 호스트 이름 확인을 비활성화할 타당한 이유는 없음. 이는 단순히 '일단 동작하게 만드는' 가장 빠른 방법일 뿐임.
+> 참고: 호스트 이름 확인을 비활성화하는 것은 '일단 동작하게 만드는' 가장 빠른 방법일 뿐, 일반적으로 비활성화할 타당한 이유는 없음.
 
-- 클라이언트는 다음에 대해 서버의 FQDN 또는 IP 주소를 확인:
+- 클라이언트는 서버의 FQDN 또는 IP 주소를 다음 필드와 대조하여 확인:
 - 1\. Common Name (CN)
 - 2\. Subject Alternative Name (SAN)
 
-- SAN 필드는 훨씬 유연하여 인증서 하나에 여러 DNS 및 IP 항목 선언 가능하다는 장점 있음
+- SAN 필드는 인증서 하나에 여러 DNS 및 IP 항목을 선언할 수 있어 훨씬 유연함
 
 - SAN 필드 추가:
 
@@ -311,7 +311,7 @@ $ keytool -keystore {keystore} -alias localhost -import -file cert-signed
 - `certificate signing request`: 서버 키로 생성된 CSR
 - `server certificate`: 서명된 서버 인증서용 파일
 
-- 결과로 생성된 `truststore.jks`는 모든 클라이언트와 브로커에서 동일하게 사용 가능하며, 민감한 정보를 포함하지 않으므로 별도 보호 불필요
+- 결과로 생성된 `truststore.jks`는 모든 클라이언트와 브로커에서 동일하게 사용할 수 있으며, 민감한 정보가 없으므로 별도로 보호할 필요 없음
 
 > 참고: easyRSA 프로젝트가 스크립팅 지원을 제공함.
 
@@ -329,32 +329,31 @@ $ keytool -keystore {keystore} -alias localhost -import -file cert-signed
 - PEM 형식에서는 `ssl.keystore.password` 및 `ssl.truststore.password` 설정 미사용
   - 개인 키가 암호화된 경우 `ssl.key.password`에 비밀번호를 지정할 것
 
-- 개인 키는 암호화 없이 제공 가능
-  - 프로덕션 환경에서 이 경우에는 Kafka의 비밀번호 보호 기능을 활용하여 구성을 암호화하거나 외부화 필요
+- 개인 키는 암호화하지 않고 제공할 수도 있음
+  - 프로덕션 환경에서 암호화하지 않은 키를 쓴다면 Kafka의 비밀번호 보호 기능으로 구성을 암호화하거나 외부화해야 함
 
-> 참고: 기본 SSL 엔진 팩토리는 OpenSSL과 같은 외부 도구를 사용한 암호화된 개인 키 복호화에 제한된 기능을 가짐. BouncyCastle과 같은 타사 라이브러리를 사용자 정의 SslEngineFactory와 통합하여 더 넓은 범위 지원 가능.
+> 참고: 기본 SSL 엔진 팩토리는 OpenSSL과 같은 외부 도구로 암호화한 개인 키를 복호화하는 기능이 제한적임. BouncyCastle과 같은 타사 라이브러리를 사용자 정의 SslEngineFactory와 통합하면 더 넓은 범위를 지원할 수 있음.
 
 #### 3.6 프로덕션의 일반적인 함정
 
-- 프로덕션 클러스터는 일반적으로 자체 서명 인증서 대신 엔터프라이즈 CA 사용
-  - 이 경우 몇 가지 일반적인 문제 발생 가능:
+- 프로덕션 클러스터는 일반적으로 자체 서명 인증서 대신 엔터프라이즈 CA를 사용하며, 이때 다음과 같은 일반적인 문제가 발생할 수 있음:
 
 - 3.6.1 확장 키 사용 (Extended Key Usage)
 
-  - 인증서에는 인증서 사용 목적을 제어하는 확장 필드 포함 가능
+  - 인증서에는 사용 목적을 제어하는 확장 필드가 포함될 수 있음
 
   Kafka 브로커는 클러스터 내부 통신에서 클라이언트와 서버 역할을 모두 수행하므로, 인증서도 두 용도로 사용할 수 있어야 한다. 기업 CA의 웹 서버 프로필에는 serverAuth만 포함되는 경우가 있어, 이를 그대로 사용하면 SSL 핸드셰이크가 실패할 수 있다.
 
 - 3.6.2 중간 인증서 (Intermediate Certificates)
 
-  - 보안을 위해 기업 루트 CA는 오프라인으로 유지하고, 중간 CA가 일상적인 서명 담당
-    - 중간 CA가 서명한 인증서를 가져올 때는 루트 CA까지의 전체 신뢰 체인 제공 필요
+  - 보안을 위해 기업 루트 CA는 오프라인으로 유지하고, 일상적인 서명은 중간 CA가 담당함
+    - 중간 CA가 서명한 인증서를 가져올 때는 루트 CA까지의 전체 신뢰 체인을 제공해야 함
     - keytool로 가져오기 전에 `cat` 명령으로 인증서 파일을 결합할 것
 
 - 3.6.3 확장 필드 복사 실패
 
-  - CA 운영자는 CSR에서 요청된 확장 필드를 그대로 복사하는 대신 직접 지정하는 것을 선호하는 경우가 많음
-    - 서명된 인증서에 호스트 이름 확인에 필요한 SAN 필드가 모두 포함되어 있는지 반드시 확인할 것
+  - CA 운영자는 CSR에서 요청한 확장 필드를 그대로 복사하기보다 직접 지정하기를 선호하는 경우가 많음
+    - 호스트 이름 확인에 필요한 SAN 필드가 서명된 인증서에 모두 있는지 반드시 확인할 것
 
   - 인증서 세부 정보 확인:
 
@@ -380,7 +379,7 @@ ssl.truststore.location=/var/private/ssl/server.truststore.jks
 ssl.truststore.password=test1234
 ```
 
-> 참고: `ssl.truststore.password`는 기술적으로 선택 사항이지만 강력히 권장됨. 비밀번호가 설정되지 않으면 truststore에 대한 액세스는 여전히 가능하지만 무결성 검사가 비활성화됨.
+> 참고: `ssl.truststore.password`는 기술적으로 선택 사항이지만 강력히 권장됨. 비밀번호를 설정하지 않아도 truststore에 액세스할 수 있지만 무결성 검사가 비활성화됨.
 
 - 선택적 설정:
 - 1\. `ssl.client.auth=none` ("required" = 클라이언트 인증 필수; "requested" = 요청하지만 선택 사항; "requested"는 권장하지 않음)
@@ -398,15 +397,15 @@ security.inter.broker.protocol=SSL
 
 - 암호화 강도 제한:
 
-- 일부 국가의 수입 규정으로 인해 Oracle 구현은 기본적으로 사용 가능한 암호화 알고리즘의 강도를 제한함
-  - 더 강력한 알고리즘(예: 256비트 키의 AES)이 필요한 경우 JCE Unlimited Strength Jurisdiction Policy Files를 다운로드하여 설치 필요
+- 일부 국가의 수입 규정 때문에 Oracle 구현은 기본으로 사용할 수 있는 암호화 알고리즘의 강도를 제한함
+  - 더 강력한 알고리즘(예: 256비트 키의 AES)이 필요하면 JCE Unlimited Strength Jurisdiction Policy Files를 다운로드하여 설치해야 함
 
 - 의사 난수 생성기 성능:
 
 - JRE/JDK는 암호화 작업에 기본 의사 난수 생성기(PRNG)를 사용하므로 `ssl.secure.random.implementation`을 별도로 설정할 필요 없음
-  - 다만 일부 구현(특히 Linux에서 기본으로 선택되는 NativePRNG는 전역 잠금을 사용)에서 성능 문제 발생 가능
+  - 다만 일부 구현에서는 성능 문제가 발생할 수 있음 (특히 Linux에서 기본으로 선택되는 NativePRNG는 전역 잠금을 사용)
 
-- SHA1PRNG 구현은 비차단 방식이며 높은 부하(브로커당 복제 트래픽 포함 초당 50MB 메시지 생성) 환경에서도 우수한 성능을 보임
+- SHA1PRNG 구현은 비차단 방식이며 부하가 높은 환경(브로커당 복제 트래픽 포함 초당 50MB 메시지 생성)에서도 성능이 좋음
 
 - 브로커 시작 확인:
 
@@ -434,7 +433,7 @@ subject=/C=US/ST=CA/L=Santa Clara/O=org/OU=org/CN=Sriharsha Chintalapani
 issuer=/C=US/ST=CA/L=Santa Clara/O=org/OU=org/CN=kafka/emailAddress=test@test.com
 ```
 
-- 인증서 부재 또는 오류 메시지는 부적절한 keystore 설정을 나타냄
+- 인증서가 없거나 오류 메시지가 나오면 keystore가 올바르게 설정되지 않은 것임
 
 #### 3.8 Kafka 클라이언트 구성
 
@@ -484,11 +483,11 @@ $ bin/kafka-console-consumer.sh --bootstrap-server localhost:9093 --topic test -
 - 브로커용
 
   - 브로커의 JAAS 파일에서 섹션 이름은 `KafkaServer`임
-  - 섹션 이름 앞에 리스너 이름을 소문자로 붙이고 마침표를 붙일 수 있음 (예: `sasl_ssl.KafkaServer`)
-  - 브로커는 `sasl.jaas.config` 속성을 사용하여 JAAS 구성 가능
+  - 섹션 이름 앞에 소문자 리스너 이름과 마침표를 붙일 수 있음 (예: `sasl_ssl.KafkaServer`)
+  - 브로커의 JAAS는 `sasl.jaas.config` 속성으로도 구성 가능
   - 속성 이름 형식: `listener.name.{listenerName}.{saslMechanism}.sasl.jaas.config`
   - 구성 값당 하나의 로그인 모듈만 지정 가능
-  - 여러 메커니즘은 각각에 대해 별도 구성 필요
+  - 메커니즘이 여러 개면 각각 따로 구성해야 함
 
   - 구성 우선 순위:
   - 1\. 브로커 구성 속성 `listener.name.{listenerName}.{saslMechanism}.sasl.jaas.config`
@@ -511,7 +510,7 @@ $ bin/kafka-console-consumer.sh --bootstrap-server localhost:9093 --topic test -
 - 클라이언트용
 
   - 클라이언트는 구성 속성 `sasl.jaas.config` 또는 정적 JAAS 구성 파일 사용 가능
-  - 동일한 JVM 내의 다른 프로듀서/컨슈머는 서로 다른 자격 증명 사용 가능
+  - 같은 JVM 안의 프로듀서/컨슈머가 서로 다른 자격 증명을 사용할 수 있음
   - `java.security.auth.login.config` 시스템 속성과 `sasl.jaas.config` 클라이언트 속성이 모두 지정된 경우 클라이언트 속성이 우선함
 
   - Kerberos 클라이언트 예시:
@@ -559,7 +558,7 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
 - 브로커에서 활성화된 메커니즘 선택
 - `security.protocol` 및 `sasl.mechanism` 속성 구성
 
-> DNS 관련 참고: SASL을 통해 브로커에 연결할 때 클라이언트가 브로커 주소에 대한 역방향 DNS 조회 수행 가능. JRE의 역방향 DNS 조회 구현 방식으로 인해, 클라이언트의 `bootstrap.servers`와 브로커의 `advertised.listeners` 모두에 FQDN을 사용하지 않으면 SASL 핸드셰이크가 느려질 수 있음.
+> DNS 관련 참고: SASL로 브로커에 연결할 때 클라이언트가 브로커 주소를 역방향 DNS로 조회할 수 있음. JRE의 역방향 DNS 조회 구현 방식 때문에, 클라이언트의 `bootstrap.servers`와 브로커의 `advertised.listeners` 모두에 FQDN을 사용하지 않으면 SASL 핸드셰이크가 느려질 수 있음.
 
 #### 4.3 SASL/Kerberos를 사용한 인증
 
@@ -581,7 +580,7 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
 
   - 3\. 호스트 해석:
   - 모든 호스트를 호스트 이름으로 연결할 수 있는지 확인할 것
-    - 모든 호스트가 FQDN으로 해석될 수 있어야 하는 것은 Kerberos의 요구 사항임
+    - Kerberos를 사용하려면 모든 호스트를 FQDN으로 해석할 수 있어야 함
 
 - Kafka 브로커 구성
 
@@ -701,7 +700,7 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
       password="alice-secret";
   ```
 
-  - 다른 클라이언트는 다른 `sasl.jaas.config` 지정을 통해 다른 사용자로 연결 가능
+  - 클라이언트마다 `sasl.jaas.config`를 다르게 지정하면 서로 다른 사용자로 연결 가능
 
   - 2\. 클라이언트 속성 구성:
 
@@ -712,9 +711,9 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
 
 - 프로덕션 사용
 
-  - SASL/PLAIN은 암호화 없이 일반 텍스트 비밀번호가 전송되지 않도록 SSL을 전송 계층으로만 사용 필요
-  - Kafka 버전 2.0부터 `sasl.server.callback.handler.class` 및 `sasl.client.callback.handler.class` 구성 옵션을 사용하여 외부 소스에서 사용자 이름과 비밀번호를 가져오는 자체 콜백 핸들러를 구성 → 디스크에 일반 텍스트 비밀번호를 저장하지 않을 수 있음
-  - Kafka 버전 2.0부터 `sasl.server.callback.handler.class`를 구성하여 비밀번호 확인을 위해 외부 인증 서버를 사용하는 자체 콜백 핸들러 플러그인 가능
+  - 일반 텍스트 비밀번호가 암호화되지 않은 채 전송되지 않도록 SASL/PLAIN은 SSL 전송 계층에서만 사용해야 함
+  - Kafka 버전 2.0부터 `sasl.server.callback.handler.class` 및 `sasl.client.callback.handler.class`에 외부 소스에서 사용자 이름과 비밀번호를 가져오는 자체 콜백 핸들러를 구성하면 디스크에 일반 텍스트 비밀번호를 저장하지 않을 수 있음
+  - Kafka 버전 2.0부터 `sasl.server.callback.handler.class`에 외부 인증 서버로 비밀번호를 확인하는 자체 콜백 핸들러도 연결 가능
 
 #### 4.5 SASL/SCRAM을 사용한 인증
 
@@ -724,15 +723,13 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
 
 - `principal.builder.class`의 기본 구현에서 사용자 이름은 ACL 구성 등을 위한 인증된 `Principal`로 사용됨
 
-- Kafka의 기본 SCRAM 구현은 SCRAM 자격 증명을 메타데이터 로그에 저장함
-
 - SCRAM 자격 증명 생성
 
-  - Kafka SCRAM 구현은 메타데이터 로그를 자격 증명 저장소로 사용함
-    - 자격 증명은 `kafka-storage.sh` 또는 `kafka-configs.sh`를 사용하여 메타데이터 로그에 생성 가능
+  - Kafka의 기본 SCRAM 구현은 메타데이터 로그를 자격 증명 저장소로 사용함
+    - 자격 증명은 `kafka-storage.sh` 또는 `kafka-configs.sh`로 메타데이터 로그에 생성 가능
 
-  - 활성화된 각 SCRAM 메커니즘에 대해 메커니즘 이름으로 구성을 추가하여 자격 증명 생성 필요
-    - 브로커 간 통신용 자격 증명은 Kafka 브로커를 시작하기 전에 미리 생성 필요
+  - 활성화한 SCRAM 메커니즘마다 메커니즘 이름으로 구성을 추가하여 자격 증명을 생성해야 함
+    - 브로커 간 통신용 자격 증명은 Kafka 브로커를 시작하기 전에 생성해야 함
 
   - admin 사용자의 초기 자격 증명 생성:
 
@@ -810,16 +807,16 @@ SASL은 인증을 담당하며 전송 계층으로 PLAINTEXT 또는 SSL을 사�
   - Kafka의 기본 SASL/SCRAM 구현은 SCRAM 자격 증명을 메타데이터 로그에 저장함
     - KRaft 컨트롤러가 안전한 사설 네트워크에 있는 환경에서는 프로덕션 사용에 적합함
   - Kafka는 최소 반복 횟수 4096의 SHA-256 및 SHA-512 해시 함수만 지원함
-    - 강력한 해시 함수, 강력한 비밀번호, 높은 반복 횟수의 조합 → KRaft 컨트롤러가 침해된 경우에도 무차별 대입 공격 방어
-  - SCRAM은 교환 가로채기를 방지하기 위해 TLS 암호화와 함께만 사용 필요
-    - 이를 통해 KRaft 컨트롤러가 침해된 상황에서도 사전/무차별 대입 공격과 사칭을 방어함
+    - 강력한 해시 함수, 강력한 비밀번호, 높은 반복 횟수를 함께 사용하면 KRaft 컨트롤러가 침해된 경우에도 무차별 대입 공격을 방어함
+  - SCRAM 교환을 가로채지 못하도록 SCRAM은 TLS 암호화와 함께만 사용해야 함
+    - 이렇게 하면 KRaft 컨트롤러가 침해된 상황에서도 사전/무차별 대입 공격과 사칭을 방어함
   - Kafka 2.0부터 KRaft 컨트롤러가 안전하지 않은 환경에서는 `sasl.server.callback.handler.class`를 구성하여 기본 SASL/SCRAM 자격 증명 저장소를 사용자 정의 콜백 핸들러로 재정의 가능
 
 #### 4.6 SASL/OAUTHBEARER를 사용한 인증
 
 OAuth 2 인증 프레임워크를 사용하면 타사 애플리케이션이 리소스 소유자를 대신하거나 자체적으로 HTTP 서비스에 대한 제한된 액세스를 얻을 수 있다. RFC 7628에 정의된 SASL OAUTHBEARER는 이 프레임워크를 HTTP가 아닌 SASL 환경에서도 사용할 수 있게 하는 메커니즘이다.
 
-- Kafka의 기본 OAUTHBEARER 구현은 비보안 JSON 웹 토큰을 생성하고 검증하므로, 비프로덕션 환경에서만 사용하기에 적합함
+- Kafka의 기본 OAUTHBEARER 구현은 비보안 JSON 웹 토큰을 생성하고 검증하므로 비프로덕션 환경에만 적합함
 
 - 최근 Apache Kafka 버전에는 OAuth 2.0 표준 호환 ID 공급자와의 연동을 지원하는 프로덕션용 OAUTHBEARER 구현이 추가됨
 
@@ -928,13 +925,13 @@ OAuth 2 인증 프레임워크를 사용하면 타사 애플리케이션이 리�
 
 - SASL/OAUTHBEARER 보안 고려 사항
 
-  - Kafka의 기본 SASL/OAUTHBEARER 구현은 비보안 JSON 웹 토큰을 생성하고 검증하므로 비프로덕션 환경에서만 사용 필요
-  - OAUTHBEARER는 토큰 가로채기를 방지하기 위해 프로덕션 환경에서 반드시 TLS 암호화와 함께 사용 필요
-  - 기본 비보안 SASL/OAUTHBEARER 구현은 사용자 정의 로그인 및 SASL 서버 콜백 핸들러를 통해 재정의 가능하며, 프로덕션 환경에서는 반드시 재정의 필요
+  - Kafka의 기본 SASL/OAUTHBEARER 구현은 비보안 JSON 웹 토큰을 생성하고 검증하므로 비프로덕션 환경에서만 사용해야 함
+  - 프로덕션 환경에서는 토큰을 가로채지 못하도록 OAUTHBEARER를 반드시 TLS 암호화와 함께 사용해야 함
+  - 기본 비보안 SASL/OAUTHBEARER 구현은 사용자 정의 로그인 및 SASL 서버 콜백 핸들러로 재정의할 수 있으며, 프로덕션 환경에서는 반드시 재정의해야 함
 
 #### 4.7 브로커에서 여러 SASL 메커니즘 활성화
 
-- 1\. JAAS 구성의 `KafkaServer` 섹션에서 활성화된 모든 메커니즘에 대한 구성을 지정:
+- 1\. JAAS 구성의 `KafkaServer` 섹션에 활성화할 모든 메커니즘의 구성을 지정:
 
 ```
 KafkaServer {
@@ -965,21 +962,21 @@ security.inter.broker.protocol=SASL_PLAINTEXT (또는 SASL_SSL)
 sasl.mechanism.inter.broker.protocol=GSSAPI (또는 다른 활성화된 메커니즘 중 하나)
 ```
 
-- 4\. 각 활성화된 메커니즘에 대한 메커니즘별 단계 수행
+- 4\. 활성화한 메커니즘마다 해당 메커니즘의 구성 단계 수행
 
 #### 4.8 운영 중인 클러스터에서 SASL 메커니즘 수정
 
 운영 중인 클러스터의 SASL 메커니즘을 바꿀 때는 먼저 브로커가 새 메커니즘과 이전 메커니즘을 모두 받도록 한다. 이후 클라이언트와 브로커 간 통신을 옮긴 뒤 이전 메커니즘을 제거한다.
 
-- 1\. 각 브로커의 server.properties에서 `sasl.enabled.mechanisms`에 추가하여 새 메커니즘 활성화
-  - JAAS 구성 파일을 업데이트하여 두 메커니즘을 모두 포함
+- 1\. 각 브로커의 server.properties에서 `sasl.enabled.mechanisms`에 새 메커니즘을 추가하여 활성화
+  - JAAS 구성 파일에 두 메커니즘을 모두 포함하도록 업데이트
   - 클러스터 노드를 순차적으로 재시작
 
 - 2\. 새 메커니즘을 사용하여 클라이언트 재시작
 
-- 3\. 브로커 간 통신 메커니즘을 변경하려면 (필요한 경우) server.properties에서 `sasl.mechanism.inter.broker.protocol`을 새 메커니즘으로 설정하고 클러스터를 다시 순차적으로 재시작
+- 3\. 브로커 간 통신 메커니즘도 변경하려면 server.properties에서 `sasl.mechanism.inter.broker.protocol`을 새 메커니즘으로 설정하고 클러스터를 다시 순차적으로 재시작
 
-- 4\. 이전 메커니즘을 제거하려면 (필요한 경우) server.properties의 `sasl.enabled.mechanisms`에서 제거하고 JAAS 구성 파일에서 항목 제거
+- 4\. 이전 메커니즘을 제거하려면 server.properties의 `sasl.enabled.mechanisms`와 JAAS 구성 파일에서 해당 항목 제거
   - 클러스터를 다시 순차적으로 재시작
 
 #### 4.9 위임 토큰을 사용한 인증
@@ -987,24 +984,24 @@ sasl.mechanism.inter.broker.protocol=GSSAPI (또는 다른 활성화된 메커�
 - 위임 토큰 기반 인증은 기존 SASL/SSL 방식을 보완하는 경량 인증 메커니즘임
   - 위임 토큰은 Kafka 브로커와 클라이언트 간에 공유되는 비밀임
 
-- 위임 토큰은 상호 SSL을 사용할 때 Kerberos TGT/keytab 또는 keystore 배포 비용 없이, 보안 환경에서 워커에게 작업 부하를 분산하는 처리 프레임워크에 유용함
+- 위임 토큰은 보안 환경에서 워커에게 작업 부하를 분산하는 처리 프레임워크에 유용함. Kerberos TGT/keytab을 배포하거나 상호 SSL을 위해 keystore를 배포하는 비용이 들지 않음
 
 - `principal.builder.class`의 기본 구현에서 위임 토큰의 소유자가 ACL 구성 등을 위한 인증된 `Principal`로 사용됨
 
 - 일반적인 사용 단계
 
-  - 1\. 사용자가 SASL 또는 SSL을 통해 인증하고 Admin API 또는 `kafka-delegation-tokens.sh` 스크립트를 사용하여 위임 토큰 획득
+  - 1\. 사용자가 SASL 또는 SSL로 인증한 뒤 Admin API 또는 `kafka-delegation-tokens.sh` 스크립트로 위임 토큰 획득
 
-  - 2\. 사용자가 인증을 위해 위임 토큰을 Kafka 클라이언트에 안전하게 전달
+  - 2\. 사용자가 인증에 쓸 위임 토큰을 Kafka 클라이언트에 안전하게 전달
 
-  - 3\. 토큰 소유자/갱신자가 위임 토큰을 갱신/만료 가능
+  - 3\. 토큰 소유자/갱신자가 위임 토큰을 갱신하거나 만료시킬 수 있음
 
 - 토큰 관리
 
-  - 비밀은 위임 토큰 생성 및 검증에 사용되며 `delegation.token.secret.key` 설정으로 제공
-    - 모든 브로커와 컨트롤러에 동일한 비밀 키 구성 필요
+  - 위임 토큰을 생성하고 검증할 때 쓰는 비밀은 `delegation.token.secret.key` 설정으로 제공함
+    - 모든 브로커와 컨트롤러에 동일한 비밀 키를 구성해야 함
 
-  - 비밀이 설정되지 않거나 빈 문자열인 경우 위임 토큰 인증 및 API 작업 실패
+  - 비밀을 설정하지 않거나 빈 문자열로 두면 위임 토큰 인증과 API 작업이 실패함
 
   - 토큰 세부 정보는 컨트롤러 노드의 다른 메타데이터와 함께 저장됨
     - 위임 토큰은 컨트롤러가 사설 네트워크에 있거나 브로커-컨트롤러 간 모든 통신이 암호화된 경우에 적합함
@@ -1022,15 +1019,15 @@ sasl.mechanism.inter.broker.protocol=GSSAPI (또는 다른 활성화된 메커�
 - 위임 토큰 생성
 
   - 토큰은 Admin API 또는 `kafka-delegation-tokens.sh` 스크립트로 생성 가능
-    - 위임 토큰 요청(생성/갱신/만료/조회)은 SASL 또는 SSL 인증 채널에서만 발행 필요
+    - 위임 토큰 요청(생성/갱신/만료/조회)은 SASL 또는 SSL로 인증한 채널에서만 보내야 함
 
-  - 초기 인증이 위임 토큰을 통해 이루어진 경우에는 토큰 요청 불가
+  - 처음에 위임 토큰으로 인증한 경우에는 토큰 요청 불가
 
-  - 사용자는 자신을 위한 토큰을 생성하거나, `--owner-principal` 매개변수를 지정하여 다른 사용자를 위한 토큰 생성 가능
-    - 소유자/갱신자는 토큰을 갱신하거나 만료 가능
+  - 사용자는 자신의 토큰을 생성하거나, `--owner-principal` 매개변수를 지정하여 다른 사용자의 토큰을 생성할 수 있음
+    - 소유자/갱신자는 토큰을 갱신하거나 만료시킬 수 있음
 
-  - 소유자/갱신자는 항상 자신의 토큰을 조회 가능
-    - 다른 사용자의 토큰을 조회하려면 해당 토큰 소유자를 나타내는 User 리소스에 DESCRIBE_TOKEN 권한 부여 필요
+  - 소유자/갱신자는 항상 자신의 토큰을 조회할 수 있음
+    - 다른 사용자의 토큰을 조회하려면 해당 토큰 소유자를 나타내는 User 리소스에 DESCRIBE_TOKEN 권한을 부여해야 함
 
   - 위임 토큰 생성:
 
@@ -1078,15 +1075,15 @@ sasl.mechanism.inter.broker.protocol=GSSAPI (또는 다른 활성화된 메커�
       tokenauth="true";
   ```
 
-  - `username` 및 `password` 속성은 토큰 ID 및 토큰 HMAC를 구성함
-    - `tokenauth` 속성은 서버에 토큰 인증을 나타냄
+  - `username`과 `password` 속성에는 각각 토큰 ID와 토큰 HMAC를 지정함
+    - `tokenauth` 속성은 토큰 인증임을 서버에 알림
 
-  - 2\. 다른 클라이언트는 다른 `sasl.jaas.config` 지정을 통해 다른 토큰을 사용하여 연결 가능
+  - 2\. 클라이언트마다 `sasl.jaas.config`를 다르게 지정하면 서로 다른 토큰으로 연결 가능
 
 - 수동 비밀 순환 절차
 
   - 비밀을 순환할 때는 재배포 필요
-    - 이 과정에서 이미 연결된 클라이언트는 계속 동작하지만, 새 연결 요청과 이전 토큰을 사용한 갱신/만료 요청은 실패 가능
+    - 이 과정에서 이미 연결된 클라이언트는 계속 동작하지만, 새 연결 요청과 이전 토큰을 사용한 갱신/만료 요청은 실패할 수 있음
 
   - 단계:
   - 1\. 모든 기존 토큰 만료
@@ -1099,7 +1096,7 @@ sasl.mechanism.inter.broker.protocol=GSSAPI (또는 다른 활성화된 메커�
 
 ### 5. 권한 부여 및 ACL
 
-인증으로 사용자를 확인한 뒤에는 그 사용자가 어떤 리소스에 어떤 작업을 할 수 있는지 결정해야 한다. Kafka는 이 권한 부여를 플러그인으로 처리하며, 서버의 `authorizer.class.name` 속성에 구현 클래스를 지정한다.
+권한 부여는 인증된 사용자가 어떤 리소스에 어떤 작업을 할 수 있는지 결정한다. Kafka는 이를 플러그인으로 처리하며, 서버의 `authorizer.class.name` 속성에 구현 클래스를 지정한다.
 
 - KRaft 클러스터의 경우 권장 구성:
 
@@ -1131,7 +1128,7 @@ super.users=User:Bob;User:Alice
 
 KRaft 환경의 관리 요청은 먼저 브로커 리스너에 도달한 뒤, 설정된 컨트롤러 리스너를 통해 활성 컨트롤러로 전달된다. 이때 클라이언트 요청과 principal을 Envelope 요청으로 함께 묶어 보내며, 컨트롤러 노드가 이를 사용해 권한을 확인한다.
 
-- 사용자 정의 principal은 올바른 직렬화/역직렬화를 위해 `org.apache.kafka.common.security.auth.KafkaPrincipalSerde` 구현 필요
+- 사용자 정의 principal을 올바르게 직렬화/역직렬화하려면 `org.apache.kafka.common.security.auth.KafkaPrincipalSerde`를 구현해야 함
 
 #### 5.4 SSL 사용자 이름 사용자 정의
 
@@ -1259,7 +1256,7 @@ sasl.kerberos.principal.to.local.rules=RULE:[1:$1@$0](.*@MYDOMAIN.COM)s/@.*//,DE
     --operation Read --operation Write --topic Test-topic
   ```
 
-  - 특정 IP에서 BadBob을 제외한 모든 사용자 허용:
+  - 특정 IP에서 접근하는 BadBob만 제외하고 모든 사용자 허용:
 
   ```bash
   $ bin/kafka-acls.sh --bootstrap-server localhost:9092 --add \
@@ -1376,11 +1373,11 @@ sasl.kerberos.principal.to.local.rules=RULE:[1:$1@$0](.*@MYDOMAIN.COM)s/@.*//,DE
   - DelegationToken: 위임 토큰을 나타냄
     - 특수 동작 세부 사항은 KIP-48 참조
 
-  - User: CreateToken 및 DescribeToken 작업은 다른 사용자의 토큰을 관리하기 위해 User 리소스에 부여 가능 (KIP-373).
+  - User: 다른 사용자의 토큰을 관리할 수 있도록 User 리소스에 CreateToken 및 DescribeToken 작업 부여 가능 (KIP-373).
 
 #### 5.9 프로토콜에 대한 작업 및 리소스
 
-- 다음은 주요 Kafka 프로토콜과 필요한 작업 및 리소스의 매핑임:
+- 주요 Kafka 프로토콜에 필요한 작업과 리소스:
 
 - PRODUCE
   - 필요한 작업: Write
@@ -1498,11 +1495,11 @@ sasl.kerberos.principal.to.local.rules=RULE:[1:$1@$0](.*@MYDOMAIN.COM)s/@.*//,DE
 
 #### 6.1 주요 구현 단계
 
-- 보안 구현을 통해 브로커-클라이언트 및 브로커 간 통신 모두에 서로 다른 프로토콜 구성 가능하며, 각각 별도의 재시작으로 활성화 필요
+- 브로커-클라이언트 통신과 브로커 간 통신에 서로 다른 프로토콜을 구성할 수 있으며, 각각 별도의 재시작으로 활성화해야 함
 
 #### 6.2 운영 요구 사항
 
-- 클러스터 수정 중에 관리자는 SIGTERM으로 브로커를 정상 종료한 뒤, 다음 노드로 이동하기 전에 재시작된 복제본이 ISR 목록에 복귀할 때까지 대기 필요
+- 클러스터를 수정할 때는 SIGTERM으로 브로커를 정상 종료하고, 재시작한 복제본이 ISR 목록에 복귀할 때까지 기다린 뒤 다음 노드로 넘어가야 함
 
 #### 6.3 SSL 구성 시나리오 예시
 

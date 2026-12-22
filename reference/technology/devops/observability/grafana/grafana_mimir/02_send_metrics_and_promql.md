@@ -91,7 +91,7 @@ remote_write:
 
 #### config.alloy
 
-아래 구성은 Node Exporter와 Kubernetes Pod에서 메트릭을 수집한 뒤 `cluster` 라벨을 추가해 Mimir로 전달한다. 수집 대상은 달라도 라벨 처리와 전송 설정을 공유하는 구조다.
+아래 구성은 Node Exporter와 Kubernetes Pod에서 메트릭을 수집한 뒤 `cluster` 라벨을 추가해 Mimir로 전달한다. 두 수집 대상은 라벨 처리와 전송 설정을 공유한다.
 
 ```alloy
 // Node Exporter 메트릭 수집
@@ -248,7 +248,7 @@ service:
 
 #### OTel 메트릭 → Prometheus 변환
 
-Mimir는 받은 OTel 메트릭을 Prometheus 형식으로 자동 변환한다. 이 과정에서 이름과 속성을 다음과 같이 변환한다.
+Mimir는 받은 OTel 메트릭을 Prometheus 형식으로 자동 변환하며, 이름과 속성을 다음과 같이 바꾼다.
 
 - 점(`.`)은 언더스코어(`_`)로 변환
 - 단위 접미사 자동 추가 (선택적)
@@ -468,7 +468,7 @@ limits:
 <a id="promql-개요"></a>
 ### PromQL 개요
 
-Mimir에 저장한 메트릭은 Prometheus와 같은 쿼리 언어인 PromQL(Prometheus Query Language)로 조회한다. 먼저 쿼리가 다루는 데이터 타입을 구분한 뒤, 라벨로 시계열을 선택하고 연산이나 집계 함수를 적용한다.
+Mimir에 저장한 메트릭은 Prometheus와 같은 쿼리 언어인 PromQL(Prometheus Query Language)로 조회한다. 라벨로 시계열을 선택하고 연산이나 집계 함수를 적용한다.
 
 #### 4가지 쿼리 타입
 

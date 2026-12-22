@@ -17,8 +17,6 @@
 
 ### mimirtool
 
-- Mimir 운영에 필요한 거의 모든 작업을 수행하는 종합 CLI 도구
-
 #### 설치
 
 ```bash
@@ -442,10 +440,6 @@ trafficdump replay \
   --target-address=http://test-mimir:9009 \
   --input=traffic.dump
 ```
-
-- 활용:
-- 새 환경에 같은 부하 테스트
-- 회귀 테스트
 
 <a id="bucket-tool"></a>
 

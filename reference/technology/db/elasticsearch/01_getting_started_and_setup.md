@@ -7,7 +7,7 @@
 ### 개요
 
 - Elasticsearch는 분산형 검색 및 분석 엔진이자 확장 가능한 데이터 저장소로, 프로덕션 규모의 워크로드에서 속도와 관련성에 최적화된 벡터 데이터베이스임
-  - 무료 오픈 소스 ELK 스택(Elastic Stack)의 핵심으로서, 빠른 검색, 정밀하게 조정된 관련성, 강력한 분석을 위해 데이터를 안전하게 저장함
+  - 무료 오픈 소스 ELK 스택(Elastic Stack)의 핵심으로, 데이터를 안전하게 저장하고 빠른 검색, 세밀한 관련성 조정, 분석을 지원함
 
 
 ### 1. Elasticsearch 실행하기
@@ -183,7 +183,7 @@ curl -H "Authorization: ApiKey ${ES_API_KEY}" https://localhost:9200
 GET /
 ```
 
-- 이는 curl의 `curl -X GET "http://localhost:9200"`과 동일함
+- 위 요청은 `curl -X GET "http://localhost:9200"`과 동일함
 
 #### 클라이언트 라이브러리
 
@@ -199,7 +199,7 @@ GET /
 
 ### 3. 문서 인덱싱하기
 
-데이터를 저장할 때는 REST API로 JSON 객체, 즉 문서를 전송한다. Elasticsearch는 문서에 담긴 텍스트, 숫자, 지리 공간 데이터를 빠르게 검색할 수 있는 형태로 저장하고 인덱싱한다. 먼저 문서가 어디에 저장되는지 알아보자.
+데이터를 저장할 때는 REST API로 JSON 객체, 즉 문서를 전송한다. Elasticsearch는 문서에 담긴 텍스트, 숫자, 지리 공간 데이터를 빠르게 검색할 수 있는 형태로 저장하고 인덱싱한다.
 
 #### 핵심 개념
 
@@ -351,7 +351,7 @@ GET /
 
   - 참고:
   - curl에서 텍스트 파일 입력을 제공할 때 `-d` 대신 `--data-binary` 플래그를 사용해야 함
-    - 후자는 줄바꿈을 보존하지 않음
+    - `-d`는 줄바꿈을 보존하지 않음
   - `Content-Type` 헤더는 `application/json` 또는 `application/x-ndjson` 모두 허용됨
   - NDJSON은 줄바꿈 문자를 구분자로 사용하므로 JSON이 예쁘게 출력되지 않도록 해야 함
 
@@ -660,7 +660,7 @@ GET books/_mapping
 
 - 동적 매핑으로 새 필드 추가
 
-  - 새 필드가 포함된 문서를 인덱싱하면 동적 매핑에 의해 자동으로 필드가 추가됨:
+  - 새 필드가 포함된 문서를 인덱싱하면 동적 매핑이 필드를 자동으로 추가함:
 
   ```
   POST books/_doc
@@ -713,7 +713,7 @@ PUT my-explicit-mappings-books
 - text vs keyword
 
   - text: 본문 텍스트나 제품 설명과 같이 전체 텍스트 검색이 필요한 필드에 사용함
-    - 텍스트는 인덱싱 전에 분석기에 의해 토큰화됨
+    - 인덱싱 전에 분석기가 텍스트를 토큰화함
 
   - keyword: 필터링, 정렬 또는 집계 사용 시 정확한 값 검색이 필요한 필드에 사용함
     - 이메일 주소, 호스트 이름, 상태 코드, 우편번호, 태그와 같은 필드에 적합함
@@ -850,16 +850,16 @@ docker-compose down -v
 
 #### Lucene 10
 
-- Elasticsearch 9.0은 이제 Elasticsearch를 구동하는 오픈 소스 검색 라이브러리의 최신 버전인 Lucene 10에서 실행됨
+- Elasticsearch 9.0은 Elasticsearch를 구동하는 오픈 소스 검색 라이브러리 Lucene의 최신 버전인 Lucene 10에서 실행됨
 
 #### Better Binary Quantization (BBQ)
 
-- 8.16에서 기술 프리뷰로 처음 도입된 BBQ(Better Binary Quantization)가 이제 정식 출시되어 PQ(Product Quantization)와 같은 기존 양자화 기술에 대한 고성능 대안을 제공함
-  - OpenSearch보다 5배 빠른 성능 향상을 제공함
+- 8.16에서 기술 프리뷰로 처음 도입된 BBQ(Better Binary Quantization)가 정식 출시되어 PQ(Product Quantization)와 같은 기존 양자화 기술의 고성능 대안으로 쓸 수 있음
+  - OpenSearch보다 5배 빠름
 
 #### ES|QL의 JOIN 지원
 
-- ES|QL은 강력한 분석 쿼리 언어로 계속 발전하며 이제 LOOKUP JOIN을 포함한 조인을 지원하여 실시간 크로스 인덱스 및 크로스 데이터셋 쿼리를 수행할 수 있음
+- 분석 쿼리 언어인 ES|QL이 LOOKUP JOIN을 포함한 조인을 지원하여 실시간 크로스 인덱스 및 크로스 데이터셋 쿼리를 수행할 수 있음
 
 ### 참고 자료
 
@@ -876,8 +876,6 @@ docker-compose down -v
 
 <a id="elasticsearch-설치"></a>
 ### Elasticsearch 설치
-
-- 이 섹션에서는 Elasticsearch를 설정하고 실행하는 방법을 설명함
 
 #### 지원 플랫폼
 
@@ -897,9 +895,8 @@ Elasticsearch는 Java로 만들어졌으며 각 배포판에 OpenJDK를 포함�
 
 #### Elasticsearch 9.0 변경 사항
 
-- Elasticsearch는 Java SecurityManager에서 Entitlements로 영구적으로 전환되었음
+- Elasticsearch는 버전 9.0부터 Java SecurityManager를 자체 보호 메커니즘인 Entitlements로 영구적으로 대체했음
   - Java SecurityManager는 Java 17부터 더 이상 사용되지 않으며 Java 24에서는 완전히 비활성화됨
-  - Elasticsearch는 버전 9.0부터 Java SecurityManager를 영구적으로 대체하는 Entitlements라는 자체 보호 메커니즘을 구현했음
 
 #### 로컬 개발용 빠른 시작
 
@@ -1198,7 +1195,7 @@ curl -fsSL https://elastic.co/start-local | sh
 - 추가 요구 사항
 
   - Windows에서 Elasticsearch 머신 러닝 기능을 사용하려면 Microsoft Universal C Runtime 라이브러리가 필요함
-    - 이것은 Windows 10, Windows Server 2016 및 더 최신 버전의 Windows에 기본 제공됨
+    - 이 라이브러리는 Windows 10, Windows Server 2016 및 더 최신 버전의 Windows에 기본 제공됨
     - 이전 버전의 Windows에서는 Windows Update를 통해 또는 별도의 다운로드에서 설치할 수 있음
 
 #### Docker로 설치
@@ -1255,7 +1252,7 @@ curl -fsSL https://elastic.co/start-local | sh
 
 - 연결 확인
 
-  - 새 터미널을 열고 인증서를 사용하여 Elasticsearch 클러스터에 인증된 호출을 수행하여 연결을 확인함:
+  - 새 터미널을 열고 인증서를 사용하여 Elasticsearch 클러스터에 인증된 요청을 보내 연결을 확인함:
 
   ```bash
   curl --cacert http_ca.crt -u elastic:$ELASTIC_PASSWORD https://localhost:9200
@@ -1372,14 +1369,14 @@ curl -fsSL https://elastic.co/start-local | sh
   - 기본적으로 Elasticsearch는 노드의 역할과 컨테이너에서 사용 가능한 총 메모리를 기반으로 JVM 힙 크기를 자동으로 조정함
     - 대부분의 프로덕션 환경에서는 이 기본 크기 조정이 권장됨
 
-  - Elasticsearch 컨테이너에는 nofile 및 nproc에 대한 증가된 ulimits가 있어야 함
-    - Docker 데몬의 init 시스템이 이를 허용 가능한 값으로 설정하는지 확인할 것
+  - Elasticsearch 컨테이너에서는 nofile 및 nproc의 ulimits를 늘려야 함
+    - Docker 데몬의 init 시스템이 이 값을 허용 가능한 수준으로 설정하는지 확인할 것
 
 <a id="elasticsearch-구성"></a>
 
 ### Elasticsearch 구성
 
-- Elasticsearch는 좋은 기본값을 제공하며 구성이 거의 필요하지 않음
+- Elasticsearch는 적절한 기본값을 제공하므로 구성이 거의 필요하지 않음
   - 대부분의 설정은 클러스터 업데이트 설정 API를 사용하여 실행 중인 클러스터에서 변경할 수 있음
 
 #### 구성 파일
@@ -1412,7 +1409,7 @@ path.logs: /var/log/elasticsearch
 
 #### 환경 변수
 
-- `elasticsearch.yml` 구성 파일 내에서 `${...}` 표기법으로 참조된 환경 변수는 환경 변수 값으로 대체됨:
+- `elasticsearch.yml` 구성 파일 내에서 `${...}` 표기법으로 환경 변수를 참조하면 해당 값으로 대체됨:
 
 ```yaml
 node.name: ${HOSTNAME}
@@ -1587,8 +1584,8 @@ network.host: 192.168.1.10
   - 최소값과 최대값은 동일해야 함
 
   - 힙이 많을수록 Elasticsearch가 내부 캐시에 사용할 수 있는 메모리가 많아짐
-    - 그러나 이는 운영 체제가 파일 시스템 캐시에 사용할 메모리를 줄임
-    - 더 큰 힙은 또한 더 긴 가비지 컬렉션 일시 중지를 유발할 수 있음
+    - 그 대신 운영 체제가 파일 시스템 캐시에 사용할 메모리는 줄어듦
+    - 힙이 크면 가비지 컬렉션 일시 중지도 길어질 수 있음
 
 #### JVM 옵션 설정
 
@@ -1601,7 +1598,7 @@ network.host: 192.168.1.10
 
 - JVM 힙 덤프 경로
 
-  - 기본적으로 Elasticsearch는 JVM이 메모리 부족 예외에서 힙을 기본 데이터 디렉토리에 덤프하도록 구성함:
+  - 기본적으로 Elasticsearch는 메모리 부족 예외가 발생하면 JVM이 힙을 기본 데이터 디렉토리에 덤프하도록 구성함:
 
   - RPM 및 Debian 패키지: `/var/lib/elasticsearch`
   - tar.gz: Elasticsearch 설치의 루트 아래 `data` 디렉토리
@@ -1708,7 +1705,7 @@ POST _nodes/reload_secure_settings
   - 위의 설정 중 올바르게 구성되지 않은 것이 있으면 Elasticsearch 로그 파일에 경고가 기록되지만 Elasticsearch 노드를 시작하고 실행할 수 있음
 
 - `network.host`와 같은 네트워크 설정을 구성하면 Elasticsearch는 프로덕션으로 이동한다고 가정하고 위의 경고를 예외로 업그레이드함
-  - 이러한 예외는 Elasticsearch 노드가 시작되지 않도록 함
+  - 이러한 예외가 발생하면 Elasticsearch 노드가 시작되지 않음
 
 #### 시스템 설정 구성
 
@@ -1775,7 +1772,7 @@ POST _nodes/reload_secure_settings
 - 스왑 최소화
 
   - Linux 시스템에서 `vm.swappiness`를 `1`로 설정함
-    - 이것은 스왑이 비활성화된 것처럼 정상적인 상황에서 스왑을 줄이면서도 전체 시스템이 긴급 상황에서 스왑할 수 있도록 함:
+    - 이렇게 하면 정상적인 상황에서는 스왑이 비활성화된 것처럼 스왑이 줄어들고, 긴급 상황에서는 전체 시스템이 스왑할 수 있음:
 
   ```bash
   sysctl -w vm.swappiness=1
@@ -1799,9 +1796,9 @@ POST _nodes/reload_secure_settings
   ```
 
   - `mlockall`이 `false`이면 메모리 잠금 요청이 실패한 것임
-    - "Unable to lock JVM Memory"라는 단어가 포함된 로그 줄도 표시됨
+    - "Unable to lock JVM Memory"라는 문구가 포함된 로그 줄도 표시됨
 
-  - 가장 가능한 원인은 Linux/Unix 시스템에서 Elasticsearch를 실행하는 사용자에게 메모리를 잠글 수 있는 권한이 없기 때문임:
+  - 가장 가능성이 큰 원인은 Linux/Unix 시스템에서 Elasticsearch를 실행하는 사용자에게 메모리를 잠글 수 있는 권한이 없는 것임. 다음 방법으로 권한을 부여할 수 있음:
 
   - ulimit 사용
 
@@ -1922,7 +1919,7 @@ elasticsearch  -  nproc  4096
 
 - 대부분의 Linux 배포판은 기본적으로 손실된 패킷을 15번 재전송함
   - 재전송은 지수적으로 백오프되므로 이 15번의 재전송을 완료하는 데 900초 이상이 걸림
-  - 이는 Linux가 네트워크 파티션 또는 실패한 노드를 이 방법으로 감지하는 데 몇 분이 걸린다는 것을 의미함
+  - 따라서 Linux가 이 방법으로 네트워크 파티션 또는 실패한 노드를 감지하는 데는 몇 분이 걸림
 
 - Windows는 기본적으로 5번만 재전송하며 이는 약 13초의 타임아웃에 해당함
 
@@ -1983,8 +1980,8 @@ sysctl -w net.ipv4.tcp_retries2=5
 - 가상 메모리 검사
 
   - Elasticsearch와 Lucene은 mmap을 사용하여 인덱스의 일부를 Elasticsearch 주소 공간에 매핑함
-    - 이렇게 하면 특정 인덱스 데이터가 JVM 힙 외부에 유지되지만 매우 빠른 액세스를 위해 메모리에 있음
-    - 이것이 효과적이려면 Elasticsearch에 충분한 가상 메모리가 필요함
+    - 이렇게 하면 특정 인덱스 데이터를 JVM 힙 외부에 두면서도 메모리에 유지하여 매우 빠르게 액세스할 수 있음
+    - 이 방식이 효과를 내려면 Elasticsearch에 충분한 가상 메모리가 필요함
     - 이 검사는 커널이 프로세스에 최소 1048576개의 메모리 매핑 영역을 허용하도록 구성되었는지 확인함
 
 - 최대 파일 크기 검사
@@ -2223,7 +2220,7 @@ bin/elasticsearch --enrollment-token <enrollment-token>
   ```
 
   - 상태 열이 `green`으로 전환될 때까지 기다림
-    - 녹색이 되면 모든 프라이머리 및 레플리카 샤드가 할당되었음
+    - 녹색은 모든 프라이머리 및 레플리카 샤드가 할당되었다는 뜻임
 
 - 9. 반복
 
@@ -2296,9 +2293,9 @@ node.roles: [ ]
 #### 코디네이팅 노드
 
 - 마스터 역할, 데이터 보유, 문서 전처리 기능을 모두 제거하면 요청 라우팅, 검색 축소 단계 처리, 대량 인덱싱 분산만 수행하는 코디네이팅 노드가 됨
-  - 코디네이팅 전용 노드는 본질적으로 스마트 로드 밸런서처럼 동작함
+  - 코디네이팅 전용 노드는 스마트 로드 밸런서처럼 동작함
 
-- 코디네이팅 전용 노드는 데이터 및 마스터 자격 노드에서 코디네이팅 노드 역할을 오프로드하여 대규모 클러스터에 이점을 줄 수 있음
+- 코디네이팅 전용 노드는 데이터 및 마스터 자격 노드의 코디네이팅 노드 역할을 넘겨받으므로 대규모 클러스터에서 도움이 될 수 있음
 
 ### 참고 자료
 

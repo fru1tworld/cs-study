@@ -7,8 +7,8 @@
 <a id="query-dsl이란"></a>
 ### Query DSL이란?
 
-- Query DSL(Domain Specific Language)은 복잡한 검색, 필터링, 집계를 지원하는 완전한 기능의 JSON 스타일 쿼리 언어임
-  - Elasticsearch의 원래 쿼리 언어이며 현재까지 가장 강력한 쿼리 언어임
+- Query DSL(Domain Specific Language)은 복잡한 검색, 필터링, 집계를 지원하는 JSON 스타일 쿼리 언어임
+  - Elasticsearch의 원래 쿼리 언어임
 
 - `_search` 엔드포인트는 Query DSL 구문으로 작성된 쿼리를 받음
 
@@ -62,7 +62,7 @@ GET /_search
 ### Query DSL로 분석하기
 
 - 집계(Aggregations)는 Query DSL의 주요 분석 도구임
-  - 데이터를 복잡하게 요약하여 핵심 메트릭, 패턴, 트렌드에 대한 인사이트를 얻을 수 있음
+  - 데이터를 복합적으로 요약하여 핵심 메트릭, 패턴, 트렌드를 파악할 수 있음
 
 <a id="집계-유형"></a>
 
@@ -260,7 +260,6 @@ GET /_search
   ```
 
   - `bool` 쿼리는 "더 많이 일치할수록 좋다" 방식으로, 일치하는 `must`와 `should` 절의 점수를 합산함
-    - `filter`와 `must_not` 절은 점수에 기여하지 않고 문서를 효율적으로 필터링함
 
 - minimum_should_match
 
@@ -397,7 +396,7 @@ GET /_search
 
 ### 전문 검색 쿼리
 
-- 전문 검색 쿼리(Full text queries)는 이메일 본문과 같은 분석된 텍스트 필드를 검색하기 위해 설계되었음
+- 전문 검색 쿼리(Full text queries)는 이메일 본문과 같은 분석된 텍스트 필드를 검색할 때 사용함
   - 인덱싱 시 사용된 것과 동일한 분석기를 쿼리 문자열에 적용함
 
 #### match 쿼리
@@ -606,7 +605,7 @@ GET /_search
 
 #### intervals 쿼리
 
-- 용어 순서와 근접성에 대한 세밀한 제어를 제공함
+- 용어 순서와 근접성을 세밀하게 제어할 수 있음
 
 ```json
 GET /_search
@@ -1678,7 +1677,7 @@ PUT /_cluster/settings
 
 ### 집계 실행하기
 
-집계는 검색 API의 `aggs` 파라미터에 지정해 검색과 함께 실행한다. 다음 요청은 `my-field`에 대한 terms 집계를 실행하고, 그 결과를 응답의 `aggregations` 객체로 받는다.
+집계는 검색 API의 `aggs` 파라미터에 지정해 검색과 함께 실행한다. 다음 요청은 `my-field`에 대한 terms 집계를 실행한다.
 
 ```json
 GET /my-index-000001/_search
@@ -1728,7 +1727,7 @@ GET /my-index-000001/_search
 ### 집계 범위 변경
 
 - `query` 파라미터를 사용하여 집계가 실행되는 문서의 범위를 제한할 수 있음
-  - 다음 검색은 `query` 파라미터를 사용하여 지난 하루 동안의 문서에 대해서만 terms 집계를 실행함:
+  - 다음 검색은 지난 하루 동안의 문서에 대해서만 terms 집계를 실행함:
 
 ```json
 GET /my-index-000001/_search
@@ -1967,7 +1966,7 @@ GET /my-index-000001/_search?size=0
 ### 숫자 제한 사항
 
 - Elasticsearch는 `long` 정수에 대한 집계를 실행할 때 내부적으로 `double` 값을 사용함
-  - 결과적으로 2^53보다 큰 `long` 값에 대한 집계는 근사치임
+  - 따라서 2^53보다 큰 `long` 값에 대한 집계는 근사치임
 
 ### 집계 유형
 
@@ -2067,7 +2066,7 @@ GET /my-index-000001/_search?size=0
   - 파이프라인 집계에는 두 가지 유형이 있음:
 
 - 부모 파이프라인 집계: 부모 집계의 출력을 받아 새 버킷을 계산하거나 기존 버킷에 새 집계를 추가할 수 있음
-- 형제 파이프라인 집계: 동일한 계층 수준에서 형제 집계의 출력으로 작업하여 그들과 함께 새 집계를 계산할 수 있음
+- 형제 파이프라인 집계: 형제 집계의 출력을 받아 그 형제 집계와 동일한 계층 수준에 새 집계를 계산할 수 있음
 
 - buckets_path 파라미터
 

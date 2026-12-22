@@ -14,8 +14,6 @@
 
 > 원본: https://druid.apache.org/docs/latest/ingestion/ingestion-spec
 
-- Druid에 데이터를 적재하는 두 가지 방식(스트리밍/배치), 스키마 모델, 롤업(rollup), 파티셔닝(partitioning), 지원 데이터 포맷, 인제스천 스펙(ingestion spec)의 구조를 차례로 설명함
-
 <a id="인제스천-개요"></a>
 ### 인제스천 개요
 
@@ -84,8 +82,7 @@ Druid에서 데이터를 적재하는 작업을 인제스천(ingestion) 또는 �
 
 #### 기본 타임스탬프(Primary timestamp)
 
-- Druid의 스키마에는 기본 타임스탬프가 반드시 있어야 함
-  - 기본 타임스탬프는 다음과 같은 역할을 함
+- Druid의 스키마에는 기본 타임스탬프가 반드시 있어야 하며, 그 역할은 다음과 같음
 
 - 데이터 구성: Druid는 기본 타임스탬프를 기준으로 데이터를 파티셔닝하고 정렬함
 - 쿼리 성능: 시간 범위에 해당하는 데이터를 빠르게 찾아 조회 가능
@@ -106,9 +103,8 @@ Druid에서 데이터를 적재하는 작업을 인제스천(ingestion) 또는 �
 
 - 메트릭은 저장 시점에 집계 형태로 저장하는 컬럼임
 
-- 메트릭은 롤업을 켰을 때 가장 유용함
-- 인제스천 시점에 집계 함수를 미리 계산해 둘 수 있음
-- 특히 근사 집계자(approximate aggregator)를 쓸 때 쿼리 시점 계산이 빨라짐
+- 롤업을 켰을 때 가장 유용함
+- 인제스천 시점에 집계 함수를 미리 계산해 둘 수 있어, 특히 근사 집계자(approximate aggregator)를 쓸 때 쿼리 시점 계산이 빨라짐
 - 인제스천 시 `metricsSpec`으로 설정함
 
 <a id="롤업"></a>
@@ -123,7 +119,7 @@ Druid에서 데이터를 적재하는 작업을 인제스천(ingestion) 또는 �
 
 - 롤업을 켜는 경우:
 
-- 성능 최적화가 최우선이거나 저장 공간 제약이 엄격할 때
+- 성능이 최우선이거나 저장 공간 제약이 엄격할 때
 - 고카디널리티(high-cardinality) 디멘션의 원본 값이 필요 없을 때
 
 - 롤업을 끄는 경우:
@@ -160,16 +156,14 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
 
 - 네이티브 배치(`index_parallel`, `index`): perfect 또는 best-effort(설정 가능)
 - SQL 기반 배치: 항상 perfect
-- Kafka indexing service: 항상 best-effort
-- Kinesis indexing service: 항상 best-effort
-
-- 스트리밍 인제스천은 증분 발행 방식으로 동작 → 항상 best-effort 롤업임
+- Kafka indexing service: 증분 발행 방식이므로 항상 best-effort
+- Kinesis indexing service: 증분 발행 방식이므로 항상 best-effort
 
 <a id="파티셔닝"></a>
 
 ### 파티셔닝
 
-- Druid는 데이터 크기를 줄이고 쿼리 성능을 높이기 위한 파티셔닝과 정렬 기능을 제공함
+- Druid는 데이터 크기를 줄이고 쿼리 성능을 높이는 파티셔닝(partitioning)과 정렬 기능을 제공함
   - 데이터를 여러 데이터소스로 분리할 수도 있고, 하나의 데이터소스 안에서 파티셔닝할 수도 있음
 
 #### 시간 청크 파티셔닝(Time chunk partitioning)
@@ -201,14 +195,14 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
 
 #### 정렬(Sorting)
 
-각 세그먼트 내부의 행을 정렬해 저장하면 압축률과 지역성(locality)을 높일 수 있다. 특히 파티셔닝 디멘션을 정렬 순서의 맨 앞에 두면 파티셔닝과 정렬의 효과가 더해져 압축과 성능이 눈에 띄게 좋아지는 경우가 많다. 정렬 순서는 인제스천 방식에 따라 다음 설정으로 지정한다.
+각 세그먼트 내부의 행을 정렬해 저장하면 압축률과 지역성(locality)을 높일 수 있다. 특히 파티셔닝 디멘션을 정렬 순서의 맨 앞에 두면 파티셔닝과 정렬의 효과가 더해져 압축과 성능이 크게 좋아지는 경우가 많다. 정렬 순서는 인제스천 방식에 따라 다음 설정으로 지정한다.
 
 - SQL: `CLUSTERED BY`의 필드 순서 또는 `segmentSortOrder` 컨텍스트 파라미터
 - Kafka/Kinesis: `dimensionsSpec`의 필드 순서
 - 네이티브 배치: `dimensionsSpec`의 필드 순서
 
 - 기본적으로 Druid는 세그먼트 내부 행을 항상 `__time` 기준으로 먼저 정렬함
-  - `forceSegmentSortByTime`을 `false`로 설정하면 이 동작을 끌 수 있는데, 이는 Druid 31 이상이 필요한 실험적(experimental) 기능이며 일부 네이티브 쿼리와 SQL 쿼리에 제약이 생김
+  - `forceSegmentSortByTime`을 `false`로 설정하면 이 동작을 끌 수 있음. Druid 31 이상이 필요한 실험적(experimental) 기능이며, 일부 네이티브 쿼리와 SQL 쿼리에 제약이 생김
 
 <a id="데이터-포맷"></a>
 
@@ -520,7 +514,7 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
 
 ### 인제스천 스펙
 
-앞에서 살펴본 스키마와 입력 포맷은 인제스천 스펙에서 함께 지정한다. Druid는 이 스펙으로 정의한 태스크를 통해 데이터를 적재한다. 스펙의 주요 부분은 세 가지다.
+스키마와 입력 포맷은 인제스천 스펙(ingestion spec)에서 함께 지정하며, Druid는 이 스펙으로 정의한 태스크를 통해 데이터를 적재한다. 스펙의 주요 부분은 세 가지다.
 
 - `dataSchema`: 데이터소스 이름, 기본 타임스탬프, 디멘션, 메트릭, 변환, 필터 설정
 - `ioConfig`: 데이터를 읽어올 소스와 파싱 방법
@@ -625,7 +619,7 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
 - metricsSpec
 
   - 인제스천 시점에 적용할 집계자(aggregator) 목록임
-    - 롤업을 켰을 때 인제스천 시점 집계를 설정하는 수단이므로 가장 유용함
+    - 롤업을 켰을 때 가장 유용함
     - `count`, `doubleSum`, `longSum`, `cardinality` 같은 집계자를 사용 가능함
 
 - granularitySpec
@@ -702,7 +696,7 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
   - `complexMetricCompression`: `lz4`, `lzf`, `zstd`, `uncompressed`, 기본값 `uncompressed`
   - `jsonCompression`: `lz4`, `lzf`, `zstd`, `uncompressed`, 기본값 `lz4`
 
-  - Front coding은 STRING 및 `COMPLEX<json>` 컬럼을 성능 저하를 거의 일으키지 않으면서 추가로 압축하는 선택적 증분 인코딩(incremental encoding) 전략임
+  - Front coding은 성능을 거의 떨어뜨리지 않으면서 STRING 및 `COMPLEX<json>` 컬럼을 추가로 압축하는 선택적 증분 인코딩(incremental encoding) 전략임
 
   ```json
   "stringDictionaryEncoding": {
@@ -714,7 +708,7 @@ SELECT SUM("num_rows") / (COUNT(*) * 1.0) FROM datasource
 
 #### 처리 순서
 
-Druid는 먼저 `flattenSpec`이 있으면 입력을 평탄화하고, `timestampSpec`으로 시간을 읽은 뒤 `transformSpec`을 적용한다. 마지막으로 `dimensionsSpec`과 `metricsSpec`을 처리한다. 스펙을 읽을 때도 이 순서를 따라가면 각 단계가 어떤 값을 받는지 파악하기 쉽다.
+Druid는 먼저 `flattenSpec`이 있으면 입력을 평탄화하고, `timestampSpec`으로 시간을 읽은 뒤 `transformSpec`을 적용한다. 마지막으로 `dimensionsSpec`과 `metricsSpec`을 처리한다.
 
 <a id="참고-자료"></a>
 
@@ -739,21 +733,18 @@ Druid는 먼저 `flattenSpec`이 있으면 입력을 평탄화하고, `timestamp
 
 > 원본: https://druid.apache.org/docs/latest/ingestion/tasks
 
-- Apache Kafka와 Amazon Kinesis에서 실시간으로 데이터를 받아들이는 스트리밍 인제스천(streaming ingestion)의 개요, 인제스천을 총괄하는 Supervisor, Kafka/Kinesis별 설정, 그리고 인제스천을 실제로 수행하는 태스크(task)를 차례로 설명함
-
 <a id="스트리밍-인제스천-개요"></a>
 ### 스트리밍 인제스천 개요
 
-- Druid는 두 가지 외부 스트리밍 소스에서 데이터를 받아들일 수 있음
+- 스트리밍 인제스천(streaming ingestion)은 두 가지 외부 스트리밍 소스를 지원함
 
 - Apache Kafka: Kafka indexing service(`druid-kafka-indexing-service`)
 - Amazon Kinesis: Kinesis indexing service(`druid-kinesis-indexing-service`)
 
-- 두 방식 모두 exactly-once 스트림 처리 보장을 갖춘 실시간 인제스천을 제공함
+- 두 방식 모두 exactly-once 스트림 처리를 보장하는 실시간 인제스천을 제공함
   - 사용하려면 해당 익스텐션을 Overlord와 Middle Manager 양쪽에 로드해야 함
 
-- 스트리밍 인제스천은 항상 실행 중인 Supervisor에 의존함
-  - Supervisor는 인덱싱 태스크의 상태를 관리하면서 다음을 수행함
+- 스트리밍 인제스천은 계속 실행되는 Supervisor에 의존하며, Supervisor는 인덱싱 태스크의 상태를 관리하면서 다음을 수행함
 
 - 핸드오프(handoff) 조정
 - 실패 관리
@@ -965,8 +956,8 @@ workerCapacity = 2 * replicas * taskCount
 
 #### Kafka ioConfig
 
-- `topic`: String, 예(`topicPattern` 미지정 시), 기본값 없음, 인제스천할 Kafka 토픽
-- `topicPattern`: String, 예(`topic` 미지정 시), 기본값 없음, 여러 토픽을 대상으로 하는 정규식 패턴
+- `topic`: String, 필수(`topicPattern` 미지정 시), 기본값 없음, 인제스천할 Kafka 토픽
+- `topicPattern`: String, 필수(`topic` 미지정 시), 기본값 없음, 여러 토픽을 대상으로 하는 정규식 패턴
 - `consumerProperties`: Object, 필수, 기본값 없음, Kafka consumer 설정
 - `pollTimeout`: Long, 선택, 기본값 100, consumer poll 대기 시간(ms)
 - `useEarliestOffset`: Boolean, 선택, 기본값 false, 최초 실행 시 earliest 오프셋 사용 여부(false면 latest)
@@ -993,7 +984,7 @@ workerCapacity = 2 * replicas * taskCount
 
 #### Idle 설정
 
-- Idle 설정(experimental)을 활성화하면, 지정한 기간 동안 데이터가 들어오지 않을 때 현재 태스크가 완료된 후 새 태스크를 실행하지 않고 Supervisor가 `IDLE` 상태로 전환됨
+- Idle 설정(experimental)을 활성화하면, 지정한 기간 동안 데이터가 들어오지 않을 때 Supervisor가 현재 태스크를 완료한 뒤 새 태스크를 실행하지 않고 `IDLE` 상태로 전환됨
 
 - `enabled`: idle 기능 활성화 여부
 - `inactiveAfterMillis`: idle 상태로 전환하기까지의 비활성 시간(ms)
@@ -1201,7 +1192,7 @@ druid.kinesis.secretKey=Jbytxxxxxxxxxxx2+555
 
 ### 태스크
 
-- 태스크는 Druid에서 인제스천 관련 작업을 실제로 수행하는 단위임
+- 태스크(task)는 Druid에서 인제스천 관련 작업을 실제로 수행하는 단위임
 
 <a id="태스크-유형"></a>
 
@@ -1298,7 +1289,7 @@ druid.kinesis.secretKey=Jbytxxxxxxxxxxx2+555
     - 이 방식으로 생성된 세그먼트는 major version이 더 높고 minor version은 항상 `0`임
 
   - Segment lock(deprecated): time chunk 전체가 아니라 개별 세그먼트를 잠가 동시 쓰기를 허용함
-    - 다만 segment lock은 deprecated 상태이며, 잘못된 쿼리 결과로 이어질 수 있는 알려지지 않은 버그가 있을 수 있음
+    - 다만 잘못된 쿼리 결과로 이어지는, 아직 알려지지 않은 버그가 있을 수 있음
     - 이 방식의 세그먼트는 major version은 같고 minor version이 더 높음
 
 - Overshadowing
@@ -1373,7 +1364,7 @@ druid.kinesis.secretKey=Jbytxxxxxxxxxxx2+555
 - 2\. `druid.worker.baseTaskDirs`: 저장 디렉터리 목록
 - 3\. `druid.worker.baseTaskDirSize`: 위치별 저장 용량
 
-- 모든 슬롯에 동일한 디스크 용량을 배분할 수 있는 가장 큰 크기가 태스크마다 할당됨
+- 모든 슬롯에 똑같이 배분할 수 있는 최대 디스크 용량이 태스크마다 할당됨
 
 ### 참고 자료
 

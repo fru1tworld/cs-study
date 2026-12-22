@@ -198,7 +198,7 @@ SDK              Collector
   │                  │
 ```
 
-- 응답은 보통 거의 즉시 반환됨 → Collector가 데이터를 큐에 넣은 뒤 ack하기 때문 → "response = 백엔드 도달"이 아니라 "response = 수신자가 받음"을 의미함
+- Collector는 데이터를 큐에 넣은 뒤 바로 ack하므로 응답이 보통 거의 즉시 반환됨 → 응답은 수신자가 데이터를 받았다는 뜻이며, 백엔드에 도달했다는 뜻은 아님
 
 ### 응답 객체
 
@@ -284,7 +284,7 @@ Retry-After: 30
 - SDK 기본: 큐 가득 차면 drop, 메트릭으로 카운트
 - Collector `memory_limiter` processor: 메모리 임계 초과 시 receiver가 거부 → upstream에 압력 전달
 
-- OTLP는 느린 백엔드가 빠른 client를 늦추지 않게 비동기 큐를 두는 게 표준
+- OTLP에서는 느린 백엔드가 빠른 client를 늦추지 않도록 비동기 큐를 두는 것이 표준
 
 <a id="보안"></a>
 
@@ -360,7 +360,7 @@ OTEL_EXPORTER_OTLP_COMPRESSION=gzip
 
 ### Batching
 
-- SDK, Collector 모두 batch processor 설정이 핵심:
+- SDK, Collector 모두 batch processor로 묶음 크기와 대기 시간을 설정:
 - Batch size: 보통 512~2048 record
 - Timeout: 1~5초
 

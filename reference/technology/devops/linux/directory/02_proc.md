@@ -57,7 +57,7 @@ procfs에서 프로세스 하나의 상태를 보려면 PID별 디렉터리를, 
 - `wchan`: 커널 내부 sleep 중인 함수 이름
 
 - 특수 심링크:
-- `/proc/self` → 호출 프로세스의 `/proc/<pid>`, 즉 "현재 나"
+- `/proc/self` → 호출 프로세스의 `/proc/<pid>`
 - `/proc/thread-self` → 호출 스레드의 `/proc/<pid>/task/<tid>`
 
 ## 2. 시스템 전역

@@ -30,7 +30,7 @@ npm install zod@^4.0.0
   - 이전: `"zod"`
   - 이후: `"zod/v3"`
 
-라이브러리 쪽 사정은 조금 다르다. Zod 스키마를 받는 라이브러리는 보통 Zod를 피어 의존성(peer dependency)으로 둔다. 피어 의존성은 라이브러리가 Zod를 직접 설치해 들고 다니지 않고, 사용자 프로젝트에 설치된 Zod를 함께 쓰겠다고 `package.json`에 선언하는 의존성이다. 라이브러리 작성자 가이드의 권장 방식대로 이미 Zod 4 지원을 구현한 라이브러리라면 이 peer dependency 범위에 `zod@^4.0.0`만 추가하면 된다. 가이드 내용은 [「라이브러리 작성자 가이드」](07_packages_and_compile.md#라이브러리-작성자-가이드-for-library-authors)를 참고한다.
+Zod 스키마를 받는 라이브러리는 보통 Zod를 피어 의존성(peer dependency)으로 둔다. 피어 의존성은 라이브러리가 Zod를 직접 설치해 들고 다니지 않고, 사용자 프로젝트에 설치된 Zod를 함께 쓰겠다고 `package.json`에 선언하는 의존성이다. 라이브러리 작성자 가이드의 권장 방식대로 이미 Zod 4 지원을 구현한 라이브러리라면 이 peer dependency 범위에 `zod@^4.0.0`만 추가하면 된다. 가이드 내용은 [「라이브러리 작성자 가이드」](07_packages_and_compile.md#라이브러리-작성자-가이드-for-library-authors)를 참고한다.
 
 ```json
 // package.json
@@ -193,7 +193,7 @@ summary for z.object() safeParse
 
 ### `tsc` 타입 인스턴스화 100배 감소 (100x reduction in `tsc` instantiations)
 
-타입 인스턴스화(type instantiation)는 TypeScript 컴파일러가 `ZodObject<...>` 같은 제네릭 타입에 실제 타입 인자를 채워 구체적인 타입을 만들어 내는 작업이다. Zod 스키마는 `.extend()`처럼 스키마의 모양을 바꾸는 메서드를 호출할 때마다 새 제네릭 타입을 만들어 내므로, 인스턴스화 횟수가 많을수록 `tsc` 컴파일과 에디터의 자동 완성, 타입 표시가 느려진다. 다음과 같은 간단한 파일로 차이를 확인해 보자.
+타입 인스턴스화(type instantiation)는 TypeScript 컴파일러가 `ZodObject<...>` 같은 제네릭 타입에 실제 타입 인자를 채워 구체적인 타입을 만들어 내는 작업이다. Zod 스키마는 `.extend()`처럼 스키마의 모양을 바꾸는 메서드를 호출할 때마다 새 제네릭 타입을 만들어 내므로, 인스턴스화 횟수가 많을수록 `tsc` 컴파일과 에디터의 자동 완성, 타입 표시가 느려진다. 다음과 같은 간단한 파일로도 차이를 확인할 수 있다.
 
 ```ts
 import * as z from "zod";
@@ -222,7 +222,7 @@ export const B = A.extend({
 > $ nub run bench object-with-extend
 > ```
 
-횟수 자체보다 더 중요한 점은 Zod 4가 `ZodObject`를 비롯한 스키마 클래스의 제네릭을 다시 설계하고 단순화해 골치 아픈 "인스턴스화 폭발(instantiation explosion)"을 피한다는 것이다. 인스턴스화 폭발은 타입을 한 단계 쌓을 때마다 컴파일러가 처리할 인스턴스화가 급격히 불어나, 결국 컴파일이 극도로 느려지거나 실패하는 현상이다. 예전에는 아래처럼 `.extend()`와 `.omit()`을 반복해 이어 붙이면 컴파일러 문제가 생겼다.
+횟수 자체보다 더 중요한 변화도 있다. Zod 4는 `ZodObject`를 비롯한 스키마 클래스의 제네릭을 다시 설계하고 단순화해 "인스턴스화 폭발(instantiation explosion)"을 피한다. 인스턴스화 폭발은 타입을 한 단계 쌓을 때마다 컴파일러가 처리할 인스턴스화가 급격히 불어나, 결국 컴파일이 극도로 느려지거나 실패하는 현상이다. 예전에는 아래처럼 `.extend()`와 `.omit()`을 반복해 이어 붙이면 컴파일러 문제가 생겼다.
 
 ```ts
 import * as z from "zod";
@@ -336,7 +336,7 @@ Zod 3에서는 이 코드를 컴파일하는 데 `4000ms`가 걸렸고, `.extend
 
 ### 코어 번들 크기 2배 감소 (2x reduction in core bundle size)
 
-다음 스크립트를 생각해 보자.
+코어 번들 크기는 다음 스크립트로 비교했다.
 
 ```ts
 import * as z from "zod";
@@ -435,7 +435,7 @@ z.string().min(5, { message: "Too short." });
 
 #### `invalid_type_error`와 `required_error` 제거 (drops `invalid_type_error` and `required_error`)
 
-`invalid_type_error`와 `required_error` 파라미터가 제거되었다. 이들은 수년 전 `errorMap`보다 덜 장황하게 에러를 커스터마이징하려고 급히 추가한 파라미터였다. `errorMap`은 실패한 이슈를 받아 메시지를 돌려주는 함수로, 바로 [다음 절](#errormap-제거-drops-errormap)에서 다룬다. `errorMap`과 함께 쓸 수 없는 등 함정이 많았고, Zod의 실제 이슈 코드와도 맞지 않았다(`required`라는 이슈 코드는 없다).
+`invalid_type_error`와 `required_error` 파라미터가 제거되었다. 이들은 수년 전 `errorMap`보다 덜 장황하게 에러를 커스터마이징하려고 급히 추가한 파라미터였다. `errorMap`은 실패한 이슈를 받아 메시지를 돌려주는 함수로, [다음 절](#errormap-제거-drops-errormap)에서 다룬다. `errorMap`과 함께 쓸 수 없는 등 함정이 많았고, Zod의 실제 이슈 코드와도 맞지 않았다(`required`라는 이슈 코드는 없다).
 
 Zod 4에서는 두 경우를 `error` 함수 하나에서 나눈다. 값이 아예 없어 실패했다면 이슈의 `input`이 `undefined`이므로, 이를 보고 "필수 값 누락"과 "타입 불일치"를 구분하면 된다.
 
@@ -705,7 +705,7 @@ const schema = z.string()
 schema.parse(undefined); // => 0
 ```
 
-Zod 3의 `.default()`는 반대로 *입력 타입*에 맞는 값을 기대했다. `ZodDefault`가 파싱을 건너뛰지 않고 기본값을 안쪽 스키마로 파싱했기 때문에, 기본값은 스키마의 *입력 타입*에 할당 가능해야 했다. 아래 예제에서 `"tuna"`가 변환을 거쳐 `4`가 되는 것도 그 때문이다.
+반대로 Zod 3의 `.default()`에서는 `ZodDefault`가 파싱을 건너뛰지 않고 기본값을 안쪽 스키마로 파싱했기 때문에, 기본값은 스키마의 *입력 타입*에 할당 가능해야 했다. 아래 예제에서 `"tuna"`가 변환을 거쳐 `4`가 되는 것도 그 때문이다.
 
 ```ts
 // Zod 3
@@ -786,7 +786,7 @@ const mySchema = z.object({
 // Zod 4: { a: any; b: unknown };
 ```
 
-`v4.4.0`부터는 파싱 시점에도 키가 필수다. Zod 4.0~4.3은 추론 타입으로는 키가 필수라고 해 놓고 실제 파싱에서는 키가 없어도 허용했다. 이렇게 타입이 약속한 것과 런타임 결과가 어긋나지 않도록 맞추는 것을 건전성(soundness) 수정이라고 하며, 키를 필수로 요구하는 변경이 바로 그런 수정이다. 키 자체가 빠질 수 있는 필드라면 `.optional()`을 명시해야 한다.
+`v4.4.0`부터는 파싱 시점에도 키가 필수다. Zod 4.0~4.3은 추론 타입으로는 키가 필수라고 해 놓고 실제 파싱에서는 키가 없어도 허용했다. 키를 필수로 요구하는 이 변경은 타입이 약속한 것과 런타임 결과가 어긋나지 않도록 맞추는 건전성(soundness) 수정이다. 키 자체가 빠질 수 있는 필드라면 `.optional()`을 명시해야 한다.
 
 ```ts
 mySchema.parse({}); // ❌ (v4.3 이하에서는 ✅)
@@ -938,7 +938,7 @@ z.string().superRefine((val, ctx) => {
 
 #### 두 번째 인자로 함수를 받는 오버로드 제거 (drops function as second argument)
 
-`.refine()`의 두 번째 인자로 입력값을 받아 에러 옵션을 돌려주는 함수를 넘기던, 다음과 같은 끔찍한 오버로드가 제거되었다.
+`.refine()`의 두 번째 인자로 입력값을 받아 에러 옵션을 돌려주는 함수를 넘기던 다음과 같은 오버로드가 제거되었다.
 
 ```ts
 const longString = z.string().refine(
@@ -1043,7 +1043,7 @@ function inferSchema<T extends z.ZodType>(schema: T): T {
 inferSchema(z.string()); // z.ZodString
 ```
 
-`z.ZodTypeAny`는 더 이상 필요 없다. 그냥 `z.ZodType`을 쓴다.
+`z.ZodTypeAny`는 더 이상 필요 없으므로 `z.ZodType`을 쓴다.
 
 #### `z.core` 추가 (adds `z.core`)
 
@@ -1075,7 +1075,7 @@ core 하위 라이브러리의 내용은 [「Zod Core」](07_packages_and_compil
 
 #### `ZodEffects` 제거 (drops `ZodEffects`)
 
-사용자가 쓰는 API에는 영향이 없지만 짚어 둘 만한 내부 변경이다. Zod가 정제를 다루는 방식을 크게 재구성한 일의 일부다.
+사용자가 쓰는 API에는 영향이 없는 내부 변경으로, Zod가 정제를 다루는 방식을 크게 재구성한 작업의 일부다.
 
 예전에는 정제와 변환(transform) 모두 `ZodEffects`라는 래퍼 클래스 안에 있었다. 즉 스키마에 둘 중 하나를 추가하면 원래 스키마가 `ZodEffects` 인스턴스로 감싸졌다. Zod 4에서는 정제가 스키마 자체 안에 있다. 정확히는 각 스키마에 "검사(check)" 배열이 있다. 검사는 Zod 4에서 새로 생긴 개념으로, 정제를 일반화해 `z.toLowerCase()`처럼 부수 효과가 있을 수 있는 변환까지 포함한다.
 

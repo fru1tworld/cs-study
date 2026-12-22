@@ -13,17 +13,16 @@
 
 이 문서는 다음 표기 규칙으로 CQL 문법을 설명한다.
 
-- 언어 규칙은 비공식적인 [BNF 변형(BNF variant)](http://en.wikipedia.org/wiki/Backus%E2%80%93Naur_Form#Variants) 표기법으로 제공됨
-  - 특히 선택적(optional) 항목은 대괄호(`[ item ]`)로 표기하고, 반복(repeated) 항목은 별표(`*`)와 더하기 기호(`+`)로 표기함
+- 언어 규칙은 비공식적인 [BNF 변형(BNF variant)](http://en.wikipedia.org/wiki/Backus%E2%80%93Naur_Form#Variants) 표기법으로 나타냄
+  - 선택적(optional) 항목은 대괄호(`[ item ]`)로 표기하고, 반복(repeated) 항목은 별표(`*`)와 더하기 기호(`+`)로 표기함
   - 별표는 0개 이상과 일치(matches zero or more)하며, 더하기 기호는 1개 이상과 일치(matches one or more)함
 - 문법은 편의를 위해 다음 규칙도 따름
-  - 비종단(non-terminal) 항은 소문자로 표기하고(그리고 해당 정의로 링크되며), 종단 키워드(terminal keyword)는 "모두 대문자(all caps)"로 제공됨
+  - 비종단(non-terminal) 항은 소문자로 표기하고 해당 정의로 링크하며, 종단 키워드(terminal keyword)는 "모두 대문자(all caps)"로 표기함
   - 다만 키워드는 `식별자(identifier)`이므로 실제로는 대소문자를 구분하지 않음
   - 또한 일부 기초적인 구성은 정규식(regexp)으로 정의하며, 이는 `re(<some regular expression>)`로 표기함
 - 문법은 문서화 목적으로 제공되며 일부 사소한 세부 사항은 생략함
-  - 예를 들어 `CREATE TABLE` 구문에서 마지막 컬럼 정의 뒤의 쉼표는 선택 사항이지만 존재해도 지원됨
-  - 이는 이 문서의 문법이 시사하는 바와 다름
-  - 또한 문법이 허용한다고 해서 모든 것이 반드시 유효한 CQL인 것은 아님
+  - 예를 들어 이 문서의 문법에는 드러나지 않지만, `CREATE TABLE` 구문에서 마지막 컬럼 정의 뒤에 쉼표를 붙여도 됨(선택 사항)
+  - 또한 문법이 허용한다고 해서 모두 유효한 CQL인 것은 아님
 - 본문 중에 나오는 키워드나 CQL 코드 조각은 `고정폭 글꼴(fixed-width font)`로 표시됨
 
 <a id="식별자와-키워드identifiers-and-keywords"></a>
@@ -36,19 +35,21 @@
 
 - 식별자와 (따옴표로 묶이지 않은) 키워드는 대소문자를 구분하지 않음
   - 따라서 `SELECT` 는 `select` 나 `sElEcT` 와 동일하며, `myId` 는 `myid` 나 `MYID` 와 동일함
-  - 흔히 사용되는 관례(특히 이 문서의 예제에서 사용하는 관례)는 키워드에는 대문자를, 그 외 식별자에는 소문자를 사용하는 것임
+  - 흔히(특히 이 문서의 예제에서) 키워드에는 대문자를, 그 외 식별자에는 소문자를 사용함
 
-- 따옴표로 묶인 식별자(quoted identifier) 라고 불리는 두 번째 종류의 식별자도 있음
-  - 이는 비어 있지 않은 임의의 문자 시퀀스를 큰따옴표(`"`)로 감싸서 정의함
+- 따옴표로 묶인 식별자(quoted identifier)도 있음
+  - 비어 있지 않은 임의의 문자 시퀀스를 큰따옴표(`"`)로 감싸서 정의함
   - 따옴표로 묶인 식별자는 결코 키워드가 아님
   - 따라서 `"select"` 는 예약 키워드가 아니며 컬럼을 가리키는 데 사용할 수 있음(다만 이런 사용은 매우 권장되지 않음). 반면 `select` 는 파싱 오류를 일으킴
-  - 또한 따옴표로 묶이지 않은 식별자나 키워드와 달리, 따옴표로 묶인 식별자는 대소문자를 구분함(`"My Quoted Id"` 는 `"my quoted id"` 와 다름 ). 그러나 `[a-zA-Z][a-zA-Z0-9_]*` 와 일치하는 완전히 소문자인 따옴표 식별자는 큰따옴표를 제거하여 얻은 따옴표 없는 식별자와 동등(equivalent) 함(따라서 `"myid"` 는 `myid` 및 `myId` 와 동등하지만 `"myId"` 와는 다름). 따옴표로 묶인 식별자 내부에서는 큰따옴표 문자를 두 번 반복하여 이스케이프할 수 있으므로 `"foo "" bar"` 는 유효한 식별자임
+  - 따옴표로 묶이지 않은 식별자나 키워드와 달리, 따옴표로 묶인 식별자는 대소문자를 구분함(`"My Quoted Id"` 는 `"my quoted id"` 와 다름)
+  - 그러나 `[a-zA-Z][a-zA-Z0-9_]*` 와 일치하고 모두 소문자인 따옴표 식별자는 큰따옴표를 뺀 식별자와 동등(equivalent)함(따라서 `"myid"` 는 `myid` 및 `myId` 와 동등하지만 `"myId"` 와는 다름)
+  - 따옴표로 묶인 식별자 내부에서는 큰따옴표 문자를 두 번 반복하여 이스케이프할 수 있으므로 `"foo "" bar"` 는 유효한 식별자임
 
 > 참고(NOTE)
 
 >
 
-> _따옴표로 묶인 식별자_ 를 사용하면 임의의 이름으로 컬럼을 선언할 수 있는데, 이러한 이름이 서버가 사용하는 특정 이름과 충돌할 수 있음. 예를 들어 조건부 업데이트(conditional update)를 사용할 때 서버는 `"[applied]"` 라는 특수한 이름이 포함된 결과 집합(result set)으로 응답함. 만약 이러한 이름으로 컬럼을 선언했다면 일부 도구를 혼란스럽게 만들 수 있으므로 피해야 함. 일반적으로 따옴표 없는 식별자가 선호되지만, 따옴표로 묶인 식별자를 사용한다면 대괄호로 감싼 이름(예: `"[applied]"`)이나 함수 호출처럼 보이는 이름(예: `"f(x)"`)은 피하는 것이 강력히 권장됨.
+> _따옴표로 묶인 식별자_ 를 사용하면 임의의 이름으로 컬럼을 선언할 수 있는데, 이러한 이름이 서버가 사용하는 특정 이름과 충돌할 수 있음. 예를 들어 조건부 업데이트(conditional update)를 사용할 때 서버는 `"[applied]"` 라는 특수한 이름이 포함된 결과 집합(result set)으로 응답함. 이런 이름으로 컬럼을 선언하면 일부 도구가 혼동할 수 있으므로 피해야 함. 일반적으로 따옴표 없는 식별자를 선호하지만, 따옴표로 묶인 식별자를 사용한다면 대괄호로 감싼 이름(예: `"[applied]"`)이나 함수 호출처럼 보이는 이름(예: `"f(x)"`)은 피할 것을 강력히 권장함.
 
 보다 형식적으로는 다음과 같다.
 
@@ -75,26 +76,26 @@ hex::= re("[0-9a-fA-F]")
 blob::= '0' ('x' | 'X') hex+
 ```
 
-다시 말해 다음과 같다.
+각 상수의 의미는 다음과 같다.
 
 - 문자열(string) 상수는 작은따옴표(`'`)로 감싼 임의의 문자 시퀀스임
   - 작은따옴표를 포함하려면 두 번 반복하면 됨
-  - 예: `'It''s raining today'`. 이것은 큰따옴표를 사용하는 따옴표로 묶인 `식별자(identifier)` 와 혼동해서는 안 됨
-  - 또는 임의의 문자 시퀀스를 두 개의 달러 문자(`$$`)로 감싸서 문자열을 정의할 수도 있으며, 이 경우 작은따옴표를 이스케이프하지 않고 사용할 수 있음(`$$It's raining today$$`). 후자의 형식은 함수 본문에서 작은따옴표를 이스케이프하지 않기 위해 [사용자 정의 함수(user-defined functions)](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/functions.html#udfs)를 정의할 때 자주 사용됨(함수 본문에서는 작은따옴표가 `$$` 보다 더 자주 나타날 가능성이 높기 때문임).
-- 정수(integer), 부동소수점(float), 불리언(boolean) 상수는 예상되는 대로 정의됨
+  - 예: `'It''s raining today'`. 큰따옴표로 묶는 `식별자(identifier)` 와 혼동해서는 안 됨
+  - 임의의 문자 시퀀스를 두 개의 달러 문자(`$$`)로 감싸서 문자열을 정의할 수도 있으며, 이 경우 작은따옴표를 이스케이프하지 않고 사용할 수 있음(`$$It's raining today$$`)
+  - `$$` 형식은 함수 본문에서 작은따옴표를 이스케이프하지 않기 위해 [사용자 정의 함수(user-defined functions)](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/functions.html#udfs)를 정의할 때 자주 사용됨(함수 본문에서는 작은따옴표가 `$$` 보다 더 자주 나타날 가능성이 높기 때문임).
+- 정수(integer), 부동소수점(float), 불리언(boolean) 상수는 통상적인 형태로 정의됨
   - 다만 float은 특수한 `NaN` 및 `Infinity` 상수를 허용함
 - CQL은 [UUID](https://en.wikipedia.org/wiki/Universally_unique_identifier) 상수를 지원함
 - blob의 내용은 16진수(hexadecimal)로 제공되며 `0x` 로 시작함
 - 특수한 `NULL` 상수는 값의 부재(absence of value)를 나타냄
 
-- 이러한 상수가 어떻게 타입이 지정되는지에 대해서는 [데이터 타입(Data types)](#데이터-타입data-types) 섹션 참고
+- 이러한 상수의 타입이 어떻게 지정되는지는 [데이터 타입(Data types)](#데이터-타입data-types) 섹션 참고
 
 <a id="항terms"></a>
 
 #### 항(Terms)
 
-- CQL에는 항(term) 이라는 개념이 있으며, 이는 CQL이 지원하는 값의 종류를 나타냄
-  - 항은 다음과 같이 정의됨
+- 항(term)은 CQL이 지원하는 값의 종류를 나타내며, 다음과 같이 정의됨
 
 ```bnf
 term::= constant | literal | function_call | arithmetic_operation | type_hint | bind_marker
@@ -114,7 +115,7 @@ bind_marker::= '?' | ':' identifier
 - 타입 힌트(type hint)
 - 실행 시점에 바인딩될 변수를 나타내는 바인드 마커(bind marker). 자세한 내용은 [준비된 구문(prepared-statements)](#준비된-구문prepared-statements) 섹션 참고
   - 바인드 마커는 익명(anonymous, `?`)이거나 이름이 지정된(named, `:some_name`) 형태일 수 있음
-  - 후자의 형식은 바인딩 시 변수를 참조하는 더 편리한 방법을 제공하므로 일반적으로 선호돼야 함
+  - 이름을 지정하면 바인딩할 때 변수를 참조하기가 더 편리하므로 일반적으로 이 형태를 선호해야 함
 
 <a id="주석comments"></a>
 
@@ -135,7 +136,7 @@ bind_marker::= '?' | ':' identifier
 
 #### 구문(Statements)
 
-- CQL은 다음과 같은 범주로 나눌 수 있는 구문(statement)들로 구성됨
+- CQL의 구문(statement)은 다음 범주로 나눌 수 있음
 
 - `데이터 정의(data-definition)` 구문: 데이터가 저장되는 방식을 정의하고 변경함(키스페이스 및 테이블).
 - `데이터 조작(data-manipulation)` 구문: 데이터를 선택(select), 삽입(insert), 삭제(delete)함
@@ -146,8 +147,6 @@ bind_marker::= '?' | ':' identifier
 - `사용자 정의 함수(User-Defined Functions, UDFs)` 구문
 - `사용자 정의 타입(udts)` 구문
 - `트리거(cql-triggers)` 구문
-
-- 각 구문은 이 문서의 나머지 부분에서 설명됨(위 링크 참고).
 
 <a id="준비된-구문prepared-statements"></a>
 
@@ -180,7 +179,7 @@ SMALLINT | TEXT | TIME | TIMESTAMP | TIMEUUID | TINYINT |
 UUID | VARCHAR | VARINT | VECTOR
 ```
 
-- 다음 목록은 네이티브 데이터 타입에 대한 추가 정보와, 각 타입이 어떤 종류의 [상수(constants)](#상수constants)를 지원하는지를 보여줌
+- 각 네이티브 타입의 설명과 지원하는 [상수(constants)](#상수constants)의 종류는 다음과 같음
 
 - `ascii`: 지원 상수 `string`: ASCII 문자열
 - `bigint`: 지원 상수 `integer`: 64비트 부호 있는 long
@@ -214,16 +213,15 @@ UUID | VARCHAR | VARINT | VECTOR
 
 `counter`는 64비트 부호 있는 정수를 증가하거나 감소시키는 컬럼이다. 값을 직접 설정할 수는 없으며, 갱신 문법은 [UPDATE](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#update-statement) 구문을 따른다. 처음 증가하거나 감소시키기 전에는 카운터가 존재하지 않고, 첫 연산은 이전 값이 0인 것처럼 처리된다.
 
-- 카운터에는 다음과 같은 중요한 제약이 있음
+- 카운터에는 다음과 같은 제약이 있음
 
 - 테이블의 `PRIMARY KEY` 에 속하는 컬럼에는 사용할 수 없음
-- 카운터를 포함하는 테이블은 카운터만 포함할 수 있음
-  - 다시 말해, `PRIMARY KEY` 외부의 모든 컬럼이 `counter` 타입을 가지거나, 아니면 어느 컬럼도 `counter` 타입을 갖지 않아야 함
+- `PRIMARY KEY` 외부의 컬럼은 모두 `counter` 타입이거나, 모두 `counter` 타입이 아니어야 함
 - 카운터는 [만료(expiration)](https://cassandra.apache.org/doc/latest/cassandra/developing/cql/dml.html#writetime-and-ttl-function)를 지원하지 않음
 - 카운터의 삭제는 지원되지만, 처음 카운터를 삭제할 때만 동작이 보장됨
-  - 다시 말해 삭제한 카운터를 다시 업데이트해서는 안 됨(그렇게 하면 올바른 동작이 보장되지 않음).
+  - 삭제한 카운터를 다시 업데이트하면 올바른 동작이 보장되지 않으므로 업데이트해서는 안 됨
 - 카운터 업데이트는 본질적으로 [멱등(idempotent)](https://en.wikipedia.org/wiki/Idempotence)이지 않음
-  - 그 중요한 결과로, 카운터 업데이트가 예기치 않게 실패하면(타임아웃이나 코디네이터 노드와의 연결 손실 등) 클라이언트는 업데이트가 적용되었는지 확인할 방법이 없음
+  - 따라서 카운터 업데이트가 예기치 않게 실패하면(타임아웃이나 코디네이터 노드와의 연결 손실 등) 클라이언트는 업데이트가 적용되었는지 확인할 방법이 없음
   - 특히 업데이트를 재실행(replay)하면 과다 집계(over count)로 이어질 수도, 아닐 수도 있음
 
 <a id="타임스탬프-다루기working-with-timestamps"></a>
@@ -246,11 +244,11 @@ UUID | VARCHAR | VARINT | VECTOR
 - 위의 `+0000` 은 RFC 822 형식의 4자리 시간대 지정자임
   - `+0000` 은 GMT를 가리킴
   - 미국 태평양 표준시(US Pacific Standard Time)는 `-0800` 임
-  - 원한다면 시간대를 생략할 수 있으며(`'2011-02-03 04:05:00'`), 이 경우 날짜는 코디네이팅 Cassandra 노드에 설정된 시간대에 있는 것으로 해석됨
-  - 그러나 서버의 시간대 설정에 의존하는 것은 본질적으로 위험하므로, 가능하다면 타임스탬프에는 항상 시간대를 명시하는 것이 권장됨
+  - 원한다면 시간대를 생략할 수 있으며(`'2011-02-03 04:05:00'`), 이 경우 날짜는 코디네이팅 Cassandra 노드에 설정된 시간대로 해석됨
+  - 그러나 서버의 시간대 설정에 의존하면 위험하므로, 가능하면 타임스탬프에 항상 시간대를 명시하는 것을 권장함
 
-- 하루 중 시각도 생략할 수 있으며(`'2011-02-03'` 또는 `'2011-02-03+0000'`), 이 경우 시각은 지정되거나 기본값인 시간대에서 00:00:00 으로 기본 설정됨
-  - 다만 날짜 부분만 관련이 있다면 [date](#date-타입) 타입 사용을 고려
+- 하루 중 시각도 생략할 수 있으며(`'2011-02-03'` 또는 `'2011-02-03+0000'`), 이 경우 시각은 지정한 시간대(없으면 기본 시간대)의 00:00:00 이 됨
+  - 다만 날짜 부분만 필요하다면 [date](#date-타입) 타입 사용을 고려
 
 <a id="date-타입"></a>
 
@@ -312,8 +310,7 @@ INSERT INTO RiderResults (rider, race, result)
 ```
 
 - duration 컬럼은 테이블의 `PRIMARY KEY` 에 사용할 수 없음
-  - 이 제약은 기간이 순서를 매길 수 없기 때문임
-  - 날짜 맥락(date context) 없이는 `1mo` 가 `29d` 보다 큰지 알 수 없음
+  - 기간에는 순서를 매길 수 없기 때문임. 날짜 맥락(date context) 없이는 `1mo` 가 `29d` 보다 큰지 알 수 없음
 
 - `1d` 기간은 `24h` 기간과 같지 않음
   - duration 타입은 일광 절약 시간제를 지원할 수 있도록 만들어졌기 때문임
@@ -330,7 +327,7 @@ collection_type::= MAP '<' cql_type ',' cql_type '>'
 	| LIST '<' cql_type '>'
 ```
 
-- 그리고 그 값은 컬렉션 리터럴(collection literal)을 사용하여 입력할 수 있음
+- 값은 컬렉션 리터럴(collection literal)로 입력할 수 있음
 
 ```bnf
 collection_literal::= map_literal | set_literal | list_literal
@@ -339,22 +336,22 @@ set_literal::= '{' [ term (',' term)* ] '}'
 list_literal::= '[' [ term (',' term)* ] ']'
 ```
 
-- 다만 컬렉션 리터럴 내부에서는 `bind_marker` 와 `NULL` 모두 지원되지 않는다는 점에 유의
+- 다만 컬렉션 리터럴 내부에서는 `bind_marker` 와 `NULL` 모두 지원되지 않음
 
 - 주목할 만한 특성(Noteworthy characteristics)
 
   - 컬렉션은 비교적 적은 양의 데이터를 저장/비정규화하기 위한 것임
     - "특정 사용자의 전화번호", "이메일에 적용된 라벨" 등에는 잘 동작함
     - 그러나 항목이 무한히 증가할 것으로 예상되는 경우("사용자가 보낸 모든 메시지", "센서에 등록된 이벤트" 등)에는 컬렉션이 적합하지 않으며, (클러스터링 컬럼이 있는) 별도의 테이블을 사용해야 함
-    - 구체적으로 (frozen이 아닌) 컬렉션에는 다음과 같은 주목할 만한 특성과 제약이 있음
+    - (frozen이 아닌) 컬렉션에는 다음과 같은 특성과 제약이 있음
 
   - 개별 컬렉션은 내부적으로 인덱싱되지 않음
     - 즉, 컬렉션의 단일 요소에 접근하더라도 전체 컬렉션을 읽어야 함(그리고 컬렉션 읽기는 내부적으로 페이징되지 않음).
   - set과 map에 대한 삽입 연산은 내부적으로 쓰기 전 읽기(read-before-write)를 결코 유발하지 않지만, list에 대한 일부 연산은 이를 유발함
     - 또한 list의 일부 연산은 본질적으로 멱등이 아니므로(자세한 내용은 아래 [lists](#lists) 섹션 참고), 타임아웃 발생 시 재시도가 문제가 됨
-    - 따라서 가능하면 list보다 set을 선호하는 것이 권장됨
+    - 따라서 가능하면 list보다 set을 권장함
 
-  - 이러한 제약 중 일부는 향후 제거되거나 개선될 수도, 아닐 수도 있지만, (단일) 컬렉션을 사용하여 대량의 데이터를 저장하는 것은 안티 패턴(anti-pattern)임
+  - 이러한 제약 중 일부는 향후 제거되거나 개선될 수도, 아닐 수도 있지만, (단일) 컬렉션에 대량의 데이터를 저장하는 것은 안티 패턴(anti-pattern)임
 
 - <a id="maps"></a> Maps
 
@@ -391,10 +388,10 @@ list_literal::= '[' [ term (',' term)* ] ']'
   UPDATE users SET favs = favs - { 'movie', 'band'} WHERE id = 'jsmith';
   ```
 
-  - `map` 에서 여러 요소를 제거할 때는 키의 `set` 을 map에서 제거한다는 점에 유의
+  - `map` 에서 여러 요소를 제거할 때는 map에서 키의 `set` 을 뺌
 
-  - 마지막으로, `INSERT` 와 `UPDATE` 모두에 TTL을 사용할 수 있지만, 두 경우 모두 설정된 TTL은 새로 삽입/갱신된 요소에만 적용됨
-    - 다시 말해 다음 구문은
+  - `INSERT` 와 `UPDATE` 모두에 TTL을 사용할 수 있지만, 두 경우 모두 설정된 TTL은 새로 삽입/갱신된 요소에만 적용됨
+    - 예를 들어 다음 구문은
 
   ```cql
   UPDATE users USING TTL 10 SET favs['color'] = 'green' WHERE id = 'jsmith';
@@ -435,7 +432,7 @@ list_literal::= '[' [ term (',' term)* ] ']'
   UPDATE images SET tags = tags - { 'cat' } WHERE name = 'cat.jpg';
   ```
 
-  - 마지막으로 [set](#sets)의 경우 TTL은 새로 삽입된 값에만 적용됨
+  - [set](#sets)의 경우 TTL은 새로 삽입된 값에만 적용됨
 
 - <a id="lists"></a> Lists
 
@@ -443,7 +440,7 @@ list_literal::= '[' [ term (',' term)* ] ']'
 
   >
 
-  > 위에서 언급했고 이 섹션 끝에서 더 자세히 다루듯이, list에는 제약과 특정 성능 고려 사항이 있으므로 사용하기 전에 이를 고려해야 함. 일반적으로 list 대신 [set](#sets)을 사용할 수 있다면 항상 set을 선호.
+  > 위에서 언급했고 이 섹션 끝에서 더 자세히 다루듯이, list를 사용하기 전에는 제약과 성능 문제를 고려해야 함. 일반적으로 list 대신 [set](#sets)을 사용할 수 있다면 항상 set을 선호.
 
   - `list` 는 고유하지 않은 값들의 (정렬된) 컬렉션으로, 요소는 list 내 위치(position)에 따라 순서가 매겨짐
     - 다음과 같이 list를 정의하고 삽입할 수 있음
@@ -476,7 +473,7 @@ list_literal::= '[' [ term (',' term)* ] ']'
 
   >
 
-  > append와 prepend 연산은 본질적으로 멱등이 아님. 특히 이러한 연산 중 하나가 타임아웃되면 재시도하는 것은 안전하지 않으며, 값을 두 번 추가하게 될 수도(또는 아닐 수도) 있음.
+  > append와 prepend 연산은 본질적으로 멱등이 아님. 특히 이러한 연산이 타임아웃되었을 때 재시도하면 값이 두 번 추가될 수도(또는 아닐 수도) 있으므로 안전하지 않음.
 
   - list의 특정 위치에 값을 설정(해당 위치에 기존 요소가 있어야 함). 해당 위치가 없으면 오류가 발생함
 
@@ -491,7 +488,7 @@ list_literal::= '[' [ term (',' term)* ] ']'
   DELETE scores[1] FROM plays WHERE id = '123-afde';
   ```
 
-  - list에서 특정 값의 모든 출현을 삭제(특정 요소가 list에 전혀 나타나지 않으면 단순히 무시되며 오류가 발생하지 않음):
+  - list에서 특정 값과 일치하는 요소를 모두 삭제(해당 값이 list에 없으면 무시되며 오류가 발생하지 않음):
 
   ```cql
   UPDATE plays SET scores = scores - [ 12, 21 ] WHERE id = '123-afde';
@@ -501,9 +498,9 @@ list_literal::= '[' [ term (',' term)* ] ']'
 
   >
 
-  > 위치로 요소를 설정 및 제거하는 연산과 특정 값의 출현을 제거하는 연산은 내부적으로 _쓰기 전 읽기(read-before-write)_ 를 유발함. 이러한 연산은 일반적인 갱신보다 느리게 실행되며 더 많은 리소스를 사용함(자체적인 비용이 있는 조건부 쓰기는 제외).
+  > 위치로 요소를 설정 및 제거하는 연산과 특정 값을 모두 제거하는 연산은 내부적으로 _쓰기 전 읽기(read-before-write)_ 를 유발함. 이러한 연산은 일반적인 갱신보다 느리게 실행되며 더 많은 리소스를 사용함(자체적인 비용이 있는 조건부 쓰기는 제외).
 
-  - 마지막으로 [list](#lists)의 경우 TTL은 새로 삽입된 값에만 적용됨
+  - [list](#lists)의 경우 TTL은 새로 삽입된 값에만 적용됨
 
 - 벡터 다루기(Working with vectors)
 
@@ -527,15 +524,15 @@ list_literal::= '[' [ term (',' term)* ] ']'
   UPDATE plays SET scores = [ 3, 9, 4] WHERE id = '123-afde';
   ```
 
-  - 벡터의 개별 값을 변경하는 것은 불가능하며, 벡터의 개별 요소를 선택하는 것도 불가능하다는 점에 유의
+  - 벡터의 개별 요소는 변경하거나 선택할 수 없음
 
 <a id="사용자-정의-타입udt"></a>
 
 #### 사용자 정의 타입(UDT)
 
-- CQL은 사용자 정의 타입(user-defined types, UDT)의 정의를 지원함
-  - 이러한 타입은 아래에 설명된 `create_type_statement`, `alter_type_statement`, `drop_type_statement` 를 사용하여 생성, 수정, 제거할 수 있음
-  - 그러나 일단 생성된 UDT는 단순히 그 이름으로 참조됨
+- CQL에서는 사용자 정의 타입(user-defined types, UDT)을 정의할 수 있음
+  - 아래에 설명된 `create_type_statement`, `alter_type_statement`, `drop_type_statement` 로 생성, 수정, 제거함
+  - 생성된 UDT는 이름으로 참조함
 
 ```bnf
 user_defined_type::= udt_name
@@ -577,9 +574,8 @@ udt_name::= [ keyspace_name '.' ] identifier
 
   - UDT에 관해 유념해야 할 사항은 다음과 같음
 
-  - 이미 존재하는 타입을 생성하려고 하면 `IF NOT EXISTS` 옵션을 사용하지 않는 한 오류가 발생함
-    - 이 옵션을 사용하면 타입이 이미 존재할 경우 구문은 아무 작업도 하지 않음
-  - 타입은 본질적으로 생성된 키스페이스에 묶여 있으며 해당 키스페이스에서만 사용할 수 있음
+  - 이미 존재하는 타입을 생성하려고 하면 오류가 발생함. `IF NOT EXISTS` 옵션을 사용하면 아무 작업도 하지 않음
+  - 타입은 생성된 키스페이스에 묶여 있으며 해당 키스페이스에서만 사용할 수 있음
     - 생성 시 타입 이름 앞에 키스페이스 이름이 붙으면 해당 키스페이스에 생성됨
     - 그렇지 않으면 현재 키스페이스에 생성됨
   - Cassandra에서는 대부분의 경우 UDT를 frozen으로 만들어야 하므로, 위 테이블 정의에서 `frozen<address>` 를 사용했음
@@ -592,7 +588,7 @@ udt_name::= [ keyspace_name '.' ] identifier
   udt_literal::= '{' identifier ':' term ( ',' identifier ':' term)* '}'
   ```
 
-  - 다시 말해 UDT 리터럴은 [map](#maps) 리터럴과 비슷하지만, 그 키가 타입의 필드 이름이라는 점이 다름
+  - UDT 리터럴은 [map](#maps) 리터럴과 비슷하지만, 키가 타입의 필드 이름이라는 점이 다름
     - 예를 들어 이전 섹션에서 정의한 테이블에 다음과 같이 삽입할 수 있음
 
   ```cql
@@ -615,7 +611,7 @@ udt_name::= [ keyspace_name '.' ] identifier
   );
   ```
 
-  - 유효하려면 UDT 리터럴은 해당 타입이 정의한 필드만 포함할 수 있지만, 일부 필드는 생략할 수 있음(생략된 필드는 `NULL` 로 설정됨).
+  - UDT 리터럴에는 해당 타입이 정의한 필드만 넣을 수 있으며, 일부 필드는 생략할 수 있음(생략된 필드는 `NULL` 로 설정됨).
 
 - UDT 변경(Altering)
 
@@ -630,7 +626,7 @@ udt_name::= [ keyspace_name '.' ] identifier
   - 타입이 존재하지 않으면 구문은 오류를 반환하지만, `IF EXISTS` 를 사용하면 연산은 아무 작업도 하지 않음
     - 다음을 할 수 있음
 
-  - 타입에 새 필드 추가(`ALTER TYPE address ADD country text`). 추가 이전에 생성된 타입의 모든 값에서 그 새 필드는 `NULL` 이 됨
+  - 타입에 새 필드 추가(`ALTER TYPE address ADD country text`). 추가 이전에 생성된 값에서는 새 필드가 모두 `NULL` 이 됨
     - 새 필드가 이미 존재하면 구문은 오류를 반환하지만, `IF NOT EXISTS` 를 사용하면 연산은 아무 작업도 하지 않음
   - 타입의 필드 이름 변경
     - 필드가 존재하지 않으면 구문은 오류를 반환하지만, `IF EXISTS` 를 사용하면 연산은 아무 작업도 하지 않음
@@ -647,7 +643,7 @@ udt_name::= [ keyspace_name '.' ] identifier
   drop_type_statement::= DROP TYPE [ IF EXISTS ] udt_name
   ```
 
-  - 타입을 삭제하면 해당 타입이 즉시, 되돌릴 수 없게 제거됨
+  - 삭제한 타입은 즉시 제거되며 되돌릴 수 없음
     - 다만 다른 타입, 테이블, 함수에서 여전히 사용 중인 타입을 삭제하려고 하면 오류가 발생함
 
   - 삭제하려는 타입이 존재하지 않으면 오류가 반환되지만, `IF EXISTS` 를 사용하면 연산은 아무 작업도 하지 않음
@@ -656,7 +652,7 @@ udt_name::= [ keyspace_name '.' ] identifier
 
 #### 튜플(Tuples)
 
-- CQL은 튜플(tuple)과 튜플 타입도 지원함(요소들의 타입이 서로 다를 수 있음). 기능적으로 튜플은 익명 필드를 가진 익명 UDT로 생각할 수 있음
+- CQL은 튜플(tuple)과 튜플 타입도 지원함(요소들의 타입이 서로 다를 수 있음). 기능적으로 튜플은 익명 필드를 가진 익명 UDT와 같음
   - 튜플 타입과 튜플 리터럴은 다음과 같이 정의됨
 
 ```bnf
@@ -664,7 +660,7 @@ tuple_type::= TUPLE '<' cql_type( ',' cql_type)* '>'
 tuple_literal::= '(' term( ',' term )* ')'
 ```
 
-- 그리고 다음과 같이 생성할 수 있음
+- 사용 예는 다음과 같음
 
 ```cql
 CREATE TABLE durations (
@@ -675,8 +671,8 @@ CREATE TABLE durations (
 INSERT INTO durations (event, duration) VALUES ('ev1', (3, 'hours'));
 ```
 
-- 컬렉션이나 UDT 같은 다른 합성 타입과 달리, 튜플은 (`frozen` 키워드 없이도) 항상 `frozen` 이며, 튜플의 일부 요소만 갱신하는 것(전체 튜플을 갱신하지 않고)은 불가능함
-  - 또한 튜플 리터럴은 항상 해당 튜플 타입에 선언된 것과 동일한 수의 값을 가져야 함(이 값들 중 일부는 null일 수 있지만, 명시적으로 null로 선언해야 함).
+- 컬렉션이나 UDT 같은 다른 합성 타입과 달리, 튜플은 (`frozen` 키워드 없이도) 항상 `frozen` 이므로, 전체를 갱신하지 않고 일부 요소만 갱신할 수는 없음
+  - 튜플 리터럴의 값 개수는 항상 해당 튜플 타입에 선언된 개수와 같아야 함(일부 값은 null일 수 있지만, 명시적으로 null로 선언해야 함).
 
 <a id="커스텀-타입custom-types"></a>
 
@@ -686,7 +682,7 @@ INSERT INTO durations (event, duration) VALUES ('ev1', (3, 'hours'));
 
 >
 
-> 커스텀 타입(custom type)은 주로 하위 호환성(backward compatibility) 목적으로 존재하며, 사용은 권장되지 않음. 사용법이 복잡하고 사용자 친화적이지 않으며, 제공되는 다른 타입들, 특히 [사용자 정의 타입(user-defined types)](#사용자-정의-타입udt)으로 거의 항상 충분함.
+> 커스텀 타입(custom type)은 주로 하위 호환성(backward compatibility) 목적으로 존재하며, 사용을 권장하지 않음. 사용법이 복잡하고 사용자 친화적이지 않으며, 제공되는 다른 타입들, 특히 [사용자 정의 타입(user-defined types)](#사용자-정의-타입udt)으로 거의 항상 충분함.
 
 - 커스텀 타입은 다음과 같이 정의됨
 
@@ -694,8 +690,9 @@ INSERT INTO durations (event, duration) VALUES ('ev1', (3, 'hours'));
 custom_type::= string
 ```
 
-- 커스텀 타입은 서버 측 `AbstractType` 클래스를 확장하고 Cassandra가 로드할 수 있는 Java 클래스의 이름을 담은 `string` 임(따라서 Cassandra를 실행하는 모든 노드의 `CLASSPATH` 에 있어야 함). 그 클래스는 해당 타입에 어떤 값이 유효한지, 그리고 클러스터링 컬럼으로 사용될 때 어떻게 정렬되는지를 정의함
-  - 그 외의 모든 목적에서, 커스텀 타입의 값은 `blob` 의 값과 동일하며, 특히 `blob` 리터럴 문법을 사용하여 입력할 수 있음
+- 커스텀 타입은 서버 측 `AbstractType` 클래스를 확장하고 Cassandra가 로드할 수 있는 Java 클래스의 이름을 담은 `string` 임(따라서 Cassandra를 실행하는 모든 노드의 `CLASSPATH` 에 있어야 함)
+  - 이 클래스는 해당 타입에 유효한 값과 클러스터링 컬럼으로 사용할 때의 정렬 방식을 정의함
+  - 그 외의 모든 목적에서 커스텀 타입의 값은 `blob` 의 값과 동일하며, 특히 `blob` 리터럴 문법으로 입력할 수 있음
 
 <a id="참고-자료"></a>
 
@@ -711,7 +708,7 @@ custom_type::= string
 <a id="개요"></a>
 ### 개요
 
-데이터 타입을 정했다면 데이터를 담을 키스페이스(keyspace)와 테이블(table)을 정의해야 한다. 데이터 정의(Data Definition, DDL) 구문은 이 저장 구조를 만들고 변경하는 데 사용한다.
+데이터 정의(Data Definition, DDL) 구문은 데이터를 담을 키스페이스(keyspace)와 테이블(table)을 만들고 변경하는 데 사용한다.
 
 - 키스페이스(keyspace): 테이블의 묶음을 위한 네임스페이스(namespace)로, 복제 전략(replication strategy)과 몇 가지 옵션을 정의함
 - 테이블(table): 행(row)들의 집합이며, 각 행은 미리 정의된 컬럼(column)들로 구성됨
@@ -759,7 +756,7 @@ CREATE KEYSPACE excalibur
 
 - `IF NOT EXISTS`를 사용하면 동일한 이름의 키스페이스가 이미 존재할 때 오류가 발생하지 않음(이 경우 아무 작업도 수행되지 않음).
 
-- `CREATE KEYSPACE`에서 `replication` 속성은 필수이며, 사용할 복제 전략 클래스를 정의하는 `'class'` 하위 옵션(sub-option)을 최소한 반드시 포함해야 함
+- `CREATE KEYSPACE`에서 `replication` 속성은 필수이며, 적어도 복제 전략 클래스를 정의하는 `'class'` 하위 옵션(sub-option)은 포함해야 함
 
 <a id="복제-전략replication-strategy"></a>
 
@@ -771,7 +768,7 @@ CREATE KEYSPACE excalibur
 
 #### SimpleStrategy
 
-- `SimpleStrategy`는 클러스터 전체에 대해 단순한 복제 계수(replication factor)를 정의하는 간단한 전략임
+- `SimpleStrategy`는 클러스터 전체에 하나의 복제 계수(replication factor)를 정의하는 전략임
   - 필수 하위 옵션으로 `'replication_factor'`를 지정함
 
 ```cql
@@ -785,7 +782,7 @@ CREATE KEYSPACE excelsior
 
 #### NetworkTopologyStrategy
 
-- `NetworkTopologyStrategy`는 프로덕션 환경에 적합한 전략으로, 데이터센터별(per-datacenter)로 복제 계수를 개별 지정할 수 있음
+- `NetworkTopologyStrategy`는 프로덕션 환경에 적합한 전략으로, 데이터센터별(per-datacenter)로 복제 계수를 지정할 수 있음
 
 ```cql
 CREATE KEYSPACE excalibur
@@ -803,8 +800,7 @@ CREATE KEYSPACE excalibur
 #### durable_writes
 
 - `durable_writes`는 불리언(boolean) 옵션으로 기본값은 `true`임
-  - 이 옵션은 커밋 로그(commit log) 사용 여부를 제어함
-  - `false`로 설정하면 해당 키스페이스의 쓰기에 커밋 로그를 사용하지 않음
+  - `false`로 설정하면 해당 키스페이스의 쓰기에 커밋 로그(commit log)를 사용하지 않음
 
 > 경고: `durable_writes`를 `false`로 설정하면 데이터 손실(data loss)의 위험이 있으므로 주의해서 사용해야 함.
 
@@ -933,7 +929,7 @@ CREATE TABLE loads (
 
 - `IF NOT EXISTS`를 사용하면 동일한 이름의 테이블이 이미 존재할 때 오류가 발생하지 않음
 
-> 참고: `COMPACT STORAGE` 옵션은 과거 Thrift 호환성을 위해 존재하던 레거시(legacy) 옵션으로, 현재는 더 이상 사용이 권장되지 않음(deprecated).
+> 참고: `COMPACT STORAGE` 옵션은 과거 Thrift 호환성을 위해 존재하던 레거시(legacy) 옵션으로, 현재는 사용을 권장하지 않음(deprecated).
 
 <a id="컬럼-정의column-definition"></a>
 
@@ -950,7 +946,7 @@ CREATE TABLE loads (
 
 #### 기본 키(Primary Key)
 
-- 모든 테이블 정의는 반드시 하나의 기본 키(PRIMARY KEY)를 정의해야 하며, 단 하나만 가질 수 있음
+- 모든 테이블은 기본 키(PRIMARY KEY)를 반드시 하나만 정의해야 함
   - 기본 키는 두 부분으로 구성됨
 
 ```
@@ -991,8 +987,7 @@ CREATE TABLE loads (
 #### 정적 컬럼(Static Column)
 
 - `STATIC` 수식어로 선언된 컬럼은 같은 파티션에 속한 모든 행이 "공유(shared)"하는 값을 가짐
-  - 즉, 같은 파티션 키를 가진 행들은 정적 컬럼에 대해 동일한 값을 보게 됨
-  - 이는 파티션 수준의 메타데이터(partition-level metadata)를 저장하는 데 유용함
+  - 파티션 수준의 메타데이터(partition-level metadata)를 저장하는 데 유용함
 
 ```cql
 CREATE TABLE t (
@@ -1013,7 +1008,7 @@ SELECT * FROM t;
 
 ### 테이블 옵션(Table Options)
 
-- `CREATE TABLE` 또는 `ALTER TABLE` 구문의 `WITH` 절을 통해 테이블의 다양한 속성(property)을 지정할 수 있음
+- `CREATE TABLE` 또는 `ALTER TABLE` 구문의 `WITH` 절로 테이블의 속성(property)을 지정할 수 있음
   - 여러 옵션은 `AND`로 연결함
 
 <a id="clustering-order-by"></a>
@@ -1135,7 +1130,7 @@ PRIMARY KEY (key, value)
 - `XPERCENTILE`(예: `90.5PERCENTILE`): 코디네이터는 모든 복제본에 대해 테이블별 평균 응답 시간을 기록함 → 어떤 복제본이 이 테이블 평균 응답 시간의 `X`퍼센트보다 오래 걸리면 코디네이터가 추가 복제본을 조회함
   - `X`는 0~100 사이여야 함
 - `XP`(예: `90.5P`): `XPERCENTILE`와 동일함
-- `Yms`(예: `25ms`): 복제본이 응답하는 데 `Y` 밀리초(milliseconds)를 초과하면 코디네이터가 추가 복제본을 조회함
+- `Yms`(예: `25ms`): 복제본의 응답 시간이 `Y` 밀리초(milliseconds)를 초과하면 코디네이터가 추가 복제본을 조회함
 - `MIN(XPERCENTILE,YMS)`(예: `MIN(99PERCENTILE,35MS)`): 계산 시점에 더 낮은(lower) 값을 사용하는 하이브리드(hybrid) 정책임
 - `MAX(XPERCENTILE,YMS)`(예: `MAX(90.5P,25ms)`): 계산 시점에 더 높은(higher) 값을 사용하는 하이브리드(hybrid) 정책임
 
@@ -1169,7 +1164,7 @@ ALTER TABLE users WITH speculative_retry = '99PERCENTILE';
 
 - 테이블 생성 또는 변경 시 설정할 수 있는 전체 옵션 목록임
 
-- `comment`: 자유 형식의 사람이 읽을 수 있는 주석(comment) (종류 simple, 기본값 none)
+- `comment`: 사람이 읽을 수 있는 자유 형식의 주석(comment) (종류 simple, 기본값 none)
 - `speculative_retry`: 추측성 재시도(speculative retry) 옵션 (종류 simple, 기본값 `99PERCENTILE`)
 - `additional_write_policy`: `speculative_retry`와 동일 (종류 simple, 기본값 `99PERCENTILE`)
 - `cdc`: 테이블에 변경 데이터 캡처(Change Data Capture, CDC) 로그를 생성함 (종류 boolean, 기본값 `false`)
@@ -1261,7 +1256,7 @@ TRUNCATE monkey_species;
 TRUNCATE TABLE monkey_species;
 ```
 
-> 참고: `TRUNCATE`는 모든 노드에서 데이터를 제거하는 작업으로, 클러스터 전체에 영향을 주는 무거운(heavy) 연산임. `DROP TABLE`이 테이블 정의 자체를 제거하는 것과 달리, `TRUNCATE`는 정의를 보존하고 데이터만 비움.
+> 참고: `TRUNCATE`는 모든 노드에서 데이터를 제거하는 작업으로, 클러스터 전체에 영향을 주는 무거운(heavy) 연산임. 반면 `DROP TABLE`은 테이블 정의 자체를 제거함.
 
 ### 참고 자료
 

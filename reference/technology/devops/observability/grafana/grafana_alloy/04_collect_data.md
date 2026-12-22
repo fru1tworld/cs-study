@@ -1266,7 +1266,7 @@ otelcol.exporter.prometheus "mimir" {
 
 ### Grafana Faro (Frontend)
 
-`faro.receiver`는 웹 프론트엔드에서 보내는 RUM 데이터를 받는다. 아래 수신기 설정과 이어지는 Faro Web SDK 예제를 연결해 사용한다.
+`faro.receiver`는 웹 프론트엔드에서 보내는 RUM 데이터를 받는다. 아래 수신기 설정은 이어지는 Faro Web SDK 예제와 함께 사용한다.
 
 ```alloy
 faro.receiver "default" {
@@ -1322,7 +1322,7 @@ const faro = initializeFaro({
 
 ### 통합 파이프라인
 
-앞서 살펴본 수집 경로를 하나의 Alloy 구성으로 합칠 수 있다. 다음 예제는 Kubernetes 디스커버리를 바탕으로 메트릭, 로그, 프로파일을 수집하고, OTLP로 트레이스를 받는다.
+앞의 수집 경로를 하나의 Alloy 구성으로 합칠 수 있다. 다음 예제는 Kubernetes 디스커버리를 바탕으로 메트릭, 로그, 프로파일을 수집하고, OTLP로 트레이스를 받는다.
 
 ```alloy
 // === Kubernetes Discovery ===

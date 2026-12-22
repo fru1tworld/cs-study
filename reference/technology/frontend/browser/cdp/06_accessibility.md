@@ -4,7 +4,7 @@
 
 ## 1. 개요
 
-CDP의 `Accessibility` 도메인으로는 브라우저가 내부적으로 구성한 접근성 트리(Accessibility Tree)를 조회할 수 있다. 이 트리는 [WAI-ARIA](../../../../standard/w3c/wai-aria.md) 역할과 상태에 [Core-AAM](../../../../standard/w3c/core-aam.md) 매핑 규칙을 적용해 만든 결과물로, 스크린 리더 같은 보조 기술이 실제로 소비하는 데이터와 소스가 같다. 브라우저 자동화 도구가 좌표 기반 클릭 대신 "의미 기반"으로 요소를 찾을 때 핵심적으로 사용하는 도메인이다.
+CDP의 `Accessibility` 도메인으로는 브라우저가 내부적으로 구성한 접근성 트리(Accessibility Tree)를 조회할 수 있다. 이 트리는 [WAI-ARIA](../../../../standard/w3c/wai-aria.md) 역할과 상태에 [Core-AAM](../../../../standard/w3c/core-aam.md) 매핑 규칙을 적용해 만든 결과물로, 스크린 리더 같은 보조 기술이 실제로 소비하는 데이터와 소스가 같다. 브라우저 자동화 도구는 좌표 기반 클릭 대신 "의미 기반"으로 요소를 찾을 때 주로 이 도메인을 사용한다.
 
 ## 2. 핵심 메서드
 

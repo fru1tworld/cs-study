@@ -220,5 +220,3 @@ type MySchemaIn = z.input<typeof mySchema>;
 type MySchemaOut = z.output<typeof mySchema>; // z.infer<typeof mySchema>와 같음
 // number
 ```
-
-기본기는 여기까지다. 다음 문서부터 스키마 API를 하나씩 살펴본다.

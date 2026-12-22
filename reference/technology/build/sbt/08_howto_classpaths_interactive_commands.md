@@ -91,7 +91,7 @@ for (entry <- classpath) yield {
 
 ### 2. 경로 커스터마이징
 
-- 기본 디렉터리 구조(`src/main/scala`, `src/main/resources`, `lib` 등)를 바꾸고 싶을 때 사용하는 키 모음 → 대부분 `Compile`/`Test` 스코프를 붙여 설정별로 다르게 지정
+- 기본 디렉터리 구조(`src/main/scala`, `src/main/resources`, `lib` 등)를 바꿀 때 사용하는 키 모음. 대부분 `Compile`/`Test` 스코프를 붙여 설정별로 다르게 지정
 
 #### 2.1 Scala 소스 디렉터리 변경
 
@@ -128,7 +128,7 @@ Compile / unmanagedBase := baseDirectory.value / "lib" / "main"
 
 #### 2.5 프로젝트 루트 디렉터리의 소스 포함 비활성화
 
-- sbt는 기본적으로 프로젝트 루트에 있는 `.scala` 파일도 소스로 인식 → 원치 않으면 비활성화
+- sbt는 기본적으로 프로젝트 루트에 있는 `.scala` 파일도 소스로 인식. 원치 않으면 다음처럼 비활성화
 
 ```scala
 sourcesInBase := false
@@ -136,7 +136,7 @@ sourcesInBase := false
 
 #### 2.6 추가 소스 디렉터리 추가
 
-- 기본 디렉터리(`scalaSource`, `javaSource`)를 대체하지 않고, 추가로 더할 때는 `unmanagedSourceDirectories`에 추가
+- 기본 디렉터리(`scalaSource`, `javaSource`)를 유지하면서 디렉터리를 더할 때는 `unmanagedSourceDirectories`에 추가
 
 ```scala
 Compile / unmanagedSourceDirectories += baseDirectory.value / "extra-src"
@@ -220,7 +220,7 @@ Compile / sourceGenerators += Def.task {
 
 - `run`을 실행하면 생성된 `Test` 객체가 컴파일되어 "Hi" 출력
 
-- `makeSomeSources`의 시그니처는 다음과 같은 형태를 기대
+- `makeSomeSources`의 시그니처는 다음과 같은 형태여야 함
 
 ```scala
 def makeSomeSources(base: File): Seq[File]
@@ -239,13 +239,13 @@ Compile / resourceGenerators += Def.task {
 }.taskValue
 ```
 
-- 생성된 파일은 `target/scala-*/resource_managed` 아래에 위치 → `run`이나 `package` 실행 시 함께 처리
+- 생성된 파일은 `target/scala-*/resource_managed` 아래에 위치하며, `run`이나 `package` 실행 시 함께 처리
 
 #### 3.3 공통 주의사항
 
-- 태스크를 `sourceGenerators`/`resourceGenerators`에 추가할 때는 `.value`가 아니라 `.taskValue`를 사용 → `.value`를 쓰면 즉시 평가된 결과(빈 목록일 수 있는 값)가 고정되므로, 매 빌드마다 다시 실행되는 태스크 자체를 등록 필요
-- 생성 로직이 매번 무조건 다시 쓰지 않도록, 입력이 바뀌었을 때만 재생성하는 캐싱을 넣는 편이 좋음 → `sbt.Tracked.inputChanged`/`outputChanged` 같은 파일 추적 유틸리티 활용 가능
-- 생성된 소스/리소스는 기본적으로 `packageSrc` 결과물에는 미포함 → 패키지에 포함하려면 `mappings` 관련 설정을 별도로 조정 필요
+- 태스크를 `sourceGenerators`/`resourceGenerators`에 추가할 때는 `.value`가 아니라 `.taskValue`를 사용. `.value`를 쓰면 즉시 평가된 결과(빈 목록일 수 있는 값)가 고정되므로, 매 빌드마다 다시 실행되는 태스크 자체를 등록해야 함
+- 생성 로직이 매번 파일을 다시 쓰지 않도록, 입력이 바뀌었을 때만 재생성하는 캐싱을 넣는 편이 좋음. `sbt.Tracked.inputChanged`/`outputChanged` 같은 파일 추적 유틸리티 활용 가능
+- 생성된 소스/리소스는 기본적으로 `packageSrc` 결과물에 포함되지 않으므로, 포함하려면 `mappings` 관련 설정을 별도로 조정해야 함
 - 스코프를 `Test`로 바꾸면 테스트 전용 소스/리소스 생성에도 동일한 패턴 적용 가능
 
 - 소스/리소스 생성 관련 키 정리:
@@ -268,7 +268,7 @@ Compile / resourceGenerators += Def.task {
 > help compile
 ```
 
-- 인자 없이 실행하면 사용 가능한 명령어 전체 목록을 표시 → 정규식을 인자로 주면 이름이 일치하는 항목만 검색
+- 인자 없이 실행하면 사용 가능한 명령어 전체 목록을 표시하고, 정규식을 인자로 주면 이름이 일치하는 항목만 검색
 
 #### 4.2 사용 가능한 태스크 목록: `tasks`
 
@@ -276,7 +276,7 @@ Compile / resourceGenerators += Def.task {
 > tasks
 ```
 
-- 현재 프로젝트에서 실행 가능한 태스크 목록을 표시 → 정규식으로 필터링 가능
+- 현재 프로젝트에서 실행 가능한 태스크 목록을 표시. 정규식으로 필터링 가능
 
 #### 4.3 사용 가능한 설정 목록: `settings`
 
@@ -284,7 +284,7 @@ Compile / resourceGenerators += Def.task {
 > settings
 ```
 
-- 현재 프로젝트에 정의된 설정 키 목록을 표시 → 마찬가지로 정규식 검색 가능
+- 현재 프로젝트에 정의된 설정 키 목록을 표시. 마찬가지로 정규식 검색 가능
 
 #### 4.4 설정/태스크의 상세 정보와 의존관계: `inspect`
 
@@ -312,7 +312,7 @@ Compile / resourceGenerators += Def.task {
 [info]     sub
 ```
 
-- 현재 빌드에 로드된 모든 서브프로젝트를 파일 단위로 묶어 표시 → `*`는 현재 활성 프로젝트를 표시
+- 현재 빌드에 로드된 모든 서브프로젝트를 파일 단위로 묶어 표시. `*`는 현재 활성 프로젝트를 의미
 
 #### 4.6 세션 임시 설정 조회: `session`
 
@@ -341,7 +341,7 @@ Compile / resourceGenerators += Def.task {
 > show Test/definedTestNames
 ```
 
-- `show <키>`는 설정이면 그 값을, 태스크면 태스크를 실행한 결과를 콘솔에 출력 → `run` 등과 달리 부수효과 없이 값만 확인하고 싶을 때 우선적으로 쓰는 명령
+- `show <키>`는 설정이면 그 값을, 태스크면 태스크를 실행한 결과를 콘솔에 출력. `run` 등과 달리 부수효과 없이 값만 확인하고 싶을 때 우선적으로 사용
 
 ## sbt How-To: 대화형 모드, 로깅, 프로젝트 메타데이터, 패키징
 
@@ -350,9 +350,9 @@ Compile / resourceGenerators += Def.task {
 <a id="1-대화형-모드-탭-완성과-프롬프트"></a>
 ### 1. 대화형 모드: 탭 완성과 프롬프트
 
-- 인자 없이 `sbt`를 실행하거나 `shell` 태스크를 호출하면 대화형 모드로 진입 → 대화형 모드는 명령어 자동 완성과 커스텀 프롬프트를 제공
+- 인자 없이 `sbt`를 실행하거나 `shell` 태스크를 호출하면 대화형 모드로 진입. 이 모드는 명령어 자동 완성과 커스텀 프롬프트를 제공
 
-- 탭 완성: 커서 위치에서 Tab 키를 누르면 입력을 완성 → 후보가 하나뿐이면 자동으로 이어붙고, 여러 개면 목록을 표시
+- 탭 완성: 커서 위치에서 Tab 키를 누르면 입력을 완성. 후보가 하나뿐이면 자동으로 이어붙고, 여러 개면 목록을 표시
 
 ```
 > tes<TAB>
@@ -362,9 +362,9 @@ testFrameworks  testListeners  testLoader  testOnly  testOptions
 > testOnly <TAB>
 ```
 
-- 일부 명령은 Tab을 반복해서 누를수록 더 상세한 후보를 표시 → 현재는 `set` 명령이 이 방식을 지원
+- 일부 명령은 Tab을 반복해서 누를수록 더 상세한 후보를 표시. 현재는 `set` 명령이 이 방식을 지원
 
-- 프롬프트 커스터마이징: `shellPrompt` 설정(`State => String` 타입)으로 프롬프트 문자열을 원하는 대로 변경 가능
+- 프롬프트 커스터마이징: `shellPrompt` 설정(`State => String` 타입)으로 프롬프트 문자열 변경 가능
 
 ```scala
 // 현재 프로젝트 이름을 표시
@@ -376,7 +376,7 @@ ThisBuild / shellPrompt := { state =>
 shellPrompt := { state => System.getProperty("user.name") + "> " }
 ```
 
-- 키바인딩을 바꾸고 싶다면 `jline.keybindings` 시스템 프로퍼티에 커스텀 키바인딩 파일 경로를 지정 → 기본 키바인딩 파일을 참고해서 작성
+- 키바인딩을 바꾸고 싶다면 `jline.keybindings` 시스템 프로퍼티에 커스텀 키바인딩 파일 경로를 지정. 파일은 기본 키바인딩 파일을 참고해서 작성
 
 <a id="2-대화형-모드-히스토리와-시작-명령"></a>
 
@@ -418,7 +418,7 @@ $ sbt "onFailure shell" clean compile shell
 
 ### 3. 로깅: 이전 실행 결과 다시 보기
 
-- sbt는 화면에 표시하는 것보다 더 상세한 로그를 파일에 함께 기록 → `last` 명령으로 방금 실행한 명령의 상세 로그를 다시 확인 가능
+- sbt는 화면에 표시하는 것보다 더 상세한 로그를 파일에 함께 기록하므로, `last` 명령으로 방금 실행한 명령의 상세 로그를 다시 확인 가능
 
 ```
 > last
@@ -426,7 +426,9 @@ $ sbt "onFailure shell" clean compile shell
 > last update    # 의존성 해석(resolve) 관련 상세 로그
 ```
 
-- Scala 컴파일러는 기본적으로 경고(warning)의 전체 내용을 출력하지 않음 → 재컴파일 없이 직전 컴파일에서 발생한 경고를 모두 보고 싶다면 `printWarnings` 태스크 사용 → 테스트 소스의 경고를 보려면 `Test/printWarnings` 사용
+- Scala 컴파일러는 기본적으로 경고(warning)의 전체 내용을 출력하지 않음
+  - 재컴파일 없이 직전 컴파일에서 발생한 경고를 모두 보려면 `printWarnings` 태스크 사용
+  - 테스트 소스의 경고를 보려면 `Test/printWarnings` 사용
 
 ```
 > printWarnings
@@ -437,7 +439,7 @@ $ sbt "onFailure shell" clean compile shell
 
 ### 4. 로깅: 로그 레벨과 스택 트레이스 제어
 
-- 전역 로그 레벨: `error`, `warn`, `info`, `debug` 명령으로 기본 로그 레벨 변경 → sbt 시작 시 옵션으로도 지정 가능
+- 전역 로그 레벨: `error`, `warn`, `info`, `debug` 명령으로 기본 로그 레벨 변경. sbt 시작 시 옵션으로도 지정 가능
 
 ```bash
 $ sbt --warn
@@ -464,13 +466,13 @@ set logLevel := Level.Warn
 set every traceLevel := 0
 ```
 
-- 테스트 출력 버퍼링: 기본적으로 sbt는 테스트 클래스 하나가 끝날 때까지 출력을 모아뒀다가 한꺼번에 표시 → 즉시 출력하려면 `logBuffered`를 끔
+- 테스트 출력 버퍼링: 기본적으로 sbt는 테스트 클래스 하나가 끝날 때까지 출력을 모아뒀다가 한꺼번에 표시. 즉시 출력하려면 `logBuffered`를 끔
 
 ```scala
 logBuffered := false
 ```
 
-- 커스텀 로거: `extraLoggers` 설정에 `ScopedKey[_] => Seq[Appender]` 함수를 넣으면 log4j2 커스텀 appender 추가 가능 → appender는 `AbstractAppender`를 상속해서 구현
+- 커스텀 로거: `extraLoggers` 설정에 `ScopedKey[_] => Seq[Appender]` 함수를 넣으면 log4j2 커스텀 appender 추가 가능. appender는 `AbstractAppender`를 상속해서 구현
 
 <a id="5-로깅-태스크-안에서-로거-사용하기"></a>
 
@@ -485,7 +487,7 @@ myTask := {
 }
 ```
 
-- 설정(setting) 초기화 시점에는 태스크 실행 컨텍스트가 없으므로 `streams` 사용 불가 → 대신 `sLog.value`로 로거 획득
+- 설정(setting) 초기화 시점에는 태스크 실행 컨텍스트가 없어 `streams`를 사용할 수 없으므로, 대신 `sLog.value`로 로거 획득
 
 ```scala
 mySetting := {
@@ -498,7 +500,7 @@ mySetting := {
 
 ### 6. 프로젝트 메타데이터: 기본 정보
 
-- sbt 프로젝트는 이름, 버전, 조직(organization) 세 가지를 기본 메타데이터로 가짐 → 이 값들은 생성되는 아티팩트 이름 등 빌드 여러 곳에서 사용됨
+- sbt 프로젝트는 이름, 버전, 조직(organization) 세 가지를 기본 메타데이터로 가지며, 이 값들은 생성되는 아티팩트 이름 등 빌드 여러 곳에서 사용됨
 
 ```scala
 name := "Your project name"
@@ -506,8 +508,8 @@ version := "1.0"
 organization := "org.example"
 ```
 
-- `name`: 아티팩트 식별자로 쓰기 위해 정규화(normalize)됨 → 정규화된 값은 `normalizedName`에 저장
-- `organization`: 관례상 본인이 소유한 도메인을 역순으로 적어 프로젝트 네임스페이스로 삼음 → 퍼블리시하는 프로젝트라면 반드시 지정 필요
+- `name`: 아티팩트 식별자로 쓰기 위해 정규화(normalize)됨. 정규화된 값은 `normalizedName`에 저장
+- `organization`: 관례상 본인이 소유한 도메인을 역순으로 적어 프로젝트 네임스페이스로 삼음. 퍼블리시하는 프로젝트라면 반드시 지정 필요
 
 <a id="7-프로젝트-메타데이터-퍼블리시용-부가-정보"></a>
 
@@ -536,13 +538,13 @@ licenses += "GPLv2" -> url("https://www.gnu.org/licenses/gpl-2.0.html")
 
 ### 8. 패키징: 클래스패스에 jar 포함시키기
 
-- sbt는 기본적으로 `run`, `test`, `console` 등에서 클래스패스를 구성할 때 컴파일된 클래스 디렉터리를 그대로 사용 → `exportJars`를 켜면 클래스 디렉터리 대신 패키징된 jar 파일을 클래스패스에 올림
+- sbt는 기본적으로 `run`, `test`, `console` 등에서 클래스패스를 구성할 때 컴파일된 클래스 디렉터리를 그대로 사용. `exportJars`를 켜면 클래스 디렉터리 대신 패키징된 jar 파일을 클래스패스에 올림
 
 ```scala
 exportJars := true
 ```
 
-- 패키징 단계를 거치는 만큼 매 실행마다 jar를 새로 빌드하는 오버헤드가 생기지만 → 실제 배포 산출물과 동일한 형태로 클래스패스가 구성되는 장점 있음
+- 매 실행마다 jar를 새로 빌드하는 오버헤드가 생기지만, 클래스패스가 실제 배포 산출물과 동일한 형태로 구성됨
 
 <a id="9-패키징-매니페스트-속성-추가"></a>
 
@@ -563,7 +565,7 @@ Compile / packageBin / packageOptions +=
 
 ### 10. 패키징: 패키지 내용물 커스터마이징
 
-- 패키지에 포함되는 파일과 패키지 내부 경로의 매핑은 `mappings` 태스크로 정의 → 각 매핑은 (포함할 파일 → 패키지 안에서의 경로) 쌍이며, 구성(configuration)과 패키지 태스크별로 스코프가 나뉨
+- 패키지에 포함되는 파일과 패키지 내부 경로의 매핑은 `mappings` 태스크로 정의. 각 매핑은 (포함할 파일 → 패키지 안에서의 경로) 쌍이며, 구성(configuration)과 패키지 태스크별로 스코프가 나뉨
 
 - 기본 바이너리 jar(`packageBin`)에 파일 하나를 추가하는 예시
 
@@ -573,7 +575,7 @@ Compile / packageBin / mappings += {
 }
 ```
 
-- 패키지 종류마다 별도의 `mappings` 태스크 존재 → 예를 들어 테스트 소스 jar에 파일을 추가하려면 다음처럼 스코프 변경
+- 패키지 종류마다 별도의 `mappings` 태스크 존재. 예를 들어 테스트 소스 jar에 파일을 추가하려면 다음처럼 스코프 변경
 
 ```scala
 Test / packageSrc / mappings += {
@@ -590,7 +592,7 @@ Test / packageSrc / mappings += {
 <a id="1-명령어-실행-배치-모드에서-인자-전달"></a>
 ### 1. 명령어 실행: 배치 모드에서 인자 전달
 
-- 셸을 띄우지 않고 커맨드라인에서 바로 sbt 명령어를 실행할 때, 명령어 자체에 공백이나 인자가 포함되어 있으면 셸이 이를 별개의 인자로 쪼개버림 → 이때는 명령어 전체를 큰따옴표로 감싸서 하나의 토큰으로 전달
+- 셸을 띄우지 않고 커맨드라인에서 바로 sbt 명령어를 실행할 때, 명령어 자체에 공백이나 인자가 포함되어 있으면 셸이 이를 별개의 인자로 나눔. 이때는 명령어 전체를 큰따옴표로 감싸서 하나의 토큰으로 전달
 
 ```
 $ sbt "project X" clean "~ compile"
@@ -608,13 +610,14 @@ $ sbt "project X" clean "~ compile"
 > ~ ;clean;compile
 ```
 
-- `~`(watch) 뒤에 세미콜론으로 묶인 명령어 그룹을 붙이면 → 소스 파일이 바뀔 때마다 `clean`과 `compile`이 순서대로 다시 실행됨
+- `~`(watch) 뒤에 세미콜론으로 묶인 명령어 그룹을 붙이면 소스 파일이 바뀔 때마다 `clean`과 `compile`이 순서대로 다시 실행됨
 
 <a id="3-명령어-실행-파일에서-명령어-읽기"></a>
 
 ### 3. 명령어 실행: 파일에서 명령어 읽기
 
-- 반복해서 입력하는 명령어 시퀀스를 파일에 저장해두고 불러와 실행하는 기능이 sbt 셸에 내장되어 있음 → 이 문서 자체에는 별도 코드 예제가 없고, 관련 기능은 sbt 셸의 명령어 입력 소스 확장 방식 참고
+- sbt 셸은 파일에 저장해둔 명령어 시퀀스를 불러와 실행하는 기능을 내장
+  - 원문에는 별도 코드 예제가 없으며, 관련 기능은 sbt 셸의 명령어 입력 소스 확장 방식 참고
 
 <a id="4-명령어-실행-별칭alias-정의"></a>
 
@@ -656,7 +659,7 @@ $ sbt "project X" clean "~ compile"
 
 ### 6. Scala 설정: 빌드에 쓸 Scala 버전 지정
 
-- 프로젝트를 컴파일할 때 사용할 Scala 버전은 `scalaVersion` 키로 지정 → 지정하지 않으면 sbt 자체가 내장한 Scala 버전이 기본값으로 쓰임
+- 프로젝트를 컴파일할 때 사용할 Scala 버전은 `scalaVersion` 키로 지정. 지정하지 않으면 sbt 자체가 내장한 Scala 버전이 기본값으로 쓰임
 
 ```
 scalaVersion := "2.11.1"
@@ -666,7 +669,7 @@ scalaVersion := "2.11.1"
 
 ### 7. Scala 설정: 표준 라이브러리 자동 의존성 끄기
 
-- sbt는 기본적으로 `scala-library`를 프로젝트 의존성에 자동으로 추가 → 순수 Java 프로젝트를 sbt로 빌드하거나 표준 라이브러리를 직접 관리하고 싶을 때는 이 자동 추가를 끔
+- sbt는 기본적으로 `scala-library`를 프로젝트 의존성에 자동으로 추가. 순수 Java 프로젝트를 sbt로 빌드하거나 표준 라이브러리를 직접 관리하고 싶을 때는 이 자동 추가를 끔
 
 ```
 autoScalaLibrary := false
@@ -700,7 +703,9 @@ scalaHome := Some(file("/path/to/scala/home/"))
 
 ### 10. Scala 설정: 여러 버전으로 크로스 빌드
 
-- 하나의 소스를 2.12, 2.13, 3.x 등 여러 Scala 버전으로 동시에 빌드해야 하는 경우는 크로스 빌딩(cross-building) 기능 사용 → `crossScalaVersions`에 버전 목록을 지정하고 `+compile`, `+publish`처럼 `+` 접두사 명령어로 전체 버전에 대해 태스크 실행 → 상세 절차는 크로스 빌딩 전용 문서 참고
+- 하나의 소스를 2.12, 2.13, 3.x 등 여러 Scala 버전으로 동시에 빌드해야 하는 경우는 크로스 빌딩(cross-building) 기능 사용
+  - `crossScalaVersions`에 버전 목록을 지정하고 `+compile`, `+publish`처럼 `+` 접두사 명령어로 전체 버전에 대해 태스크 실행
+  - 상세 절차는 크로스 빌딩 전용 문서 참고
 
 <a id="11-scala-repl-의존성만-올린-콘솔"></a>
 
@@ -752,7 +757,7 @@ scalaHome := Some(file("/path/to/scala/home/"))
 
 ### 14. Scala REPL: 진입/종료 시 실행 명령 지정
 
-- REPL이 시작될 때 자동으로 평가할 코드는 `initialCommands`로, 종료될 때 실행할 코드는 `cleanupCommands`로 지정 → 세 종류의 콘솔(`console`, `consoleQuick`, `consoleProject`) 각각에 독립적으로 스코핑 가능
+- REPL이 시작될 때 자동으로 평가할 코드는 `initialCommands`로, 종료될 때 실행할 코드는 `cleanupCommands`로 지정. 세 종류의 콘솔(`console`, `consoleQuick`, `consoleProject`) 각각에 독립적으로 스코핑 가능
 
 ```
 console / initialCommands := """println("Hello from console")"""
@@ -793,13 +798,13 @@ def x(a: Int, b: Int) = {
 
 ### 16. Scaladoc: javadoc과 scaladoc 자동 선택
 
-- `doc` 태스크를 실행하면 sbt가 소스 구성을 보고 자동으로 도구 선택 → Java 소스만 있으면 `javadoc`을, Scala 소스가 하나라도 있으면 `scaladoc`을 실행 → 별도 설정 없이 프로젝트 언어 구성에 따라 알아서 적절한 문서 생성기 선택됨
+- `doc` 태스크를 실행하면 sbt가 소스 구성을 보고 자동으로 도구 선택. Java 소스만 있으면 `javadoc`을, Scala 소스가 하나라도 있으면 `scaladoc`을 실행
 
 <a id="17-scaladoc-문서-생성-옵션-컴파일과-분리-설정"></a>
 
 ### 17. Scaladoc: 문서 생성 옵션 컴파일과 분리 설정
 
-- 컴파일러 옵션과 scaladoc 생성 옵션은 서로 다른 목적을 가지므로, `Compile / doc / scalacOptions`처럼 `doc` 태스크에 스코핑하면 컴파일 시 쓰이는 `Compile / scalacOptions`와 독립적으로 관리 가능
+- scaladoc 생성 옵션은 `Compile / doc / scalacOptions`처럼 `doc` 태스크에 스코핑하면 컴파일 시 쓰이는 `Compile / scalacOptions`와 독립적으로 관리 가능
 
 - 전체를 새로 지정(덮어쓰기)할 때는 `:=` 사용
 
@@ -819,7 +824,7 @@ Compile / doc / scalacOptions ++= Seq("-groups", "-implicits")
 
 ### 18. Scaladoc: javadoc 옵션 설정
 
-- Java 소스에 대해 `javadoc`을 실행할 때 넘길 옵션은 `javacOptions`를 `doc` 태스크에 스코핑해서 지정 → scaladoc과 마찬가지로 `:=`(덮어쓰기)와 `++=`(추가) 둘 다 사용 가능
+- Java 소스에 대해 `javadoc`을 실행할 때 넘길 옵션은 `javacOptions`를 `doc` 태스크에 스코핑해서 지정. scaladoc과 마찬가지로 `:=`(덮어쓰기)와 `++=`(추가) 둘 다 사용 가능
 
 ```
 Compile / doc / javacOptions ++= Seq("-notimestamp", "-linksource")
@@ -831,7 +836,7 @@ Compile / doc / javacOptions ++= Seq("-notimestamp", "-linksource")
 
 ### 19. Scaladoc: 외부 의존성 문서 자동/수동 링크
 
-- 프로젝트가 참조하는 클래스의 API 문서를 자동으로 찾아 링크해주는 기능 → 관리되는(managed) 의존성, 즉 `libraryDependencies`로 선언된 라이브러리는 `autoAPIMappings`를 켜면 자동으로 처리됨
+- 프로젝트가 참조하는 클래스의 API 문서를 자동으로 찾아 링크해주는 기능. 관리되는(managed) 의존성, 즉 `libraryDependencies`로 선언된 라이브러리는 `autoAPIMappings`를 켜면 자동으로 처리됨
 
 ```
 autoAPIMappings := true
@@ -850,7 +855,7 @@ apiMappings += (
 
 ### 20. Scaladoc: 라이브러리 자신의 API 문서 위치 선언
 
-- 라이브러리를 배포하는 입장에서, 자신의 문서를 사용하는 다른 프로젝트가 19번 항목의 `autoAPIMappings` 기능으로 자동 링크할 수 있도록 하려면 `apiURL`에 문서가 호스팅되는 위치를 지정해서 함께 퍼블리시
+- 다른 프로젝트가 19번 항목의 `autoAPIMappings` 기능으로 자신이 배포하는 라이브러리의 문서에 자동 링크할 수 있게 하려면, `apiURL`에 문서가 호스팅되는 위치를 지정해서 함께 퍼블리시
 
 ```
 apiURL := Some(url("https://example.org/api/"))
@@ -860,7 +865,9 @@ apiURL := Some(url("https://example.org/api/"))
 
 ### 21. 시작 시 작업 실행: onLoad 훅
 
-- sbt는 프로젝트 로드가 끝난 직후 자동으로 특정 명령어를 실행하는 훅 제공 → 전역 설정 `onLoad`는 `State => State` 타입의 함수이며, 셸에 입력하는 명령어를 상태(state) 앞에 이어 붙이는 방식으로 동작 → 짝을 이루는 `onUnload`는 `reload`나 `set` 등으로 프로젝트가 언로드될 때 실행됨
+- sbt는 프로젝트 로드가 끝난 직후 자동으로 특정 명령어를 실행하는 훅 제공
+  - 전역 설정 `onLoad`는 `State => State` 타입의 함수이며, 셸에 입력하는 명령어를 상태(state) 앞에 이어 붙이는 방식으로 동작
+  - 짝을 이루는 `onUnload`는 `reload`나 `set` 등으로 프로젝트가 언로드될 때 실행됨
 
 ```scala
 lazy val dependencyUpdates = taskKey[Unit]("foo")
@@ -887,10 +894,10 @@ lazy val root = (project in file("."))
   )
 ```
 
-- 핵심은 세 가지
+- 작성할 때 지킬 점은 세 가지
 
 - `onLoad`는 프로젝트 전체에 하나만 존재하므로 반드시 `Global` 스코프에 설정 필요
 - 플러그인이 이미 `onLoad`를 사용 중일 수 있으므로, 기존 값을 `val old = (Global / onLoad).value`로 먼저 받아둠
-- 새 동작을 기존 동작 앞에 쌓기 위해 `startupTransition compose old`처럼 함수 합성 사용 → 이렇게 하면 기존 훅이 덮어써지지 않고 함께 실행됨
+- 새 동작을 기존 동작 앞에 쌓기 위해 `startupTransition compose old`처럼 함수 합성 사용. 이렇게 하면 기존 훅을 덮어쓰지 않고 함께 실행함
 
-- 같은 방식으로 시작 시 실행할 명령어 문자열만 바꾸면 특정 서브프로젝트로 자동 전환하는 등의 커스텀 시작 동작도 구성 가능
+- 시작 시 실행할 명령어 문자열만 바꾸면 특정 서브프로젝트로 자동 전환하는 등의 커스텀 시작 동작도 구성 가능

@@ -554,7 +554,7 @@ Jotai atom은 React Native에서 아무 변경 없이 쓸 수 있으며, React N
 
 - 영속화: React Native 전용 구현은 `atomWithStorage`의 AsyncStorage 사용법을 따름(01 파일의 Storage 절 참고)
 - 성능: Jotai 사용에 따른 알려진 특별한 오버헤드는 없음. 일부 라이브러리는 저장 데이터에 속성과 메서드를 덧붙이지만 Jotai는 단순한 값만 다룸
-- atom 단위 구조는 로직과 데이터를 나누도록 유도해 각 렌더(정확히는 커밋)를 세밀하게 제어하게 하고 좋은 성능으로 이어짐
+- atom 단위 구조는 로직과 데이터를 나누도록 유도하므로, 각 렌더(정확히는 커밋)를 세밀하게 제어해 좋은 성능을 낼 수 있음
 - 렌더는 빨라야 하므로 계산 로직은 비동기 액션으로 분리함
 
 ## 디버깅 (Debugging)
@@ -766,7 +766,7 @@ const Profile = () => {
 - `focusAtom`: `selectAtom`과 같지만 해당 부분에 대한 atom을 만들어 그 부분만 갱신하는 setter도 제공함
 - `splitAtom`: 동적 리스트에 대해 `selectAtom`/`focusAtom`의 역할을 함
 
-단순해 보이지만 추론하기 쉽다는 것이 목표였다. 단순하게 유지해야 빠르다.
+이 방식은 추론하기 쉽게 만드는 것을 목표로 단순하게 설계되었으며, 단순하게 유지해야 빠르다.
 
 #### 자주 바뀌는가, 드물게 바뀌는가
 
@@ -807,7 +807,7 @@ const totalAtom = atom((get) => get(listAtom).reduce((a, b) => a + b, 0))
 
 > 원문: https://jotai.org/docs/guides/testing
 
-Testing Library의 원칙인 "테스트가 소프트웨어가 쓰이는 방식과 닮을수록 더 큰 확신을 준다"에 동의한다. 사용자가 atom과 컴포넌트와 상호작용하는 방식대로 테스트를 작성하고 Jotai는 구현 세부로 취급하기를 권장한다.
+원문은 Testing Library의 원칙인 "테스트가 소프트웨어가 쓰이는 방식과 닮을수록 더 큰 확신을 준다"에 동의한다. 그래서 사용자가 atom, 컴포넌트와 상호작용하는 방식대로 테스트를 작성하고 Jotai는 구현 세부로 취급하기를 권장한다.
 
 ```tsx
 // Counter.tsx
@@ -1039,7 +1039,7 @@ const atomState = {
 }
 ```
 
-이제 dependents 상태까지 갱신하는 읽기·쓰기 함수를 만든다.
+dependents 상태까지 갱신하는 읽기·쓰기 함수는 다음과 같다.
 
 ```js
 import { useState, useEffect } from 'react'
@@ -1159,7 +1159,7 @@ export const useAtom = (atom) => {
 
 > 원문: https://jotai.org/docs/guides/composing-atoms
 
-`atom` 함수는 매우 원시적이지만 여러 atom을 조합해 기능을 구현할 수 있을 만큼 유연하다. `atom()`이 만드는 것은 atom의 동작을 정의하는 config 객체라는 점을 다시 기억한다.
+`atom` 함수는 매우 원시적이지만 여러 atom을 조합해 기능을 구현할 수 있을 만큼 유연하다. `atom()`이 만드는 것은 atom의 동작을 정의하는 config 객체다.
 
 ### 기본 파생 atom
 
@@ -1225,7 +1225,7 @@ export const persistedAtom = atom(
 
 ### atomWith* 유틸로 확장하기
 
-이름이 `atomWith`로 시작하는 유틸들은 특정 기능을 가진 atom을 만든다. 아쉽게도 두 유틸을 결합할 수는 없다. 예를 들어 `atomWithStorage`와 `atomWithReducer`로 하나의 atom을 정의할 수 없으므로 직접 파생해야 한다. `atomWithStorage`에 reducer 기능을 붙이면 다음과 같다.
+이름이 `atomWith`로 시작하는 유틸들은 특정 기능을 가진 atom을 만들지만, 두 유틸을 결합할 수는 없다. 예를 들어 `atomWithStorage`와 `atomWithReducer`로 하나의 atom을 정의할 수 없으므로 직접 파생해야 한다. `atomWithStorage`에 reducer 기능을 붙이면 다음과 같다.
 
 ```js
 const reducer = ...
@@ -1288,7 +1288,7 @@ export const dispatchAtom = atom(null, (_get, set, action) => {
 
 ### 정리
 
-atom은 빌딩 블록이다. 다른 atom을 기반으로 atom을 조합하면 복잡한 로직을 구현할 수 있고, 이는 읽기 파생 atom뿐 아니라 쓰기 액션 atom에도 해당한다. atom은 함수와 비슷해서 atom 조합은 함수 합성과 같다.
+다른 atom을 기반으로 atom을 조합하면 복잡한 로직을 구현할 수 있고, 이는 읽기 파생 atom뿐 아니라 쓰기 액션 atom에도 해당한다. atom은 함수와 비슷해서 atom 조합은 함수 합성과 같다.
 
 - 조합할 때는 깊은 그래프보다 넓은 그래프를 선호함. 이전 atom에서 파생되는 긴 체인은 호출 스택 한계에 걸릴 수 있음(성능 가이드의 의존성 그래프 깊이 참고)
 - atom에는 문자열, Blob, Observer 등 무엇이든 담을 수 있지만 예외가 하나 있음. 파생 atom을 함수로 정의하므로 순수 getter가 아닌 함수를 값으로 넘기면 Jotai가 구분하지 못함. 함수는 객체로 감싸서 저장함
@@ -1714,7 +1714,7 @@ const serializeAtom = atom(null, (get, set, action: Actions) => {
 
 > 원문: https://jotai.org/docs/guides/async
 
-사이트 내비게이션에서는 숨겨진 문서다. 비동기 atom을 쓰면 실제 데이터에 접근하면서도 atom에서 직접 쉽게 관리할 수 있다. 크게 두 범주로 나뉜다.
+사이트 내비게이션에서는 숨겨진 문서다. 비동기 atom을 쓰면 실제 데이터에 접근하면서도 그 데이터를 atom에서 직접 쉽게 관리할 수 있다. 비동기 atom은 크게 두 범주로 나뉜다.
 
 - 비동기 read atom: 값을 얻으려 하는 순간 비동기 요청이 시작됨. "똑똑한 getter"라고 볼 수 있음
 - 비동기 write atom: 특정 시점에 비동기 요청이 시작됨. "액션"이라고 볼 수 있음
@@ -1815,7 +1815,7 @@ const baseAtom = atom(new Promise(() => {})) // 다른 값으로 set할 때까�
 
 ### Suspense
 
-비동기 지원은 Jotai에서 일급 기능이며 핵심에서 React Suspense를 활용한다. `useAtom`이나 `useAtomValue`로 비동기 atom을 읽으면 pending Promise를 처리하도록 컴포넌트 트리를 `<Suspense>`로 감싼다.
+Jotai는 비동기를 일급 기능으로 지원하며 코어에서 React Suspense를 활용한다. `useAtom`이나 `useAtomValue`로 비동기 atom을 읽으면 pending Promise를 처리하도록 컴포넌트 트리를 `<Suspense>`로 감싼다.
 
 - `<Provider>`가 있다면 그 안에 적어도 하나의 `<Suspense>`를 둬야 함. 그렇지 않으면 렌더링 중 무한 루프가 생길 수 있음
 
@@ -2552,7 +2552,7 @@ export default function atomWithDebounce<T>(
 
 ### 주의
 
-이 atom은 React 18의 `useTransition`, `useDeferredValue` 같은 동시성 기능과 목적이 다르다. 그 기능들은 비싼 갱신 때문에 페이지 상호작용이 막히는 것을 방지하는 것이 주목적이다. 자세한 차이는 reactwg/react-18 discussion #41의 "How is it different from setTimeout?" 절에 있다.
+이 atom은 React 18의 `useTransition`, `useDeferredValue` 같은 동시성 기능과 목적이 다르다. 그 기능들의 주목적은 비싼 갱신 때문에 페이지 상호작용이 막히지 않게 하는 것이다. 자세한 차이는 reactwg/react-18 discussion #41의 "How is it different from setTimeout?" 절에 있다.
 
 - 원문 예제는 `<SearchInput>`에서 포켓몬 이름을 입력할 때 글자마다 요청하지 않고 `delayMilliseconds`가 지난 뒤에만 `debouncedValueAtom` 기반 파생 atom으로 요청해 백엔드 요청 수를 줄임
 

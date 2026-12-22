@@ -5,11 +5,11 @@
 
 스키마에는 검증 규칙 말고도 추가 정보를 붙여 둘 수 있다. 이런 정보를 메타데이터(metadata)라고 한다. 메타데이터는 스키마가 검사하는 값이 아니라 스키마 자체에 대한 설명으로, 필드의 제목이나 설명문, 예시 값 같은 것이 여기에 들어간다. 메타데이터를 붙여 두면 문서화, 코드 생성, 폼 검증, AI 구조화 출력(structured output, AI 모델이 정해진 JSON 형식에 맞춰 답하게 하는 기능) 같은 곳에 활용할 수 있다.
 
-이 문서는 Zod 4 (4.6.5 기준)를 대상으로 먼저 메타데이터를 담아 두는 레지스트리(registry)를 설명한다. 이어서 레지스트리의 메타데이터를 반영해 Zod 스키마를 [JSON Schema](#json-schema-개요-json-schema)로 바꾸는 `z.toJSONSchema()`와, 그 반대 방향인 `z.fromJSONSchema()`를 살펴본다.
+이 문서는 Zod 4 (4.6.5 기준)를 대상으로 먼저 메타데이터를 담아 두는 레지스트리(registry)를 설명한다. 이어서 레지스트리의 메타데이터를 반영해 Zod 스키마를 [JSON Schema](#json-schema-개요-json-schema)로 바꾸는 `z.toJSONSchema()`와, 그 반대 방향인 `z.fromJSONSchema()`를 다룬다.
 
 ## 레지스트리 (Registries)
 
-Zod는 메타데이터를 레지스트리에 담는다. 레지스트리는 스키마를 모아 두는 컬렉션인데, 스키마마다 메타데이터를 하나씩 짝지어 저장한다는 점에서 스키마를 키로 쓰는 맵(Map)에 가깝다. 레지스트리를 만들 때 메타데이터의 타입을 정해 두면, 등록하는 메타데이터가 그 타입을 따르는지 엄격하게 검사된다. 다음은 `description` 문자열을 메타데이터로 받는 레지스트리다.
+Zod는 메타데이터를 레지스트리에 담는다. 레지스트리는 스키마를 모아 두는 컬렉션인데, 스키마마다 메타데이터를 하나씩 짝지어 저장한다는 점에서 스키마를 키로 쓰는 맵(Map)에 가깝다. 레지스트리를 만들 때 메타데이터의 타입을 정해 둘 수 있다. 다음은 `description` 문자열을 메타데이터로 받는 레지스트리다.
 
 ```ts
 import * as z from "zod";
@@ -29,7 +29,7 @@ myRegistry.remove(mySchema);
 myRegistry.clear(); // 레지스트리 전체 비우기
 ```
 
-이때 TypeScript는 각 스키마의 메타데이터가 레지스트리를 만들 때 지정한 메타데이터 타입과 일치하는지 검사한다.
+이때 TypeScript는 각 스키마의 메타데이터가 레지스트리를 만들 때 지정한 메타데이터 타입과 일치하는지 엄격하게 검사한다.
 
 ```ts
 myRegistry.add(mySchema, { description: "A cool schema!" }); // ✅
@@ -178,7 +178,7 @@ z.email().check(z.meta({ description: "An email address" }));
 
 ## 커스텀 레지스트리 (Custom registries)
 
-`z.registry<{ description: string }>()`로 만드는 간단한 커스텀 레지스트리는 [앞 절](#레지스트리-registries)에서 이미 보았다. 여기서는 좀 더 발전된 패턴을 살펴본다.
+`z.registry<{ description: string }>()`로 만드는 간단한 커스텀 레지스트리는 [앞 절](#레지스트리-registries)에서 설명했다. 이 절에서는 메타데이터 타입이 스키마의 추론된 타입을 참조하게 하는 패턴과, 등록할 수 있는 스키마 타입을 제한하는 패턴을 다룬다.
 
 ### 추론된 타입 참조하기 (Referencing inferred types)
 
@@ -268,7 +268,7 @@ z.toJSONSchema(schema, {
 })
 ```
 
-지원하는 파라미터를 한눈에 보면 다음과 같다. 각 파라미터는 아래에서 자세히 설명한다.
+지원하는 파라미터는 다음과 같으며, 각각은 아래에서 자세히 설명한다.
 
 ```ts
 interface ToJSONSchemaParams {
@@ -560,7 +560,7 @@ z.toJSONSchema(mySchema, {
 });
 ```
 
-주의할 점은 표현할 수 없는 타입이 `override`가 호출되기 전에 이미 `Error`를 던진다는 것이다. 그래서 그런 타입은 `override`만으로는 고칠 수 없고 [`unrepresentable`](#unrepresentable)을 함께 써야 한다. `unrepresentable`에 핸들러를 넘기면 다른 타입의 에러는 그대로 둔 채 특정 타입만 대체할 수 있다. 다음 예처럼 `override`와 함께 `unrepresentable: "any"`를 설정해도 동작하지만, 이렇게 하면 표현할 수 없는 타입이 에러 없이 모두 지워진다.
+표현할 수 없는 타입은 `override`가 호출되기 전에 이미 `Error`를 던진다. 그래서 그런 타입은 `override`만으로는 고칠 수 없고 [`unrepresentable`](#unrepresentable)을 함께 써야 한다. `unrepresentable`에 핸들러를 넘기면 다른 타입의 에러는 그대로 둔 채 특정 타입만 대체할 수 있다. 다음 예처럼 `override`와 함께 `unrepresentable: "any"`를 설정해도 동작하지만, 이렇게 하면 표현할 수 없는 타입이 에러 없이 모두 지워진다.
 
 ```ts
 // z.date()를 ISO datetime 문자열로 지원한다
@@ -712,7 +712,7 @@ z.null();
 // => { type: "null" }
 ```
 
-`z.undefined()`는 JSON Schema로 표현할 수 없다는 점에 주의한다([`unrepresentable`](#unrepresentable) 참고).
+`z.undefined()`는 JSON Schema로 표현할 수 없다([`unrepresentable`](#unrepresentable) 참고).
 
 `nullable`은 내부 스키마의 허용 타입 집합(`type`)에 `"null"`을 추가한다. 아래 두 번째 예의 `.min(5)`처럼 다른 키워드가 붙어 단순한 `type`으로 쓸 수 없으면, 나열한 스키마 중 하나만 만족하면 된다는 뜻의 `anyOf`로 대체된다.
 

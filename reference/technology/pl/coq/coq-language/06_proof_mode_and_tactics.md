@@ -235,4 +235,4 @@ SSReflect는 Mathematical Components에서 발전한 대안 proof language로, �
   - `have`, `suff`, `wlog`
   - view와 `reflect` predicate
 
-SSReflect는 standard tactic과 섞어 쓸 수 있지만, 이때 proof style의 일관성을 유지하는 것이 중요하다.
+SSReflect는 standard tactic과 섞어 쓸 수 있지만, 이때는 proof style을 일관되게 유지해야 한다.

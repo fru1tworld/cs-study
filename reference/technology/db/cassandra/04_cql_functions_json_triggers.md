@@ -7,15 +7,15 @@
 <a id="개요"></a>
 ### 개요
 
-CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집계 함수로 나뉜다. 각 행의 값을 바꿀 때와 여러 행을 하나의 결과로 모을 때 사용하는 함수가 다르다.
+CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집계 함수로 나뉜다.
 
 - 스칼라 함수(scalar functions): 입력값을 새로운 값으로 변환
   - 결과 집합의 각 행(row)마다 평가됨
 - 집계 함수(aggregate functions): 여러 행에 걸쳐 값을 집계해 단일 결과 값을 생성
 
-- 각 분류마다 Cassandra가 기본 제공하는 내장 함수(native function)와, 사용자가 직접 작성하는 사용자 정의 함수(user-defined function, UDF), 사용자 정의 집계(user-defined aggregate, UDA)가 존재함
+- 각 분류에는 Cassandra가 기본 제공하는 내장 함수(native function)와 사용자가 직접 작성하는 함수(user-defined function, UDF) 및 집계(user-defined aggregate, UDA)가 있음
 
-> 참고: 스칼라 함수와 집계 함수는 조정자(coordinator) 노드에서 평가됨. 결과 집합이 클 경우 클라이언트에 데이터를 반환하기 전에 조정자에서 계산이 수행됨에 유의.
+> 참고: 스칼라 함수와 집계 함수는 조정자(coordinator) 노드에서 평가됨. 결과 집합이 크면 클라이언트에 데이터를 반환하기 전에 조정자가 계산을 수행하므로 유의.
 
 <a id="스칼라-함수scalar-functions"></a>
 
@@ -27,15 +27,13 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 #### 내장 함수(Native Functions)
 
-- Cassandra는 다양한 내장 스칼라 함수를 제공함
-
 > 결정성(deterministic)과 단조성(monotonicity) 참고
 
-> 일부 내장 함수는 결정적(deterministic)이지 않음 → 동일한 입력에도 항상 동일한 결과를 보장하지 않음. 대표적으로 `uuid()`, `now()`가 여기 해당. 이런 비결정적 함수를 사용자 정의 집계(UDA) 내부에서 사용하면 집계가 결정적 동작을 전제로 하므로 예측 불가능한 결과가 나올 수 있음.
+> 일부 내장 함수는 결정적(deterministic)이지 않음 → 동일한 입력에도 항상 동일한 결과를 보장하지 않음. 대표적으로 `uuid()`, `now()`가 여기 해당. 집계는 결정적 동작을 전제로 하므로, 이런 비결정적 함수를 사용자 정의 집계(UDA) 내부에서 사용하면 예측할 수 없는 결과가 나올 수 있음.
 
 - <a id="cast"></a> Cast
 
-  - `cast` 함수는 한 데이터 타입(native datatype)의 값을 다른 데이터 타입으로 변환하는 데 사용함
+  - `cast` 함수는 한 데이터 타입(native datatype)의 값을 다른 데이터 타입으로 변환함
 
   - 예를 들어 `int` 타입의 `count` 컬럼 평균을 `double`로 계산하려면 다음과 같이 사용
 
@@ -63,7 +61,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
   - `uuid` → `text`, `varchar`
   - `varint` → `tinyint`, `smallint`, `int`, `bigint`, `float`, `double`, `decimal`, `text`, `varchar`
 
-  - `cast` 함수는 자기 자신과 동일한 타입으로의 변환(예: `int` → `int`)도 허용하나, 이는 아무 효과가 없는 동일 변환(no-op)임
+  - `cast` 함수는 같은 타입으로의 변환(예: `int` → `int`)도 허용하지만 아무 효과가 없음(no-op)
 
 - <a id="token"></a> Token
 
@@ -101,14 +99,14 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
   INSERT INTO users (id, name) VALUES (uuid(), 'Alice');
   ```
 
-  - `uuid()`는 결과 집합의 각 행마다, 그리고 호출될 때마다 새로운 무작위 값을 반환함
+  - 결과 집합의 각 행마다 새로운 값을 반환함
 
 - <a id="timeuuid-함수"></a> Timeuuid 함수
 
   - now
 
     - `now` 함수는 인자를 받지 않으며, 호출 시점의 노드 시간을 기반으로 새로운 타입 1(version 1) timeuuid를 생성함
-      - 단, 단일 구문(statement) 내의 모든 호출은 동일한 값을 생성함에 유의
+      - 단, 단일 구문(statement) 내의 모든 호출은 동일한 값을 생성함
 
     - timeuuid 값을 기준으로 데이터를 삽입할 때 유용
 
@@ -132,7 +130,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
       AND t < max_timeuuid('2013-02-02 10:00+0000')
     ```
 
-    > 주의: `min_timeuuid`와 `max_timeuuid`가 반환하는 값은 실제 timeuuid가 아니라, 해당 타임스탬프 경계를 표현하기 위한 가짜 값임. 따라서 이 값들을 다른 곳에 삽입하거나 일반 timeuuid처럼 사용 금지, 오직 위와 같은 범위 비교 용도로만 사용. 또한 위 쿼리에서 부등호(`>`, `<`)와 등호를 포함하는 부등호(`>=`, `<=`)의 차이에 주의 필요.
+    > 주의: `min_timeuuid`와 `max_timeuuid`가 반환하는 값은 타임스탬프 경계를 표현하기 위한 가짜 값이므로, 위와 같은 범위 비교에만 사용. 다른 곳에 삽입하거나 일반 timeuuid처럼 사용 금지. 또한 위 쿼리에서 부등호(`>`, `<`)와 등호를 포함하는 부등호(`>=`, `<=`)의 차이에 주의 필요.
 
 - <a id="날짜시간datetime-함수"></a> 날짜/시간(Datetime) 함수
 
@@ -163,9 +161,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
     - `to_unix_timestamp(timestamp)`: 입력 `timestamp` → 반환 `bigint`
     - `to_unix_timestamp(date)`: 입력 `date` → 반환 `bigint`
 
-    - `to_date` 함수: `timeuuid` 또는 `timestamp`를 `date` 값으로 변환
-    - `to_timestamp` 함수: `timeuuid` 또는 `date`를 `timestamp` 값으로 변환
-    - `to_unix_timestamp` 함수: `timeuuid`, `timestamp`, `date`를 유닉스(Unix) 타임스탬프(에포크 기준 밀리초 단위의 `bigint`)로 변환
+    - `to_unix_timestamp`가 반환하는 `bigint`는 에포크 기준 밀리초 단위의 유닉스(Unix) 타임스탬프임
 
     > 예전 버전의 함수명(`toDate`, `toTimestamp`, `toUnixTimestamp` 등 카멜 케이스)은 하위 호환을 위해 여전히 사용 가능.
 
@@ -177,13 +173,10 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 - <a id="blob-변환-함수"></a> Blob 변환 함수
 
-  - CQL은 임의의 native 타입과 `blob` 사이를 변환하는 다수의 함수를 제공함
-    - 함수 이름은 다음 규칙을 따름
+  - CQL은 `blob` 자신을 제외한 모든 native 타입 `type`에 대해 `blob`과 서로 변환하는 두 함수를 제공함
 
   - `type_as_blob(value)`: `type` 타입의 값을 받아 `blob`으로 변환
   - `blob_as_type(value)`: `blob`을 받아 `type` 타입의 값으로 변환
-
-  - 즉, 모든 native 타입 `type`에 대해 `type_as_blob`이라는 함수와 `blob_as_type`이라는 함수가 정의됨(`blob` 자신은 제외).
 
   - 예를 들어 `bigint`의 경우 다음과 같음
 
@@ -206,7 +199,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
   - `log`: 입력값의 자연로그(natural logarithm)를 반환
   - `log10`: 입력값의 밑이 10인 로그(base-10 logarithm)를 반환
   - `round`: 입력값을 가장 가까운 정수로 반올림
-    - 반올림 모드는 `HALF_UP`(반올림)을 사용
+    - 반올림 모드는 `HALF_UP`
 
   > 이 함수들의 반환 타입은 항상 입력 타입과 동일함.
 
@@ -238,7 +231,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 - <a id="데이터-마스킹data-masking-함수"></a> 데이터 마스킹(Data Masking) 함수
 
-  - 데이터 마스킹 함수는 민감한 데이터를 가려서 노출하는 데 사용함
+  - 데이터 마스킹 함수는 민감한 데이터를 가려서 보여주는 데 사용함
     - 컬럼 정의에 함께 적용해 동적 데이터 마스킹(dynamic data masking)에 활용 가능
 
   - `mask_null(value)`: 입력값에 관계없이 항상 `null`을 반환
@@ -283,7 +276,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 내장 함수로 필요한 변환을 표현하기 어렵다면 사용자 정의 함수(UDF)로 직접 작성한 코드를 Cassandra 안에서 실행할 수 있다. 기본적으로 Java로 작성한 함수를 지원한다.
 
-이 코드는 단일 조정자 노드에서 실행된다. 따라서 UDF를 작성할 때는 계산량과 실행 방식이 해당 노드의 성능에 미치는 영향도 고려해야 한다.
+이 코드는 단일 조정자 노드에서 실행된다. 따라서 UDF의 계산량과 실행 방식이 해당 노드의 성능에 미치는 영향도 고려해야 한다.
 
 - CREATE FUNCTION
 
@@ -362,7 +355,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
         $$;
     ```
 
-    - `udfContext` 인스턴스는 UDT 값(`UDTValue`)이나 튜플 값(`TupleValue`)을 생성할 때 사용 가능한 다음 메서드를 제공함
+    - `udfContext`가 UDT 값(`UDTValue`)이나 튜플 값(`TupleValue`) 생성용으로 제공하는 메서드는 다음과 같음
 
     - `UDTValue newArgUDTValue(String argName)`
     - `UDTValue newArgUDTValue(int argNum)`
@@ -437,7 +430,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 - Sum
 
-  - `sum` 함수는 주어진 컬럼이 반환하는 모든 값의 합을 계산함
+  - `sum` 함수는 주어진 컬럼에서 반환된 모든 값의 합을 계산함
 
   ```cql
   SELECT SUM(players) FROM plays;
@@ -447,7 +440,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
 - Avg
 
-  - `avg` 함수는 주어진 컬럼이 반환하는 모든 값의 평균을 계산함
+  - `avg` 함수는 주어진 컬럼에서 반환된 모든 값의 평균을 계산함
 
   ```cql
   SELECT AVG(players) FROM plays;
@@ -522,7 +515,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
         $$;
     ```
 
-    - 이제 두 함수를 조합해 집계를 생성함
+    - 두 함수를 조합해 집계를 생성함
       - 초기 조건(`INITCOND`)은 `(0, 0)`(개수 0, 합계 0)으로 설정
 
     ```cql
@@ -551,7 +544,7 @@ CQL 함수는 데이터를 변환하는 범위에 따라 스칼라 함수와 집
 
     - 위 쿼리는 `val` 컬럼 값 `1, 2, 3, 4`의 평균인 `2.5`를 반환함
 
-    > 주의: UDA가 참조하는 UDF에서 `now()`나 `uuid()`처럼 비결정적(non-deterministic) 연산을 사용하면, 동일한 입력 데이터에 대해서도 실행할 때마다 결과가 달라질 수 있어 예측 불가능한 결과를 초래함. 집계는 결정적 동작을 전제로 하므로 이러한 함수의 사용은 지양.
+    > 주의: UDA가 참조하는 UDF에서 `now()`나 `uuid()`처럼 비결정적(non-deterministic) 연산을 사용하면, 입력 데이터가 같아도 실행할 때마다 결과가 달라질 수 있음. 집계는 결정적 동작을 전제로 하므로 이러한 함수의 사용은 지양.
 
 - DROP AGGREGATE
 
@@ -595,8 +588,8 @@ Cassandra 2.2부터 `SELECT`와 `INSERT`에서 JSON 형식으로 데이터를 �
   - 결과 맵의 키(key)는 일반 결과 집합(result set)의 컬럼명(column name)과 동일함
   - 예를 들어 `SELECT JSON a, ttl(b) FROM ...` 쿼리는 `"a"`와 `"ttl(b)"`를 키로 가지는 맵을 반환함
 
-- 대문자를 포함하는 대소문자 구분(case-sensitive) 컬럼명은 큰따옴표(double quote)로 둘러싸임
-  - 이는 `INSERT JSON` 동작과의 대칭성(symmetry)을 위함
+- 대문자를 포함하는 대소문자 구분(case-sensitive) 컬럼명은 큰따옴표(double quote)로 둘러쌈
+  - `INSERT JSON` 동작과 대칭(symmetry)을 이루기 위함
   - 예를 들어 `SELECT JSON myColumn FROM ...` 는 이스케이프된 맵 키 `"\"myColumn\""`를 결과로 만듦
 
 - 맵의 값(value)은 결과 집합 값의 JSON 인코딩 표현임
@@ -606,7 +599,7 @@ Cassandra 2.2부터 `SELECT`와 `INSERT`에서 JSON 형식으로 데이터를 �
 #### INSERT JSON
 
 - `JSON` 키워드를 사용하면 JSON 인코딩된 맵을 하나의 행으로 삽입 가능
-  - JSON 맵의 형식은 일반적으로 동일한 테이블에 대해 `SELECT JSON`이 반환하는 형식과 일치해야 하며, 대소문자 구분 컬럼명은 큰따옴표로 둘러싸여야 함
+  - JSON 맵은 일반적으로 동일한 테이블에 대해 `SELECT JSON`이 반환하는 형식과 일치해야 하며, 대소문자 구분 컬럼명은 큰따옴표로 둘러싸야 함
 
 - 예시:
 
@@ -667,7 +660,7 @@ JSON에서 컬럼을 생략하면 기본적으로 해당 컬럼에 `NULL`이 설
 
 ### 트리거(Triggers)
 
-- 트리거(trigger)는 표준 식별자(identifier) 구문을 따르는 이름으로 식별됨
+- 트리거(trigger) 이름은 표준 식별자(identifier) 구문을 따름
   - 트리거 로직은 Java를 포함한 모든 JVM 언어로 작성 가능하며, 데이터베이스 외부에 위치함
 
 - 트리거 코드는 Cassandra 설치 디렉터리의 `lib/triggers` 하위 디렉터리에 배치함
@@ -756,13 +749,14 @@ role_name ::= identifier | string
 
   - 데이터베이스 리소스(resource)에 대한 권한(permission)은 역할에 부여됨
     - 리소스 타입에는 키스페이스(keyspace), 테이블(table), 함수(function), 그리고 역할 자체가 포함됨
-    - 역할은 다른 역할에 할당되어 계층적(hierarchical) 권한 구조를 형성 가능
+    - 역할을 다른 역할에 할당하여 계층적(hierarchical) 권한 구조를 만들 수 있음
     - 이 계층 구조에서 권한과 `SUPERUSER` 상태는 상속(inherit)되나, `LOGIN` 권한은 상속되지 않음
 
-  - 역할이 `LOGIN` 권한을 가지면 클라이언트는 접속 시 해당 역할로 인증(identify)될 수 있음
+  - 역할에 `LOGIN` 권한이 있으면 클라이언트는 접속할 때 해당 역할로 인증(identify)할 수 있음
     - 접속이 유지되는 동안 클라이언트는 해당 역할에 할당된 모든 역할과 권한을 획득함
 
-  - 데이터베이스 역할 리소스에 대한 `CREATE` 권한을 가진 클라이언트만 `CREATE ROLE` 요청을 실행 가능(단, `SUPERUSER`인 경우는 예외). Cassandra의 역할 관리(role management)는 플러그형(pluggable)이며, 커스텀 구현체는 위에 나열된 옵션의 일부만 지원할 수 있음
+  - 데이터베이스 역할 리소스에 대한 `CREATE` 권한을 가진 클라이언트만 `CREATE ROLE` 요청을 실행 가능(단, `SUPERUSER`인 경우는 예외)
+  - Cassandra의 역할 관리(role management)는 플러그형(pluggable)이며, 커스텀 구현체는 위에 나열된 옵션의 일부만 지원할 수 있음
 
   - 역할명에 영숫자(alphanumeric)가 아닌 문자가 포함되는 경우 따옴표로 묶어야 함
 
@@ -770,7 +764,7 @@ role_name ::= identifier | string
 
     - 내부 인증(internal authentication)을 위한 비밀번호를 설정하려면 `WITH PASSWORD` 절을 사용하고, 비밀번호를 작은따옴표로 감싸야 함
 
-    - 내부 인증이 구성되지 않았거나 역할이 `LOGIN` 권한을 가지지 않는 경우 `WITH PASSWORD` 절은 불필요
+    - 내부 인증이 구성되지 않았거나 역할에 `LOGIN` 권한이 없으면 `WITH PASSWORD` 절은 불필요
 
   - 특정 데이터센터로의 접속 제한(Restricting connections to specific datacenters)
 
@@ -831,7 +825,7 @@ role_name ::= identifier | string
   - 참고: `DROP ROLE`은 의도적으로 열려 있는 사용자 세션을 종료하지 않음
     - 현재 연결된 세션은 그대로 유지되며, 인가(authorization)가 필요하지 않은 데이터베이스 작업은 계속 수행 가능
     - 인가가 활성화되어 있으면 삭제된 역할의 권한도 함께 철회되며, 이는 `cassandra.yaml`에 구성된 캐싱(caching) 옵션의 영향을 받음
-    - 삭제된 역할이 새로운 권한이나 역할을 부여받아 다시 생성되면, 여전히 연결되어 있는 클라이언트 세션은 새로 부여된 권한과 역할을 획득함
+    - 삭제한 역할을 다시 생성하고 새로운 권한이나 역할을 부여하면, 아직 연결되어 있는 클라이언트 세션도 그 권한과 역할을 획득함
 
 - <a id="grant-role"></a> GRANT ROLE
 
@@ -847,8 +841,7 @@ role_name ::= identifier | string
   GRANT report_writer TO alice;
   ```
 
-  - 이 문은 `report_writer` 역할을 `alice`에게 부여함
-    - `report_writer`에 부여된 모든 권한은 `alice`도 획득함
+  - `alice`에게 `report_writer` 역할을 부여하면, `report_writer`에 부여된 모든 권한도 `alice`가 획득함
 
   - 역할은 방향성 비순환 그래프(directed acyclic graph, DAG)로 모델링되므로 순환 부여(circular grant)는 허용되지 않음
     - 다음 예시들은 오류를 발생시킴
@@ -876,8 +869,7 @@ role_name ::= identifier | string
   REVOKE report_writer FROM alice;
   ```
 
-  - 이 문은 `alice`에게서 `report_writer` 역할을 철회함
-    - `alice`가 `report_writer` 역할을 통해 획득했던 모든 권한도 함께 철회됨
+  - `alice`에게서 `report_writer` 역할을 철회하면, 이 역할로 획득했던 모든 권한도 함께 철회됨
 
 - <a id="list-roles"></a> LIST ROLES
 
@@ -894,7 +886,7 @@ role_name ::= identifier | string
   ```
 
   - 시스템에 알려진 모든 역할을 반환함
-    - 이를 위해서는 데이터베이스 역할 리소스에 대한 `DESCRIBE` 권한이 필요함
+    - 데이터베이스 역할 리소스에 대한 `DESCRIBE` 권한이 필요함
 
   - 다음 예시는 `alice`에게 부여된 모든 역할을 반환하며, 전이적으로(transitively) 획득한 역할도 포함함
 
@@ -912,7 +904,7 @@ role_name ::= identifier | string
 
 #### 사용자(Users)
 
-Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication)과 인가(authorization)에 `USER`를 사용했다. 기존 구문을 계속 사용할 수 있도록 `USER` 문은 동등한 `ROLE` 문의 동의어(synonym)로 남아 있다. 따라서 아래의 사용자 생성과 수정 구문도 역할을 생성하거나 수정하는 작업으로 이해하면 된다.
+Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication)과 인가(authorization)에 `USER`를 사용했다. 기존 구문을 계속 사용할 수 있도록 `USER` 문은 동등한 `ROLE` 문의 동의어(synonym)로 남아 있다.
 
 - <a id="create-user"></a> CREATE USER
 
@@ -933,7 +925,7 @@ Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication
   ```
 
   - `CREATE USER`는 `LOGIN = true`인 `CREATE ROLE`과 동등함
-    - 다음 문 쌍들은 서로 등가임
+    - 다음 문은 두 개씩 서로 동등함
 
   ```
   CREATE USER alice WITH PASSWORD 'password_a' SUPERUSER;
@@ -999,8 +991,8 @@ Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication
   - 역할을 표현하는 리소스: `ALL ROLES` → `ROLE`
   - JMX ObjectName을 표현하는 리소스(MBean/MXBean 집합에 매핑됨): `ALL MBEANS` → `MBEAN`
 
-  - 권한은 이 계층 구조의 어느 레벨에서든 부여될 수 있으며, 하위로 전파됨(flow downwards). 상위 리소스에 권한을 부여하면 하위의 모든 리소스에 동일한 권한이 자동 적용됨
-    - 예를 들어 `KEYSPACE`에 `SELECT`를 부여하면 해당 키스페이스 내 모든 `TABLE`에 자동으로 부여됨
+  - 권한은 이 계층 구조의 어느 레벨에서든 부여할 수 있으며, 하위의 모든 리소스에 자동으로 적용됨(flow downwards)
+    - 예를 들어 `KEYSPACE`에 `SELECT`를 부여하면 해당 키스페이스 내 모든 `TABLE`에 부여됨
     - 마찬가지로 `ALL FUNCTIONS`에 권한을 부여하면 키스페이스 범위에 관계없이 정의된 모든 함수에 부여됨
     - 특정 키스페이스에 속한 모든 함수에만 권한을 부여하는 것도 가능
 
@@ -1112,31 +1104,31 @@ Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication
   GRANT SELECT ON ALL KEYSPACES TO data_reader;
   ```
 
-  - 이 예시는 `data_reader` 역할을 가진 사용자에게 모든 키스페이스의 모든 테이블에 대해 `SELECT` 문을 실행할 수 있는 권한을 부여함
+  - `data_reader` 역할을 가진 사용자는 모든 키스페이스의 모든 테이블에 `SELECT` 문을 실행 가능
 
   ```
   GRANT MODIFY ON KEYSPACE keyspace1 TO data_writer;
   ```
 
-  - 이는 `data_writer` 역할을 가진 사용자에게 `keyspace1` 키스페이스의 모든 테이블에 대해 `UPDATE`, `INSERT`, `DELETE`, `TRUNCATE` 쿼리를 실행할 수 있는 권한을 부여함
+  - `data_writer` 역할을 가진 사용자는 `keyspace1` 키스페이스의 모든 테이블에 `UPDATE`, `INSERT`, `DELETE`, `TRUNCATE` 쿼리를 실행 가능
 
   ```
   GRANT DROP ON keyspace1.table1 TO schema_owner;
   ```
 
-  - 이는 `schema_owner` 역할을 가진 사용자에게 `keyspace1.table1` 테이블을 `DROP`할 수 있는 권한을 부여함
+  - `schema_owner` 역할을 가진 사용자는 `keyspace1.table1` 테이블을 `DROP` 가능
 
   ```
   GRANT EXECUTE ON FUNCTION keyspace1.user_function( int ) TO report_writer;
   ```
 
-  - 이 명령은 `report_writer` 역할을 가진 사용자에게 `keyspace1.user_function( int )` 함수를 사용하는 `SELECT`, `INSERT`, `UPDATE` 쿼리를 실행할 수 있는 권한을 부여함
+  - `report_writer` 역할을 가진 사용자는 `keyspace1.user_function( int )` 함수를 사용하는 `SELECT`, `INSERT`, `UPDATE` 쿼리를 실행 가능
 
   ```
   GRANT DESCRIBE ON ALL ROLES TO role_admin;
   ```
 
-  - 이는 `role_admin` 역할을 가진 사용자에게 `LIST ROLES` 문으로 시스템의 모든 역할을 조회할 수 있는 권한을 부여함
+  - `role_admin` 역할을 가진 사용자는 `LIST ROLES` 문으로 시스템의 모든 역할을 조회 가능
 
   - GRANT ALL
 
@@ -1144,7 +1136,7 @@ Cassandra 2.2에서 역할(role)을 도입하기 전에는 인증(authentication
 
   - 자동 부여(Automatic Granting)
 
-    - `CREATE KEYSPACE`, `CREATE TABLE`, `CREATE FUNCTION`, `CREATE AGGREGATE`, `CREATE ROLE` 문으로 리소스가 생성되면, 해당 문을 실행한 데이터베이스 사용자(식별된 역할)는 새 리소스에 대해 적용 가능한 모든 권한을 자동으로 부여받음
+    - `CREATE KEYSPACE`, `CREATE TABLE`, `CREATE FUNCTION`, `CREATE AGGREGATE`, `CREATE ROLE` 문으로 리소스를 생성하면, 문을 실행한 데이터베이스 사용자(식별된 역할)는 새 리소스에 적용 가능한 모든 권한을 자동으로 부여받음
 
 - <a id="revoke-permission"></a> REVOKE PERMISSION
 

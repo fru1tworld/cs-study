@@ -1,6 +1,6 @@
 # Scala 컬렉션 가이드 (scala.collection)
 
-Scala 공식 컬렉션 가이드([Scala 2.13 Collections](https://docs.scala-lang.org/overviews/collections-2.13/introduction.html))를 한국어로 완역했다. 원문 설명을 따라가면서 필요한 배경을 확인할 수 있도록, 번역 사이에 '처음 배우는 분께', '왜 필요한가', '짚고 넘어가기' 세 종류의 보충 설명을 넣었다.
+Scala 공식 컬렉션 가이드([Scala 2.13 Collections](https://docs.scala-lang.org/overviews/collections-2.13/introduction.html))를 한국어로 완역했다. 원문 설명을 따라가면서 필요한 배경을 확인할 수 있도록 번역 사이에 보충 설명을 넣었다.
 
 ## 목차
 

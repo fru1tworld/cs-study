@@ -6,7 +6,7 @@
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/network-mode
 
-TanStack Query는 네트워크 연결이 없을 때 쿼리와 뮤테이션이 어떻게 동작할지 구분하는 세 가지 네트워크 모드를 제공한다. 쿼리/뮤테이션마다 개별로 설정하거나 쿼리/뮤테이션 기본값으로 전역 설정할 수 있다. TanStack Query는 대개 데이터 페칭 라이브러리와 함께 쓰이므로 기본 모드는 `online`이다.
+TanStack Query는 네트워크 연결이 없을 때 쿼리와 뮤테이션이 어떻게 동작할지를 세 가지 네트워크 모드로 구분한다. 모드는 쿼리/뮤테이션마다 개별로 설정하거나 쿼리/뮤테이션 기본값으로 전역 설정할 수 있다. TanStack Query는 대개 데이터 페칭 라이브러리와 함께 쓰이므로 기본 모드는 `online`이다.
 
 ### online 모드
 
@@ -29,7 +29,7 @@ TanStack Query는 네트워크 연결이 없을 때 쿼리와 뮤테이션이 �
 
 - 네트워크 연결이 없어도 쿼리가 `paused`가 되지 않음
 - 재시도도 일시 정지하지 않아 실패하면 `error` 상태가 됨
-- 네트워크 재연결이 stale 쿼리를 리페칭해야 한다는 좋은 신호가 아니므로 `refetchOnReconnect`의 기본값이 `false`임. 원하면 켤 수 있음
+- 네트워크가 다시 연결되었다는 사실이 stale 쿼리를 리페칭할 좋은 기준이 되지 못하므로 `refetchOnReconnect`의 기본값이 `false`임. 원하면 켤 수 있음
 
 ### offlineFirst 모드
 
@@ -169,7 +169,7 @@ const usersMessages = useQueries({
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/background-fetching-indicators
 
-`status === 'pending'` 상태는 쿼리의 초기 하드 로딩 상태를 보여 주기에 충분하다. 하지만 쿼리가 백그라운드에서 리페칭 중이라는 표시를 추가로 보여 주고 싶을 때가 있다. 이때는 `status`와 무관하게 페칭 중인지를 알려 주는 `isFetching`을 쓴다.
+`status === 'pending'` 상태는 쿼리의 초기 하드 로딩 상태를 보여 주기에 충분하다. 쿼리가 백그라운드에서 리페칭 중이라는 표시도 추가로 보여 주려면 `status`와 무관하게 페칭 중인지를 알려 주는 `isFetching`을 쓴다.
 
 ```tsx
 function Todos() {
@@ -249,7 +249,7 @@ useQuery({
 
 ### 커스텀 윈도우 포커스 이벤트
 
-드물게 TanStack Query의 재검증을 트리거하는 윈도우 포커스 이벤트를 직접 관리하고 싶을 수 있다. `focusManager.setEventListener`는 윈도우가 포커스될 때 호출해야 할 콜백을 넘겨 주며, 원하는 이벤트를 직접 설정할 수 있게 한다. 호출하면 이전 핸들러(대부분 기본 핸들러)가 제거되고 새 핸들러가 쓰인다. 기본 핸들러는 다음과 같다.
+드물게 TanStack Query의 재검증을 트리거하는 윈도우 포커스 이벤트를 직접 관리해야 한다면 `focusManager.setEventListener`를 쓴다. 이 함수에 넘긴 핸들러는 윈도우가 포커스될 때 호출할 콜백을 인자로 받으므로, 원하는 이벤트에 이 콜백을 연결하면 된다. 새 핸들러를 설정하면 이전 핸들러(대부분 기본 핸들러)는 제거된다. 기본 핸들러는 다음과 같다.
 
 ```tsx
 focusManager.setEventListener((handleFocus) => {
@@ -301,8 +301,7 @@ useQuery({
 })
 ```
 
-- 폴링은 `staleTime`과 독립적임. 쿼리가 fresh여도 일정대로 폴링함
-- `refetchInterval`은 신선도와 무관하게 자체 시계로 동작함
+- 폴링은 `staleTime`과 독립적으로 자체 시계에 따라 동작함. 쿼리가 fresh여도 일정대로 폴링함
 
 ### 쿼리 상태에 따라 간격 조정
 
@@ -368,8 +367,7 @@ useQuery({
 
 - `refetchInterval`을 쓰는 `useQuery` 컴포넌트, 즉 각 `QueryObserver`는 자기 타이머를 따로 돌림
 - 같은 키를 `refetchInterval: 5 * 1000`으로 구독하는 컴포넌트가 둘이면 타이머 두 개가 각각 5초마다 동작함
-- 중복 제거되는 것은 동시에 진행 중인 페칭임. 두 타이머가 동시에 동작하면 네트워크 요청은 하나만 나감
-- 타이머는 옵저버 단위, 중복 제거는 쿼리 단위임
+- 중복 제거는 쿼리 단위로, 동시에 진행 중인 페칭에 적용됨. 두 타이머가 동시에 동작하면 네트워크 요청은 하나만 나감
 
 ### 리렌더링에 대한 참고
 
@@ -524,7 +522,7 @@ const result = useQuery({
 
 ### 재시도 지연 (Retry Delay)
 
-기본적으로 재시도는 요청이 실패한 직후 바로 일어나지 않는다. 표준적인 방식대로 재시도마다 백오프 지연이 점진적으로 적용된다. 기본 `retryDelay`는 `1000`ms에서 시작해 시도마다 두 배가 되며 30초를 넘지 않는다.
+기본적으로 재시도는 요청이 실패한 직후 바로 일어나지 않고, 표준적인 방식대로 재시도할수록 점점 길어지는 백오프 지연을 거친다. 기본 `retryDelay`는 `1000`ms에서 시작해 시도마다 두 배가 되며 30초를 넘지 않는다.
 
 ```tsx
 // 모든 쿼리에 설정
@@ -587,7 +585,7 @@ const result = useQuery({
 })
 ```
 
-하지만 이 예제를 실행하면 각 페이지가 완전히 새로운 쿼리로 취급되어 UI가 `success`와 `pending` 상태를 오가며 깜빡인다. 이를 해결하는 것이 `placeholderData`다.
+하지만 이 예제를 실행하면 각 페이지가 완전히 새로운 쿼리로 취급되어 UI가 `success`와 `pending` 상태를 오가며 깜빡인다. 이 문제는 `placeholderData`로 해결한다.
 
 ### `placeholderData`로 더 나은 페이지네이션
 
@@ -831,7 +829,7 @@ queryClient.setQueryData(['projects'], (data) => ({
 - 사용자가 아주 많은 페이지를 불러올 수 있는 경우 (메모리 사용량)
 - 수십 페이지를 담은 무한 쿼리를 리페칭해야 하는 경우 (네트워크 사용량: 모든 페이지를 순차로 가져옴)
 
-해결책은 "제한된 무한 쿼리(Limited Infinite Query)"다. `maxPages` 옵션을 `getNextPageParam`, `getPreviousPageParam`과 함께 써서 필요할 때 양방향으로 페이지를 가져오게 한다. 다음 예에서는 pages 배열에 3페이지만 유지되며, 리페칭이 필요하면 3페이지만 순차로 다시 가져온다.
+이때는 "제한된 무한 쿼리(Limited Infinite Query)"를 쓴다. `maxPages` 옵션을 `getNextPageParam`, `getPreviousPageParam`과 함께 써서 필요할 때 양방향으로 페이지를 가져오게 한다. 다음 예에서는 pages 배열에 3페이지만 유지되며, 리페칭이 필요하면 3페이지만 순차로 다시 가져온다.
 
 ```tsx
 useInfiniteQuery({
@@ -895,7 +893,7 @@ const result = useQuery({
 
 ### `staleTime`과 `initialDataUpdatedAt`
 
-기본적으로 `initialData`는 방금 가져온 것처럼 완전히 fresh한 데이터로 취급된다. 따라서 `staleTime` 해석에도 영향을 준다.
+기본적으로 `initialData`는 방금 가져온 것처럼 완전히 fresh한 데이터로 취급되며, 이는 `staleTime` 해석에도 영향을 준다.
 
 - `initialData`만 있고 `staleTime`이 없으면(기본 `staleTime: 0`) 마운트 즉시 리페칭함
 
@@ -1144,7 +1142,7 @@ function App() {
 - `error`: `error` 상태일 때 에러에 접근 가능함
 - `data`: `success` 상태일 때 데이터에 접근 가능함
 
-`mutate` 함수에 변수 하나 또는 객체 하나를 넘겨 뮤테이션 함수에 전달할 수 있다. 변수만으로는 특별할 것이 없지만 `onSuccess` 옵션, QueryClient의 `invalidateQueries`, `setQueryData`와 함께 쓰면 매우 강력해진다.
+`mutate` 함수에 변수 하나 또는 객체 하나를 넘겨 뮤테이션 함수에 전달할 수 있다. 이 변수는 `onSuccess` 옵션, QueryClient의 `invalidateQueries`, `setQueryData`와 함께 쓸 때 특히 유용하다.
 
 - 중요: `mutate`는 비동기 함수라서 React 16 이하에서는 이벤트 콜백에 바로 쓸 수 없음. `onSubmit`에서 이벤트에 접근해야 한다면 `mutate`를 다른 함수로 감싸야 함. React의 이벤트 풀링(event pooling) 때문임
 
@@ -1284,7 +1282,7 @@ mutate(todo, {
 
 ### 연속 뮤테이션
 
-연속 뮤테이션에서는 콜백 처리 방식이 조금 다르다.
+`mutate`를 연속으로 호출하면 콜백을 넘긴 위치에 따라 실행 횟수가 다르다.
 
 - `mutate`에 넘긴 콜백은 컴포넌트가 마운트되어 있을 때 단 한 번만 실행됨. `mutate`를 호출할 때마다 뮤테이션 옵저버가 제거되고 다시 구독되기 때문임
 - `useMutation`의 핸들러는 `mutate` 호출마다 실행됨
@@ -1341,7 +1339,7 @@ const mutation = useMutation({
 
 ### 뮤테이션 영속화
 
-필요하면 뮤테이션을 저장소에 저장했다가 나중에 재개할 수 있다. hydration 함수를 쓴다.
+필요하면 hydration 함수로 뮤테이션을 저장소에 저장했다가 나중에 재개할 수 있다.
 
 ```tsx
 const queryClient = new QueryClient()
@@ -1469,7 +1467,7 @@ queryClient.invalidateQueries({ queryKey: ['todos'] })
 ```
 
 - 정규화 캐시를 쓰는 다른 라이브러리는 명령적으로 또는 스키마 추론으로 로컬 쿼리를 새 데이터로 갱신하려 함
-- TanStack Query는 정규화 캐시 유지에 드는 수작업을 피하고, 대상을 지정한 무효화, 백그라운드 리페칭, 원자적 업데이트를 처방함
+- TanStack Query는 정규화 캐시 유지에 드는 수작업을 피하고, 그 대신 대상을 지정한 무효화, 백그라운드 리페칭, 원자적 업데이트를 쓰도록 권장함
 
 `invalidateQueries`로 쿼리를 무효화하면 두 가지 일이 일어난다.
 
@@ -1573,9 +1571,9 @@ const todoListQuery = useQuery({
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations
 
-쿼리 무효화는 절반에 불과하고, 언제 무효화할지 아는 것이 나머지 절반이다. 앱에서 뮤테이션이 성공하면 그 변경을 반영하기 위해 무효화하고 리페칭해야 할 관련 쿼리가 있을 가능성이 매우 높다.
+쿼리를 무효화하는 방법만큼 언제 무효화할지도 중요하다. 앱에서 뮤테이션이 성공하면 그 변경을 반영하기 위해 무효화하고 리페칭해야 할 관련 쿼리가 있을 가능성이 매우 높다.
 
-새 todo를 등록하는 뮤테이션이 성공하면 새 항목이 보이도록 모든 `todos` 쿼리를 무효화하고 싶을 것이다. `useMutation`의 `onSuccess`와 `invalidateQueries`를 함께 쓴다.
+예를 들어 새 todo를 등록하는 뮤테이션이 성공했을 때 새 항목이 보이도록 모든 `todos` 쿼리를 무효화하려면 `useMutation`의 `onSuccess`와 `invalidateQueries`를 함께 쓴다.
 
 ```tsx
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -1606,7 +1604,7 @@ const mutation = useMutation({
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses
 
-서버의 객체를 수정하는 뮤테이션은 응답에 새 객체를 돌려주는 경우가 많다. 이미 가진 데이터를 위해 해당 항목의 쿼리를 리페칭하며 네트워크 호출을 낭비하는 대신, 뮤테이션 함수가 반환한 객체로 `setQueryData`를 호출해 기존 쿼리를 즉시 갱신할 수 있다.
+서버의 객체를 수정하는 뮤테이션은 응답에 새 객체를 돌려주는 경우가 많다. 해당 항목의 쿼리를 리페칭해 이미 가진 데이터를 다시 받느라 네트워크 호출을 낭비하는 대신, 뮤테이션 함수가 반환한 객체로 `setQueryData`를 호출해 기존 쿼리를 즉시 갱신할 수 있다.
 
 ```tsx
 const queryClient = useQueryClient()
@@ -1744,7 +1742,7 @@ const variables = useMutationState<string>({
 
 ### 캐시를 통한 방법
 
-뮤테이션 전에 상태를 낙관적으로 갱신하면 뮤테이션이 실패할 가능성이 있다. 대부분은 낙관적 쿼리를 리페칭해 실제 서버 상태로 되돌리면 되지만, 리페칭이 제대로 동작하지 않거나 뮤테이션 에러가 리페칭을 불가능하게 하는 서버 문제일 수도 있다. 이럴 때는 갱신을 롤백한다.
+뮤테이션 전에 상태를 낙관적으로 갱신해 두어도 뮤테이션은 실패할 수 있다. 대부분은 낙관적 쿼리를 리페칭해 실제 서버 상태로 되돌리면 되지만, 리페칭이 제대로 동작하지 않거나 뮤테이션 에러가 리페칭을 불가능하게 하는 서버 문제일 수도 있다. 이럴 때는 갱신을 롤백한다.
 
 `useMutation`의 `onMutate` 핸들러가 반환한 값은 나중에 `onError`와 `onSettled` 핸들러에 `onMutateResult` 인자로 전달된다. 대부분은 롤백에 필요한 값을 넘기는 것이 가장 유용하다.
 
@@ -1837,13 +1835,13 @@ useMutation({
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation
 
-TanStack Query는 각 쿼리 함수에 `AbortSignal` 인스턴스를 제공한다. 쿼리가 오래되었거나 비활성 상태가 되면 이 `signal`이 abort된다. 즉 모든 쿼리는 취소 가능하며, 원하면 쿼리 함수 안에서 취소에 대응할 수 있다. 일반적인 async/await 문법을 그대로 쓰면서 자동 취소의 이점을 모두 누릴 수 있다는 점이 장점이다.
+TanStack Query는 각 쿼리 함수에 `AbortSignal` 인스턴스를 제공한다. 쿼리가 오래되었거나 비활성 상태가 되면 이 `signal`이 abort된다. 즉 모든 쿼리는 취소 가능하며, 원하면 쿼리 함수 안에서 취소에 대응할 수 있다. 일반적인 async/await 문법을 그대로 쓰면서 자동 취소의 이점을 모두 누릴 수 있다.
 
 - `AbortController` API는 대부분의 런타임 환경에서 쓸 수 있으며, 지원하지 않는 환경이면 폴리필이 필요함
 
 ### 기본 동작
 
-기본적으로 Promise가 resolve되기 전에 언마운트되거나 쓰이지 않게 된 쿼리는 취소되지 않는다. Promise가 resolve된 뒤 결과 데이터가 캐시에 들어간다. 쿼리를 받기 시작했다가 끝나기 전에 컴포넌트를 언마운트한 경우에 유용하다. 컴포넌트를 다시 마운트했을 때 쿼리가 아직 가비지 컬렉션되지 않았다면 데이터를 쓸 수 있다.
+기본적으로 Promise가 resolve되기 전에 언마운트되거나 쓰이지 않게 된 쿼리는 취소되지 않으며, Promise가 resolve되면 결과 데이터가 캐시에 들어간다. 쿼리를 받기 시작했다가 끝나기 전에 컴포넌트를 언마운트한 경우에 유용하다. 컴포넌트를 다시 마운트했을 때 쿼리가 아직 가비지 컬렉션되지 않았다면 그 데이터를 쓸 수 있기 때문이다.
 
 하지만 `AbortSignal`을 소비(consume)하면 Promise가 취소되고(예: fetch가 abort됨) 따라서 쿼리도 취소되어야 한다. 쿼리가 취소되면 상태가 이전 상태로 되돌아간다.
 
@@ -2018,7 +2016,7 @@ await queryClient.cancelQueries({ queryKey: ['posts'] }, { silent: true })
 - TanStack Query가 스크롤 복원을 직접 구현하지는 않음
 - 대신 SPA에서 복원이 깨지는 가장 큰 원인인 "리페칭으로 인한 UI 리셋"을 없앰
 - 이전에 가져온 데이터를 캐시에 유지하고(필요하면 `placeholderData`도 사용) 페이지로 돌아올 때 안정된 레이아웃으로 즉시 렌더링하므로, 라우터가 처리하는 스크롤 복원(TanStack Router, React Router의 `ScrollRestoration`, 히스토리 기반 커스텀 구현 등)이 안정적으로 동작함
-- 쿼리 결과가 캐시되어 쿼리 렌더링 시 동기적으로 가져올 수 있으므로, 페이지네이션/무한 쿼리를 포함한 모든 쿼리에서 스크롤 복원이 그냥 동작함
+- 쿼리 결과가 캐시되어 쿼리 렌더링 시 동기적으로 가져올 수 있으므로, 페이지네이션/무한 쿼리를 포함한 모든 쿼리에서 스크롤 복원이 별도 작업 없이 동작함
 - 쿼리가 충분히 오래 캐시되어 있고(기본 5분) 가비지 컬렉션되지 않았다면 항상 동작함
 
 ## 필터 (Filters)
@@ -2092,7 +2090,7 @@ const isMatching = matchMutation(filters, mutation)
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/request-waterfalls
 
-React Query가 API 자체를 빠르게 만들 수는 없지만, 최고의 성능을 위해 React Query를 쓰는 방식에서 주의할 점이 있다. 컴포넌트 안에서 데이터를 가져오는 라이브러리를 쓸 때 가장 큰 성능상 함정은 요청 워터폴이다. 이후 가이드는 이 내용을 바탕으로 이어진다.
+React Query가 API 자체를 빠르게 만들 수는 없지만, 최고의 성능을 내려면 React Query를 쓰는 방식에도 주의해야 한다. 컴포넌트 안에서 데이터를 가져오는 라이브러리를 쓸 때 가장 큰 성능상 함정은 요청 워터폴이다. 다음 가이드는 이 내용을 바탕으로 한다.
 
 - Prefetching & Router Integration: 애플리케이션이나 API를 재구성하기 어려울 때 데이터를 미리 가져오는 방법
 - Server Rendering & Hydration: 서버에서 데이터를 미리 가져와 클라이언트로 넘겨 다시 가져오지 않게 하는 방법
@@ -2301,7 +2299,7 @@ function GraphFeedItem({ feedItem }) {
 
 ### 코드 분할
 
-JS 코드를 작은 청크로 나눠 필요한 부분만 불러오는 것은 좋은 성능을 위한 핵심 단계지만, 워터폴을 만들기 쉽다는 단점이 있다. 분할된 코드 안에 쿼리까지 있으면 문제가 더 커진다. 위 Feed 예시에서 `GraphFeedItem`을 지연 로딩한다고 하자.
+좋은 성능을 내려면 JS 코드를 작은 청크로 나눠 필요한 부분만 불러오는 것이 중요하지만, 이 방식은 워터폴을 만들기 쉽다. 분할된 코드 안에 쿼리까지 있으면 문제가 더 커진다. 위 Feed 예시에서 `GraphFeedItem`을 지연 로딩한다고 하자.
 
 ```tsx
 // GraphFeedItem 컴포넌트를 지연 로딩하므로
@@ -2352,12 +2350,12 @@ function GraphFeedItem({ feedItem }) {
 2.   |> JS for <GraphFeedItem>
 ```
 
-다만 이는 트레이드오프다. `getGraphDataById`의 데이터 페칭 코드가 `<Feed>`와 같은 번들에 포함되기 때문이다.
+다만 이렇게 하면 `getGraphDataById`의 데이터 페칭 코드가 `<Feed>`와 같은 번들에 포함되므로 다음 둘 중 하나를 골라야 한다.
 
 - 거의 쓰지 않더라도 모든 데이터 페칭 코드를 메인 번들에 넣을지
 - 데이터 페칭 코드를 분할된 번들에 넣고 워터폴을 감수할지
 
-이 둘 사이의 선택은 썩 좋지 않으며, Server Components의 동기 중 하나다. Server Components로는 둘 다 피할 수 있다.
+둘 다 썩 좋은 선택지는 아니며, 이 점이 Server Components가 나온 동기 중 하나다. Server Components를 쓰면 둘 다 피할 수 있다.
 
 ### 정리
 
@@ -2401,7 +2399,7 @@ function GraphFeedItem({ feedItem }) {
   - 기본 `staleTime`과 무관하게 캐시에 데이터가 있으면 항상 반환하려면 `staleTime`에 `"static"`을 넘김
   - 팁: 서버에서 프리페칭한다면 해당 `queryClient`의 기본 `staleTime`을 `0`보다 크게 설정해 호출마다 `staleTime`을 넘기지 않아도 되게 함
 - 프리페칭한 쿼리를 쓰는 `useQuery` 인스턴스가 없으면 `gcTime` 이후 삭제되고 가비지 컬렉션됨
-- 중요하지 않은 데이터의 프리페칭이라면 Promise를 `void`로 버리고 `.catch(noop)`으로 에러를 삼킬 수 있음. 쿼리는 보통 `useQuery`에서 다시 페칭을 시도하므로 우아한 대비책이 됨
+- 중요하지 않은 데이터의 프리페칭이라면 Promise를 `void`로 버리고 `.catch(noop)`으로 에러를 삼킬 수 있음. 쿼리는 보통 `useQuery`에서 다시 페칭을 시도하므로 프리페칭 실패에 대한 자연스러운 대비책이 됨
 
 ```tsx
 import { noop } from '@tanstack/react-query'
@@ -3059,7 +3057,7 @@ dehydrate(queryClient, {
 
 ### 직렬화
 
-Next.js의 `return { props: { dehydratedState: dehydrate(queryClient) } }`나 Remix의 `return json({ dehydratedState: dehydrate(queryClient) })`는 프레임워크가 `dehydratedState`를 직렬화해 마크업에 넣고 클라이언트로 전송한다.
+Next.js의 `return { props: { dehydratedState: dehydrate(queryClient) } }`나 Remix의 `return json({ dehydratedState: dehydrate(queryClient) })`처럼 반환하면 프레임워크가 `dehydratedState`를 직렬화해 마크업에 넣고 클라이언트로 전송한다.
 
 - 이런 프레임워크는 기본적으로 안전하게 직렬화/파싱할 수 있는 값만 지원하므로 `undefined`, `Error`, `Date`, `Map`, `Set`, `BigInt`, `Infinity`, `NaN`, `-0`, 정규식 등은 지원하지 않음
 - 따라서 쿼리에서도 이런 값을 반환할 수 없음. 필요하면 superjson 같은 패키지를 씀
@@ -3091,7 +3089,7 @@ Next.js의 `return { props: { dehydratedState: dehydrate(queryClient) } }`나 Re
 - `<GraphFeedItem>`이 서버에서 렌더링되었으므로 클라이언트에서도 이 JS가 필요함을 알고 마크업에 해당 청크의 script 태그를 넣을 수 있어 JS를 병렬로 불러옴
 - 서버에서는 여전히 `getFeed()` → `getGraphDataById()` 워터폴이 있음. 피드를 가져오기 전에는 그래프 데이터가 필요한지 알 수 없는 의존 쿼리이기 때문임. 하지만 서버는 지연 시간이 낮고 안정적이라 대개 큰 문제가 아님
 
-다만 함정이 있다. 주소창에 `/feed`를 직접 입력하면 서버 렌더링의 이점을 모두 얻지만, `/posts`에서 링크를 클릭해 `/feed`로 이동하면 다시 다음과 같아진다.
+다만 주소창에 `/feed`를 직접 입력하면 서버 렌더링의 이점을 모두 얻지만, `/posts`에서 링크를 클릭해 `/feed`로 이동하면 다시 다음과 같아진다.
 
 ```
 1. |> JS for <Feed>
@@ -3151,7 +3149,7 @@ const queryClient = new QueryClient({
 ```
 
 - `gcTime`을 `0`으로 설정하면 hydration 에러가 날 수 있으므로 피함. `HydrationBoundary`가 렌더링에 필요한 데이터를 캐시에 넣는데, 렌더링이 끝나기 전에 가비지 컬렉터가 지우면 문제가 생김
-- 짧은 유한 값도 같은 위험이 있음. 일찍 끝난 프리페칭 쿼리가 느린 쿼리를 프리페칭하는 동안, `dehydrate`가 실행되기 전에 `gcTime`이 지나 제거될 수 있음. 가능하면 서버에서는 `Infinity`를 유지함
+- 짧은 유한 값도 같은 위험이 있음. 느린 쿼리를 프리페칭하는 동안 먼저 끝난 쿼리의 `gcTime`이 지나, `dehydrate`가 실행되기 전에 그 쿼리가 제거될 수 있음. 가능하면 서버에서는 `Infinity`를 유지함
 - 서버에서 유한한 `gcTime`을 설정했다면 dehydrate나 렌더링을 마친 뒤처럼 클라이언트가 더 필요 없을 때 `queryClient.clear()`를 호출함. 캐시의 모든 쿼리를 제거하고 대기 중인 페칭과 가비지 컬렉션 타이머를 취소함
 
 #### Next.js rewrites 주의 사항
@@ -3166,7 +3164,7 @@ Next.js의 rewrites 기능을 Automatic Static Optimization이나 `getStaticProp
 
 ### Server Components와 Next.js app router
 
-Server Components는 초기 페이지 뷰뿐 아니라 페이지 전환에서도 서버에서만 실행이 보장되는 컴포넌트다. 항상 서버에서 실행된다는 점에서 Next.js의 `getServerSideProps`/`getStaticProps`나 Remix의 `loader`와 비슷하지만, 이들은 데이터만 반환할 수 있는 반면 Server Components는 훨씬 많은 일을 할 수 있다. React Query 관점에서 핵심은 데이터 부분이다.
+Server Components는 초기 페이지 뷰뿐 아니라 페이지 전환에서도 서버에서만 실행이 보장되는 컴포넌트다. 항상 서버에서 실행된다는 점에서 Next.js의 `getServerSideProps`/`getStaticProps`나 Remix의 `loader`와 비슷하지만, 이들은 데이터만 반환할 수 있는 반면 Server Components는 훨씬 많은 일을 할 수 있다. 그중 React Query와 관련된 것은 데이터 부분이다.
 
 SSR 가이드의 "프레임워크 로더에서 프리페칭한 데이터를 앱에 넘기는 방법"을 적용하려면 Server Components를 "또 하나의 프레임워크 로더"로 생각하면 된다.
 
@@ -3605,7 +3603,7 @@ pending 쿼리가 dehydrate되어 클라이언트로 스트리밍될 수 있으�
 
 ### Next.js에서 프리페칭 없는 실험적 스트리밍
 
-초기 페이지 로드와 이후 내비게이션 모두에서 워터폴을 평평하게 하는 위 프리페칭 방식을 권장하지만, 프리페칭 없이 스트리밍 SSR을 동작시키는 실험적 방법도 있다. `@tanstack/react-query-next-experimental` 패키지다.
+초기 페이지 로드와 이후 내비게이션 모두에서 워터폴을 평평하게 하는 위 프리페칭 방식을 권장하지만, 프리페칭 없이 스트리밍 SSR을 동작시키는 실험적 패키지 `@tanstack/react-query-next-experimental`도 있다.
 
 - Client Component에서 `useSuspenseQuery`만 호출해도 서버에서 데이터를 가져오고, Suspense 경계가 resolve되는 대로 결과를 서버에서 클라이언트로 스트리밍함
 - `<Suspense>` 경계 없이 `useSuspenseQuery`를 호출하면 페칭이 resolve될 때까지 HTML 응답이 시작되지 않음. 상황에 따라 원하는 동작일 수 있지만 TTFB가 나빠짐
@@ -3633,7 +3631,7 @@ export function Providers(props: { children: React.ReactNode }) {
 }
 ```
 
-- 장점: SSR을 위해 쿼리를 수동으로 프리페칭할 필요가 없고 결과도 스트리밍됨. 개발 경험이 훌륭하고 코드 복잡도가 낮음
+- 장점: SSR을 위해 쿼리를 수동으로 프리페칭할 필요가 없고 결과도 스트리밍됨. 개발 경험이 좋고 코드 복잡도가 낮음
 - 단점: 초기 페이지 로드의 워터폴만 평평하게 하고, 페이지 내비게이션에서는 원래 예시와 같은 깊은 워터폴이 생김
 
 ```
@@ -3700,7 +3698,7 @@ React Query는 컴포넌트가 실제로 필요할 때만 리렌더링되도록 
 
 ### 추적 프로퍼티 (tracked properties)
 
-`useQuery`가 반환하는 프로퍼티 중 실제로 "사용된" 것이 바뀔 때만 리렌더링을 트리거한다. [Proxy 객체](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)를 이용한다. `isFetching`이나 `isStale`처럼 자주 바뀌지만 컴포넌트에서 쓰지 않는 프로퍼티 때문에 생기는 불필요한 리렌더링을 많이 줄인다.
+React Query는 [Proxy 객체](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)를 이용해 `useQuery`가 반환하는 프로퍼티 중 실제로 "사용된" 것이 바뀔 때만 리렌더링을 트리거한다. 그래서 `isFetching`이나 `isStale`처럼 자주 바뀌지만 컴포넌트에서 쓰지 않는 프로퍼티 때문에 생기는 불필요한 리렌더링을 많이 줄인다.
 
 - 전역이나 쿼리별로 `notifyOnChangeProps`를 직접 설정해 조정할 수 있음
 - 끄려면 `notifyOnChangeProps: 'all'`로 설정함
@@ -4031,7 +4029,7 @@ const expectation = nock('http://example.com')
   })
 ```
 
-데이터 단언이 통과할 때까지 기다리는 것이 요령이다.
+테스트에서는 데이터 단언이 통과할 때까지 `waitFor`로 기다린다.
 
 ```tsx
 const { result } = renderHook(() => useInfiniteQueryCustomHook(), {

@@ -7,14 +7,14 @@
 <a id="mimir란-무엇인가"></a>
 ### Mimir란 무엇인가
 
-Grafana Mimir는 Prometheus와 호환되는 메트릭 장기 저장소(long-term storage)다. 오브젝트 스토리지에 데이터를 보관하며, 여러 테넌트의 메트릭을 하나의 클러스터에서 처리한다.
+Grafana Mimir는 Prometheus와 호환되는 메트릭 장기 저장소(long-term storage)다.
 
 - 오픈소스: AGPL-3.0 라이선스
 - 대규모 확장성: 단일 클러스터에서 10억(billion) 단위의 활성 시계열 처리 가능
 - 고가용성: 복제(replication)와 무중단 배포 지원
 - 멀티 테넌시: 단일 클러스터에서 여러 테넌트 격리
 - Prometheus 호환: PromQL, 원격 쓰기(remote write) API 등 완벽 호환
-- 저비용: 오브젝트 스토리지(S3, GCS, Azure Blob) 활용
+- 저비용: 오브젝트 스토리지(S3, GCS, Azure Blob)에 데이터 보관
 
 #### 메트릭이란?
 
@@ -121,7 +121,7 @@ block_id/
 
 ### Mimir 메트릭 스택
 
-Mimir 기반 메트릭 스택은 수집기, Mimir 클러스터, Grafana로 구성한다. 수집기가 보낸 데이터를 Mimir가 저장하고 쿼리하며, Grafana는 그 결과를 시각화한다.
+Mimir 기반 메트릭 스택은 수집기, Mimir 클러스터, Grafana로 구성한다.
 
 #### 1. 메트릭 수집 (Metrics Collection)
 
@@ -254,7 +254,7 @@ Content-Type: application/x-protobuf
 <a id="개요"></a>
 ### 개요
 
-Grafana Mimir는 마이크로서비스 기반 분산 시스템으로, 모든 컴포넌트를 수평 확장할 수 있다. Cortex의 후속 프로젝트로 시작해 성능과 운영성, 안정성을 개선했다.
+Grafana Mimir는 마이크로서비스 기반 분산 시스템이다. Cortex의 후속 프로젝트로 시작해 성능과 운영성, 안정성을 개선했다.
 
 #### 주요 특징
 
@@ -290,26 +290,26 @@ Grafana Mimir는 마이크로서비스 기반 분산 시스템으로, 모든 컴
 
 #### Distributor
 
-Distributor는 Prometheus, Alloy 등 클라이언트에서 메트릭을 받아 Ingester로 분배한다. 이 과정에서 시계열을 검증하고 테넌트별 수집 한도를 적용한다.
+Distributor는 Prometheus, Alloy 등 클라이언트에서 메트릭을 받아 Ingester로 분배한다.
 
 - 주요 동작:
 - 들어오는 시계열 검증 (라벨 형식, 시계열 길이 등)
 - HA Tracker를 통한 고가용성 Prometheus 페어 처리
 - 일관된 해싱(consistent hashing)으로 Ingester 선택
 - Replication Factor(기본 3)에 따라 복제
-- 테넌트별 Rate Limit 적용
+- 테넌트별 수집 한도(Rate Limit) 적용
 
 - 상태: Stateless (수평 확장 자유로움)
 
 #### Ingester
 
-Ingester는 받은 메트릭을 메모리에 임시로 저장한다. 이후 주기적으로 TSDB 블록을 만들어 오브젝트 스토리지에 영속화하며, 아직 업로드하지 않은 최근 데이터에 대한 쿼리에도 응답한다.
+Ingester는 받은 메트릭을 메모리에 임시로 저장하고, 주기적으로 TSDB 블록을 만들어 오브젝트 스토리지에 영속화한다.
 
 - 주요 동작:
 - 메모리 TSDB에 시계열 추가
 - WAL(Write-Ahead Log)로 충돌 시 복구
 - 일정 주기(기본 2시간)마다 블록을 오브젝트 스토리지로 업로드
-- 최근 데이터에 대한 쿼리 응답 (Querier가 직접 호출)
+- 아직 업로드하지 않은 최근 데이터에 대한 쿼리 응답 (Querier가 직접 호출)
 
 - 상태: Stateful (메모리 내 시계열 보유)
 
@@ -341,12 +341,12 @@ Ingester는 받은 메트릭을 메모리에 임시로 저장한다. 이후 주�
 
 #### Query Scheduler (선택적)
 
-Query Scheduler는 Query Frontend에서 쿼리 큐를 분리한 컴포넌트다. 큐를 독립적으로 운영하므로 대규모 클러스터에서 Frontend와 Querier를 각각 확장할 수 있다.
+Query Scheduler는 Query Frontend에서 쿼리 큐를 분리한 컴포넌트다.
 
 - 주요 동작:
 - Frontend 디커플링
 - 테넌트별 공정 큐
-- Frontend와 Querier의 독립적 확장
+- 대규모 클러스터에서 Frontend와 Querier의 독립적 확장 지원
 
 #### Store Gateway
 
@@ -363,7 +363,7 @@ Query Scheduler는 Query Frontend에서 쿼리 큐를 분리한 컴포넌트다.
 
 #### Compactor
 
-Compactor는 작은 블록을 더 큰 블록으로 병합한다. 보존 정책에 따라 기간이 지난 데이터를 삭제하는 일도 담당한다.
+Compactor는 작은 블록을 더 큰 블록으로 병합하고, 보존 정책에 따라 기간이 지난 데이터를 삭제한다.
 
 - 주요 동작:
 - 동일 시간 범위의 블록 병합 (deduplication)
@@ -536,7 +536,7 @@ Compactor는 작은 블록을 더 큰 블록으로 병합한다. 보존 정책�
 
 ### Hash Ring
 
-여러 인스턴스에 데이터를 나누려면 각 인스턴스가 무엇을 담당하는지 정해야 한다. Mimir의 분산 컴포넌트들은 해시 링(Hash Ring)으로 이 역할을 분배한다.
+Mimir의 분산 컴포넌트는 해시 링(Hash Ring)으로 각 인스턴스가 무엇을 담당할지 정한다.
 
 #### Hash Ring 사용 컴포넌트
 
@@ -557,7 +557,7 @@ Compactor는 작은 블록을 더 큰 블록으로 병합한다. 보존 정책�
 
 #### Memberlist
 
-Memberlist는 HashiCorp의 memberlist 라이브러리를 사용해 가십 프로토콜로 클러스터 멤버십을 관리한다. 외부 KV 스토어가 필요 없으며, 기본 권장 옵션이다.
+Memberlist는 HashiCorp의 memberlist 라이브러리를 사용해 가십 프로토콜로 클러스터 멤버십을 관리하며, 기본 권장 옵션이다.
 
 ### 멀티 테넌시
 
@@ -603,7 +603,7 @@ X-Scope-OrgID: tenant-a
 
 ### 개요
 
-단일 Mimir 프로세스를 실행하거나 Docker Compose로 여러 프로세스를 띄워 Mimir를 시작할 수 있다. 아래에서는 두 방법의 구성 파일과 실행 절차를 살펴본다.
+단일 Mimir 프로세스를 실행하거나 Docker Compose로 여러 프로세스를 띄워 Mimir를 시작할 수 있다.
 
 #### 두 가지 시작 방법
 

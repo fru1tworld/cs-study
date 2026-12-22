@@ -7,7 +7,7 @@
 <a id="bpf-map이란"></a>
 ### BPF Map이란?
 
-BPF Map은 BPF 프로그램과 사용자 공간이 데이터를 교환하는 공유 자료구조다. 직접 메모리를 공유할 수 없는 BPF 환경에서 핵심 통신 채널 역할을 한다.
+BPF Map은 BPF 프로그램과 사용자 공간이 데이터를 교환하는 공유 자료구조다. BPF 환경에서는 직접 메모리를 공유할 수 없으므로 맵을 통신 채널로 사용한다.
 
 - 특징:
 - 커널 내부에 존재
@@ -664,7 +664,7 @@ int kid = bpf_get_stackid(ctx, &stacks, BPF_F_FAST_STACK_CMP);
 int uid = bpf_get_stackid(ctx, &stacks, BPF_F_USER_STACK);
 ```
 
-- flame graph 만들 때 핵심
+- flame graph를 만들 때 사용
 
 - 또는 5.5+:
 

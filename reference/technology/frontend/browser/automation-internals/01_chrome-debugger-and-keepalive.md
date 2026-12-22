@@ -39,7 +39,7 @@ chrome.runtime.onStartup.addListener(async () => {
 
 ## 4. 브라우저 자동화 도구(예: chrome-devtools-mcp)에 대한 함의
 
-[chrome-devtools-mcp](./06_chrome-devtools-mcp.md)처럼 확장 프로그램이 아닌 별도 프로세스(Node.js 등)에서 `--remote-debugging-port`로 브라우저에 직접 연결하는 도구는 이 SW keepalive 이슈의 영향을 받지 않는다. 이 문제는 어디까지나 "확장 프로그램 내부에서 `chrome.debugger` API로 자기 자신의 SW를 디버깅하는 경우"에 국한된다.
+[chrome-devtools-mcp](./06_chrome-devtools-mcp.md)처럼 확장 프로그램이 아닌 별도 프로세스(Node.js 등)에서 `--remote-debugging-port`로 브라우저에 직접 연결하는 도구는 이 SW keepalive 이슈의 영향을 받지 않는다. 이 문제는 "확장 프로그램 내부에서 `chrome.debugger` API로 자기 자신의 SW를 디버깅하는 경우"에 국한된다.
 
 ## 참고 자료
 

@@ -5,7 +5,7 @@
 <a id="개요"></a>
 ### 개요
 
-이 절에서는 Scala 3에 추가된 타입 구문(type construct)을 살펴본다. 여러 타입을 결합하는 방법부터 타입에 따라 결과 타입을 계산하는 방법까지, 표현력과 타입 검사(type-checking) 능력을 확장하는 여섯 가지 기능을 다룬다.
+Scala 3에는 타입의 표현력과 타입 검사(type-checking) 능력을 확장하는 타입 구문(type construct) 여섯 가지가 추가됐다. 여러 타입을 결합하는 구문도 있고, 타입에 따라 결과 타입을 계산하는 구문도 있다.
 
   - 1\. 교집합 타입(Intersection Types): 여러 타입을 하나로 결합 → 모든 제약을 동시에 만족하는 값을 표현
   - 2\. 합집합 타입(Union Types): 지정된 여러 타입 중 어느 하나에 속하는 값을 표현하는 타입
@@ -20,7 +20,7 @@
 
 >
 
-> - 00번 대응표에서 "value class → opaque type (04, 06)"을 보고 이 문서에서 opaque type을 찾으면 헛수고 → 공식 Reference의 "New Types" 절(=이 문서)에는 opaque type 설명이 없음(별도 절로 분리됨)
+> - 00번 대응표에 "value class → opaque type (04, 06)"이 나오지만, 공식 Reference의 "New Types" 절(=이 문서)에는 opaque type 설명이 없음(별도 절로 분리됨)
 
 > - opaque type 핵심만 정리
   - `Int` 같은 기존 타입을 `UserId`처럼 새 이름으로 한 겹 감쌈 → 컴파일이 끝나면 포장이 사라져 런타임 비용 0
@@ -51,8 +51,6 @@
 
 >   - `A & B`: 교환 법칙처럼 순서가 무의미
 
-> - 결과적으로 `A & B`가 더 깔끔함
-
 - 교집합 타입: 서로 다른 위치에 동일한 멤버를 갖는 여러 클래스를 혼합할 때 종종 발생하던 컴파일 타임 클래스 합성(class composition)의 일부 제약을 대체
 
 #### 주요 특징
@@ -76,7 +74,7 @@ def f(x: Resettable & Growable[String]) =
 
 - 교환성(Commutativity): 교집합 연산자는 교환 법칙 만족 → `A & B`는 `B & A`와 동일
 - 공유 멤버 해소(Shared Member Resolution): 두 타입이 동일한 멤버를 정의하면 컴파일러가 해당 멤버 타입들의 교집합을 사용
-  - `A`와 `B` 모두에 나타나는 `children` 메서드는 결과적으로 `List[A] & List[B]` 타입 → 공변성(covariance)으로 인해 `List[A & B]`로 단순화
+  - `A`와 `B` 모두에 나타나는 `children` 메서드는 결과적으로 `List[A] & List[B]` 타입 → `List`의 공변성(covariance)으로 인해 `List[A & B]`로 정규화(normalize)
 
 ```scala
 trait A:
@@ -88,8 +86,6 @@ trait B:
 val x: A & B = new C
 val ys: List[A & B] = x.children
 ```
-
-- 위 코드: `x.children`의 타입은 `List[A] & List[B]` → `List`의 공변성 때문에 `List[A & B]`로 정규화(normalize)
 
 #### 구현 관련 참고 사항
 
@@ -170,8 +166,6 @@ def help(id: UserName | Password) =
 
   > - 정밀한 합집합 타입이 필요하면 `val x: Password | UserName = ...`처럼 타입을 직접 적거나, 아래의 `transparent trait` 사용 필요
 
-  > - "왜 내 합집합 타입이 사라졌지?" 싶을 때 이 규칙을 떠올릴 것
-
   - 정밀한 합집합 타입을 얻으려면 명시적인 타입 어노테이션 필요
 
   ```scala
@@ -206,8 +200,6 @@ def help(id: UserName | Password) =
   // 결과 타입: UserName | Password
   ```
 
-  - 합집합 타입: 정밀한 타입 수준 구분을 가능하게 하면서도 패턴 매칭과 조건 로직에서의 표현력 유지
-
 <a id="타입-람다type-lambdas"></a>
 
 ### 타입 람다(Type Lambdas)
@@ -227,7 +219,7 @@ def help(id: UserName | Password) =
 
 > - 값 함수의 화살표가 `=>`라면, 타입 람다의 화살표는 `=>>`(꺾쇠 두 개)로 구분
 
-타입 람다는 한 번만 쓸 타입 생성자에 별칭을 붙이고 싶지 않을 때 유용하다. `List`나 `Option`처럼 타입 인자를 하나 받는 타입 생성자가 필요한 자리에, 키를 `String`으로 고정한 `Map`을 전달한다고 해 보자. `type StringMap[V] = Map[String, V]`를 따로 선언하는 대신 `[V] =>> Map[String, V]`를 그 자리에 바로 쓸 수 있다.
+타입 람다는 한 번만 쓸 타입 생성자에 별칭을 붙이고 싶지 않을 때 유용하다. 예를 들어 `List`나 `Option`처럼 타입 인자를 하나 받는 타입 생성자가 필요한 자리에 키를 `String`으로 고정한 `Map`을 전달할 때, `type StringMap[V] = Map[String, V]`를 따로 선언하는 대신 `[V] =>> Map[String, V]`를 그 자리에 바로 쓸 수 있다.
 
 #### 문법과 정의
 
@@ -246,9 +238,9 @@ def help(id: UserName | Password) =
 
 #### 목적과 사용 사례
 
-- 타입 람다: 함수형 프로그래밍 패턴과 고차 타입 연산(higher-order type operation) 용이
-- 중간 타입 별칭을 만들지 않고도 타입 생성자를 인자로 전달 가능 → 상용구(boilerplate) 감소 및 코드 표현력 향상
-- 타입 람다의 의미론(semantics)과 구현에 대한 깊은 이해 필요 시 명세 문서(specification document) 참고
+- 함수형 프로그래밍 패턴과 고차 타입 연산(higher-order type operation)을 작성하기 쉬움
+- 중간 타입 별칭을 만들지 않고도 타입 생성자를 인자로 전달 가능 → 상용구(boilerplate) 감소
+- 타입 람다의 자세한 의미론(semantics)과 구현은 명세 문서(specification document) 참고
 
 <a id="매치-타입match-types"></a>
 
@@ -308,7 +300,6 @@ type Elem[X] = X match
   - `Elem[String] =:= Char`
   - `Elem[Array[Int]] =:= Int`
   - `Elem[List[Float]] =:= Float`
-- 즉 `Elem[X]`는 `X`가 어떤 타입인지에 따라 그 원소(element) 타입으로 환원
 
 #### 재귀적 정의(Recursive Definitions)
 
@@ -332,12 +323,12 @@ type Concat[Xs <: Tuple, +Ys <: Tuple] <: Tuple = Xs match
 ```
 
 - `Concat`: 두 튜플 타입을 연결(concatenate)하는 매치 타입, `<: Tuple`이라는 명시적 상위 경계 보유
-- 재귀 매치 타입에서 상위 경계 선언이 중요한 이유: 컴파일러가 환원되지 않은 매치 타입에 대해서도 타입 검사 진행 가능해짐
+- 재귀 매치 타입에 상위 경계를 선언하면 컴파일러가 환원되지 않은 매치 타입도 타입 검사 가능
 
 #### 의존 타이핑(Dependent Typing)
 
-- 매치 타입: 의존적으로 타입이 결정되는(dependently-typed) 메서드 가능
-- 메서드가 매치 타입에 의해 특수하게 타입이 부여(typing)되기 위한 조건
+- 매치 타입으로 의존적으로 타입이 결정되는(dependently-typed) 메서드 작성 가능
+- 메서드에 이 특수한 타입 부여(typing)가 적용되는 조건
   - 패턴에 가드(guard)가 없어야 함
   - 매치 표현식의 스크루티니 타입이 매치 타입의 스크루티니 타입의 부분집합(⊆)이어야 함
   - 두 구조(매치 표현식과 매치 타입) 사이의 케이스(case) 개수가 동일해야 함
@@ -448,16 +439,13 @@ type L[X] = X match
 
 #### 핵심 개념
 
-- 의존 함수 타입: 결과가 함수의 매개변수에 의존하는 함수 타입
 - 이전에는 Scala가 의존 메서드(dependent method)는 지원했지만 이를 함수 값(function value)으로 표현하는 문법이 없었음 → Scala 3가 이 간극을 메움
 
 > 왜 필요한가: 메서드만 되던 걸 "값"으로도 다루려고
 
 >
 
-> - 핵심은 "메서드(`def`)"와 "함수 값"의 차이
-
-> - 의존적인 반환 타입은 `def extractKey(e: Entry): e.Key`처럼 메서드로는 예전부터 가능했지만, `val extractor = ...`처럼 변수에 담거나 다른 함수에 인자로 넘길 수는 없었음
+> - 의존적인 반환 타입은 `def extractKey(e: Entry): e.Key`처럼 메서드(`def`)로는 예전부터 가능했지만, `val extractor = ...`처럼 변수에 담거나 다른 함수에 인자로 넘길 수는 없었음
 
 > - Scala 3의 의존 함수 타입은 이 메서드를 그대로 함수 값으로 포착 → 변수에 담고 여기저기 전달 가능
 
@@ -483,13 +471,11 @@ Function1[Entry, Entry#Key]:
   def apply(e: Entry): e.Key
 ```
 
-- 의존 함수는 `apply` 메서드의 시그니처가 매개변수에 어떻게 의존하는지를 명시하는 추가 리파인먼트를 갖는 표준 `Function` 트레잇(예: `Function1`)의 인스턴스
-- 다시 말해 의존 함수 타입은 기존 함수 트레잇 위에 정제된(refined) `apply` 시그니처를 얹은 것
+- 의존 함수는 표준 `Function` 트레잇(예: `Function1`)의 인스턴스 → `apply` 시그니처가 매개변수에 어떻게 의존하는지를 추가 리파인먼트로 명시
 
 #### 의의(Significance)
 
-- 이 기능: Scala 타입 시스템의 한 가지 간극을 메움
-- "결과 타입이 일부 매개변수를 참조하는 메서드"를 변수에 할당하고 인자로 전달할 수 있는 함수 값(function value)으로 포착(capture) 가능
+- 결과 타입이 일부 매개변수를 참조하는 메서드를 함수 값(function value)으로 포착(capture)해 변수에 할당하거나 인자로 전달 가능
 
 <a id="다형-함수-타입polymorphic-function-types"></a>
 
@@ -497,8 +483,7 @@ Function1[Entry, Entry#Key]:
 
 #### 개요
 
-- 다형 함수 타입(polymorphic function type): 함수가 타입 매개변수(type parameter)를 받을 수 있게 함 → 다형 메서드(polymorphic method)와 일급 함수 값(first-class function value) 사이의 간극을 메움
-- 다형 함수 타입: 타입 매개변수를 받는 함수 타입
+- 다형 함수 타입(polymorphic function type): 타입 매개변수(type parameter)를 받는 함수 타입 → 다형 메서드(polymorphic method)와 일급 함수 값(first-class function value) 사이의 간극을 메움
 
 > 처음 배우는 분께: 다형 함수 타입이란 "타입 매개변수까지 가진 함수 값"
 
@@ -527,7 +512,7 @@ val bar: [A] => List[A] => List[A] =
 
 #### 실용 예제: 표현식 매핑(Expression Mapping)
 
-- 설득력 있는 사용 사례: 연산이 여러 타입에 걸쳐 동작해야 하는 강타입(strongly-typed) 언어 표현식(language expression)
+- 사용 사례: 연산이 여러 타입에 걸쳐 동작해야 하는 강타입(strongly-typed) 언어 표현식(language expression)
 - 표현식을 나타내는 열거형(enum) 예
 
 ```scala
@@ -536,7 +521,7 @@ enum Expr[A]:
   case Apply[A, B](fun: Expr[B => A], arg: Expr[B]) extends Expr[A]
 ```
 
-- `mapSubexpressions` 함수: 다형 함수 타입이 실제로 동작하는 모습을 보여줌
+- `mapSubexpressions` 함수: 다형 함수 `f`를 인자로 받음
 
 ```scala
 def mapSubexpressions[A](e: Expr[A])(f: [B] => Expr[B] => Expr[B]): Expr[A] =
@@ -549,17 +534,15 @@ def mapSubexpressions[A](e: Expr[A])(f: [B] => Expr[B] => Expr[B]): Expr[A] =
 
 >
 
-> - `mapSubexpressions`는 하위 표현식들에 함수 `f`를 적용 → 그 하위 표현식들은 서로 타입이 제각각(`Expr[B => A]`, `Expr[B]` 등)
+> - `mapSubexpressions`는 하위 표현식(subexpression)들에 함수 `f`를 적용 → 그 하위 표현식들은 서로 타입이 제각각(`Expr[B => A]`, `Expr[B]` 등)
 
 > - `f`가 평범하게 `Expr[Int] => Expr[Int]`로 타입이 고정돼 있으면 다른 타입의 하위 표현식에는 적용 불가
 
 > - `f`를 다형 함수(`[B] => Expr[B] => Expr[B]`)로 만들어 넘기면 호출하는 쪽에서 매번 적절한 타입 `B`로 맞춰 씀 → 타입이 다른 여러 하위 표현식을 단 하나의 `f`로 안전하게 처리 가능
 
-`fun`과 `arg`는 서로 다른 타입의 하위 표현식(subexpression)이므로, 하나의 구체적인 타입에 고정된 함수로는 둘을 처리할 수 없다. `f`를 다형 함수로 받으면 `f(fun)`과 `f(arg)`가 각자 필요한 타입 인자를 사용하므로 두 호출 모두 타입 안전성을 유지한다.
-
 #### 사용 예제
 
-- 하위 표현식을 감싸는(wrapping) 작업이 실용적 이점을 잘 보여줌
+- 하위 표현식을 감싸는(wrapping) 예
 
 ```scala
 val e0 = Apply(Var("f"), Var("a"))
@@ -624,23 +607,19 @@ enum Color:
   case Red, Green, Blue
 ```
 
-> - 그래서 이 문서는 "enum이라는 새 기능"을 배우는 게 아니라, "이미 있던 패턴을 짧게 쓰는 법"을 배우는 것에 가까움
-
-> - 뒤에서 enum을 `sealed class`로 풀어내는 디슈가링(desugaring)을 살펴보는 것도 이 때문이다. 컴파일러는 enum을 위의 Scala 2 코드와 비슷한 형태로 변환한다.
+> - 컴파일러는 enum을 `sealed class`로 풀어내 위의 Scala 2 코드와 비슷한 형태로 변환한다. 이 디슈가링(desugaring) 과정은 뒤의 변환 절에서 다룬다.
 
 > 왜 필요한가: ADT가 무엇이고 왜 중요한가
 
 >
 
-> - "대수적 데이터 타입(ADT)"이라는 말이 어렵게 들리지만 뜻은 단순함
-
-> - "이 타입이 가질 수 있는 경우의 수가 딱 정해져 있다"는 데이터를 말함(00번 8번)
+> - "대수적 데이터 타입(ADT)": 가질 수 있는 경우의 수가 정해져 있는 데이터(00번 8번)
 
 >   - 예: 신호등은 빨강, 노랑, 초록 셋뿐, 결과는 성공과 실패 둘뿐
 
 > - 경우의 수가 닫혀 있으면 컴파일러가 `match`에서 빠뜨린 경우를 잡아 줌
 
-> - "있을 수 없는 상태"를 아예 타입으로 표현하지 못하게 막는 것이 ADT의 실용적 가치 → enum은 그 ADT를 가장 쉽게 쓰는 도구
+> - ADT를 쓰면 "있을 수 없는 상태"를 타입으로 표현하지 못하게 막을 수 있음 → enum은 그 ADT를 가장 쉽게 쓰는 도구
 
 <a id="열거형enumerations"></a>
 
@@ -663,7 +642,7 @@ enum Color:
 
 >
 
-> - 위 한 줄짜리 `enum Color`가 컴파일러 안에서 두 가지로 변신
+> - 컴파일러는 위의 `enum Color`를 두 가지로 변환
 
 >   - 봉인된(sealed) 클래스 `Color`: "Color를 상속하는 건 여기 적힌 게 전부"라는 뜻(00번 4번) → 나중에 `match`로 색을 분기할 때 컴파일러가 빠진 경우를 잡아 줄 수 있음
 
@@ -778,7 +757,7 @@ end Planet
 ```
 
 - `surfaceGravity`(표면 중력)와 `surfaceWeight`(표면 무게): 모든 열거형 값이 공유하는 메서드
-- 각 케이스(case): 자신의 질량(mass)과 반지름(radius) 값을 생성자 인자로 전달
+- 각 케이스(case): 자신의 질량(mass)과 반지름(radius) 값을 생성자 인자로 전달하고, 메서드가 이 값을 계산에 사용
 
 > 처음 배우는 분께: enum 안에 메서드를 둘 수 있음
 
@@ -787,8 +766,6 @@ end Planet
 > - Java enum과 마찬가지로, Scala enum도 본문에 메서드를 정의할 수 있고 그 메서드는 모든 케이스가 공유
 
 > - `Planet.Earth.surfaceWeight(70)`처럼 어떤 행성이든 같은 계산을 쓸 수 있는 식
-
-> - 각 케이스가 넘긴 생성자 인자(질량과 반지름)가 메서드 계산에 그대로 쓰임
 
 > - 끝의 `end Planet`: "여기서 Planet 정의가 끝난다"는 선택적 표시, 긴 블록의 가독성을 위한 것
 
@@ -847,8 +824,6 @@ end Planet
 > - `case Mercury ...`를 enum 본문 안에 적긴 하지만, 컴파일러는 이를 실제로는 컴패니언 객체 쪽(바깥)에 두는 것처럼 취급
 
 > - 그래서 케이스는 enum 본문 안의 `private` 변수(`mercuryMass` 등)를 단순 이름만으로는 참조 불가
-
-> - "안에 적혀 있으니 안의 것을 다 쓸 수 있겠지"라는 직관이 여기서는 통하지 않음
 
 > - 해결책: 아래 예시처럼 `Planet.earthMass`로 풀네임을 적어 줄 것
 
@@ -987,9 +962,7 @@ val Red: Color = $new(0, "Red")
 
 > - 이렇게 "경우의 수 + 각 경우가 담는 데이터"를 한 타입으로 묶은 것이 ADT(00번 8번), enum 문법으로 아주 짧게 표현 가능
 
-> - 사실 이게 enum의 가장 강력한 쓰임새
-
-> - GADT는 ADT를 더 정밀하게 표현하는 방법이다. 구체적인 차이는 변성 절에서 살펴본다.
+> - GADT는 ADT를 더 정밀하게 표현하는 방법이다. 구체적인 차이는 변성 절에서 다룬다.
 
 <a id="adt의-기본-형태"></a>
 
@@ -1094,13 +1067,11 @@ end Option
 
 >
 
-> - `this match case None => ... case _ => ...`가 바로 ADT의 진가(00번 3번)
+> - `this match case None => ... case _ => ...`는 ADT를 패턴 매칭으로 처리하는 코드(00번 3번)
 
 > - 경우의 수가 닫혀 있으니 `match`로 모든 경우를 안전하게 갈래 칠 수 있음
 
 > - 새 케이스를 추가하고 어딘가의 `match`에서 빠뜨리면 컴파일러가 경고
-
-> - "값을 담는 enum(ADT)"과 "패턴 매칭"은 늘 함께 쓰이는 한 쌍
 
 <a id="혼합-열거형hybrid-enumerations"></a>
 
@@ -1181,7 +1152,7 @@ enum View[-T, +U] extends (T => U):
 
 > - 이 "안으로 들어가니 타입이 더 똑똑해지는 것"이 타입 정련(type refinement)
 
-> - GADT의 세부 규칙을 모두 이해하지 않아도 enum과 ADT를 사용할 수 있다. 여기서는 패턴 매칭이 타입을 좁힐 수 있다는 점을 알아 두자.
+> - GADT의 세부 규칙을 모두 이해하지 않아도 enum과 ADT를 사용할 수 있다. 여기서는 패턴 매칭이 타입을 좁힐 수 있다는 점만 알면 된다.
 
 <a id="문법-요약"></a>
 
@@ -1201,9 +1172,7 @@ Scala 컴파일러는 열거형(enum)과 대수적 데이터 타입(ADT)을 일�
 
 > - 디슈가링: 그 설탕을 다시 녹여, 컴파일러가 실제로 다루는 기본 코드로 풀어내는 과정(00번 11번)
 
-> - 이 절: "내가 쓴 enum 한 줄이 사실은 어떤 클래스/객체 코드와 같은가"를 규칙으로 보여줌
-
-> - 맨 앞에서 본 "enum = sealed trait + case class"라는 큰 그림을, 컴파일러가 실제로 어떻게 펼치는지 확인하는 부분
+> - 이 절: 맨 앞에서 "enum = sealed trait + case class"라고 한 것을 컴파일러가 실제로 어떤 클래스/객체 코드로 펼치는지 규칙으로 보여줌
 
 > - 세부 규칙은 참고용이니 가볍게 훑어도 됨
 

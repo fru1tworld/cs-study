@@ -12,7 +12,7 @@ Server Components는 번들링 전에 클라이언트 앱이나 SSR 서버와 �
 
 ### 서버 없이 사용하는 Server Components
 
-Server Components는 빌드 타임에 파일시스템을 읽거나 정적 콘텐츠를 가져올 수 있으므로 웹 서버가 반드시 필요하지는 않다. 먼저 Server Components 없이 정적 데이터를 가져오는 기존 패턴을 보자.
+Server Components는 빌드 타임에 파일시스템을 읽거나 정적 콘텐츠를 가져올 수 있으므로 웹 서버가 반드시 필요하지는 않다. 다음은 Server Components 없이 정적 데이터를 가져오는 기존 패턴이다.
 
 ```js
 // bundle.js
@@ -188,7 +188,7 @@ function Comments({commentsPromise}) {
 }
 ```
 
-`note` 콘텐츠는 서버에서 `await`하고, 우선순위가 낮은 comments는 서버에서 promise만 시작한 뒤 클라이언트에서 `use` API로 기다린다. 비동기 컴포넌트는 클라이언트에서 지원되지 않으므로 클라이언트에서는 `use`로 promise를 await한다.
+`note` 콘텐츠는 서버에서 `await`하고, 우선순위가 낮은 comments는 서버에서 promise만 시작한다. 클라이언트에서는 비동기 컴포넌트가 지원되지 않으므로 `use` API로 이 promise를 기다린다.
 
 ## 1.2 Server Functions
 
@@ -356,7 +356,7 @@ export default function InspirationGenerator({children}) {
 - Server Components가 기본값임
 - Server Components의 장점:
   - 클라이언트에 보내고 실행하는 코드량을 줄일 수 있음
-  - 서버에서 실행되어 로컬 파일시스템 접근 가능, 데이터 fetch 및 네트워크 요청의 낮은 지연시간
+  - 서버에서 실행되므로 로컬 파일시스템에 접근할 수 있고, 데이터 fetch와 네트워크 요청의 지연 시간이 짧음
 - Server Components의 제한:
   - 인터랙션을 지원할 수 없음 (이벤트 핸들러는 클라이언트에서만 등록/트리거 가능)
   - 대부분의 Hooks를 사용할 수 없음 (렌더링 후 메모리에 유지되지 않고 자체 state를 가질 수 없음)
@@ -402,14 +402,13 @@ async function addToCart(data) {
   - 결과 Server Functions는 props를 통해 Client Components에 전달 가능
 - 클라이언트 코드에서 Server Functions를 임포트하려면 모듈 레벨에서 디렉티브를 사용해야 함
 - 기본 네트워크 호출이 항상 비동기이므로 async 함수에서만 사용 가능
-- Server Functions의 인수를 항상 신뢰할 수 없는 입력으로 취급하고 모든 변경(mutation)을 인가해야 함
 - Server Functions는 Transition에서 호출해야 함
   - `<form action>`이나 `formAction`에 전달된 Server Functions는 자동으로 transition에서 호출됨
 - Server Functions는 서버 측 상태를 업데이트하는 mutation용으로 설계되었으며, 데이터 가져오기에는 권장되지 않음
 
 ### 보안 고려사항
 
-Server Functions의 인수는 전적으로 클라이언트가 제어한다. 따라서 인수를 항상 신뢰할 수 없는 입력으로 취급해 적절히 검증하고 이스케이프해야 하며, 모든 Server Function에서 로그인한 사용자가 해당 작업을 수행할 권한이 있는지 확인해야 한다.
+Server Functions의 인수는 전적으로 클라이언트가 제어한다. 따라서 인수를 항상 신뢰할 수 없는 입력으로 취급해 적절히 검증하고 이스케이프해야 하며, 모든 Server Function에서 로그인한 사용자가 해당 변경(mutation)이나 작업을 수행할 권한이 있는지 확인해야 한다.
 
 민감한 데이터가 클라이언트로 전송되는 것을 막기 위한 실험적 taint API(`experimental_taintUniqueValue`, `experimental_taintObjectReference`)도 있다.
 
@@ -550,7 +549,7 @@ React는 컴포넌트의 순수성과 Hook 호출 방식 같은 규칙을 전제
 
 > 원문: https://react.dev/reference/rules/react-calls-components-and-hooks
 
-React는 사용자 경험을 최적화하기 위해 필요할 때 컴포넌트와 Hooks를 렌더링할 책임을 진다. React는 선언적(declarative)이므로, 컴포넌트 로직에서 무엇을 렌더링할지 알려 주면 React가 이를 사용자에게 가장 잘 표시하는 방법을 결정한다.
+컴포넌트와 Hooks는 사용자 경험을 최적화하기 위해 React가 필요할 때 렌더링한다. React는 선언적(declarative)이므로, 개발자가 컴포넌트 로직에서 무엇을 렌더링할지 알려 주면 React가 이를 사용자에게 가장 잘 표시하는 방법을 결정한다.
 
 ### 컴포넌트 함수를 직접 호출하지 말 것
 
@@ -585,7 +584,7 @@ Hook 역시 React가 호출을 조율하므로 일반 값처럼 전달하거나 
 
 ### 최상위 레벨에서만 Hooks를 호출할 것
 
-- `use`로 시작하는 함수가 React에서 Hooks임
+- React에서는 이름이 `use`로 시작하는 함수를 Hooks라고 함
 - 반복문, 조건문, 중첩 함수, `try`/`catch`/`finally` 블록 안에서 Hooks를 호출하면 안 됨
 - 항상 React 함수의 최상위 레벨에서, 조기 반환(early return) 전에 사용해야 함
 
@@ -810,7 +809,7 @@ function FriendList({ friends }) {
 }
 ```
 
-- Compiler가 자동으로 수동 메모이제이션에 해당하는 것을 적용하여 state 변경 시 관련 부분만 리렌더링함
+- Compiler가 수동 메모이제이션에 해당하는 최적화를 자동으로 적용하므로 state가 변경되면 관련 부분만 리렌더링됨
 
 ### 비용이 큰 계산도 메모이제이션됨
 
@@ -1235,7 +1234,7 @@ class ChatRoom extends Component {
 - 초기 렌더링에는 호출되지 않음
 - 업데이트 후 DOM 조작이나 네트워크 요청에 사용함
 - `shouldComponentUpdate`가 false를 반환하면 호출되지 않음
-- `this.props`와 `prevProps`, `this.state`와 `prevState` 비교 조건문으로 감싸야 무한 루프 방지
+- `this.props`와 `prevProps`, `this.state`와 `prevState`를 비교하는 조건문으로 감싸야 무한 루프를 막을 수 있음
 
 ### componentWillUnmount()
 
@@ -1358,7 +1357,7 @@ class Button extends Component {
 
 - `render` 호출 직전에 초기 마운트와 이후 업데이트 모두에서 호출됨
 - state를 업데이트하는 객체를 반환하거나, 업데이트할 것이 없으면 `null`을 반환함
-- 드문 사용 사례용임: props 변경에 따라 state를 조정해야 할 때
+- props 변경에 따라 state를 조정해야 하는 드문 경우에 사용함
 
 ```js
 class Form extends Component {
@@ -1471,7 +1470,7 @@ class Greeting extends PureComponent {
 
 ### 함수 컴포넌트로 마이그레이션
 
-- `PureComponent`를 `memo`로 감싸는 것으로 대체함. 자세한 내용은 [「props 변경이 없을 때 리렌더링 건너뛰기」](06_components_and_apis.md#props-변경이-없을-때-리렌더링-건너뛰기)를 참고한다.
+- `PureComponent` 대신 함수 컴포넌트를 `memo`로 감싸 사용함. 자세한 내용은 [「props 변경이 없을 때 리렌더링 건너뛰기」](06_components_and_apis.md#props-변경이-없을-때-리렌더링-건너뛰기)를 참고한다.
 
 `PureComponent`와 달리 `memo`는 새 state와 이전 state를 비교하지 않는다. 대신 함수 컴포넌트에서는 같은 state로 `set` 함수를 호출하면 `memo` 없이도 기본적으로 리렌더링이 일어나지 않는다.
 
@@ -1739,7 +1738,6 @@ const clonedElement = cloneElement(element, props, ...children)
 
 - `createRef`는 임의의 값을 포함할 수 있는 ref 객체를 생성함
 - 주로 클래스 컴포넌트에서 사용됨
-  - 함수 컴포넌트에서는 `useRef`를 사용함
 
 ```js
 class MyInput extends Component {
@@ -1825,4 +1823,5 @@ console.log(isValidElement({ age: 42 })); // false
   - 문자열, 숫자
   - `true`, `false`, `null`, `undefined` (표시되지 않음)
   - 다른 React 노드의 배열
-`isValidElement`는 값이 React 노드인지가 아니라 React 요소인지를 확인한다. 따라서 렌더링 가능 여부를 확인하는 용도로 사용하면 안 된다. `42`는 유효한 React 노드이지만 React 요소는 아니다. `isValidElement`가 필요한 경우는 매우 드물며, `cloneElement`처럼 요소만 받는 API를 호출할 때 에러를 피하려는 경우에 유용하다.
+
+`isValidElement`는 값이 React 노드인지가 아니라 React 요소인지를 확인한다. 따라서 렌더링 가능 여부를 확인하는 용도로 사용하면 안 된다. `isValidElement`가 필요한 경우는 매우 드물며, `cloneElement`처럼 요소만 받는 API를 호출할 때 에러를 피하려는 경우에 유용하다.

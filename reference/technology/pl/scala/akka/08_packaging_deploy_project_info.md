@@ -82,7 +82,7 @@ Maven에서는 [Apache Maven Shade 플러그인](https://maven.apache.org/plugin
 </plugin>
 ```
 
-생성된 jar의 진입점은 `Main-Class`에 지정한 `myapp.Main`이다. 두 `AppendingTransformer`는 각각 `reference.conf`와 `version.conf`를 이어 붙여 여러 Akka 모듈의 기본 설정이 남도록 한다.
+생성된 jar의 진입점은 `Main-Class`에 지정한 `myapp.Main`이다.
 
 <a id="gradle-shadow-플러그인"></a>
 
@@ -143,7 +143,7 @@ tasks.withType<ShadowJar> {
 
 > 예시 시나리오: Akka 애플리케이션이 16 CPU 노드에 배포되고 CPU 요청으로 2를 사용하는 경우 → JVM 옵션에 `-XX:ActiveProcessorCount=4` 추가 → 스레드 풀이 4 CPU에 맞게 크기 조정됨
 
-- 노드의 물리적 CPU 수(16), 요청 값(2)에 그대로 의존하지 않고 애플리케이션 특성에 맞는 값(여기서는 4)을 명시적으로 지정하는 방식
+- 노드의 물리적 CPU 수(16)나 요청 값(2)을 그대로 쓰지 않고, 애플리케이션 특성에 맞는 값(여기서는 4)을 명시적으로 지정하는 방식
 
 <a id="메모리-설정"></a>
 
@@ -233,7 +233,7 @@ tasks.withType<ShadowJar> {
 
 #### 정상 종료(Graceful shutdown)
 
-- 롤링 업데이트는 클러스터에서 노드가 정상적으로 떠나도록(graceful departure) 코디네이티드 셧다운(Coordinated Shutdown) 활용 필요
+- 롤링 업데이트 중 노드가 클러스터에서 정상적으로 떠나려면(graceful departure) 코디네이티드 셧다운(Coordinated Shutdown) 활용 필요
   - 노드가 자신을 `Exiting`(탈퇴 중) 상태로 감지하면 SIGTERM 신호에 의해 자동 활성화됨
 - 쿠버네티스는 노드 종료 시 SIGTERM 신호 전송 → JVM 래퍼 스크립트(wrapper script)가 이 신호를 JVM에 올바르게 전달(forward)하도록 보장 필요
 - 클러스터 싱글톤(Cluster Singleton), 클러스터 샤딩(Cluster Sharding)은 정상 종료를 자동 처리
@@ -246,14 +246,14 @@ tasks.withType<ShadowJar> {
 
 - 동시에 재배포할 노드 수(Number of nodes to redeploy at the same time)
 
-  - 롤링 업데이트는 본질적으로 일부 노드를 점진적으로 교체하는 과정 → 한 번에 종료/재배포하는 노드 수를 조절해 클러스터 가용성, 일관성 유지 필요
+  - 한 번에 종료/재배포하는 노드 수를 조절해 클러스터 가용성, 일관성 유지 필요
     - 한꺼번에 너무 많은 노드를 교체하면 → 데이터 이동, 멤버십 변경 부담 증가
 
 <a id="직렬화-호환성serialization-compatibility"></a>
 
 #### 직렬화 호환성(Serialization compatibility)
 
-- 롤링 업데이트 중 주의 필요한 두 가지 핵심 영역
+- 롤링 업데이트 중 주의가 필요한 두 가지
   - 1\. 구 버전 노드와 신 버전 노드 간의 원격 메시지 프로토콜(remote message protocol) 호환성
   - 2\. 이벤트(event)와 스냅샷(snapshot)의 직렬화 포맷(serialization format) 영속성 호환성
 - 시스템의 직렬화 예외(exception) 처리 방식
@@ -371,7 +371,7 @@ akka.cluster.app-version = 1.2.3
 
 #### 개요
 
-- Akka로 GraalVM 네이티브 이미지(native image)를 빌드하는 것은 로컬(local) 액터 시스템 애플리케이션과 클러스터(cluster) 액터 시스템 애플리케이션 모두 지원
+- 로컬(local) 액터 시스템 애플리케이션과 클러스터(cluster) 액터 시스템 애플리케이션 모두 GraalVM 네이티브 이미지(native image) 빌드 지원
 
 > "Akka의 대부분의 내장(built-in) 기능은 그대로 사용할 수 있지만, 일부 기능은 사용할 수 없으며, 일부 확장 지점(extension point)은 리플렉션(reflective) 접근이 동작하도록 추가 메타데이터(metadata)가 필요하다."
 
@@ -419,7 +419,7 @@ akka.cluster.app-version = 1.2.3
 
 - 서드파티 직렬화기(Third-Party Serializers)
 
-  - 서드파티 직렬화기는 직렬화기 구현체, `serialization-bindings`에 등록된 타입들, 직렬화기 로직에 따라 메시지별(per-message) 메타데이터까지 리플렉션 메타데이터 필요 가능
+  - 서드파티 직렬화기는 직렬화기 구현체와 `serialization-bindings`에 등록된 타입들의 리플렉션 메타데이터가 필요할 수 있으며, 직렬화기 로직에 따라 메시지별(per-message) 메타데이터까지 필요할 수 있음
 
 <a id="기타-확장-지점"></a>
 
@@ -460,7 +460,7 @@ akka.cluster.app-version = 1.2.3
 <a id="1-바이너리-호환성-규칙-binary-compatibility-rules"></a>
 ### 1. 바이너리 호환성 규칙 (Binary Compatibility Rules)
 
-Akka는 여러 버전에 걸쳐 하위 바이너리 호환성을 유지한다. 이는 Scala 인라이너를 사용하는 경우를 제외하면 새 JAR로 이전 JAR를 그대로 대체할 수 있다는 뜻이다. 따라서 호환성이 보장되는 범위에서는 애플리케이션을 다시 컴파일하지 않고 Akka 라이브러리의 JAR만 교체해 업그레이드할 수 있다.
+Akka는 여러 버전에 걸쳐 하위 바이너리 호환성을 유지한다. Scala 인라이너를 사용하는 경우를 제외하면, 호환성이 보장되는 범위에서는 애플리케이션을 다시 컴파일하지 않고 Akka 라이브러리의 JAR만 새 버전으로 교체해 업그레이드할 수 있다.
 
 #### 1.1 호환성 프레임워크
 
@@ -536,7 +536,7 @@ Akka는 여러 버전에 걸쳐 하위 바이너리 호환성을 유지한다. �
 #### 2.3 API 수준의 지정 (API-Level Designation)
 
 - 개별 공개(public) API에는 [`ApiMayChange`](https://doc.akka.io/japi/akka-core/2.10/akka/annotation/ApiMayChange.html) 애너테이션 부여 → 해당 API가 안정적인 모듈 API보다 적은 보장(fewer guarantees)을 가짐을 알림
-- 이 방식으로 안정적으로 자리잡은 기존 모듈에 실험적인 Java 8 API를 도입하면서도 해당 API가 아직 동결되지 않았음(unfrozen)을 신호로 전달 가능
+- 이 방식으로 안정된 기존 모듈에 실험적인 Java 8 API를 도입하면서도, 해당 API가 아직 동결되지 않았음(unfrozen)을 표시할 수 있음
 
 #### 2.4 근거 (Rationale)
 

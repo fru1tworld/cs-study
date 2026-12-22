@@ -15,12 +15,12 @@ val x = if (n > 0) "양수" else "음수 또는 0"   // if가 문자열을 돌�
 - `def`: 메서드(함수) 정의
 - `object`: 인스턴스가 딱 하나뿐인 싱글턴 객체 (Java의 `static` 자리에 대신 쓰임)
 
-- 함수형 언어의 성격이 강함 → "값을 바꾼다"기보다 "새 값을 만들어 반환한다"는 방식으로 코드를 작성함
+- 함수형 언어의 성격이 강해, 값을 바꾸기보다 새 값을 만들어 반환하는 방식으로 코드를 작성함
 
 ### 2. `trait`: 인터페이스 + 믹스인
 
-- `trait`는 Java의 `interface`와 비슷하지만 구현(메서드 본문)과 필드도 가질 수 있는 더 강력한 개념임
-- 하나의 클래스가 여러 trait를 함께 상속받을 수 있음 → "믹스인(mixin)"이라고도 부름
+- `trait`는 Java의 `interface`와 비슷하지만 구현(메서드 본문)과 필드도 가질 수 있음
+- 하나의 클래스가 여러 trait를 함께 상속받을 수 있어 "믹스인(mixin)"이라고도 부름
 
 ```scala
 trait Greeter:
@@ -29,17 +29,16 @@ trait Greeter:
 class PoliteGreeter extends Greeter   // 그대로 물려받음
 ```
 
-- 참고: 이후 문서에서 "트레이트 매개변수(trait parameter)", "투명 트레이트(transparent trait)" 같은 표현이 나오는데, 전부 이 `trait`를 확장한 이야기임
+- 참고: 이후 문서에서 "트레이트 매개변수(trait parameter)", "투명 트레이트(transparent trait)" 같은 표현은 모두 이 `trait`를 확장한 기능을 가리킴
 
 ### 3. `case class`와 패턴 매칭: 데이터를 담고 분해하는 도구
 
-- `case class`는 "데이터를 담는 용도"의 클래스를 최소한의 코드로 정의할 수 있게 해줌
+- `case class`를 쓰면 데이터를 담는 클래스를 최소한의 코드로 정의할 수 있음
 - 일반 클래스와 달리 다음 기능이 자동으로 제공됨
-
-- `new` 없이 생성: `Point(1, 2)`
-- 값 비교(`==`)가 내용 기준으로 동작
-- 보기 좋은 `toString`
-- 패턴 매칭으로 분해 가능
+  - `new` 없이 생성: `Point(1, 2)`
+  - 값 비교(`==`)가 내용 기준으로 동작
+  - 보기 좋은 `toString`
+  - 패턴 매칭으로 분해 가능
 
 ```scala
 case class Point(x: Int, y: Int)
@@ -50,8 +49,7 @@ p match
   case Point(x, y) => s"($x, $y)"   // x, y로 내용을 꺼냄
 ```
 
-- `match`는 다른 언어의 `switch`보다 훨씬 강력함 → 구조를 분해하면서 분기함
-- 함수형 Scala 코드의 핵심 도구
+- `match`는 다른 언어의 `switch`와 달리 구조를 분해하면서 분기함
 
 ### 4. `sealed`: "이 타입의 자식은 여기 있는 게 전부다"
 
@@ -64,8 +62,8 @@ case class Square(s: Double) extends Shape
 // 이 파일 밖에서는 Shape를 더 상속할 수 없음
 ```
 
-- 이 "sealed trait + case class들" 조합이 곧 아래 8번의 ADT.
-- Scala 3의 `enum`은 바로 이 패턴을 짧게 쓰기 위한 문법 → 05번 문서의 핵심 배경
+- 이 "sealed trait + case class들" 조합이 아래 8번의 ADT
+- Scala 3의 `enum`은 이 패턴을 짧게 쓰기 위한 문법(05번 문서)
 
 ### 5. 컴패니언 객체(companion object)
 
@@ -83,11 +81,10 @@ object Pizza:                       // Pizza의 컴패니언 객체
 
 - `List[A]`처럼 대괄호로 받는 것이 타입 매개변수 (Java의 `<A>` 제네릭과 같은 개념).
 
-- 변성(variance)은 "`Dog`가 `Animal`의 하위 타입일 때, `List[Dog]`도 `List[Animal]`의 하위 타입으로 취급할 수 있는가?"에 대한 규칙
-
-- `List[+A]`: 공변(covariant). `Dog <: Animal`이면 `List[Dog] <: List[Animal]` (`+`)
-- `Foo[-A]`: 반공변(contravariant). 방향이 반대 (`-`)
-- `Bar[A]`: 무공변(invariant). 아무 관계 없음 (기본값)
+- 변성(variance)은 `Dog`가 `Animal`의 하위 타입일 때, `List[Dog]`도 `List[Animal]`의 하위 타입으로 취급할 수 있는지를 정하는 규칙
+  - `List[+A]`: 공변(covariant). `Dog <: Animal`이면 `List[Dog] <: List[Animal]` (`+`)
+  - `Foo[-A]`: 반공변(contravariant). 방향이 반대 (`-`)
+  - `Bar[A]`: 무공변(invariant). 아무 관계 없음 (기본값)
 
 - 05번(변성 고려), 04번(타입) 문서에서 `+`, `-` 기호가 이 뜻으로 나옴
 
@@ -106,10 +103,9 @@ trait Functor[F[_]]:   // F는 List, Option 처럼 "타입 하나를 받는 타�
 
 ### 8. 대수적 데이터 타입(ADT)
 
-- ADT는 "데이터를 합(OR)과 곱(AND)으로 조합하는 방식".
-
-- 곱(product): 여러 값을 동시에 가짐 → `case class Point(x: Int, y: Int)` (x 그리고 y)
-- 합(sum): 여러 모양 중 하나 → `sealed trait Shape` 아래 `Circle` 또는 `Square`
+- ADT는 데이터를 합(OR)과 곱(AND)으로 조합해, 정해진 몇 가지 경우로만 구성된 데이터를 표현하는 방식
+  - 곱(product): 여러 값을 동시에 가짐. 예: `case class Point(x: Int, y: Int)` (x 그리고 y)
+  - 합(sum): 여러 모양 중 하나. 예: `sealed trait Shape` 아래 `Circle` 또는 `Square`
 
 ```scala
 sealed trait Tree
@@ -117,16 +113,14 @@ case class Leaf(value: Int) extends Tree
 case class Branch(left: Tree, right: Tree) extends Tree
 ```
 
-- "정해진 몇 가지 경우로만 구성된 데이터"를 표현하는 것이 ADT.
-- `match`로 모든 경우를 안전하게 처리할 수 있음
-  - 05번 문서의 핵심 주제
+- `match`로 모든 경우를 안전하게 처리할 수 있음 (05번 문서)
 
 ### 9. `implicit`: Scala 2의 "컴파일러가 알아서 채워주는 것" (가장 중요)
 
-- `implicit`은 이후 문서(특히 02, 03번)를 이해하는 데 가장 중요한 개념
-- 한 문장으로: "코드에 명시하지 않아도 컴파일러가 스코프 내에서 적절한 값을 찾아 자동으로 채워 넣는 장치".
+- `implicit`은 코드에 명시하지 않아도 컴파일러가 스코프 내에서 적절한 값을 찾아 자동으로 채워 넣는 장치
+- 이후 문서(특히 02, 03번)를 이해하는 데 가장 중요한 개념
 
-- Scala 2에서 `implicit` 키워드는 네 가지 서로 다른 용도로 쓰임 (Scala 3는 이를 의도별로 분리 → 02, 03번 문서).
+- Scala 2에서 `implicit` 키워드는 네 가지 서로 다른 용도로 쓰임 (Scala 3는 이를 의도별로 분리. 02, 03번 문서 참고)
 
 - (1) 암시적 매개변수(implicit parameter): 인자를 생략하면 컴파일러가 채워줌
 
@@ -137,7 +131,7 @@ implicit val me: String = "Kim"   // 범위 안에 implicit 값을 둠
 greet   // name을 안 넘겨도 me가 자동으로 들어감 → "Hi, Kim"
 ```
 
-- → Scala 3에서는 `using`(매개변수)과 `given`(값)으로 분리 (02번 문서).
+- Scala 3에서는 `using`(매개변수)과 `given`(값)으로 분리 (02번 문서)
 
 - (2) 암시적 변환(implicit conversion): 타입을 자동으로 바꿔줌
 
@@ -146,8 +140,7 @@ implicit def intToStr(n: Int): String = n.toString
 val s: String = 42   // Int인데 String 자리에 들어감 → 자동 변환됨
 ```
 
-- → 지나치게 암묵적이라 위험할 수 있음
-  - Scala 3에서는 `Conversion` 타입으로 명시화 (10번 문서).
+- 지나치게 암묵적이라 위험할 수 있어 Scala 3에서는 `Conversion` 타입으로 명시 (10번 문서)
 
 - (3) 암시적 클래스(implicit class): 기존 타입에 메서드를 덧붙임
 
@@ -157,7 +150,7 @@ implicit class IntOps(n: Int):
 3.squared   // Int에 없던 메서드를 쓴 것처럼 → 9
 ```
 
-- → Scala 3에서는 `extension`(확장 메서드)으로 대체 (03번 문서).
+- Scala 3에서는 `extension`(확장 메서드)으로 대체 (03번 문서)
 
 - (4) 타입 클래스 패턴: 아래 10번 참고 (03번 문서).
 
@@ -165,10 +158,10 @@ implicit class IntOps(n: Int):
 
 ### 10. 타입 클래스(type class) 패턴
 
-- 타입 클래스는 "이미 만들어진 타입(수정할 수 없는 타입 포함)에 나중에 기능을 추가하는" 방법
+- 타입 클래스는 이미 만들어진 타입(수정할 수 없는 타입 포함)에 나중에 기능을 추가하는 방법
 - 상속과 달리, 타입 자체를 수정하지 않고 외부에서 기능을 부여함
 
-- 생각하는 순서
+- 구현 순서
 
 - 1\. "이런 능력이 필요하다"는 인터페이스를 `trait`로 정의 (예: 비교할 수 있음 `Ord[T]`)
 - 2\. 특정 타입(예: `Int`)에 대한 그 능력의 구현을 implicit/given으로 제공
@@ -200,7 +193,7 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 
 ### 12. Scala 2 → Scala 3 대응표 (한눈에)
 
-- 이후 문서를 읽다가 "이게 Scala 2의 무엇을 대체한 건지?" 궁금할 때 참고
+- 이후 문서에 나오는 기능이 Scala 2의 무엇을 대체했는지 확인할 때 참고
 
 - `implicit val` / `implicit object` → `given` (02)
 - `implicit` 매개변수 → `using` 절 (02)
@@ -227,17 +220,16 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 ### Scala 3 소개
 
 - Scala 3는 Scala 언어 전반을 완전히 새롭게 정비한(complete overhaul) 버전
-- 타입 시스템(type system)에 대한 근본적인 개선과 함께, 새롭고 풍부한 표현력을 가진 기능들을 다수 도입함
+- 타입 시스템(type system)을 근본적으로 개선하고 새로운 기능을 다수 도입함
 
-- Scala 3는 다음과 같은 여러 측면에서 변화를 가져옴
+- 주요 변화
+  - 더 간결하고 일관된 문법(syntax)
+  - 표현력과 안전성을 높인 타입 시스템(type system)
+  - "implicit"을 여러 의도별 기능으로 분리한 문맥적 추상화(contextual abstractions)
+  - 현대적인 패턴을 지원하는 객체지향 프로그래밍(object-oriented programming) 향상
+  - 원칙에 기반한(principled) 새로운 메타프로그래밍(metaprogramming) 도구 모음
 
-- 더 깔끔하고 일관된 문법(syntax) 개선
-- 더 강력하고 안전해진 타입 시스템(type system)
-- "implicit"을 여러 의도별 기능으로 분리한 문맥적 추상화(contextual abstractions)
-- 현대적인 패턴을 지원하는 객체지향 프로그래밍(object-oriented programming) 향상
-- 원칙에 기반한(principled) 새로운 메타프로그래밍(metaprogramming) 도구 모음
-
-여기서는 Scala 3의 기능을 묶음별로 살펴보고, 실제 사용법은 02번 이후 문서에서 다룬다. 처음에는 각 기능의 세부 규칙보다 어느 문제를 다루는 기능인지 파악하면 된다.
+여기서는 Scala 3의 기능을 묶음별로 정리하고, 실제 사용법은 02번 이후 문서에서 다룬다. 처음에는 각 기능의 세부 규칙보다 어느 문제를 다루는 기능인지 파악하면 된다.
 
 특히 implicit의 역할 분리가 여러 변화의 바탕이 된다. Scala 2에서는 매개변수 자동 채움, 타입 자동 변환, 메서드 추가, 타입 클래스에 모두 `implicit`을 써서 역할을 구분하기 어려웠다. Scala 3는 이를 `given`, `using`, `extension`, `Conversion`으로 나눴다. 자세한 배경은 00번 문서 9번 항목을 참고한다.
 
@@ -245,30 +237,23 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 
 ### 새로운 문법(New Syntax)
 
-- Scala 3는 여러 가지 문법적 개선(syntactic enhancements)을 도입함
-  - 코드를 더 읽기 쉽고 간결하게 만들어 줌
+- Scala 3는 코드를 더 읽기 쉽고 간결하게 만드는 여러 가지 문법적 개선(syntactic enhancements)을 도입함
 
 - 제어 구조(Control structures): `if`, `while`, `for` 문에 대해 간결한(quiet) 문법을 제공
   - 불필요한 괄호 없이 제어 구조를 작성할 수 있음
-- 생성자 적용(Creator applications): `new` 키워드가 선택적(optional)이 됨
-  - 객체를 생성할 때 `new`를 생략할 수 있음
-- 들여쓰기 기반 스타일(Indentation-based style): 선택적 중괄호(optional braces)를 통해 `{ }` 없이도 코드를 작성할 수 있음 → 집중력을 방해하지 않는(distraction-free) 프로그래밍이 가능
+- 생성자 적용(Creator applications): `new` 키워드가 선택적(optional)이 되어 객체를 생성할 때 생략할 수 있음
+- 들여쓰기 기반 스타일(Indentation-based style): 선택적 중괄호(optional braces)를 통해 `{ }` 없이도 코드를 작성할 수 있어, 집중을 방해하지 않는(distraction-free) 프로그래밍이 가능
 - 타입 와일드카드(Type wildcards): 타입 와일드카드 표기가 `_`에서 `?`로 변경됨
 - implicit 재설계(Implicits redesign): implicit과 관련된 문법과 접근 방식이 대대적으로 개정됨
-
-- 이러한 문법적 변화들은 Scala 3 코드를 더 명확하고 표현력 있게 만드는 것을 목표로 함
 
 <a id="새로운-타입-시스템-기능new-type-system-features"></a>
 
 ### 새로운 타입 시스템 기능(New Type System Features)
 
-- Scala 3는 타입 시스템에 다음과 같은 주목할 만한 기능들을 추가함
+- Scala 3가 타입 시스템에 추가한 기능은 대부분 타입을 더 정교하게 표현하는 방법
 
-- 참고: "타입 시스템 기능"이 뭔가요
-  - 여기 나오는 것들은 대부분 "더 정교하게 타입을 표현하는 새 방법".
-- 예를 들어 `A & B`는 "A이면서 동시에 B인 것", `A | B`는 "A 또는 B 중 하나"를 타입으로 적는 방법
-- 지금은 이름과 한 줄 설명만 훑어도 됨
-  - 실제로 자주 쓰게 되는 건 맨 위의 열거형(enum)이고, 이건 00번 문서의 ADT(대수적 데이터 타입)를 짧게 쓰는 문법이라 가장 먼저 익히면 좋음
+- 참고: 처음에는 이름과 한 줄 설명만 훑어도 됨
+  - 이 중 자주 쓰는 것은 맨 위의 열거형(enum)이며, 00번 문서의 ADT(대수적 데이터 타입)를 짧게 쓰는 문법이라 가장 먼저 익히면 좋음
 
 - 열거형(Enums): 대수적 데이터 타입(algebraic data type, ADT)을 자연스럽게 모델링할 수 있도록 케이스 클래스(case class)와 매끄럽게 어우러지도록 재설계됨
 - 불투명 타입(Opaque types): 성능 오버헤드 없이 구현 세부 사항을 감출 수 있음
@@ -280,16 +265,15 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 - 매치 타입(Match types): 타입 수준 계산(type-level computation)을 언어 차원에서 직접 지원
 
 - 참고: "타입 람다", "타입 수준 계산"은 고급 주제
-  - "값이 아니라 타입을 가지고 계산을 한다"는 뜻
-- 보통 `1 + 1`처럼 값을 계산하듯, 여기서는 컴파일러가 타입끼리 조립, 계산을 함
-- 라이브러리를 만드는 고급 사용자에게 필요한 기능이라, 처음 배울 때는 "이런 게 있다"만 알고 넘어가도 전혀 문제없음
-  - (관련 기초는 00번 문서 7번 "고차 타입" 참고)
+  - `1 + 1`처럼 값을 계산하는 대신, 컴파일러가 타입을 조립하고 계산한다는 뜻
+  - 라이브러리를 만드는 고급 사용자에게 필요한 기능이라, 처음 배울 때는 이런 기능이 있다는 것만 알고 넘어가도 됨
+  - 관련 기초는 00번 문서 7번 "고차 타입" 참고
 
 <a id="문맥적-추상화contextual-abstractions"></a>
 
 ### 문맥적 추상화(Contextual Abstractions)
 
-문맥적 추상화(contextual abstraction)는 코드에 일일이 적지 않은 정보를 컴파일러가 주변 문맥에서 찾아 채우는 기능들을 묶어 부르는 말이다. Scala 2에서는 `implicit` 하나가 여러 역할을 맡았지만, Scala 3에서는 의도별로 기능을 나눴다. Scala 3에서 중요하면서도 익히기 어려운 부분이므로 여기서는 각 기능의 역할부터 살펴본다.
+문맥적 추상화(contextual abstraction)는 코드에 일일이 적지 않은 정보를 컴파일러가 주변 문맥에서 찾아 채우는 기능들을 묶어 부르는 말이다. Scala 2에서는 `implicit` 하나가 여러 역할을 맡았지만, Scala 3에서는 의도별로 기능을 나눴다. Scala 3에서 중요하면서도 익히기 어려운 부분이다.
 
 `implicit`만으로는 값을 채우려는 것인지, 타입을 바꾸거나 메서드를 더하려는 것인지 구분하기 어렵다. 값을 정의할 때는 `given`, 매개변수로 받을 때는 `using`처럼 이름을 나누면 코드에서 그 의도를 읽을 수 있다.
 
@@ -306,10 +290,9 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 
 - Scala 3는 현대적인 객체지향(OOP) 패턴을 지원함
 
-- 참고: 여기서 말하는 "트레이트". 아래 "트레이트 매개변수", "투명 트레이트"의 트레이트(trait)는 Java의 인터페이스와 비슷하되 메서드 구현과 필드까지 가질 수 있는, 여러 개를 섞어 쓸 수 있는 구성 요소 (00번 문서 2번 참고).
-- "트레이트 매개변수"는 그 trait가 클래스처럼 생성 시점에 값을 받을 수 있게 된 것을 말함
+- 참고: 트레이트(trait)는 Java의 인터페이스와 비슷하되 메서드 구현과 필드까지 가질 수 있고, 여러 개를 섞어 쓸 수 있는 구성 요소 (00번 문서 2번 참고)
 
-- 트레이트 매개변수(Trait parameters): 트레이트(trait)도 클래스처럼 매개변수를 받을 수 있음
+- 트레이트 매개변수(Trait parameters): 트레이트(trait)도 클래스처럼 생성 시점에 매개변수를 받을 수 있음
 - open 클래스(Open classes): 확장(extension)을 의도한 클래스는 명시적으로 `open`으로 표시해야 함
 - 투명 트레이트(Transparent traits): 추론된(inferred) 타입에서 구현 세부 사항을 감춤
 - export 절(Export clauses): 객체 멤버에 대한 별칭(alias)을 만들어, 상속보다 합성(composition)을 강조
@@ -319,8 +302,6 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 <a id="메타프로그래밍metaprogramming"></a>
 
 ### 메타프로그래밍(Metaprogramming)
-
-- Scala 3는 메타프로그래밍을 위한 강력한 도구들의 모음(arsenal)을 갖춤
 
 메타프로그래밍은 컴파일하는 동안(compile-time) 코드를 살펴보거나 새로 만드는 기법이다. 반복되는 코드의 자동 생성이나 성능 개선에 주로 사용한다. Scala의 고급 주제이며 00번 문서의 추천 학습 순서에서도 마지막에 두었으므로, 처음에는 어떤 도구가 있는지 확인하고 넘어가도 된다.
 
@@ -334,16 +315,13 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 ### Reference 개요: Scala 3의 설계 목표
 
 - Scala 3 Reference는 Scala 2로부터의 중요한 언어 변경 사항들을 문서화함
-  - 이 재설계(redesign)는 세 가지 핵심 목표를 추구함
-
-- 참고: "DOT 계산법"은 몰라도 됨
-  - DOT 계산법(DOT calculus)은 "Scala 같은 언어가 타입 측면에서 모순 없이 잘 작동하는가"를 수학적으로 증명하기 위해 만든 학술적인 작은 이론 모형
-- 쉽게 말해 Scala 3의 타입 시스템이 "이론적으로 탄탄한 기초 위에 세워졌다"는 뜻
-  - 언어를 쓰는 입장에서는 이 단어를 몰라도 전혀 지장이 없음 → "Scala 3는 그냥 만든 게 아니라 검증된 토대가 있구나" 정도로만 받아들이면 됨
+- 이 재설계(redesign)는 세 가지 핵심 목표를 추구함
 
 - 1\. 이론적 기반의 강화: DOT 계산법(DOT calculus)에 관한 기초 연구와의 호환성을 확립하여 Scala의 이론적 기반(theoretical foundations)을 강화
-- 2\. 사용의 용이성과 안전성 향상: implicit과 같은 강력한 기능들을 더 다루기 쉽게(taming) 만들어, 언어를 더 쉽고 안전하게 사용할 수 있도록 함 → 더 완만한 학습 곡선(gentler learning curve)을 제공
-- 3\. 일관성과 표현력 향상: 여러 언어 구성 요소에 걸친 불일치(inconsistencies)를 제거하고 실용적인 유용성(practical utility)을 높여, 일관성과 표현력을 향상
+- 2\. 사용의 용이성과 안전성 향상: implicit과 같은 강력한 기능들을 더 다루기 쉽게(taming) 만들어, 언어를 더 쉽고 안전하게 사용할 수 있고 학습 곡선도 더 완만해지도록(gentler learning curve) 함
+- 3\. 일관성과 표현력 향상: 여러 언어 구성 요소에 걸친 불일치(inconsistencies)를 제거하고 실용적인 유용성(practical utility)을 높임
+
+- 참고: DOT 계산법은 Scala 같은 언어가 타입 측면에서 모순 없이 작동하는지를 수학적으로 증명하기 위해 만든 학술적인 작은 이론 모형. 언어를 사용할 때는 몰라도 지장이 없음
 
 <a id="핵심-기반essential-foundations"></a>
 
@@ -351,11 +329,10 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 
 - 다음 구성 요소들은 DOT의 핵심 기능과 고차 타입(higher-kinded types)을 직접적으로 모델링함
 
-- 참고: "고차 타입"이란
-  - `List`는 그 자체로는 타입이 아니라 `List[Int]`처럼 타입을 하나 받아야 비로소 타입이 되는 것
-- 이렇게 "타입을 받아 타입을 만드는 것"을 다루는 능력을 고차 타입(higher-kinded type)이라 함
-- 여러 컨테이너(List, Option 등)에 공통으로 적용되는 추상 코드를 짤 때 쓰이며, 라이브러리 작성자에게 주로 필요함
-  - (더 자세히는 00번 문서 7번 참고)
+- 참고: 고차 타입(higher-kinded type)은 타입을 받아 타입을 만드는 것을 다루는 기능
+  - 예를 들어 `List`는 그 자체로는 타입이 아니라 `List[Int]`처럼 타입을 하나 받아야 타입이 됨
+  - 여러 컨테이너(List, Option 등)에 공통으로 적용되는 추상 코드를 짤 때 쓰이며, 라이브러리 작성자에게 주로 필요함
+  - 더 자세한 내용은 00번 문서 7번 참고
 
 - 교집합 타입(Intersection Types): 기존의 합성 타입(compound types)을 대체
 - 합집합 타입(Union Types): 두 타입 중 하나를 표현하는 타입
@@ -422,7 +399,7 @@ def print[A](a: A)(using s: Show[A]) =  // 3. Show 능력이 있는 A만 받음
 
 ### 새로운 언어 구성 요소(New Language Constructs)
 
-- 다음은 언어의 강력함과 사용성을 높이기 위해 추가된 구성 요소들
+- 다음은 언어의 표현력과 사용성을 높이기 위해 추가된 구성 요소들
 
 - 열거형(Enums): 열거(enumeration)와 대수적 데이터 타입(algebraic data type)을 위한 간결한 문법을 제공
 - 매개변수 언튜플링(Parameter Untupling): 튜플을 수동으로 분해(destructuring)하는 것을 피할 수 있게 함

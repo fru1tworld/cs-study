@@ -9,7 +9,7 @@
 
 `trait`는 인터페이스에 구현과 필드를 더한 것으로 볼 수 있다. Scala 2에서는 클래스와 달리 생성자 매개변수를 받을 수 없어, 외부 값으로 초기화하려면 `def name: String` 같은 추상 멤버를 두고 상속하는 클래스가 채워야 했다. Scala 3에서는 `trait Greeting(val name: String)`처럼 트레이트에도 매개변수를 선언한다.
 
-다만 트레이트는 여러 개를 동시에 믹스인할 수 있다. 같은 트레이트에 서로 다른 인자가 두 번 전달되면 어느 값을 사용할지 모호해지므로, 아래 세 가지 규칙으로 인자를 전달할 주체를 제한한다. 단일 상속을 따르는 클래스보다 규칙이 엄격한 이유다.
+다만 트레이트는 여러 개를 동시에 믹스인할 수 있다. 같은 트레이트에 서로 다른 인자가 두 번 전달되면 어느 값을 사용할지 모호(ambiguity)해지므로, 아래 세 가지 규칙으로 인자를 전달할 주체를 제한한다. 단일 상속을 따르는 클래스보다 규칙이 엄격한 이유다.
 
 ```scala
 trait Greeting(val name: String):
@@ -20,7 +20,6 @@ class C extends Greeting("Bob"):
 ```
 
 - 매개변수화된 트레이트(parameterized trait)의 인자(argument): 트레이트가 초기화(initialization)되기 직전에 즉시 평가됨
-- 같은 매개변수화된 트레이트를 서로 다른 인자로 두 번 상속(extend)하면 모호함(ambiguity) 발생 → 이를 방지하는 규칙 필요
 
 #### 트레이트 매개변수 규칙
 
@@ -95,7 +94,6 @@ val x = Set(if condition then Val else Var)
 ```
 
 - 위 코드: `x`는 더 단순한 `Set[Kind]`가 아니라, `Set[Kind & Product & Serializable]`로 추론됨
-- 즉 사용자가 신경 쓰지 않는 구현 세부사항(`Product`, `Serializable`)이 타입에 노출됨
 
 - 참고: `A & B`(교집합 타입)
 - `Kind & Product & Serializable`의 `&`: 이 셋을 동시에 만족하는 타입이라는 뜻의 교집합 타입
@@ -137,7 +135,6 @@ val x = Set(if condition then Val else Var)
 - 4\. 넓혔을 때 트랜스패런트가 아닌 타입이 모두 사라진다면, 원래의 합집합 타입을 유지
 
 - 이 규칙은 타입 변수(type variable), `val`, `def`의 반환 타입 추론에 적용됨(고차 종류(higher-kinded type)는 제외)
-- 구현 세부사항에 해당하는 트레이트를 억제하면서도 타입을 최대한 구체적으로 유지
 
 <a id="3-open-클래스-open-classes"></a>
 
@@ -147,7 +144,6 @@ val x = Set(if condition then Val else Var)
 - Scala 2(와 Java): `final`만 안 붙이면 아무 클래스나 상속할 수 있었음 → 편해 보이지만 문제 있음
 - 라이브러리 저자가 "이 클래스가 상속될 줄 몰랐는데" 나중에 내부 구현을 살짝 바꾸면, 그 클래스를 멋대로 상속해서 일부 메서드만 오버라이드해 쓰던 외부 코드가 소리 없이 깨짐 → 이것이 취약한 기반 클래스 문제
 - `open`은 이 흐름을 뒤집음 → "상속해도 된다"가 기본이 아니라, 저자가 `open`을 붙여 명시적으로 상속을 허락한 클래스만 다른 파일에서 마음 놓고 상속하게 함
-- 상속 가능성을 우연이 아니라 설계자의 의도로 만드는 것이 핵심
 
 - `open` 수식어(modifier): 해당 클래스가 하위 클래스(subclass)에 의한 상속(extension)을 위해 설계되었음을 알림
 - 확장 가능성에 대한 세 가지 의도(intent) 수준을 구별
@@ -203,8 +199,6 @@ class EncryptedWriter[T: Encryptable] extends Writer[T]:
 - `open`을 `final`이나 `sealed`와 결합할 수 없음
 - 트레이트와 추상 클래스(abstract class)에는 `open`이 불필요(이들은 항상 상속 가능하기 때문)
 
-`open`이 없는 클래스도 같은 파일에서는 상속할 수 있다. 다른 파일에서 상속할 때는 경고가 발생하며, `adhocExtensions`를 활성화하면 이 경고를 없앨 수 있다. 따라서 `open`은 설계자가 상속을 지원한다는 표시이고, 상속 자체를 막으려면 `final`을 사용한다.
-
 #### 마이그레이션 노트 (Migration Note)
 
 - 임시 상속에 대한 기능 경고(feature warning): 현재 `-source future` 하에서만 활성화되며, Scala 3.4부터는 기본값(default)이 됨
@@ -223,15 +217,13 @@ class EncryptedWriter[T: Encryptable] extends Writer[T]:
 - 참고: "불투명(opaque)"이라는 이름
 - 유리가 "투명(transparent)"하면 속이 다 비치고, "불투명(opaque)"하면 안 보임
 - `opaque type Logarithm = Double`: 정의된 안쪽에서는 `Logarithm`이 사실 `Double`임이 다 보이지만(투명), 바깥에서는 속이 안 보여서(불투명) 그냥 `Logarithm`이라는 별개 타입으로만 다뤄진다는 뜻
-- 안과 밖에서 다르게 보이는 것이 이 기능의 핵심
 
 - 불투명 타입 별칭(opaque type alias): 런타임 오버헤드 없이 타입 추상화(type abstraction)를 가능하게 함
-- 핵심: 불투명 타입이 정의된 스코프 내부에서는 투명하게 보이지만, 외부 코드에서는 추상 타입(abstract type)처럼 보임
 
 #### 핵심 개념
 
 - 불투명 타입 별칭: `opaque type` 키워드로 선언, 기반(underlying) 구현 타입을 지정
-- 구현 타입은 정의된 스코프 안에서만 보이며, 외부 코드는 기반 타입에 직접 접근할 수 없음
+- 구현 타입은 정의된 스코프 안에서만 보임 → 외부 코드에는 추상 타입(abstract type)처럼 보여 기반 타입에 직접 접근할 수 없음
 
 #### 기본 예시: Logarithm 타입
 
@@ -285,8 +277,6 @@ val l2: Logarithm = 1.0 // error: found: Double, required: Logarithm
 l * 2                   // error: found: Int(2), required: Logarithm
 l / l2                  // error: `/` is not a member of Logarithm
 ```
-
-- `Logarithm`은 외부에서는 `Double`과 호환되지 않는 별개의 타입으로 취급 → 위와 같이 `Double`로 직접 대입하거나 정수를 곱하는 등의 연산이 금지됨
 
 #### 불투명 타입 별칭의 경계 (Bounds for Opaque Type Aliases)
 
@@ -371,8 +361,6 @@ class Logarithms:
   def mul(x: Logarithm, y: Logarithm) = x + y
 ```
 
-- 중요한 점: 서로 다른 클래스 인스턴스의 불투명 타입 멤버는 각각 별개의 타입으로 취급됨
-
 불투명 타입을 `class` 안에 두면 어떤 인스턴스에 속하는지도 타입의 일부가 된다. 이 경로 의존 타입(path-dependent type) 규칙 때문에 `l1.Logarithm`과 `l2.Logarithm`은 이름이 같아도 섞어 쓸 수 없다. 인스턴스와 무관하게 하나의 타입을 사용하려면 `object`나 최상위에 정의한다.
 
 ```scala
@@ -384,9 +372,6 @@ val z = l2(3.1)
 l1.mul(x, y) // type checks
 l1.mul(x, z) // error: found l2.Logarithm, required l1.Logarithm
 ```
-
-- 위 예시: `x`, `y`는 `l1.Logarithm` 타입이고 `z`는 `l2.Logarithm` 타입
-- 이 둘은 다른 인스턴스에 속하므로 서로 호환되지 않아, `l1.mul(x, z)`는 타입 오류가 됨
 
 - 클래스 내 불투명 타입의 투명성 범위: `private[this]` 스코프와 동등
 - 최상위(top-level) 불투명 타입의 경우, 투명성은 정의된 파일 안으로 제한됨
@@ -419,7 +404,7 @@ opaque type T >: L <: U = R
 - 여기서 `L`(하한, lower bound)과 `U`(상한, upper bound)는 선택적이며, 각각 기본값은 `scala.Nothing`과 `scala.Any`
 - 시스템은 `L <: R`과 `R <: U`를 강제
 
-- 주목할 점: 불투명 타입 별칭에서는 F-경계(F-bound)가 지원되지 않음 → `T`는 `L`이나 `U`에 나타날 수 없음
+- 불투명 타입 별칭에서는 F-경계(F-bound)가 지원되지 않음 → `T`는 `L`이나 `U`에 나타날 수 없음
 
 - 스코프 투명성 규칙 (Scope Transparency Rules)
 
@@ -435,8 +420,6 @@ opaque type T >: L <: U = R
   ```
 
 - 제약 (Restrictions)
-
-  - 핵심 제약
 
   - 불투명 타입 별칭은 `private`일 수 없으며, 하위 클래스에서 오버라이드(override)할 수 없음
   - 불투명 타입 별칭은 오른쪽 항(right-hand side)으로 컨텍스트 함수 타입(context function type)을 가질 수 없음
@@ -473,12 +456,9 @@ val y: T
 x == y    // uses Int equality for the comparison.
 ```
 
-- 위 예시: `x == y` 비교는 (타입 검사 후) `Int`의 동등성을 사용
-
 #### 최상위 불투명 타입 (Top-level Opaque Types)
 
-- 최상위 불투명 타입 별칭: 미묘한 스코핑 동작을 보임
-- 별칭이 위치한 소스 파일 내의 다른 최상위 정의에서는 투명하지만, 중첩된 객체와 클래스, 그리고 다른 모든 소스 파일에서는 불투명함
+- 최상위 불투명 타입 별칭: 같은 소스 파일의 다른 최상위 정의에서는 투명하지만, 중첩된 객체와 클래스, 그리고 다른 모든 소스 파일에서는 불투명함
 
 - `test1.scala`의 예시
 
@@ -496,15 +476,14 @@ object obj:
 def z: String = x   // error: found: A, required: String
 ```
 
-- 이는 최상위 정의가 각자의 합성 객체(synthetic object)에 배치된다는 사실을 반영
-- `obj` 같은 중첩 객체 안에서는 `A`가 더 이상 투명하지 않으며, 다른 파일에서도 `A`는 추상 타입으로 보임
+- 최상위 정의가 각자의 합성 객체(synthetic object)에 배치되기 때문에 이렇게 동작함
 
 #### 트랜스패런트 인라인 메서드에서의 불투명 타입 (Opaque Types in Transparent Inline Methods)
 
-- 불투명 타입이 그 정의 컨텍스트 내에서 트랜스패런트 인라인 메서드(transparent inline method)로부터 반환될 때, 타입 추론은 세심한 처리를 요구함
+- 정의 컨텍스트 안의 트랜스패런트 인라인 메서드(transparent inline method)가 불투명 타입을 반환할 때는 타입 추론에 주의해야 함
 - 반환된 타입에는 별칭이 풀린(dealiased) 불투명 타입이 포함될 수 있으며, 이러한 트랜스패런트 메서드 호출은 `DECLARED & ACTUAL`(선언된 타입 & 실제 타입)을 반환함
 
-- 이 이슈를 보여주는 포괄적인 예시
+- 타입 어노테이션에 따라 추론 결과가 달라지는 예시
 
 ```scala
 object Time:
@@ -540,7 +519,7 @@ end Time
 - SIP 35와의 다섯 가지 핵심 차이점
 
 - 1\. 불투명 타입 별칭은 더 이상 지역 문장 시퀀스(local statement sequence)에서 정의될 수 없음
-- 2\. 불투명 타입 별칭이 보이는 스코프는, 이제(단지 동반 객체만이 아니라) 그것이 정의된 스코프 전체
+- 2\. 불투명 타입 별칭이 보이는 스코프가 동반 객체에 그치지 않고, 별칭이 정의된 스코프 전체로 바뀜
 - 3\. 불투명 타입 별칭에 대한 동반 객체(companion object) 개념이 폐기됨
 - 4\. 불투명 타입 별칭은 경계(bound)를 가질 수 있음
 - 5\. 불투명 타입 별칭이 관여하는 타입 동등성(type equality)의 개념이 명확해짐(이전 SIP 35 구현에 비해 강화됨)
@@ -551,7 +530,7 @@ end Time
 
 #### 핵심 목적 (Core Purpose)
 
-다른 객체의 기능을 가져올 때는 상속하거나, 그 객체를 필드로 두고 호출을 위임할 수 있다. 상속은 `open` 절에서 살펴봤듯 부모의 내부 변경에 취약하고 부모 클래스를 하나만 고를 수 있다는 제약이 있다. 합성은 이런 제약을 줄이지만 Scala 2에서는 `def scan() = scanUnit.scan()` 같은 위임 메서드를 직접 작성해야 했다.
+다른 객체의 기능을 가져올 때는 상속하거나, 그 객체를 필드로 두고 호출을 위임할 수 있다. 상속은 `open` 절에서 설명했듯 부모의 내부 변경에 취약하고 부모 클래스를 하나만 고를 수 있다는 제약이 있다. 합성은 이런 제약을 줄이지만 Scala 2에서는 `def scan() = scanUnit.scan()` 같은 위임 메서드를 직접 작성해야 했다.
 
 `export`는 선택한 멤버의 별칭을 컴파일러가 만들어 이 반복을 줄인다. 예를 들어 `export scanUnit.scan`을 선언하면 외부의 `copier.scan()` 호출이 `copier` 내부의 `scanUnit`으로 전달된다.
 
@@ -594,7 +573,7 @@ class Copier:
 - `x as y`: "`x`를 `y`라는 새 이름으로 내보낸다"(이름 바꾸기)
 - `x as _`: "`x`만은 내보내지 않는다"(제외)
 - `*`: "나머지 전부"
-- → `export printUnit.{status as _, *}`는 "`status` 빼고 나머지 다 내보내라"가 됨(`status`를 뺀 이유는 `Copier`가 `status`를 직접 따로 정의하기 때문)
+- → `export printUnit.{status as _, *}`는 "`status` 빼고 나머지 다 내보내라"가 됨
 - 한편 `given`은 자동으로 채워지는 값이라 와일드카드 `*`에 휩쓸리지 않고, 굳이 내보내려면 `given`으로 콕 집어야 함
 
 #### 적격 요건 (Eligibility Requirements)
@@ -666,15 +645,14 @@ export 절을 사용하면 합성(composition)을 상속만큼 간결하게 표�
 
 - 왜 필요한가: `new`를 굳이 써야 했던 불편함
 - Scala 2에서 `case class Point(...)`는 `Point(1, 2)`처럼 `new` 없이 만들 수 있었지만, 일반 클래스는 꼭 `new StringBuilder("abc")`라고 `new`를 붙여야 했음
-같은 객체 생성인데도 클래스 종류에 따라 구문이 달랐다. Scala 3에서는 컴파일러가 일반 클래스에도 `case class`처럼 `apply`를 생성한다. 이를 통해 구체 클래스의 인스턴스를 `new` 없이 만드는 구문을 통일하여 일관성과 가독성을 높인다.
+- 같은 객체 생성인데도 클래스 종류에 따라 구문이 달랐다. Scala 3에서는 컴파일러가 일반 클래스에도 `case class`처럼 `apply`를 생성하므로, 구체 클래스의 인스턴스를 모두 `new` 없이 만들 수 있다.
 
 - 참고: `apply`가 곧 `()` 호출
 - Scala에서 `객체(...)`라고 쓰면 컴파일러가 자동으로 `객체.apply(...)`로 풀어 줌(디슈가링)
 - 그래서 동반 객체에 `apply`만 정의해 두면 `StringBuilder("abc")`가 `StringBuilder.apply("abc")`, 결국 `new StringBuilder("abc")`로 이어짐
 - `new`가 사라진 게 아니라, 컴파일러가 자동 생성한 `apply` 뒤로 숨은 것뿐
 
-- Scala 3는 생성자 프록시(constructor proxy) 기능을 케이스 클래스를 넘어 모든 구체 클래스(concrete class)로 확장
-- 이를 통해 `new` 키워드 없이 함수 적용(function application) 구문으로 인스턴스를 생성할 수 있음
+- Scala 3는 생성자 프록시(constructor proxy) 기능을 케이스 클래스를 넘어 모든 구체 클래스(concrete class)로 확장 → 함수 적용(function application) 구문으로 인스턴스 생성
 
 #### 기본 예시 (Basic Example)
 
@@ -721,7 +699,7 @@ object StringBuilder:
 
 #### 동기 (Motivation)
 
-- 이 접근법은 구현 세부사항을 감추고, 코드 가독성을 높이며, 모든 구체 클래스에 걸쳐 객체 생성 구문을 표준화함으로써 언어의 규칙성(regularity)을 향상시킴
+- 구현 세부사항을 감추고 코드 가독성을 높이며, 모든 구체 클래스의 객체 생성 구문을 통일해 언어의 규칙성(regularity)을 높임
 
 <a id="참고-자료"></a>
 
@@ -924,8 +902,6 @@ end largeMethod
   - 15~20줄을 초과하는 경우
   - 깊은 들여쓰기(4단계 이상)로 끝나는 경우
 
-  - 더 짧고 단순한 코드의 경우, end 마커는 오히려 가독성을 떨어뜨릴 수 있음
-
 #### 1.10 컴파일러 설정과 재작성(Compiler Settings and Rewrites)
 
 - 활성화(기본값): 의미 있는 들여쓰기가 기본적으로 활성화되어 있음
@@ -946,10 +922,9 @@ end largeMethod
   - `while`은 조건 뒤에 `do`: `while x >= 0 do ...`
   - `for`는 마지막에 `yield`(값을 모음) 또는 `do`(부수효과만)
 - `then`/`do`는 "조건은 여기까지, 이제부터 본문"이라는 경계 표시 역할
-- 옛 괄호 문법도 그대로 쓸 수 있으니, 둘 다 눈에 익혀 둘 것
+- 옛 괄호 문법도 그대로 쓸 수 있음
 
-- Scala 3는 조건식 주위에 괄호를 요구하지 않는 간결한 제어 구조 문법을 도입
-- 이 "조용한(quiet)" 문법은 완전한 기능을 유지하면서도 코드 가독성을 높임
+- Scala 3는 조건식 주위에 괄호를 요구하지 않는 "조용한(quiet)" 제어 구조 문법을 도입 → 기능은 그대로 유지하면서 가독성을 높임
 
 #### 2.1 핵심 기능(Core Features)
 
@@ -1035,7 +1010,6 @@ catch case ex: IOException => handle
 - 최상위 정의가 생기면서 그 번거로움이 사라졌고, package object는 거의 쓸 일이 없어짐
 - 컴파일러는 내부적으로 이것들을 보이지 않는 래퍼 객체로 감싸 처리하지만(아래 3.3), 사용하는 입장에서는 신경 쓸 필요가 없음
 
-- Scala 3는 다양한 종류의 정의를 래퍼 객체 없이 패키지 수준에서 직접 작성할 수 있게 함
 - 공식 문서: "이제 모든 종류의 정의를 최상위(top-level)에서 작성할 수 있습니다"
 
 #### 3.2 사용 예시(Example Usage)
@@ -1051,8 +1025,7 @@ case class C()
 extension (x: C) def pair(y: C) = (x, y)
 ```
 
-- 이전에는 타입, 값, 메서드 정의를 패키지 객체(package object) 안에 넣어야 했음
-- 이제는 여러 소스 파일에 이러한 정의를 자유롭게 배치할 수 있으며, 클래스나 객체와 섞어 쓸 수 있음
+- 이러한 정의는 여러 소스 파일에 자유롭게 나누어 배치할 수 있으며, 클래스나 객체와 섞어 쓸 수 있음
 
 #### 3.3 컴파일러 동작(Compiler Behavior)
 
@@ -1107,7 +1080,7 @@ xs.map {
 }
 ```
 
-- 이전의 패턴 매칭(pattern-matching) 방식을 사용하는 대신
+- 이전에는 다음과 같이 패턴 매칭(pattern-matching)으로 분해했음
 
 ```scala
 xs map {
@@ -1164,7 +1137,7 @@ xs.map(combiner.tupled)
 - `Int`, `String`처럼 그 자체로 완성된 타입은 한 종류
 - `List`처럼 `List[Int]`가 되어야 비로소 완성되는 "타입을 받아 타입을 만드는 것"은 또 다른 종류(고차 타입)
 - 보통 함수는 한 종류만 받을 수 있는데, kind 다형성은 종류가 다른 타입들을 한꺼번에 받을 수 있게 해 주는 고급 기능
-- 매우 드물게 쓰이는 주제라, 처음엔 "그런 게 있구나" 하고 넘어가도 됨
+- 매우 드물게 쓰이므로 처음에는 넘어가도 됨
 
 - Scala에서 타입 매개변수는 kind에 따라 분류됨
 - 일급 타입(first-level types, `Any`의 서브타입): 값을 위한 일반 타입
@@ -1185,7 +1158,7 @@ xs.map(combiner.tupled)
 def f[T <: AnyKind] = ...
 ```
 
-- 이를 통해 임의 kind의 타입 인자를 받을 수 있음
+- 전달할 수 있는 타입 인자의 예
 
 ```scala
 f[Int]           // 일반 타입
@@ -1202,11 +1175,11 @@ f[[X] =>> String]  // 고차 kind 타입(higher-kinded type)
 - 타입 매개변수로 인스턴스화할 수 없음
 - 기본적으로 다른 임의 kind 타입 매개변수에 전달하는 용도로만 사용 가능
 
-- 이러한 제약에도 불구하고 고급 암시(advanced implicit) 기법을 통해 정교한 일반화를 구현할 수 있음
+- 이런 제약이 있어도 고급 암시(advanced implicit) 기법을 쓰면 정교한 일반화를 구현할 수 있음
 
 #### 5.5 기술적 특성(Technical Characteristics)
 
-- `AnyKind`는 멤버와 부모 클래스가 없는 합성 추상 final 클래스(synthesized abstract final class)로, Scala 타입 시스템에서 독특한 위치를 차지함
+- `AnyKind`는 멤버와 부모 클래스가 없는 합성 추상 final 클래스(synthesized abstract final class)
 - kind와 무관하게 모든 타입의 상위 타입(supertype) 역할을 함
 - 모든 타입과 kind 호환성(kind-compatibility)을 가짐
 - 고차 kind로 취급되어(값으로 사용 불가) 동시에 타입 매개변수를 갖지 않음
@@ -1232,7 +1205,6 @@ f[[X] =>> String]  // 고차 kind 타입(higher-kinded type)
 - `Array[? <: T]`의 `?`: "구체적으로 무슨 타입인지는 모르지만 `T`의 하위 타입인 어떤 것"을 뜻하는 와일드카드 타입
 - Scala 2에서는 이 자리에 밑줄을 써서 `Array[_ <: T]`라고 적었음
 - Scala 3는 `_`를 다른 용도(예: `F[_]` 고차 타입 자리)와 헷갈리지 않도록, 와일드카드 타입 기호를 `?`로 바꾸고 있음
-- "물음표 = 아직 정해지지 않은 어떤 타입"이라고 기억하면 됨
 
 ```scala
 opaque type IArray[+T] = Array[? <: T]
@@ -1322,7 +1294,7 @@ class C(val x: String):
 
 #### 6.5 예시: 불투명 타입 동등성 문제(Example: Opaque Type Equality Problem)
 
-- 다음을 고려
+- 같은 `Double`을 기반으로 두 불투명 타입을 정의한 경우
 
 ```scala
 opaque type Meter = Double
@@ -1332,7 +1304,7 @@ opaque type Second = Double
 def Second(x: Double): Second = x
 ```
 
-- 보편 `equals`는 수학적으로 거짓임에도 `Meter(10).equals(Second(10))`에 대해 잘못되게 true를 반환함
+- `Meter(10).equals(Second(10))`은 수학적으로 거짓이지만 보편 `equals`는 true를 잘못 반환함
 - `import scala.language.strictEquality`를 통해 다중 동등성(multiversal equality)을 활성화하면 `Meter(10) == Second(10)`를 컴파일 타임 오류로 전환하여 이러한 문제를 방지할 수 있음
 
 <a id="7-targetname-애너테이션the-targetname-annotation"></a>
@@ -1402,7 +1374,6 @@ VecOps.append(vec1, vec2)
 - 오버라이딩 제약(Overriding Constraints)
 
   - "두 멤버는 이름과 시그니처가 동일하고, 같은 소거된 이름을 공유하거나 동일한 타입을 가질 때 서로를 오버라이드할 수 있습니다. 오버라이드 관계가 성립하면 소거된 이름과 타입이 모두 일치해야 합니다."
-  - 이는 오버라이딩 관계가 깨지는 것을 방지함
 
   ```scala
   class A:
@@ -1411,7 +1382,7 @@ VecOps.append(vec1, vec2)
     @targetName("g") def f(): Int = 2  // 오류: 오버라이딩과 충돌
   ```
 
-  - 컴파일러는 이를 통해 상속 계층에서 `@targetName`으로 인한 의도치 않은 이름 충돌을 방지함
+  - 이 제약은 상속 계층에서 `@targetName` 때문에 오버라이딩 관계가 깨지거나 의도치 않은 이름 충돌이 생기는 것을 방지함
 
 <a id="8-개선된-forbetter-fors"></a>
 
@@ -1459,8 +1430,6 @@ yield a + b
     a + b
   }
   ```
-
-  - 이를 통해 불필요한 중간 튜플링과 매핑 연산이 제거됨
 
 - 2. 중복된 map 호출 제거(Eliminating Redundant Map Calls)
 
@@ -1540,7 +1509,7 @@ yield a + b
 
 #### 9.6 실용 예시(Practical Examples)
 
-- 검사기는 부모-자식 상호작용 문제, 예를 들어 초기화되지 않은 자식 필드를 참조하는 오버라이드 메서드에 접근하는 경우를 감지함
+- 검사기는 부모-자식 상호작용 문제, 예를 들어 초기화되지 않은 자식 필드를 참조하는 오버라이드 메서드를 호출하는 경우를 감지함
 
 ```scala
 abstract class AbstractFile:

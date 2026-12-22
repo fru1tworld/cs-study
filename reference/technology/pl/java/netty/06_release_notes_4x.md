@@ -4,7 +4,7 @@
 
 > 원본: https://netty.io/wiki/new-and-noteworthy-in-4.0.html
 
-Netty 4.0으로 애플리케이션을 옮길 때 알아야 할 API 변경과 새 기능을 살펴본다.
+Netty 4.0으로 애플리케이션을 옮길 때 알아야 할 API 변경과 새 기능을 정리한 문서다.
 
 ### 프로젝트 구조 변경
 
@@ -47,7 +47,7 @@ buffer API가 별도 패키지로 분리되면서 Netty의 네트워크 기능 �
 
 #### `ByteBuf`는 인터페이스가 아니라 추상 클래스
 
-- 내부 성능 테스트에 따르면 `ByteBuf`를 인터페이스에서 추상 클래스로 변경한 것이 전체 처리량을 약 5% 향상
+- 내부 성능 테스트에서 `ByteBuf`를 인터페이스에서 추상 클래스로 변경하자 전체 처리량이 약 5% 향상됨
 
 #### 대부분의 버퍼는 최대 용량을 가진 동적 버퍼
 
@@ -66,13 +66,13 @@ buf.capacity(512);
 ```
 
 - 유일한 예외는 `wrappedBuffer()`로 만든, 단일 버퍼나 단일 byte 배열을 wrap한 버퍼
-  - 기존 버퍼를 wrap하는 목적(메모리 복사 절약)을 무력화하므로 그 용량은 늘릴 수 없음
+  - 용량을 늘리면 기존 버퍼를 wrap하는 목적(메모리 복사 절약)이 사라지므로 늘릴 수 없음
   - wrap 후 용량을 바꾸려면 충분한 용량을 가진 새 버퍼를 만들고 wrap하려던 버퍼를 그대로 복사해야 함
 
 #### 새 버퍼 타입: `CompositeByteBuf`
 
-- `CompositeByteBuf`라는 새 버퍼 구현은 합성 버퍼 구현을 위한 다양한 고급 연산을 정의
-  - 합성 버퍼는 비교적 비싼 랜덤 접근을 대가로 대량 메모리 복사 연산을 절약 가능
+- 새 버퍼 구현인 `CompositeByteBuf`는 합성 버퍼를 위한 다양한 고급 연산을 정의
+  - 합성 버퍼는 랜덤 접근 비용이 비교적 큰 대신 대량 메모리 복사 연산을 줄일 수 있음
   - 새 합성 버퍼를 만들려면 이전처럼 `Unpooled.wrappedBuffer(...)`를 쓰거나, `Unpooled.compositeBuffer(...)` 또는 `ByteBufAllocator.compositeBuffer()`를 사용
 
 #### 예측 가능한 NIO 버퍼 변환
@@ -81,10 +81,8 @@ buf.capacity(512);
 
 #### Little endian 지원 변경
 
-- Little endian 지원은 크게 바뀜
-  - 이전에는 `LittleEndianHeapChannelBufferFactory`를 지정하거나, 원하는 byte order로 기존 버퍼를 wrap해야 little endian 버퍼를 얻을 수 있었음
-  - 4.0은 새 메서드 `ByteBuf.order(ByteOrder)`를 추가
-  - 이 메서드는 호출 대상에 대해 원하는 byte order를 가진 view를 반환
+- 이전에는 `LittleEndianHeapChannelBufferFactory`를 지정하거나, 원하는 byte order로 기존 버퍼를 wrap해야 little endian 버퍼를 얻을 수 있었음
+- 4.0은 호출 대상 버퍼를 원하는 byte order로 보는 view를 반환하는 새 메서드 `ByteBuf.order(ByteOrder)`를 추가
 
 ```java
 import io.netty.buffer.ByteBuf;
@@ -128,7 +126,7 @@ ByteBuf buf2 = ctx.alloc().buffer(512);
 channel.write(buf2)
 ```
 
-- `ByteBuf`가 원격 피어로 쓰이고 나면, 자신이 왔던 풀로 자동 반환됨
+- `ByteBuf`는 원격 피어로 전송되고 나면 원래 속한 풀로 자동 반환됨
 
 - 기본 `ByteBufAllocator`는 `PooledByteBufAllocator`. 버퍼 풀링을 사용하지 않거나 자체 할당자를 쓰려면 `Channel.config().setAllocator(...)`로 `UnpooledByteBufAllocator` 같은 대체 할당자를 지정
 
@@ -140,7 +138,7 @@ channel.write(buf2)
     - 기본 규칙은 다음과 같음
 
   - 버퍼가 할당되면 초기 참조 카운트는 1
-  - 참조 카운트가 0으로 감소하면 버퍼는 해제되거나 자신이 왔던 풀로 반환
+  - 참조 카운트가 0으로 감소하면 버퍼는 해제되거나 원래 속한 풀로 반환
   - 다음 시도는 `IllegalReferenceCountException`을 일으킴
     - 참조 카운트가 0인 버퍼에 접근하는 경우
     - 참조 카운트를 음수로 감소시키는 경우
@@ -148,7 +146,7 @@ channel.write(buf2)
   - 파생 버퍼(slice, duplicate)와 swap된 버퍼(little endian 버퍼)는 파생된 원본 버퍼와 참조 카운트를 공유
     - 파생 버퍼를 만들 때 참조 카운트는 변하지 않음
 
-  - `ByteBuf`가 `ChannelPipeline`에서 사용될 때 추가로 기억해야 할 규칙은 다음과 같음
+  - `ByteBuf`를 `ChannelPipeline`에서 사용할 때는 다음 규칙도 적용됨
 
   - 파이프라인의 각 inbound(upstream) 핸들러는 받은 메시지를 release해야 함
     - Netty가 자동으로 release해주지 않음
@@ -157,7 +155,7 @@ channel.write(buf2)
 
 - 자동 버퍼 누수 검출
 
-  - 참조 카운트는 매우 강력하지만 오류를 만들기도 쉬움
+  - 참조 카운트를 사용하면 오류를 만들기 쉬움
     - 사용자가 버퍼 release를 잊은 위치를 찾을 수 있도록, 누수 검출기는 누수된 버퍼가 할당된 위치의 스택 트레이스를 자동으로 로깅
 
   - 누수 검출기는 `PhantomReference`에 의존하며, 스택 트레이스 획득은 매우 비용이 큰 연산이므로 약 1%의 할당만 샘플링
@@ -167,13 +165,13 @@ channel.write(buf2)
 
 ### `io.netty.util.concurrent`
 
-- 새 독립 buffer API와 함께, 4.0은 일반적으로 비동기 애플리케이션 작성에 유용한 다양한 구성 요소를 `io.netty.util.concurrent`라는 새 패키지에 제공
+- 4.0은 독립된 새 buffer API와 함께, 비동기 애플리케이션 작성에 두루 쓸 수 있는 구성 요소를 새 패키지 `io.netty.util.concurrent`로 제공
   - 그중 일부는 다음과 같음
 
 - `Future`와 `Promise` - `ChannelFuture`와 비슷하지만 `Channel`에 의존하지 않음
 - `EventExecutor`와 `EventExecutorGroup` - 범용 이벤트 루프 API
 
-- 이들은 이 문서 뒷부분에서 설명할 channel API의 기반으로 사용됨
+- 아래에서 설명할 channel API도 이들을 기반으로 함
   - 예를 들어 `ChannelFuture`는 `io.netty.util.concurrent.Future`를 상속하고, `EventLoopGroup`은 `EventExecutorGroup`을 상속
 
 - ![Event loop type hierarchy diagram](https://github.com/netty/netty.github.com/raw/master/images/concurrent.png)
@@ -181,14 +179,13 @@ channel.write(buf2)
 ### Channel API 변경
 
 - 4.0에서 `io.netty.channel` 패키지의 많은 클래스가 대대적으로 개편됨 → 단순한 텍스트 search-and-replace만으로는 3.x 애플리케이션을 4.0에서 동작시킬 수 없음
-  - 이 절은 변경 사항을 망라하기보다, 이런 큰 변화의 배경 설명에 초점
+  - 이 절은 모든 변경 사항을 나열하지 않고 변경의 배경을 중심으로 설명
 
 #### 개편된 ChannelHandler 인터페이스
 
 - Upstream → Inbound, Downstream → Outbound
 
-  - 'upstream'과 'downstream'이라는 용어는 초보자에게 꽤 헷갈렸음
-    - 4.0은 가능한 곳마다 'inbound'와 'outbound'를 사용
+  - 'upstream'과 'downstream'이라는 용어가 초보자에게 꽤 헷갈려서, 4.0은 가능한 곳마다 'inbound'와 'outbound'를 사용
 
 - 새 `ChannelHandler` 타입 계층
 
@@ -211,7 +208,7 @@ channel.write(buf2)
 
   - 3.x에서는 모든 I/O 연산이 `ChannelEvent` 객체를 만들었음
     - read/write마다 추가로 새 `ChannelBuffer`도 만들었음
-    - 이는 자원 관리와 버퍼 풀링을 JVM에 위임하므로 Netty 내부를 꽤 단순화시켰지만, 부하가 높은 Netty 기반 애플리케이션에서 종종 관찰되는 GC 압박과 불확실성의 근본 원인이 되곤 했음
+    - 자원 관리와 버퍼 풀링을 JVM에 위임해 Netty 내부는 꽤 단순해졌지만, 부하가 높은 Netty 기반 애플리케이션에서 종종 관찰되는 GC 압박과 불확실성의 근본 원인이 되곤 했음
 
   - 4.0은 이벤트 객체를 강타입 메서드 호출로 대체 → 이벤트 객체 생성을 거의 완전히 제거
     - 3.x에는 `handleUpstream()`이나 `handleDownstream()` 같은 catch-all 이벤트 핸들러 메서드가 있었지만, 더 이상 없음
@@ -251,19 +248,17 @@ channel.write(buf2)
   ctx.fireChannelRead(receivedMessage);
   ```
 
-  - 이 변경들은 사용자가 더 이상 존재하지 않는 `ChannelEvent` 인터페이스를 상속할 수 없음을 의미
-    - 그렇다면 사용자가 `IdleStateEvent` 같은 자기만의 이벤트 타입은 어떻게 정의할까
-    - 4.0의 `ChannelHandlerContext`는 커스텀 이벤트를 트리거하는 `fireUserEventTriggered` 메서드를 제공하고, `ChannelInboundHandler`는 커스텀 이벤트 처리 전용 핸들러 메서드 `userEventTriggered()`를 가짐
+  - `ChannelEvent` 인터페이스가 없어졌으므로 이를 상속해 이벤트를 정의할 수 없음
+    - `IdleStateEvent` 같은 사용자 정의 이벤트를 위해, 4.0의 `ChannelHandlerContext`는 커스텀 이벤트를 트리거하는 `fireUserEventTriggered` 메서드를 제공하고, `ChannelInboundHandler`는 커스텀 이벤트 처리 전용 핸들러 메서드 `userEventTriggered()`를 가짐
 
 - 단순화된 채널 상태 모델
 
-  - 3.x에서 새 연결된 `Channel`이 만들어질 때 최소 세 개의 `ChannelStateEvent`(`channelOpen`, `channelBound`, `channelConnected`)가 트리거됨
+  - 3.x에서는 연결된 `Channel`이 새로 만들어질 때 최소 세 개의 `ChannelStateEvent`(`channelOpen`, `channelBound`, `channelConnected`)가 트리거됨
     - `Channel`이 닫힐 때도 최소 세 개(`channelDisconnected`, `channelUnbound`, `channelClosed`)가 트리거됨
 
   - ![Netty 3 Channel state diagram](https://github.com/netty/netty.github.com/raw/master/images/state_3.png)
 
-  - 그러나 그렇게 많은 이벤트를 트리거할 가치는 의심스러움
-    - 사용자에게는 `Channel`이 read/write를 수행할 수 있는 상태가 되었을 때 알림을 받는 것이 더 유용
+  - 그러나 그렇게 많은 이벤트를 트리거할 가치는 의심스러우며, 사용자에게는 `Channel`이 read/write를 수행할 수 있는 상태가 되었을 때 알림을 받는 것이 더 유용
 
   - ![Netty 4 Channel state diagram](https://github.com/netty/netty.github.com/raw/master/images/state_small_4.png)
 
@@ -271,7 +266,7 @@ channel.write(buf2)
     - `channelDisconnected`, `channelUnbound`, `channelClosed`는 `channelInactive`로 통합
     - 마찬가지로 `Channel.isBound()`와 `isConnected()`는 `isActive()`로 통합됨
 
-  - `channelRegistered`와 `channelUnregistered`는 `channelOpen`과 `channelClosed`의 동등물이 아님에 유의
+  - `channelRegistered`와 `channelUnregistered`는 `channelOpen`과 `channelClosed`에 대응하는 것이 아님
     - 다음 그림처럼 `Channel`의 동적 등록, 등록 해제, 재등록을 지원하기 위해 도입된 새 상태
 
   - ![Netty 4 Channel state diagram for re-registration](https://github.com/netty/netty.github.com/raw/master/images/state_4.png)
@@ -279,9 +274,9 @@ channel.write(buf2)
 - `write()`는 자동으로 flush하지 않음
 
   - 4.0은 `Channel`의 outbound 버퍼를 명시적으로 flush하는 `flush()` 연산을 새로 도입했고, `write()` 연산은 자동으로 flush하지 않음
-    - 메시지 단위로 동작하는 `java.io.BufferedOutputStream`이라고 생각하면 됨
+    - 메시지 단위로 동작하는 `java.io.BufferedOutputStream`과 비슷함
 
-  - 이 변경 때문에 무언가를 쓴 뒤 `ctx.flush()` 호출을 잊지 않도록 매우 주의 필요
+  - 따라서 무언가를 쓴 뒤에는 반드시 `ctx.flush()`를 호출해야 함
     - 또는 단축 메서드 `writeAndFlush()` 사용 가능
 
 #### 합리적이고 오류가 적은 inbound 트래픽 일시 중지
@@ -301,9 +296,9 @@ channel.write(buf2)
 
 #### Half-closed 소켓
 
-- TCP와 SCTP는 사용자가 소켓을 완전히 닫지 않고도 outbound 트래픽을 종료할 수 있게 해줌
+- TCP와 SCTP에서는 소켓을 완전히 닫지 않고도 outbound 트래픽을 종료할 수 있음
   - 그런 소켓을 'half-closed 소켓'이라고 부르며, `SocketChannel.shutdownOutput()` 메서드로 만들 수 있음
-  - 원격 피어가 outbound 트래픽을 종료하면 `SocketChannel.read(..)`는 `-1`을 반환하는데, 닫힌 연결과 겉으로는 구분이 되지 않았음
+  - 원격 피어가 outbound 트래픽을 종료하면 `SocketChannel.read(..)`는 `-1`을 반환하는데, 겉으로는 닫힌 연결과 구분되지 않았음
 
 - 3.x에는 `shutdownOutput()` 연산이 없었음
   - 또한 `SocketChannel.read(..)`가 `-1`을 반환하면 항상 연결을 닫았음
@@ -316,21 +311,20 @@ channel.write(buf2)
   - 4.0은 `ChannelFactory`를 하나 이상의 `EventLoop`로 구성된 새 인터페이스 `EventLoopGroup`으로 대체
   - 또한 새 `Channel`은 자동으로 `EventLoopGroup`에 등록되지 않으며, 사용자가 `EventLoopGroup.register()`를 명시적으로 호출해야 함
 
-- 이 변경 덕분에(`ChannelFactory`와 I/O 스레드의 분리), 같은 `EventLoopGroup`에 서로 다른 `Channel` 구현을 등록하거나, 같은 `Channel` 구현을 서로 다른 `EventLoopGroup`에 등록 가능
+- `ChannelFactory`와 I/O 스레드가 분리되었으므로, 같은 `EventLoopGroup`에 서로 다른 `Channel` 구현을 등록하거나, 같은 `Channel` 구현을 서로 다른 `EventLoopGroup`에 등록 가능
   - 예를 들어 NIO 서버 소켓, NIO 클라이언트 소켓, NIO UDP 소켓, in-VM 로컬 채널을 같은 I/O 스레드에서 실행할 수 있음
-  - 지연 최소화가 필요한 프록시 서버 작성 시 매우 유용
+  - 지연을 최소화해야 하는 프록시 서버를 작성할 때 유용
 
 #### 기존 JDK 소켓에서 `Channel` 만들기
 
-- 3.x는 `java.nio.channels.SocketChannel` 같은 기존 JDK 소켓에서 새 Channel을 만들 방법이 없었음
-  - 4.0에서는 가능
+- 3.x에서는 `java.nio.channels.SocketChannel` 같은 기존 JDK 소켓에서 새 Channel을 만들 방법이 없었지만, 4.0에서는 가능
 
 #### I/O 스레드에서 `Channel` 등록 해제와 재등록
 
 - 3.x에서 새 `Channel`이 만들어지면 그 기반 소켓이 닫힐 때까지 단일 I/O 스레드에 완전히 묶임
   - 4.0에서 사용자는 `Channel`을 자기 I/O 스레드에서 등록 해제하여 기반 JDK 소켓을 완전히 통제할 수 있음
-  - 예를 들어 Netty가 제공하는 고수준 non-blocking I/O를 활용해 복잡한 프로토콜을 다루다가 나중에 `Channel`을 등록 해제하고 blocking 모드로 전환해 가능한 한 최대 처리량으로 파일을 전송할 수 있음
-  - 물론 등록 해제된 `Channel`을 다시 등록도 가능
+  - 예를 들어 Netty의 고수준 non-blocking I/O로 복잡한 프로토콜을 다루다가, 나중에 `Channel`을 등록 해제하고 blocking 모드로 전환해 최대 처리량으로 파일을 전송할 수 있음
+  - 등록 해제된 `Channel`은 다시 등록할 수 있음
 
 ```java
 java.nio.channels.FileChannel myFile = ...;
@@ -362,7 +356,7 @@ anotherGroup.register(ch);
 - `Channel`이 `EventLoopGroup`에 등록되면, 실제로는 `EventLoopGroup`이 관리하는 `EventLoop` 중 하나에 등록됨
   - `EventLoop`는 `java.util.concurrent.ScheduledExecutorService`를 구현
   - 즉, 사용자는 자신의 채널이 속한 I/O 스레드에서 임의의 `Runnable`이나 `Callable`을 실행하거나 스케줄링 가능
-  - 뒤에서 설명할 잘 정의된 새 스레드 모델과 함께라면 스레드 안전한 핸들러 작성이 훨씬 쉬워짐
+  - 아래에서 설명할 새 스레드 모델과 함께 사용하면 스레드 안전한 핸들러를 작성하기가 훨씬 쉬워짐
 
 ```java
 public class MyHandler extends ChannelOutboundHandlerAdapter {
@@ -388,8 +382,8 @@ public class Main {
 
 #### 단순화된 종료
 
-- 이제 `releaseExternalResources()`는 없음
-  - `EventLoopGroup.shutdownGracefully()`를 호출하면 모든 열려 있는 채널을 즉시 닫고 모든 I/O 스레드가 스스로 멈추도록 만들 수 있음
+- `releaseExternalResources()`가 없어짐
+  - `EventLoopGroup.shutdownGracefully()`를 호출하면 열려 있는 모든 채널을 즉시 닫고 모든 I/O 스레드를 스스로 멈추게 할 수 있음
 
 #### 타입 안전한 `ChannelOption`
 
@@ -442,8 +436,8 @@ public class MyHandler extends ChannelInboundHandlerAdapter {
 
 #### 새 bootstrap API
 
-- bootstrap API는 목적은 같지만 처음부터 다시 작성됨
-  - 보일러플레이트에서 흔히 보이는, 서버 또는 클라이언트를 구동하기 위한 일반적인 단계를 수행
+- bootstrap API는 목적은 그대로 두고 처음부터 다시 작성됨
+  - 보일러플레이트 코드에 흔히 들어가는 서버 또는 클라이언트 구동 단계를 수행
 
 - 새 bootstrap도 fluent 인터페이스를 사용
 
@@ -485,12 +479,10 @@ public static void main(String[] args) throws Exception {
 
 - `ChannelPipelineFactory` → `ChannelInitializer`
 
-  - 위 예제에서 알 수 있듯이 `ChannelPipelineFactory`는 더 이상 없음
-    - `Channel`과 `ChannelPipeline` 설정을 더 잘 제어할 수 있게 해주는 `ChannelInitializer`로 대체됨
+  - 위 예제처럼 `ChannelPipelineFactory`는 `Channel`과 `ChannelPipeline` 설정을 더 잘 제어할 수 있는 `ChannelInitializer`로 대체됨
 
-  - 새 `ChannelPipeline`은 사용자가 직접 만들지 않는다는 점에 유의
-    - 다양한 사용 사례를 관찰한 결과, Netty 프로젝트 팀은 사용자가 직접 파이프라인 구현을 만들거나 기본 구현을 상속하는 것에 어떤 이점도 없다는 결론
-    - 따라서 `ChannelPipeline`은 사용자가 직접 생성하지 않으며, `Channel`이 자동으로 생성
+  - 새 `ChannelPipeline`은 사용자가 직접 생성하지 않으며, `Channel`이 자동으로 생성
+    - 다양한 사용 사례를 관찰한 Netty 프로젝트 팀이, 사용자가 직접 파이프라인 구현을 만들거나 기본 구현을 상속해도 이점이 없다고 결론 내렸기 때문
 
 #### `ChannelFuture` → `ChannelFuture`와 `ChannelPromise`
 
@@ -499,7 +491,7 @@ public static void main(String[] args) throws Exception {
 ### 잘 정의된 스레드 모델
 
 - 3.x에는 잘 정의된 스레드 모델이 없었으며, 3.5에서 일관성을 고치려는 시도가 있었음
-  - 4.0은 사용자가 스레드 안전성에 대해 너무 걱정하지 않고도 ChannelHandler를 작성할 수 있게 도와주는 엄격한 스레드 모델을 정의
+  - 4.0은 스레드 안전성을 크게 걱정하지 않고 ChannelHandler를 작성할 수 있도록 엄격한 스레드 모델을 정의
 
 - `ChannelHandler`가 `@Sharable`로 애노테이션되지 않는 한, Netty는 절대로 그 메서드를 동시(concurrently)로 호출하지 않음
   - 핸들러 메서드의 종류(inbound, outbound, life cycle 이벤트)와 무관
@@ -508,19 +500,18 @@ public static void main(String[] args) throws Exception {
 - Netty가 만드는 각 `ChannelHandler` 메서드 호출 사이에는 항상 [happens-before](http://docs.oracle.com/javase/7/docs/api/java/util/concurrent/package-summary.html#MemoryVisibility) 관계가 있음
   - 사용자는 핸들러의 상태를 보존하기 위해 `volatile` 필드를 정의할 필요 없음
 - 사용자는 `ChannelPipeline`에 핸들러를 추가할 때 `EventExecutor`를 지정할 수 있음
-  - 지정한 경우 그 `ChannelHandler`의 핸들러 메서드는 항상 지정된 `EventExecutor`에 의해 호출됨
-  - 지정하지 않은 경우 핸들러 메서드는 연관된 `Channel`이 등록된 `EventLoop`에 의해 호출됨
+  - 지정한 경우 항상 그 `EventExecutor`가 `ChannelHandler`의 핸들러 메서드를 호출함
+  - 지정하지 않은 경우 연관된 `Channel`이 등록된 `EventLoop`가 핸들러 메서드를 호출함
 - 핸들러나 채널에 할당된 `EventExecutor`/`EventLoop`은 항상 단일 스레드
-  - 핸들러 메서드는 항상 동일한 스레드에 의해 호출됨
+  - 핸들러 메서드는 항상 같은 스레드에서 호출됨
   - 멀티스레드 `EventExecutor`/`EventLoop`이 지정되면 스레드 중 하나가 먼저 선택되고, 등록 해제 전까지 그 스레드만 사용됨
   - 같은 파이프라인의 두 핸들러에 서로 다른 `EventExecutor`가 할당되면 동시에 호출됨
     - 같은 파이프라인 내 핸들러들만 공유 데이터에 접근하더라도, 한 명 이상의 핸들러가 그것에 접근한다면 스레드 안전성 주의 필요
-- `ChannelFuture`에 추가된 `ChannelFutureListeners`는 항상 그 future의 연관 `Channel`에 할당된 `EventLoop` 스레드에 의해 호출됨
+- `ChannelFuture`에 추가된 `ChannelFutureListeners`는 항상 그 future와 연관된 `Channel`에 할당된 `EventLoop` 스레드가 호출함
 - `ChannelHandlerInvoker`는 `Channel` 이벤트의 순서를 제어하는 데 사용 가능
   - `DefaultChannelHandlerInvoker`는 `EventLoop` 스레드에서 온 이벤트는 즉시 실행하고, 다른 스레드에서 온 이벤트는 `EventExecutor`에 `Runnable` 객체로 실행
-  - 아래 예제는 `EventLoop` 스레드와 다른 스레드에서 채널과 상호작용할 때의 함의를 보여줌
-  - (이 기능은 이후 제거됨
-  - [관련 커밋](https://github.com/netty/netty/commit/68cd670eb9b8827b4d3b7602f4ea8e14c38691ac#diff-6e08f48c25a292a7612f9d6941e67303) 참고)
+  - 아래 예제는 `EventLoop` 스레드와 다른 스레드에서 함께 채널을 사용할 때의 영향을 보여줌
+  - (이 기능은 이후 제거됨. [관련 커밋](https://github.com/netty/netty/commit/68cd670eb9b8827b4d3b7602f4ea8e14c38691ac#diff-6e08f48c25a292a7612f9d6941e67303) 참고)
 
 - Write Ordering - `EventLoop` 스레드와 다른 스레드 혼합
 
@@ -544,7 +535,7 @@ public static void main(String[] args) throws Exception {
 
 #### `ExecutionHandler`는 더 이상 없음 - 코어에 들어감
 
-- `ChannelPipeline`에 `ChannelHandler`를 추가할 때 `EventExecutor`를 지정하면, 추가된 `ChannelHandler`의 핸들러 메서드를 항상 그 `EventExecutor`를 통해 호출하라고 파이프라인에 알릴 수 있음
+- `ChannelPipeline`에 `ChannelHandler`를 추가할 때 `EventExecutor`를 지정하면, 파이프라인은 추가된 `ChannelHandler`의 핸들러 메서드를 항상 그 `EventExecutor`를 통해 호출함
 
 ```java
 Channel ch = ...;
@@ -647,7 +638,7 @@ p.addLast(e2, new MyHardDiskAccessingHandler());
 
 [`Channel`]과 [`ChannelHandlerContext`]는 모두 [`AttributeMap`]을 구현하지만, 이전에는 속성을 별도로 저장했다. 그래서 `Channel.attr(KEY_X).set(valueX)`로 설정한 값을 `ChannelHandlerContext.attr(KEY_X).get()`으로 조회할 수 없었고 반대도 마찬가지였다. 같은 채널에 저장소가 둘이라 동작을 혼동하기 쉽고 메모리도 낭비했다.
 
-- 이 문제를 해결하기 위해 [`Channel`]당 내부적으로 단 하나의 맵만 유지하도록 변경
+- 이제 [`Channel`]당 내부적으로 하나의 맵만 유지함
   - [`AttributeMap`]은 항상 [`AttributeKey`]를 키로 사용하며, [`AttributeKey`]가 유일성을 보장하므로 [`Channel`]당 속성 맵이 두 개 이상 필요 없음
   - [`AttributeKey`]를 [`ChannelHandler`]의 private static final 필드로 정의하면 키 충돌 위험 없음
 
@@ -684,7 +675,7 @@ p.addLast(e2, new MyHardDiskAccessingHandler());
 #### `EmbeddedChannel` 사용성
 
 - [`EmbeddedChannel`]의 `readInbound()`와 `readOutbound()`가 제네릭 타입 파라미터로 반환값을 추론하므로 다운캐스트 불필요
-  - 단위 테스트 코드의 장황함이 크게 줄어듦
+  - 단위 테스트 코드가 훨씬 간결해짐
 
 ```java
 EmbeddedChannel ch = ...;
@@ -739,7 +730,7 @@ FullHttpRequest req = ch.readInbound();
   - US-ASCII나 ISO-8859-1 문자열을 다룰 때 유용
 
 - Netty의 HTTP 코덱과 STOMP 코덱은 헤더 이름을 표현하는 데 `AsciiString`을 사용
-  - `AsciiString`은 `ByteBuf`로 인코딩할 때 변환 비용이 없으므로 `String`보다 나은 성능을 제공
+  - `AsciiString`은 `ByteBuf`로 인코딩할 때 변환 비용이 없으므로 `String`보다 빠름
 
 #### `TextHeaders`
 
@@ -812,7 +803,7 @@ FullHttpRequest req = ch.readInbound();
 
 ## Netty 4.2 Migration Guide
 
-- Netty 4.2는 Netty 4.1과 대부분 후방 호환되지만, 알아둘 필요가 있는 몇 가지 호환성 변경과 알아두면 좋은 새 기능 몇 가지가 있음
+- Netty 4.2는 Netty 4.1과 대부분 후방 호환되지만, 일부 호환성 변경과 새 기능이 있음
 
 - 가장 큰 변경 중 하나는 최소 Java 버전 요구사항을 Java 6에서 Java 8로 올린 것
   - Netty 팀 입장에서는 큰 개선이지만, Java 8 미만을 사용하는 유지보수 프로젝트가 거의 없으므로 대부분의 사용자에게는 영향 없음
@@ -836,7 +827,7 @@ Netty 4.2로 업그레이드하는 권장 단계는 다음과 같다.
     - TLS 클라이언트가 있다면 endpoint validation을 명시적으로 on(권장) 또는 off(틈새 사용 사례)로 설정
   - endpoint validation은 반드시 Netty 4.1.112에서 추가된 [SslContextBuilder.endpointIdentificationAlgorithm(String)](https://netty.io/4.1/api/io/netty/handler/ssl/SslContextBuilder.html#endpointIdentificationAlgorithm-java.lang.String-) API로 설정해야 함
 - 3\. 의존성에 대해서도 1, 2단계를 반복
-  - 시스템의 모든 컴포넌트가 같은 Netty 버전을 사용하고 endpoint validation을 올바르게 설정하도록 하는 것이 중요
+  - 시스템의 모든 컴포넌트가 같은 Netty 버전을 사용하고 endpoint validation을 올바르게 설정해야 함
   - 이유 1: endpoint validation을 잘못 설정한 오래된 클라이언트 라이브러리가 Netty 4.2 업그레이드 후 동작을 멈추는 상황 방지
   - 이유 2: Netty 4.1과 4.2는 클래스패스에 공존할 수 없으므로 한 번에 업그레이드해야 함
 - 4\. 시스템이 pooled 할당자를 사용하도록 명시적으로 설정
@@ -845,27 +836,25 @@ Netty 4.2로 업그레이드하는 권장 단계는 다음과 같다.
   - pooled 할당자를 명시 설정하려면 시스템 프로퍼티 `io.netty.allocator.type=pooled`를 설정
 - 5\. 위 변경을 적용한 시스템을 배포해 정상 동작 확인
   - 1~4단계의 변경은 한 번에 배포 가능
-    - 다만 라이브러리, 프레임워크가 자체 업그레이드, 릴리스 사이클을 가질 수 있다는 점은 유의
-  - 이 시점에서 시스템은 여전히 Netty 4.1을 실행 중이지만 이제 4.2 업그레이드 준비 완료
+    - 다만 라이브러리, 프레임워크의 업그레이드, 릴리스 사이클은 별도일 수 있음
+  - 이 시점의 시스템은 아직 Netty 4.1을 실행하지만 4.2로 업그레이드할 준비가 된 상태
 - 6\. 최신 Netty 4.2.x로 업그레이드하고 배포
-  - 이 단계에서는 단순히 Netty 버전을 마지막 4.2.x로 올리고 롤아웃
+  - 이 단계에서는 Netty 버전만 마지막 4.2.x로 올리고 롤아웃
   - 빌드를 점검해 Netty 4.1 의존성이 남아 있지 않은지 확인
   - 빌드 파이프라인과 배포가 롤아웃되면서 TLS 클라이언트의 endpoint validation 관련 오류를 주시 → 대부분 시스템에서 가장 큰 위험 요인
-  - 모두 잘 보이면, adaptive 할당자에 관심이 없는 경우 여기서 멈춰도 됨
+  - 문제가 없고 adaptive 할당자에 관심이 없다면 여기서 멈춰도 됨
     - 그렇지 않다면 다음 단계로 진행
 - 7\. adaptive 할당자로 전환
-  - adaptive 할당자가 새 기본값이지만 모두에게 최선은 아님
-    - 어떤 워크로드에서는 더 좋고 어떤 워크로드에서는 더 나쁨
+  - adaptive 할당자가 새 기본값이지만, 워크로드에 따라 더 좋을 수도 나쁠 수도 있음
   - 부하 테스트나 soak 테스트 환경이 있다면 adaptive 할당자를 거기서 먼저 시도
-    - 단순히 4단계에서 추가한 `io.netty.allocator.type=pooled` 시스템 프로퍼티를 제거하면 됨
-  - 좋아 보이면 환경을 거쳐 운영까지 변경을 배포하면서, 변경이 롤아웃되는 동안 heap, direct 메모리 사용량과 GC 활동을 주시
+    - 4단계에서 추가한 `io.netty.allocator.type=pooled` 시스템 프로퍼티를 제거하면 됨
+  - 결과가 좋으면 여러 환경을 거쳐 운영까지 배포하고, 롤아웃하는 동안 heap, direct 메모리 사용량과 GC 활동을 주시
   - adaptive 할당자에서 메모리 사용량이 크게 증가한다면, [Netty Allocator Events.jfc](https://github.com/netty/netty/blob/4.2/microbench/src/main/resources/Netty%20Allocator%20Events.jfc) 기록 프로파일을 사용해 flight recording을 얻고 그 기록을 첨부해 이슈를 등록
   - adaptive 할당자가 자기 워크로드에서 성능이 나쁘다면, adaptive를 개선하는 동안 pooled 할당자에 머무르면 됨
 
 ### 호환성 주요 사항
 
-- 가장 중요한 호환성 변경
-  - Netty 팀은 여러 대규모, 고프로파일 프로젝트에서 4.2를 광범위하게 검증 테스트했고, 통합자가 Netty 의존성을 4.1에서 4.2로 업그레이드할 때 가장 자주 마주치는 사항은 다음과 같음
+- Netty 팀이 여러 대규모 유명 프로젝트에서 4.2를 광범위하게 검증한 결과, 통합자가 Netty 의존성을 4.1에서 4.2로 업그레이드할 때 가장 자주 마주치는 호환성 변경은 다음과 같음
 
 - 주의: 클라이언트 TLS 연결에 대해 hostname verification이 기본 활성화됨
 
@@ -882,13 +871,12 @@ io.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE
 
 - 주의: `adaptive` 메모리 할당자가 새 기본값임
 
-- Netty 4.1에서 `adaptive` 메모리 할당자는 실험적이었음
-  - 이제 `pooled` 대신 새 기본값으로 변경
+- Netty 4.1에서 실험적이었던 `adaptive` 메모리 할당자가 `pooled` 대신 기본값이 됨
 
 - 대부분의 워크로드에서 메모리 사용량이 줄어들고 성능은 pooled 할당자와 비슷하거나 약간 더 좋을 것으로 예상
   - adaptive 할당자는 실제 워크로드에 맞게 자동으로 튜닝되며, 처음부터 가상 스레드와 잘 동작하도록 설계됨
 
-- 다만 애플리케이션마다 할당자를 사용하는 방식과 부하 패턴이 다르므로, 경우에 따라 adaptive 할당자가 더 나쁜 성능을 보일 수 있음
+- 다만 애플리케이션마다 할당자를 사용하는 방식과 부하 패턴이 다르므로, 경우에 따라 adaptive 할당자의 성능이 더 나쁠 수 있음
   - Netty 4.1과 동일하게 pooled 할당자를 계속 사용하려면 다음 시스템 프로퍼티로 기본 할당자를 변경 가능
 
 ```
@@ -902,9 +890,9 @@ io.netty.allocator.type=pooled
 
 - BouncyCastle 의존성이 모두 `*-jdk15on` 변형에서 `*-jdk18on` 변형으로 변경됨
 
-- 예를 들어 Netty와 `bcprov-jdk15on`을 함께 의존하고 있다면, Netty 4.2 마이그레이션의 일환으로 의존하는 BouncyCastle 아티팩트 변경 필요
+- 예를 들어 Netty와 `bcprov-jdk15on`에 함께 의존하고 있다면, Netty 4.2로 마이그레이션할 때 BouncyCastle 아티팩트도 변경해야 함
 
-- 또한 의존 버전을 1.69에서 1.80으로 올렸으며, 이 자체가 API에 호환성 변경을 도입
+- 또한 의존 버전을 1.69에서 1.80으로 올렸으며, 이 버전 변경 자체에도 API 호환성 변경이 있음
 
 - 주의: `netty-incubator-transport-io_uring` 모듈은 더 이상 지원되지 않음
 
@@ -931,13 +919,13 @@ Netty 4.2에서는 io_uring 전송을 incubator에서 정식 지원 모듈로 �
 - tcnative 동적 링크 OpenSSL 통합 테스트를 OpenSSL 1.0.1e(2013) 대신 OpenSSL 1.0.2k(2017)로 진행 중
 - JPMS에서 automatic module 대신 real module로 전환함
 
-- API 변경의 완전하고 망라된 목록은 RevAPI가 정리:
+- API 변경의 전체 목록은 RevAPI가 정리:
 - https://github.com/netty/netty/blob/3ca17a96cf84cbcb08776d3731b222b82814ead7/pom.xml#L1271-L7794
 
 ### 새 모범 사례
 
 - Netty 4.2는 일부 새 API를 도입하고 일부 기존 API를 deprecated 처리
-  - Netty 4.2 마이그레이션의 일환으로, deprecated API 사용을 정리할 기회를 코드베이스에서 살펴보길 권장
+  - Netty 4.2로 마이그레이션하면서 코드베이스의 deprecated API 사용도 정리하길 권장
 
 - 권장: EventLoopGroups를 위한 IoHandlerFactories
 
@@ -965,7 +953,7 @@ EventLoopGroup group = new MultiThreadIoEventLoopGroup(NioIoHandler.newFactory()
 - `IoUringIoHandler.newFactory()`
 - `LocalIoHandler.newFactory()`
 
-- `Bootstrap`/`ServerBootstrap` 인스턴스에서 관련 채널이나 채널 팩토리는 여전히 설정해야 함에 유의
+- `Bootstrap`/`ServerBootstrap` 인스턴스에서 관련 채널이나 채널 팩토리는 여전히 설정해야 함
 
 - 권장: `MultiThreadIoEventLoopGroup`과 `SingleThreadIoEventLoop`의 확장성
 
@@ -976,7 +964,7 @@ EventLoopGroup group = new MultiThreadIoEventLoopGroup(NioIoHandler.newFactory()
 - 루프 실행당 처리된 채널/핸들 수 확인
 - promise 커스터마이징/데코레이션
 
-- 또한 올바른 `IoHandle` 타입을 구현한다면 채널 외의 것도 등록 가능 → Netty 컴포넌트를 재사용하거나 현재 존재하지 않는 `IoHandle` 구현을 추가할 가능성이 열림
+- 또한 올바른 `IoHandle` 타입을 구현한다면 채널 외의 것도 등록 가능 → Netty 컴포넌트를 재사용하거나 현재 존재하지 않는 `IoHandle` 구현을 추가할 수 있음
   - 예를 들어 io_uring을 이용한 파일 IO 구현에 활용 가능
 
 - 권장: SelfSignedCertificate 대신 netty-pkitesting 사용
@@ -985,6 +973,6 @@ Netty 4.1의 `SelfSignedCertificate`는 TLS 구현 테스트용으로 설계되�
 
 - 이전처럼 자체 서명 인증서를 만들 수도 있고, 적절한 CA, issuer, leaf 인증서 체인을 만들 수도 있음
   - `CertificateBuilder`는 인증서 체인과 그에 대응하는 개인키를 모두 포함하는 `X509Bundle` 객체를 만들며, 번들은 파일을 쓰지 않고 완전히 인메모리로 생성됨
-  - 인증서, 키, 키 저장소를 위한 파일이 필요한 경우, 번들 객체에는 이를 위한 임시 파일을 만드는 편리한 메서드가 다수 포함되어 있음
+  - 인증서, 키, 키 저장소를 위한 파일이 필요하면 번들 객체의 임시 파일 생성 메서드를 사용할 수 있음
 
 - `netty-pkitesting` 모듈에는 인증서 폐기 시나리오를 테스트할 수 있는 단순한 Certificate Revocation List 서버도 포함됨

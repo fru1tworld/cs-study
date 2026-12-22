@@ -27,7 +27,7 @@ OpenTelemetry를 "관측 가능성(Observability)을 위한 USB-C"에 비유하�
 - Datadog Agent → Datadog만
 - Prometheus Client → Prometheus만
 
-- 백엔드를 바꾸면 모든 애플리케이션 코드의 계측을 다시 작성해야 하는 문제 발생
+- 백엔드를 바꾸면 모든 애플리케이션 코드의 계측을 다시 작성해야 함
 
 ### 2. 신호 분리 문제
 
@@ -164,7 +164,7 @@ Trace, Metric, Log가 서로 다른 라이브러리, 포맷, 전송 채널을 �
 └────────┘   └─────────┘  └──────────┘
 ```
 
-이 흐름의 모든 단계를 반드시 배치할 필요는 없다. 단순하게는 SDK가 백엔드로 OTLP를 직접 보낼 수 있다. 여러 수집 계층이 필요하면 Agent Collector에서 Gateway Collector로 전달한 뒤 여러 백엔드로 분기하도록 구성한다.
+이 흐름의 단계를 모두 배치할 필요는 없으며, 단순한 구성에서는 SDK가 백엔드로 OTLP를 직접 보낼 수 있다. 여러 수집 계층이 필요하면 Agent Collector에서 Gateway Collector로 전달한 뒤 여러 백엔드로 분기하도록 구성한다.
 
 <a id="언어생태계-지원"></a>
 

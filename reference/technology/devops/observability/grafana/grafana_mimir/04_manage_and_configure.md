@@ -45,7 +45,7 @@ overrides:
 
 #### Shuffle Sharding
 
-Shuffle Sharding은 테넌트마다 사용할 인스턴스를 일부로 제한한다. 한 테넌트의 부하가 전체 인스턴스로 퍼지는 것을 줄여 다른 테넌트에 미치는 영향을 제한한다.
+Shuffle Sharding은 테넌트마다 사용할 인스턴스를 일부로 제한한다.
 
 ```yaml
 limits:
@@ -408,7 +408,7 @@ jsonnet -J vendor mixin.libsonnet > dashboards.json
 
 #### 오브젝트 스토리지 장애
 
-오브젝트 스토리지에 장애가 발생하면 Ingester는 메모리와 WAL에 데이터를 보관하며 업로드를 재시도한다. 그동안 Querier는 캐시된 데이터로 일부 쿼리에 응답할 수 있다. 스토리지가 복구되면 Ingester가 재시도를 통해 업로드를 이어간다.
+오브젝트 스토리지에 장애가 발생하면 Ingester는 메모리와 WAL에 데이터를 보관하며 업로드를 재시도한다. 그동안 Querier는 캐시된 데이터로 일부 쿼리에 응답할 수 있다. 스토리지가 복구되면 업로드가 이어진다.
 
 #### Hash Ring 분할 (Split Brain)
 
@@ -881,7 +881,7 @@ histogram_fraction(0, 100, rate(my_metric[5m]))
 
 #### 개요
 
-Distributor와 Ingester 사이에 Kafka를 두면 수집한 데이터를 버퍼링하고 내구성을 높일 수 있다. 두 컴포넌트가 비동기로 데이터를 주고받으며, 오프셋을 되돌려 데이터를 재처리할 수도 있다.
+Distributor와 Ingester 사이에 Kafka를 두어 수집한 데이터를 버퍼링한다.
 
 ```
 [Distributor] → [Kafka] → [Ingester]
@@ -928,7 +928,7 @@ ingester:
 #### 장점
 
 - 내구성: Kafka가 데이터 유실을 방지
-- 비동기: Distributor와 Ingester를 디커플링
+- 비동기: Distributor와 Ingester가 데이터를 비동기로 주고받도록 디커플링
 - 재처리 가능: 오프셋 리셋으로 재수집 가능
 
 #### 단점
@@ -994,7 +994,7 @@ distributor:
 
 #### 동작
 
-응답 지연과 에러율을 관찰하다가 부하가 늘면 한도를 자동으로 낮춘다. 부하가 줄어들면 한도를 다시 늘린다.
+응답 지연과 에러율을 관찰하다가 부하가 늘면 한도를 자동으로 낮추고, 부하가 줄어들면 다시 늘린다.
 
 <a id="circuit-breaker"></a>
 
@@ -1040,7 +1040,7 @@ ingester:
 
 #### Spread-Minimizing
 
-Spread-Minimizing 방식은 토큰을 결정론적으로 할당해 데이터를 균등하게 분포시킨다. 이를 통해 Ingester 사이의 메모리 사용량 차이를 줄이고 핫스팟을 방지한다.
+Spread-Minimizing 방식은 토큰을 결정론적으로 할당해 데이터를 균등하게 분포시킨다.
 
 ```yaml
 ingester:

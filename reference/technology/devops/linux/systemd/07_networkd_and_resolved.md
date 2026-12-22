@@ -281,7 +281,7 @@ ReadEtcHosts=yes
 
 #### resolv.conf 모드
 
-이때 `/etc/resolv.conf`가 가리키는 대상에 따라 캐시 사용 여부와 DNS 요청 경로가 달라진다.
+`/etc/resolv.conf`가 가리키는 대상에 따라 캐시 사용 여부와 DNS 요청 경로가 달라진다.
 
 - `/run/systemd/resolve/stub-resolv.conf`: 127.0.0.53 stub 사용 → 가장 권장
 - `/run/systemd/resolve/resolv.conf`: 동적 업스트림 직접 사용(캐시 우회)

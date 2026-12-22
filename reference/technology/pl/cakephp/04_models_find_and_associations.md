@@ -13,12 +13,6 @@
   - DB 외에도 파일, 외부 웹 서비스, iCal 이벤트 등 데이터를 다루는 모든 대상에 접근하는 데 사용 가능함
 - 모델은 다른 모델과 연관될 수 있음
   - 예: Recipe는 Author, Ingredient와 연관됨
-- 이 섹션에서 다루는 내용
-  - 모델에서 자동화되는 기능과 그 기능을 오버라이드하는 방법
-  - 모델이 가질 수 있는 메서드와 프로퍼티
-  - 데이터 연관관계를 구성하는 여러 방법
-  - 데이터 조회, 저장, 삭제
-  - Datasource
 
 ### 모델 이해하기
 
@@ -297,7 +291,7 @@ class Example extends AppModel {
 
 ### 개요
 
-- 모델 클래스도 결국 클래스이므로 자체 메서드와 프로퍼티를 정의할 수 있음
+- 모델도 클래스이므로 자체 메서드와 프로퍼티를 정의할 수 있음
 - 데이터 저장과 조회를 다루는 연산은 모델 클래스에 두는 것이 가장 좋음
   - 이를 흔히 fat model이라고 부름
 
@@ -450,12 +444,12 @@ public function some_function() {
 
 - 참고: `find('count')`에 `fields`를 배열로 넘기지 말 것
   - `fields`는 DISTINCT count에만 필요함
-  - 그 외에는 count가 조건에 의해서만 결정되므로 항상 같음
+  - 그 외에는 조건만 count를 결정하므로 필드와 상관없이 항상 같음
 
 ### find('all')
 
 - 여러 결과가 담길 수 있는 배열을 반환함
-- 실제로 모든 `find()` 변형과 `paginate`가 내부적으로 사용하는 메커니즘임
+- 모든 `find()` 변형과 `paginate`가 내부적으로 사용하는 메커니즘임
 
 ```php
 public function some_function() {
@@ -580,12 +574,10 @@ public function some_function() {
 - 다른 요소도 일반 find처럼 허용됨
   - 예: 모델이 Containable이면 `contain` 지정 가능
 - 반환 형식
-  - `[prev]`, `[next]` 두 키를 가짐
+  - 루트에는 항상 `[prev]`, `[next]` 두 키만 있음
   - 각각 `[ModelName]`, `[AssociatedModelName]`을 담은 `find('first')` 형태의 배열임
 
-- 참고
-  - 결과의 루트 요소는 항상 `prev`, `next` 두 개뿐임
-  - 모델의 기본 recursive 값을 따르지 않음 → 매 호출마다 파라미터로 recursive를 넘겨야 함
+- 참고: 모델의 기본 recursive 값을 따르지 않음 → 매 호출마다 파라미터로 recursive를 넘겨야 함
 
 ### 커스텀 find 타입 만들기
 
@@ -1353,8 +1345,8 @@ $this->Timelog->query(
 ### virtualFields의 제약
 
 - 연관 모델의 `virtualFields`는 conditions, order, fields 배열에서 사용할 수 없음
-  - 대체로 SQL 에러가 발생함 → ORM이 해당 필드를 치환하지 않기 때문임
-  - 연관 모델이 어느 깊이에 있을지 추정하기 어렵기 때문임
+  - ORM이 해당 필드를 치환하지 않으므로 대체로 SQL 에러가 발생함
+  - 치환하지 않는 이유는 연관 모델이 어느 깊이에 있을지 추정하기 어렵기 때문임
 - 일반적인 우회 방법: 필요할 때 실행 중에 한 모델의 `virtualFields`를 다른 모델로 복사함
 
 ```php
@@ -1371,7 +1363,7 @@ $this->virtualFields += $this->Author->virtualFields;
 
 ### 개요
 
-- 모델이 제공하는 관계형 매핑을 연결하는 기능으로, CakePHP의 가장 강력한 기능 중 하나임
+- 모델이 제공하는 관계형 매핑을 연결하는 기능임
 - 모델 간 연결은 association(연관관계)으로 처리함
 - 예: 레시피 DB에서 레시피는 여러 리뷰를 갖고, 리뷰는 한 명의 작성자를 갖고, 작성자는 여러 레시피를 가짐
 - 데이터는 여러 소스에서 올 수 있지만 웹 애플리케이션에서 가장 흔한 저장소는 관계형 DB이므로 이 섹션은 주로 그 맥락에서 설명함
@@ -1544,8 +1536,6 @@ class User extends AppModel {
 | Profile belongsTo User  | profiles.user_id  |
 | Mentor belongsTo Doctor | mentors.doctor_id |
 
-- 팁: 모델(테이블)이 외래 키를 가지면 그 모델은 다른 모델에 belongsTo임
-
 - 문자열 문법 (`/app/Model/Profile.php`)
 
 ```php
@@ -1625,7 +1615,7 @@ class ImageComment extends AppModel {
 
 #### counterScope
 
-- 카운터 값을 언제 갱신할지(또는 하지 않을지) 알려주는 간단한 조건 지정
+- 카운터 값을 언제 갱신할지(또는 하지 않을지) 정하는 간단한 조건 지정
 
 ```php
 class ImageComment extends AppModel {
@@ -1735,8 +1725,8 @@ class User extends AppModel {
 
 ### hasAndBelongsToMany (HABTM)
 
-- 두 모델을 여러 방식으로 반복해서 여러 번 연결해야 할 때 사용함
-- hasMany와의 핵심 차이: HABTM의 모델 간 링크는 배타적이지 않음
+- 두 모델을 여러 방식으로 반복해서 연결해야 할 때 사용함
+- hasMany와의 주된 차이: HABTM의 모델 간 링크는 배타적이지 않음
   - 예: Recipe와 Ingredient를 HABTM으로 연결
     - 할머니의 스파게티 레시피에 토마토를 써도 재료가 "소진"되지 않음 → 샐러드 레시피에도 사용 가능함
   - hasMany는 배타적임
@@ -1760,7 +1750,7 @@ class User extends AppModel {
 | Cake HABTM Fan | **cakes_fans**.id, **cakes_fans**.cake_id, **cakes_fans**.fan_id |
 | Foo HABTM Bar | **bars_foos**.id, **bars_foos**.foo_id, **bars_foos**.bar_id |
 
-- 참고: 테이블 이름은 컨벤션상 알파벳 순이며, 연관관계 정의에서 커스텀 테이블명 지정 가능함
+- 참고: 알파벳 순 이름은 컨벤션이며, 연관관계 정의에서 커스텀 테이블명 지정 가능함
 - **cakes**, **recipes** 테이블의 기본 키는 컨벤션대로 "id" 필드여야 함
   - 다르면 모델의 `primaryKey` 속성으로 변경해야 함
 
@@ -1887,7 +1877,7 @@ class CourseMembership extends AppModel {
 ```
 
 - CourseMembership 조인 모델은 특정 학생의 과목 참여를 고유하게 식별하며 추가 메타 정보도 가짐
-- CakePHP는 내장 hasMany, belongsTo 연관과 saveAll 기능으로 조인 모델을 쉽게 쓸 수 있게 함
+- 조인 모델은 CakePHP 내장 hasMany, belongsTo 연관과 saveAll 기능으로 쉽게 쓸 수 있음
 
 ### 실행 중에 연관관계 생성/제거하기
 
@@ -1895,7 +1885,7 @@ class CourseMembership extends AppModel {
   - 모든 연관이 첫 번째 recursion 레벨에 있지만 가져오는 연관 데이터 양을 줄이고 싶을 때
   - 연관 데이터를 정렬/필터링하기 위해 연관 정의 방식을 바꾸고 싶을 때
 - `bindModel()`, `unbindModel()` 메서드로 처리함
-  - 매우 유용한 "Containable" behavior도 있음 → 내장 behavior 문서 참고
+  - "Containable" behavior도 사용할 수 있음 → 내장 behavior 문서 참고
 - 예제 모델
 
 ```php
@@ -2159,8 +2149,8 @@ $options['conditions'] = array(
 $books = $Book->find('all', $options);
 ```
 
-- joins는 CakePHP가 연관을 처리하고 데이터를 가져오는 방식에 최대한의 유연성을 줌
-- 대부분의 경우 다른 도구로 같은 결과를 얻을 수 있음
+- joins를 쓰면 CakePHP가 연관을 처리하고 데이터를 가져오는 방식을 가장 유연하게 조정할 수 있음
+- 다만 대부분의 경우 다음 방법으로도 같은 결과를 얻을 수 있음
   - 연관관계를 올바르게 정의하기
   - 실행 중에 모델 바인딩하기
   - Containable behavior 사용하기

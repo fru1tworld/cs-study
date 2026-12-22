@@ -46,8 +46,8 @@
 
 #### 선택 가이드
 
-- 1\. tracepoint가 있으면 그걸 사용 → ABI 안정
-- 2\. fentry/kfunc 가능하면 그걸 사용 → 가장 빠름
+- 1\. tracepoint가 있으면 tracepoint 사용 → ABI 안정
+- 2\. fentry/kfunc를 쓸 수 있으면 fentry/kfunc 사용 → 가장 빠름
 - 3\. 안정 ABI가 없으면 kprobe 사용
 - 4\. 사용자 공간 라이브러리는 USDT > uprobe 순으로 우선 적용
 

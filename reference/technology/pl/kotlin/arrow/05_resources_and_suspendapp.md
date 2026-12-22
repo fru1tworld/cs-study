@@ -49,22 +49,22 @@ suspend fun example() {
 }
 ```
 
-`use` 블록이 도움이 되지만 제한사항이 있습니다:
+`use` 블록으로 이 문제를 줄일 수 있지만 다음과 같은 제한이 있습니다:
 
 1. 해당 타입에 Closeable 또는 AutoCloseable 인터페이스 구현이 필요
 2. 외부 타입은 래핑이 필요
-3. 깊은 중첩으로 조합성이 감소
+3. 중첩이 깊어져 조합하기 어려움
 4. 메서드 이름이 `close`로 강제됨
 5. 일반 close() 메서드 자체에는 suspend 함수를 선언할 수 없음
-6. 종료 신호에 대한 가시성 없음
+6. 어떻게 종료되었는지 알 수 없음
 
 ### 해결책: 3단계 리소스 모델
 
-리소스는 세 단계를 따릅니다:
+리소스는 다음 세 단계를 거칩니다:
 
-1. 획득 (Acquiring) - 리소스 획득
-2. 사용 (Using) - 리소스 사용
-3. 해제 (Releasing) - 리소스 해제
+1. 획득 (Acquiring)
+2. 사용 (Using)
+3. 해제 (Releasing)
 
 Arrow는 리소스 획득과 해제를 묶어 예외나 취소가 발생해도 리소스를 정리하도록 보장합니다.
 
@@ -95,7 +95,7 @@ suspend fun example(): Unit = resourceScope {
 }
 ```
 
-핵심 참고: "Install은 부분 획득을 방지하기 위해 acquire와 release를 NonCancellable로 호출합니다."
+참고: "Install은 부분 획득을 방지하기 위해 acquire와 release를 NonCancellable로 호출합니다."
 
 #### 2. Resource 타입 별칭
 
@@ -123,7 +123,7 @@ suspend fun example(): Unit = resourceScope {
 }
 ```
 
-기술적으로, "Resource는 ResourceScope를 사용하는 매개변수 없는 함수에 대한 타입 별칭에 불과합니다."
+공식 문서의 설명에 따르면 "Resource는 ResourceScope를 사용하는 매개변수 없는 함수에 대한 타입 별칭에 불과합니다."
 
 ```kotlin
 typealias Resource<A> = suspend ResourceScope.() -> A
@@ -163,11 +163,11 @@ suspend fun pattern2(): Unit = resourceScope {
 }
 ```
 
-두 패턴 모두 적절한 정리를 보장하지만, 종료 상태 처리 방식에 따라 동작이 다릅니다.
+두 패턴 모두 리소스 정리를 보장합니다.
 
 ### ExitCase 매개변수
 
-파이널라이저는 실행이 성공했는지, 에러가 발생했는지, 또는 취소되었는지를 보여주는 종료 정보를 받습니다:
+파이널라이저는 실행이 성공했는지, 에러가 발생했는지, 취소되었는지를 나타내는 종료 정보를 받습니다:
 
 ```kotlin
 resource({
@@ -190,11 +190,11 @@ resource({
 
 "우아한 종료가 필요한 애플리케이션을 구축할 때 일반적으로 많은 플랫폼별 코드를 작성해야 합니다. 이 라이브러리는 KotlinX Coroutines와 구조적 동시성을 사용하여 Kotlin MPP를 활용함으로써 그 문제를 해결하는 것을 목표로 합니다."
 
-SuspendApp은 플랫폼별 종료 처리를 코루틴의 취소와 연결합니다. 아래 예시에서는 종료 요청을 받으면 취소를 감지하고, 정리 작업을 마친 뒤 애플리케이션을 종료합니다.
+SuspendApp은 플랫폼별 종료 처리를 코루틴의 취소와 연결합니다.
 
 ### 간단한 예제
 
-문서는 인터럽트 처리를 보여주는 기본 구현을 제공합니다:
+아래 예시에서는 종료 요청을 받으면 취소를 감지하고, 정리 작업을 마친 뒤 애플리케이션을 종료합니다.
 
 ```kotlin
 import arrow.continuations.SuspendApp

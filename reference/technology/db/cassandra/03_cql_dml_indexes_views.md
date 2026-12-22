@@ -7,7 +7,7 @@
 <a id="개요"></a>
 ### 개요
 
-CQL(Cassandra Query Language)의 데이터 조작(Data Manipulation, DML) 문장은 테이블의 데이터를 읽거나 변경하는 데 사용한다. 조회와 삽입, 수정, 삭제를 각각 수행하는 문장에 더해, 여러 변경을 묶는 `BATCH`도 제공한다.
+CQL(Cassandra Query Language)의 데이터 조작(Data Manipulation, DML) 문장은 테이블의 데이터를 읽거나 변경하는 데 사용한다.
 
 - `SELECT`: 데이터 조회
 - `INSERT`: 데이터 삽입
@@ -15,14 +15,14 @@ CQL(Cassandra Query Language)의 데이터 조작(Data Manipulation, DML) 문장
 - `DELETE`: 데이터 삭제
 - `BATCH`: 여러 변경 문장을 묶어서 처리
 
-- 중요한 제약 사항으로, CQL은 조인(join)이나 서브쿼리(sub-query)를 실행하지 않음 → 조회는 항상 단일 테이블(single table)에 대해서만 수행됨
+- CQL은 조인(join)이나 서브쿼리(sub-query)를 실행하지 않음 → 조회는 항상 단일 테이블(single table)에 대해서만 수행됨
 
 <a id="select--데이터-조회"></a>
 
 ### SELECT: 데이터 조회
 
 - `SELECT` 문은 하나의 Cassandra 테이블에서 데이터를 조회(query)함
-  - `SELECT` 문은 최소한 하나의 선택 절(selection clause)과 조회 대상 테이블의 이름을 포함함
+  - 최소한 선택 절(selection clause) 하나와 조회 대상 테이블의 이름을 포함함
 
 문법(grammar)은 다음과 같다.
 
@@ -66,7 +66,7 @@ WHERE event_type = 'myEvent'
 SELECT COUNT (*) AS user_count FROM users;
 ```
 
-- 위 예시에서 알 수 있듯이 `SELECT` 문은 다음을 포함할 수 있음
+- `SELECT` 문은 다음을 포함할 수 있음
 
 - 선택 절(`select_clause`): 조회할 컬럼이나 표현식을 지정
 - `WHERE` 절: 조회 결과를 좁히는 조건을 지정
@@ -76,10 +76,9 @@ SELECT COUNT (*) AS user_count FROM users;
 
 #### 선택 절(Selection Clause)
 
-- 선택 절은 어떤 결과를 반환할지를 결정함
-  - 선택 절은 셀렉터(selector) 또는 와일드카드 `*`(전체 컬럼 반환)로 구성됨
+- 선택 절은 어떤 결과를 반환할지 결정하며, 셀렉터(selector) 또는 와일드카드 `*`(전체 컬럼 반환)로 구성됨
 
-- 셀렉터(selector)는 다음 중 하나일 수 있음
+- 셀렉터(selector)는 다음 중 하나임
 
 - `column_name`: 테이블에 정의된 컬럼 이름
   - 해당 컬럼의 값을 선택
@@ -109,7 +108,7 @@ SELECT COUNT (*) AS user_count FROM users;
 
 #### WRITETIME, MAXWRITETIME, TTL 함수
 
-- 특정 컬럼에 대한 메타데이터를 조회하기 위해 다음 특수 함수 사용 가능
+- 특정 컬럼의 메타데이터는 다음 특수 함수로 조회 가능
 
 ```sql
 WRITETIME(column_name)
@@ -182,7 +181,7 @@ WHERE event_type = 'myEvent'
 group_by_clause::= column_name ( ',' column_name )*
 ```
 
-- `GROUP BY`는 일반적으로 집계 함수(aggregate function, 예: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`)와 함께 사용되어 각 그룹별 집계 결과를 얻음
+- `GROUP BY`는 일반적으로 집계 함수(aggregate function, 예: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`)와 함께 사용하여 그룹별 집계 결과를 얻음
 
 <a id="order-by-절"></a>
 
@@ -203,7 +202,7 @@ ordering_clause::= column_name [ ASC | DESC ] ( ',' column_name [ ASC | DESC ] )
 
 #### PER PARTITION LIMIT와 LIMIT
 
-반환할 행 수를 제한할 때는 전체 결과를 기준으로 할지, 파티션(partition)마다 제한할지 구분해야 한다. `LIMIT`은 전체 행 수를 제한하고, `PER PARTITION LIMIT`은 각 파티션에서 반환할 행 수를 제한한다. 따라서 여러 파티션을 조회하면서 파티션마다 상위 N개씩 가져오려면 후자를 사용한다.
+`LIMIT`은 반환할 전체 행 수를 제한하고, `PER PARTITION LIMIT`은 각 파티션(partition)에서 반환할 행 수를 제한한다. 따라서 여러 파티션을 조회하면서 파티션마다 상위 N개씩 가져오려면 후자를 사용한다.
 
 ```sql
 -- 전체 결과를 최대 10개로 제한
@@ -219,13 +218,13 @@ SELECT * FROM events PER PARTITION LIMIT 2;
 
 #### ALLOW FILTERING
 
-CQL은 명시적인 인덱스나 파티션 키 제약 없이 전체 데이터를 스캔(scan)해야 하는 쿼리처럼 성능을 예측하기 어려운 요청을 기본적으로 거부한다. `ALLOW FILTERING`을 붙이면 데이터를 가져온 뒤 추가로 필터링하도록 허용할 수 있다. 다만 클러스터 전체를 스캔(full cluster scan)할 수 있어 성능이 크게 저하될 수 있다.
+CQL은 명시적인 인덱스나 파티션 키 제약 없이 전체 데이터를 스캔(scan)해야 하는 쿼리처럼 성능을 예측하기 어려운 요청을 기본적으로 거부한다. `ALLOW FILTERING`을 붙이면 데이터를 가져온 뒤 추가로 필터링하도록 허용할 수 있다. 다만 클러스터 전체를 스캔(full cluster scan)하게 되면 성능이 크게 저하될 수 있다.
 
 ```sql
 SELECT * FROM users WHERE birth_year = 1981 ALLOW FILTERING;
 ```
 
-> 경고: `ALLOW FILTERING`은 예측 불가능한 성능을 초래할 수 있으므로 운영 환경에서는 가능한 한 사용을 피하고, 적절한 데이터 모델링이나 인덱스로 해결하는 것을 권장함.
+> 경고: `ALLOW FILTERING`을 쓰면 성능을 예측하기 어려울 수 있으므로 운영 환경에서는 가능한 한 사용을 피하고, 적절한 데이터 모델링이나 인덱스로 해결하는 것을 권장함.
 
 <a id="token-함수"></a>
 
@@ -273,7 +272,7 @@ INSERT INTO NerdMovies JSON '{"movie": "Serenity", "director": "Joss Whedon", "y
 - `USING TTL`과 `USING TIMESTAMP` 파라미터 지정 가능
 - `VALUES` 대신 `JSON` 구문 사용 가능
 - Cassandra의 `INSERT`는 기존 행의 존재 여부를 검사하지 않음 → 동일한 기본 키에 대해 `INSERT`를 수행하면 사실상 업서트(upsert, 행을 생성하거나 덮어쓰기)로 동작함
-  - 따라서 `INSERT`와 `UPDATE`는 의미상 거의 동일하게 동작함
+  - 따라서 `INSERT`와 `UPDATE`의 동작은 거의 같음
 
 <a id="update--데이터-수정"></a>
 
@@ -385,7 +384,7 @@ APPLY BATCH;
 `BATCH`의 종류와 특징은 다음과 같다.
 
 - 로그드 배치(Logged Batch, 기본값): 별도 키워드 없이 `BEGIN BATCH`로 시작함
-  - 배치에 포함된 모든 문장이 적용되거나 적용되지 않음을 보장하는 원자성(atomicity)을 제공하며, 단일 파티션 내에서는 격리성(isolation)도 보장함
+  - 배치에 포함된 문장이 모두 적용되거나 모두 적용되지 않도록 원자성(atomicity)을 보장하며, 단일 파티션 내에서는 격리성(isolation)도 보장함
   - 이를 위해 배치 로그(batch log)를 먼저 기록하므로 추가 오버헤드가 발생함
 - 언로그드 배치(`UNLOGGED BATCH`): 배치 로그를 사용하지 않음
   - 원자성을 보장하지 않으므로, 주로 단일 파티션에 대한 여러 변경을 묶어 네트워크 왕복(round trip)을 줄이는 용도로 사용함
@@ -399,7 +398,7 @@ APPLY BATCH;
 
 행이 없을 때만 삽입하거나 현재 값이 예상한 값일 때만 수정하려면 조건부 실행(conditional execution)이 필요하다. 경량 트랜잭션(Lightweight Transaction, LWT)은 이런 조건을 만족할 때만 쓰기를 수행한다. 내부적으로 Paxos 합의 프로토콜(consensus protocol)을 사용하므로 일반적인 쓰기보다 비용이 크다.
 
-- LWT는 다음과 같은 절을 통해 표현됨
+- LWT는 다음 절로 표현함
 
 - `IF NOT EXISTS`: 행이 존재하지 않을 때만 `INSERT`를 수행
 - `IF EXISTS`: 행이 존재할 때만 `UPDATE`/`DELETE`를 수행
@@ -423,7 +422,7 @@ DELETE FROM users
    IF EXISTS;
 ```
 
-- LWT를 수행하면 Cassandra는 조건의 만족 여부와, 조건이 만족되지 않은 경우 현재 컬럼 값을 함께 결과로 반환함
+- LWT를 수행하면 Cassandra는 조건의 만족 여부를 반환하고, 조건을 만족하지 않으면 현재 컬럼 값도 함께 반환함
   - 성능에 미치는 영향이 크므로 꼭 필요한 경우에만 사용하는 것이 좋음
 
 <a id="업데이트-파라미터-ttl과-timestamp"></a>
@@ -460,7 +459,7 @@ UPDATE NerdMovies USING TTL 400
 #### TIMESTAMP
 
 - `TIMESTAMP`는 작업의 타임스탬프(마이크로초 단위)를 명시적으로 지정함
-  - Cassandra는 동일한 컬럼에 대한 여러 쓰기 중 타임스탬프가 가장 큰 값을 최종 값으로 결정하는 LWW(Last-Write-Wins) 방식을 사용하므로, 타임스탬프는 충돌 해결에 중요한 역할을 함
+  - Cassandra는 LWW(Last-Write-Wins) 방식으로 충돌을 해결하므로, 동일한 컬럼에 대한 여러 쓰기 중 타임스탬프가 가장 큰 값이 최종 값이 됨
 
 ```sql
 DELETE FROM NerdMovies USING TIMESTAMP 1240003134
@@ -475,8 +474,7 @@ DELETE FROM NerdMovies USING TIMESTAMP 1240003134
 
 > 원본: https://cassandra.apache.org/doc/latest/cassandra/developing/cql/operators.html
 
-- CQL은 산술 연산(arithmetic operation)을 지원함
-  - 모든 산술 연산은 숫자(numeric) 타입 또는 카운터(counter)에 대해 수행 가능
+- CQL은 산술 연산(arithmetic operation)을 지원하며, 모든 산술 연산은 숫자(numeric) 타입 또는 카운터(counter)에 대해 수행 가능
 
 <a id="산술-연산자arithmetic-operators"></a>
 
@@ -495,8 +493,7 @@ DELETE FROM NerdMovies USING TIMESTAMP 1240003134
 
 #### 숫자 연산(Number Arithmetic)
 
-- 모든 산술 연산은 숫자 타입과 카운터에 대해 동작함
-  - 산술 표현식의 반환 타입(return type)은 피연산자(operand)의 타입에 따라 다음 규칙에 의해 결정됨
+- 산술 표현식의 반환 타입(return type)은 피연산자(operand)의 타입에 따라 다음과 같이 결정됨
   - 각 항목은 `왼쪽 피연산자 타입 × 오른쪽 피연산자 타입 → 결과 타입`으로 정리함
 
 - `tinyint`:
@@ -590,15 +587,13 @@ DELETE FROM NerdMovies USING TIMESTAMP 1240003134
   - `× varint → decimal`
   - `× decimal → decimal`
 
-- 예를 들어, `tinyint`와 `smallint`의 연산 결과는 `smallint`가 되며, `bigint`와 `float` 또는 `double`을 연산하면 `double`이 반환됨
-
 <a id="연산자-우선순위precedence"></a>
 
 #### 연산자 우선순위(Precedence)
 
 - `*`, `/`, `%` 연산자는 `+`, `-` 연산자보다 높은 우선순위(precedence level)를 가짐
 
-- 표현식 내에서 두 연산자가 동일한 우선순위를 가지는 경우, 표현식 내 위치에 따라 왼쪽에서 오른쪽으로(left to right) 평가됨
+- 우선순위가 같은 연산자는 표현식에서 왼쪽에서 오른쪽으로(left to right) 평가됨
 
 <a id="날짜시간-연산datetime-arithmetic"></a>
 
@@ -697,13 +692,13 @@ CREATE CUSTOM INDEX ON users (email) USING 'path.to.the.IndexClass'
 DROP INDEX [ IF EXISTS ] index_name
 ```
 
-- `IF EXISTS`를 지정하면 해당 인덱스가 존재하지 않더라도 오류 없이 안전하게 명령이 수행됨
+- `IF EXISTS`를 지정하면 해당 인덱스가 존재하지 않아도 오류가 발생하지 않음
 
 <a id="보조-인덱스-사용-시-주의점"></a>
 
 #### 보조 인덱스 사용 시 주의점
 
-- 보조 인덱스는 기본 키가 아닌 컬럼으로의 질의를 가능하게 해 주지만, 동작 원리상 다음과 같은 점을 유의해야 함
+- 보조 인덱스를 사용할 때는 다음에 유의해야 함
 
 - 보조 인덱스(2i)는 각 노드에 로컬(local)로 구성되므로, 인덱스 컬럼만으로 질의하면 코디네이터(coordinator)가 모든 노드에 요청을 분산해야 할 수 있어 비용이 높음
 - 카디널리티(cardinality)가 매우 높거나(거의 유일한 값들) 매우 낮은(소수의 값에 매우 많은 로우가 몰리는) 컬럼은 보조 인덱스에 적합하지 않음
@@ -745,7 +740,7 @@ CREATE MATERIALIZED VIEW monkeySpecies_by_population AS
 
 #### SELECT 문 제약
 
-- 구체화된 뷰의 `SELECT` 문에는 다음과 같은 중요한 제약이 있음
+- 구체화된 뷰의 `SELECT` 문에는 다음과 같은 제약이 있음
 
 - 선택 절(selection clause): 기반 테이블의 컬럼만 선택 가능
   - 함수(function), 형 변환(casting), 별칭(alias), 정적 컬럼(static column)은 사용 불가
@@ -792,13 +787,14 @@ alter_materialized_view_statement::= ALTER MATERIALIZED VIEW [ IF EXISTS ] view_
 drop_materialized_view_statement::= DROP MATERIALIZED VIEW [ IF EXISTS ] view_name;
 ```
 
-- `IF EXISTS`를 지정하면 해당 뷰가 존재하지 않더라도 오류 없이 안전하게 수행됨
+- `IF EXISTS`를 지정하면 해당 뷰가 존재하지 않아도 오류가 발생하지 않음
 
 <a id="구체화된-뷰의-한계와-주의점"></a>
 
 #### 구체화된 뷰의 한계와 주의점
 
-- 선택되지 않은 기반 컬럼의 삭제 문제: 뷰에 선택되지 않은 기반 테이블 컬럼을 삭제하는 경우, 힌트(hint)나 리페어(repair)를 통해 수신된 다른 컬럼들의 갱신을 놓칠 수 있음("missed updates to other columns received by hints or repair"). 이 문제(CASSANDRA-13826)가 해결되기 전까지는 이러한 삭제를 신중히 다룰 것을 권장함
+- 선택되지 않은 기반 컬럼의 삭제 문제: 뷰에 선택되지 않은 기반 테이블 컬럼을 삭제하면, 힌트(hint)나 리페어(repair)로 받은 다른 컬럼의 갱신을 놓칠 수 있음("missed updates to other columns received by hints or repair")
+  - 이 문제(CASSANDRA-13826)가 해결되기 전까지는 이런 삭제를 신중히 다룰 것을 권장함
 - 성능 설정: 구체화된 뷰의 초기 구성(build)은 기본적으로 단일 스레드(single-threaded)로 동작함
   - `cassandra.yaml`의 `concurrent_materialized_view_builders` 속성을 통해 병렬화 가능
 - 구체화된 뷰는 직접 쓰기(write)할 수 없으며, 기반 테이블을 통해서만 데이터가 갱신됨
@@ -812,15 +808,15 @@ drop_materialized_view_statement::= DROP MATERIALIZED VIEW [ IF EXISTS ] view_na
 #### SASI 개요
 
 - SASI(SSTable Attached Secondary Index)는 Cassandra의 `Index` 인터페이스를 구현한 것으로, 기존 인덱싱 구현의 대안으로 사용 가능
-  - SASI의 인덱싱과 질의는 Cassandra의 요구사항에 맞춰 특화되어 기존 구현보다 향상된 성능을 제공함
+  - 인덱싱과 질의를 Cassandra의 요구사항에 맞춰 특화하여 기존 구현보다 성능이 좋음
 
 주요 장점은 다음과 같다.
 
-- 이전에는 필터링(filtering)이 필요했던 질의에서 뛰어난 성능을 제공함
+- 이전에는 필터링(filtering)이 필요했던 질의에서 성능이 뛰어남
 - 메모리, 디스크, CPU 사용량 측면에서 기존 구현보다 자원 소모가 현저히 적음("significantly less resource intensive")
 - 문자열에 대한 접두사(prefix) 및 부분 문자열(contains) 질의를 지원함(SQL의 `LIKE = "foo*"` 또는 `LIKE = "*foo*"`와 유사)
 
-- SASI라는 이름은 Cassandra의 한 번 쓰고(write-once) 변경 불가능하며(immutable) 정렬된(ordered) 데이터 모델을 활용하여, Memtable을 디스크로 플러시(flush)할 때 인덱스를 함께 구성한다는 점에서 비롯됨("SSTable Attached Secondary Index").
+- SASI는 한 번 쓰고(write-once) 변경 불가능하며(immutable) 정렬된(ordered) Cassandra의 데이터 모델을 활용하여, Memtable을 디스크로 플러시(flush)할 때 인덱스를 함께 구성함. "SSTable Attached Secondary Index"라는 이름은 여기서 비롯됨
 
 <a id="sasi-인덱스-생성"></a>
 
@@ -877,8 +873,8 @@ WITH OPTIONS = {'mode': 'SPARSE'};
 - PREFIX (기본값): 각 항목(term)의 정확한 값을 `OnDiskIndex`마다 정확히 한 번씩 기록함
   - 예를 들어 `Jason`, `Jordan`, `Pavel`이라는 항목이 있으면 세 값 모두 그대로 인덱스에 저장되어, `WHERE first_name LIKE 'M%'`와 같은 접두사 기반 질의가 가능함
 - CONTAINS: 각 항목의 모든 접미사(suffix)를 재귀적으로 추가로 기록함
-  - 위 예시를 사용하면 인덱스는 `ason`, `ordan`, `avel`, `son`, `rdan`, `vel` 등을 추가로 저장함 → 문자열의 부분 문자열에 대한 질의(`WHERE last_name LIKE '%a%'`)가 가능해짐
-- SPARSE: 예를 들어 타임스탬프(timestamp)처럼 큰 범위의 값을 효율적으로 순회하기 위해 설계됨
+  - 위 예시라면 `ason`, `ordan`, `avel`, `son`, `rdan`, `vel` 등을 추가로 저장함 → 부분 문자열 질의(`WHERE last_name LIKE '%a%'`)가 가능해짐
+- SPARSE: 타임스탬프(timestamp)처럼 범위가 큰 값을 효율적으로 순회하기 위해 설계됨
   - PREFIX 모드와 달리, 항목 64개 블록마다 각 항목의 `TokenTree`를 하나로 병합한 단일 `TokenTree`를 구성함
   - 많은 값이 밀집(dense)되어 있는 수치 범위에 최적화된 방식임
 
@@ -981,9 +977,9 @@ ALLOW FILTERING;
 
 - 자료 구조(Data Structures):
 
-- 디스크 상의 인덱싱에는 수정된 접미사 배열(Suffix Array) 자료 구조를 사용함
+- 디스크 인덱싱에는 수정된 접미사 배열(Suffix Array) 자료 구조를 사용함
 - 토큰 관리에는 잘 알려진 B+ 트리(B+ tree)의 구현을 사용함
-- 메모리 상에서는 리터럴 타입에 대해 `TrieMemIndex`를, 수치 타입에 대해 `SkipListMemIndex`를 사용함
+- 메모리에서는 리터럴 타입에 대해 `TrieMemIndex`를, 수치 타입에 대해 `SkipListMemIndex`를 사용함
 
 - 질의 처리(Query Processing): 검색 질의마다 인스턴스화되는 `QueryPlan`이 SASI 질의 구현의 핵심임
   - Cassandra의 내부 표현인 `IndexExpression`들을 연산 트리(operation tree)로 변환해 질의를 최적화한 뒤, `DecoratedKey`를 생성하는 이터레이터(iterator)를 통해 실행함
@@ -992,7 +988,7 @@ ALLOW FILTERING;
 
 - 1\. 파티셔너(Partitioner) 요구사항: 클러스터는 `LongToken`을 생성하는 파티셔너(예: `Murmur3Partitioner`)를 사용하도록 구성돼야 함
   - `LongToken`을 생성하지 않는 다른 파티셔너(예: `ByteOrderedPartitioner`, `RandomPartitioner`)는 SASI와 함께 동작하지 않음
-- 2\. 제거된 기능: Cassandra 자체의 변경이 이루어지는 동안, 이번 릴리스에서는 부등(Not Equals, `!=`)과 OR 지원이 제거됨
+- 2\. 제거된 기능: Cassandra 자체를 변경하는 동안, 이번 릴리스에서는 부등(Not Equals, `!=`)과 OR 지원이 제거됨
 
 ### 참고 자료
 

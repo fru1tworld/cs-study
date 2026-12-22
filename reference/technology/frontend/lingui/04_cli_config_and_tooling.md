@@ -196,8 +196,6 @@ Lingui는 `lingui.config.js`나 `lingui.config.ts`에서 설정 객체를 찾는
 | `sourceLocale` | `""` | 소스 파일 메시지 ID의 언어. 이 로케일의 카탈로그는 메시지 ID를 그대로 쓰므로 번역이 필요 없지만, 원하면 번역으로 덮어쓸 수 있음 |
 | `fallbackLocales` | `{}` | 번역이 없을 때 쓸 로케일. 기본은 CLDR Parent Locales를 따르고, `false`면 기본 메시지나 ID를 씀 |
 
-`sourceLocale`은 메시지 ID가 어떤 언어인지 정하고, `fallbackLocales`는 특정 로케일에 메시지가 없을 때 대신 쓸 번역을 정한다는 점이 다르다.
-
 ```json
 {
   "fallbackLocales": {
@@ -341,7 +339,7 @@ export default defineConfig({
 
 > 원문: https://lingui.dev/ref/catalog-formats
 
-카탈로그 포맷은 오프라인 카탈로그 파일의 형식이다. 프로덕션에서는 쓰이지 않고 JS 모듈로 컴파일된다. 포맷 선택은 팀의 국제화 워크플로에 달렸지만, 런타임 카탈로그는 추가 오버헤드 없이 빠르게 파싱되도록 최대한 단순해야 하기 때문에 컴파일 단계를 둔다.
+카탈로그 포맷은 오프라인 카탈로그 파일의 형식이다. 어떤 포맷을 고를지는 팀의 국제화 워크플로에 달렸다. 이 파일은 프로덕션에서 쓰이지 않고 JS 모듈로 컴파일된다. 런타임 카탈로그는 추가 오버헤드 없이 빠르게 파싱되도록 최대한 단순해야 하기 때문이다.
 
 ### PO
 
@@ -733,7 +731,7 @@ export default [
 
 > 원문: https://lingui.dev/tools/introduction
 
-Lingui는 번역 API는 강력하지만 번역가와의 동기화·협업 솔루션은 제공하지 않는다. TMS(Translation Management System)나 CAT(Computer Aided Translation) 도구가 이 역할을 한다.
+Lingui는 번역 API를 제공하지만 번역가와의 동기화·협업 솔루션은 제공하지 않는다. TMS(Translation Management System)나 CAT(Computer Aided Translation) 도구가 이 역할을 한다.
 
 가장 쉬운 방법은 텍스트 에디터나 Poedit으로 카탈로그를 직접 번역하고, `.po` 파일을 이메일로 번역가에게 보냈다가 받아서 수동으로 반영하는 것이다. 앱이 작고 자주 바뀌지 않으면 충분하지만, 번역할 문장과 대상 언어가 늘수록 번역가와 주고받으며 끊임없이 바뀌는 코드베이스에 카탈로그를 맞추기가 점점 어려워진다. 이때 동기화·협업 도구를 쓰면 `sync` 명령 하나로 `.po`와 `.js`가 최신 번역으로 갱신되고 번역가에게는 새 번역 거리가 알림으로 간다.
 

@@ -21,7 +21,7 @@ Arrow는 타입화된 에러를 "함수형 프로그래밍에서 코드 실행 �
 
 ### 두 가지 접근 방식
 
-Arrow는 타입화된 에러를 처리하기 위한 두 가지 상호보완적인 접근 방식을 제공합니다:
+타입화된 에러는 서로 보완하는 두 가지 방식으로 표현할 수 있습니다.
 
 #### 1. Raise DSL
 
@@ -33,7 +33,7 @@ fun Raise<UserNotFound>.findUser(id: UserId): User
 
 #### 2. 래퍼 타입
 
-`Either`, `Option`, `Result`와 같은 래퍼 타입을 사용하여 계산이 반환 타입에 명시된 논리적 에러로 종료될 수 있음을 나타냅니다.
+`Either`, `Option`, `Result`와 같은 래퍼 타입을 반환해, 계산이 논리적 에러로 끝날 수 있음을 반환 타입에 명시합니다.
 
 ```kotlin
 fun findUser(id: UserId): Either<UserNotFound, User>
@@ -41,9 +41,9 @@ fun findUser(id: UserId): Either<UserNotFound, User>
 
 ### 주요 특징
 
-- 일관된 API: Arrow는 두 스타일 모두에서 균일한 API를 제공합니다
-- 간편한 변환: 두 접근 방식 간의 간단한 변환 경로를 제공합니다
-- 타입화된 방식의 에러 작업, 복구, 누적 지원
+- 일관된 API: 두 스타일에서 같은 형태의 API를 사용합니다
+- 간편한 변환: 두 방식을 서로 간단히 변환할 수 있습니다
+- 타입화된 에러의 처리, 복구, 누적 지원
 - 유효성 검사 모델링 기능
 
 ### 의존성
@@ -62,10 +62,8 @@ fun findUser(id: UserId): Either<UserNotFound, User>
 
 ### 두 종류의 문제
 
-Arrow는 두 가지 유형의 문제를 구분합니다:
-
-1. 논리적 실패(Logical Failures): 도메인별 문제(예: 사용자를 찾을 수 없음)로, 비즈니스 로직 내에서 예상되고 복구 가능한 것들
-2. 실제 예외(Real Exceptions): 기술적 문제(데이터베이스 연결 끊김, 네트워크 타임아웃)로, 진정으로 예외적이며 복원력 메커니즘이 필요한 것들
+1. 논리적 실패(Logical Failures): 비즈니스 로직에서 예상할 수 있고 복구 가능한 도메인 문제(예: 사용자를 찾을 수 없음)
+2. 실제 예외(Real Exceptions): 예외적인 상황이며 복원력 메커니즘이 필요한 기술적 문제(데이터베이스 연결 끊김, 네트워크 타임아웃)
 
 ### 구현 접근 방식
 
@@ -85,7 +83,7 @@ fun Raise<UserNotFound>.findUser(id: UserId): User
 
 #### 성공 값
 
-래퍼 타입에서는 `.right()`를, Raise에서는 직접 값을 반환합니다:
+래퍼 타입에서는 `.right()`로 감싼 값을, Raise에서는 값 자체를 반환합니다:
 
 ```kotlin
 val user: Either<UserNotFound, User> = User(1).right()
@@ -115,7 +113,7 @@ ensure(id > 0) { UserNotFound("Invalid id: $id") }
 
 #### ensureNotNull
 
-널러블 값을 언래핑하고 스마트 캐스팅을 수행합니다:
+널러블 값이 null이면 에러를 발생시키고, 아니면 non-null 타입으로 스마트 캐스팅합니다:
 
 ```kotlin
 ensureNotNull(user) { UserNotFound("Cannot process null user") }
@@ -151,7 +149,7 @@ getOrElse - 래퍼 타입에서 대체 값을 제공합니다:
 fetchUser(-1).getOrElse { e: UserNotFound -> null }
 ```
 
-recover - 언래핑 없이 한 에러 타입을 다른 것으로 변환합니다:
+recover - 언래핑하지 않고 에러 타입을 다른 타입으로 변환합니다:
 
 ```kotlin
 fetchUser(-1).recover { _: UserNotFound -> raise(OtherError) }
@@ -168,7 +166,7 @@ catch({ UsersQueries.insert(username, email) }) { e: SQLException ->
 }
 ```
 
-이 접근 방식은 `OutOfMemoryError`와 같은 치명적인 예외를 캡처하지 않습니다.
+`OutOfMemoryError`와 같은 치명적인 예외는 잡지 않습니다.
 
 ### 에러 누적
 
@@ -183,7 +181,7 @@ catch({ UsersQueries.insert(username, email) }) { e: SQLException ->
 // 모든 에러 또는 모든 성공 중 하나를 반환
 ```
 
-사용자 정의 누적기는 이항 연산자를 사용하여 에러를 결합합니다:
+이항 연산자를 전달하면 에러를 결합하는 방식을 직접 정할 수 있습니다:
 
 ```kotlin
 (1..10).mapOrAccumulate(MyError::plus) { isEven(it) }
@@ -212,7 +210,7 @@ zipOrAccumulate(
 
 #### accumulate 블록
 
-`ensureOrAccumulate`와 `bindOrAccumulate`를 사용한 범위 지정 누적:
+블록 안에서 `ensureOrAccumulate`와 `bindOrAccumulate`로 에러를 누적합니다:
 
 ```kotlin
 accumulate {
@@ -226,7 +224,7 @@ accumulate {
 
 #### withError
 
-호환되지 않는 계산을 바인딩할 때 에러 타입을 변환합니다:
+에러 타입이 맞지 않는 계산을 바인딩할 때 에러 타입을 변환합니다:
 
 ```kotlin
 val intError: Either<Int, Boolean> = either {
@@ -244,7 +242,7 @@ val intError: Either<Int, Boolean> = either {
 
 > 원문: [typed-errors/from-either-to-raise](https://arrow-kt.io/learn/typed-errors/from-either-to-raise/)
 
-`Either` 계산을 `flatMap`과 `map`으로 연결하던 코드는 `Raise` DSL에서 순차적인 함수 호출 형태로 옮길 수 있습니다. 같은 계산을 두 방식으로 비교해 봅니다.
+`Either` 계산을 `flatMap`과 `map`으로 연결하던 코드는 `Raise` DSL에서 순차적인 함수 호출 형태로 옮길 수 있습니다.
 
 모든 빌더 함수(`either`, `ior`)는 `Raise`를 기반으로 하므로 함께 조합해 사용할 수 있습니다. 사용 방식에 따라 래퍼 생성과 스택 추적 비용을 줄일 여지도 있지만, 실제 성능 차이는 워크로드로 확인해야 합니다.
 
@@ -279,7 +277,7 @@ fun foo(n: Int): Either<Error, String> = either {
 
 ### 왜 "Raise DSL"인가?
 
-`either`의 함수 시그니처를 보면 `Raise`가 어떻게 사용되는지 알 수 있습니다.
+`either`는 `Raise`를 수신자로 하는 블록을 받습니다.
 
 ```kotlin
 fun <E, A> either(block: Raise<E>.() -> A): Either<E, A>
@@ -300,11 +298,11 @@ fun fooThatRaises(n: Int): Either<Error, String> = either {
 }
 ```
 
-강조되는 구분: "도메인 모델의 논리적 문제에 타입화된 에러를 사용하고, 예외적인 상황에는 사용하지 마세요."
+공식 문서의 권고: "도메인 모델의 논리적 문제에 타입화된 에러를 사용하고, 예외적인 상황에는 사용하지 마세요."
 
 ### 에러 값 변환하기
 
-서로 다른 계산이 서로 다른 에러 타입을 생성할 때, `withError`를 사용하여 연결합니다:
+계산마다 에러 타입이 다르면 `withError`로 연결합니다:
 
 ```kotlin
 fun bar(n: Int): Either<Error, String> = either {
@@ -314,7 +312,7 @@ fun bar(n: Int): Either<Error, String> = either {
 }
 ```
 
-이것은 `Either` 스타일의 `mapLeft` 함수를 대체합니다.
+`withError`는 `Either` 스타일의 `mapLeft` 함수를 대체합니다.
 
 ### 컬렉션 처리하기
 
@@ -355,7 +353,7 @@ fun Raise<Error>.bar(n: Int): String {
 }
 ```
 
-이것은 "Right와 Left 값을 래핑하고 언래핑하는 것"을 완전히 피합니다.
+이 방식에서는 "Right와 Left 값을 래핑하고 언래핑하는 것"이 전혀 필요 없습니다.
 
 ### 주요 제한사항
 

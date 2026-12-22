@@ -65,7 +65,7 @@ routing {
 
 - 브라우저 WebSocket API의 `onopen`/`onmessage`/`onclose`/`onerror` 콜백에 익숙하다면, Ktor의 `webSocket { }` 블록은 다음과 같이 대응됨
 
-- onConnect: 블록이 시작되는 시점 자체가 연결 성사 시점임 → 별도 콜백 없이 블록 맨 위 코드가 그 역할을 함
+- onConnect: 연결이 성사되면 블록이 시작됨 → 별도 콜백 없이 블록 맨 위 코드가 그 역할을 함
 - onMessage: `incoming` 채널에서 프레임을 성공적으로 읽어온 직후 (`for (frame in incoming)` 또는 `incoming.receive()`)
 - onClose: `incoming` 채널이 닫히는 시점 → 보통 `ClosedReceiveChannelException`으로 루프가 빠져나옴
 - onError: 그 외의 예외가 발생하는 시점 → 다른 예외 처리와 동일하게 취급됨
@@ -208,7 +208,7 @@ staticFiles("/files", File("textFiles")) {
 }
 ```
 
-- `ConditionalHeaders`를 같이 깔면 `ETag` / `Last-Modified` 기반 304 응답이 동작함
+- `ConditionalHeaders`를 함께 설치하면 `ETag` / `Last-Modified` 기반 304 응답이 동작함
 
 ### 일부 파일 차단 / 폴백 / HEAD
 

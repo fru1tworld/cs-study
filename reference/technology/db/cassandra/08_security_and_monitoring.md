@@ -7,7 +7,7 @@
 <a id="개요"></a>
 ### 개요
 
-Cassandra의 보안 설정은 통신을 보호하는 암호화, 접속 주체를 확인하는 인증, 허용할 작업을 정하는 권한 부여로 나뉜다. 기본값에서는 세 기능이 모두 비활성화되어 상당한 공격 표면(attack surface)이 노출되므로, 클러스터를 구성할 때 각 영역의 역할을 이해하고 함께 설정해야 한다.
+Cassandra의 보안 설정은 다음 세 영역으로 나뉜다. 기본값에서는 셋 다 비활성화되어 상당한 공격 표면(attack surface)이 노출되므로, 클러스터를 구성할 때 각 영역의 역할을 이해하고 함께 설정해야 한다.
 
 - TLS/SSL 암호화(encryption): 전송 중인 데이터(data in flight)의 안전한 전송 보장
 - 인증(authentication): 클라이언트 신원 확인
@@ -17,7 +17,7 @@ Cassandra의 보안 설정은 통신을 보호하는 암호화, 접속 주체를
 
 ### TLS/SSL 암호화
 
-- Cassandra는 클라이언트 머신-데이터베이스 클러스터 간, 클러스터 내 노드 간 안전한 통신 제공
+- 클라이언트 머신과 데이터베이스 클러스터 사이, 클러스터 내 노드 사이의 통신을 보호
 - 암호화 활성화 시 전송 중인 데이터(data in flight)가 손상 없이 안전하게 전송됨
 
 <a id="일반-원칙"></a>
@@ -26,17 +26,17 @@ Cassandra의 보안 설정은 통신을 보호하는 암호화, 접속 주체를
 
 - 암호화 활성화 시 JVM 기본 프로토콜(protocols), 암호 스위트(cipher suites) 사용
   - `cassandra.yaml`에서 재정의(override) 가능하나, 정책상 필요하거나 취약한 암호(vulnerable ciphers)를 비활성화해야 하는 경우가 아니면 비권장
-- FIPS 준수(FIPS-compliant) 설정은 `cassandra.yaml` 설정 파일이 아닌 JVM 수준(JVM level)에서 구성 필요
+- FIPS 준수(FIPS-compliant) 설정은 `cassandra.yaml`이 아니라 JVM 수준(JVM level)에서 구성해야 함
 - Cassandra는 JKS, PKCS12를 포함한 여러 키스토어(keystore) 형식과 PEM 표준 지원
   - `ISslContextCreationFactory` 인터페이스 구현 또는 그 public 하위 클래스 확장 시 SSL 컨텍스트 생성 방식 커스터마이징 가능
   - `ssl_context_factory` 설정은 `server_encryption_options`, `client_encryption_options` 두 섹션 모두에 적용
-- Java가 지원하는 키스토어를 사용한 SSL 통신에서 키스토어(keystore), 트러스트스토어(truststore) 파일 생성 방법은 Java 공식 문서(키스토어 생성 가이드) 참고
+- SSL 통신에 쓸 Java 지원 키스토어(keystore), 트러스트스토어(truststore) 파일의 생성 방법은 Java 공식 문서(키스토어 생성 가이드) 참고
 
 <a id="ssl-인증서-핫-리로딩"></a>
 
 #### SSL 인증서 핫 리로딩
 
-Cassandra 4부터는 SSL 인증서(Certificates)를 핫 리로딩(hot reloading)할 수 있다. SSL/TLS를 활성화하고 기본 파일 기반 키 자료(default file based key material)를 사용하면, 노드는 `cassandra.yaml`에 지정한 트러스트스토어(Trust Store)와 키스토어(Key Store)를 매 10분마다 확인한다.
+Cassandra 4부터는 SSL 인증서(Certificates)를 핫 리로딩(hot reloading)할 수 있다. SSL/TLS를 활성화하고 기본 파일 기반 키 자료(default file based key material)를 사용하면, 노드는 `cassandra.yaml`에 지정한 트러스트스토어(Trust Store)와 키스토어(Key Store)를 10분마다 확인한다.
 
 파일이 바뀌면 이후 연결에 새 파일을 자동으로 사용한다. 갱신된 파일의 비밀번호는 기존 설정과 같아야 하며, 다음 폴링까지 기다리지 않고 변경을 인식시키려면 `nodetool reloadssl`을 실행한다.
 
@@ -180,11 +180,11 @@ server_encryption_options:
 
 #### 클라이언트-노드(Client-to-node) 암호화
 
-- 클라이언트-노드 암호화 설정은 `cassandra.yaml`의 `client_encryption_options` 섹션, 두 개의 주요 토글로 제어
-  - `enabled`와 `optional` 모두 false: 클라이언트 연결 전적으로 비암호화(unencrypted)
-  - `enabled` true, `optional` false: 모든 클라이언트 연결 필수 보안 처리
+- 클라이언트-노드 암호화는 `cassandra.yaml`의 `client_encryption_options` 섹션에 있는 두 토글로 제어
+  - `enabled`와 `optional` 모두 false: 모든 클라이언트 연결이 비암호화(unencrypted)
+  - `enabled` true, `optional` false: 모든 클라이언트 연결에 암호화 필수
   - 둘 다 true: 동일 포트에서 암호화/비암호화 연결 모두 지원
-- 또는 `native_transport_port_ssl` 설정으로 보안 클라이언트 통신용 별도 포트 구성 + `optional`은 false로 유지 가능
+- 또는 `native_transport_port_ssl` 설정으로 보안 클라이언트 통신용 포트를 따로 두고 `optional`은 false로 유지 가능
 
 - `client_encryption_options`의 전체 설정 블록:
 
@@ -266,7 +266,7 @@ Cassandra는 인증과 권한 관리 모두에서 데이터베이스 역할(data
 
 ### 인증(Authentication)
 
-- 인증은 플러그인 방식(pluggable)으로 구성, `cassandra.yaml`의 `authenticator` 설정으로 구성
+- 인증은 플러그인 방식(pluggable)이며, `cassandra.yaml`의 `authenticator`로 설정
 - 기본 배포판에 두 가지 옵션 포함
 
 <a id="기본-인증기authenticator"></a>
@@ -281,8 +281,8 @@ Cassandra는 인증과 권한 관리 모두에서 데이터베이스 역할(data
 
 #### 비밀번호 인증 활성화
 
-- 클러스터 전체 인증 활성화 전, 클라이언트 애플리케이션에 자격 증명 사전 구성 필요
-- 초기 구성은 클라이언트 트래픽으로부터 격리된 노드에서 수행
+- 클러스터 전체에 인증을 활성화하기 전에 클라이언트 애플리케이션에 자격 증명을 미리 구성해야 함
+- 초기 구성은 클라이언트 트래픽에서 격리된 노드에서 수행
 
 - 1단계 - system_auth 복제(replication) 조정:
 
@@ -293,7 +293,7 @@ ALTER KEYSPACE system_auth WITH replication = {'class': 'NetworkTopologyStrategy
 ```
 
 - 기본적으로 이 키스페이스는 `SimpleReplicationStrategy` 사용, `replication_factor`는 1
-- 모범 사례(best practice)는 데이터센터당 3~5의 복제 계수 권장
+- 모범 사례(best practice)로 권장되는 복제 계수는 데이터센터당 3~5
 
 - 2단계 - cassandra.yaml 편집:
 
@@ -312,7 +312,7 @@ $ cqlsh -u cassandra -p cassandra
 - 5단계 - 새 슈퍼유저 생성(선택사항이나 권장):
 
 - 기본 슈퍼유저 자격 증명은 `QUORUM` 일관성(consistency)으로 읽히는 반면, 다른 사용자는 `LOCAL_ONE` 사용
-- 추가 슈퍼유저 생성 시 성능과 보안 향상됨
+- 슈퍼유저를 추가로 생성하면 성능과 보안이 향상됨
 
 ```cql
 CREATE ROLE dba WITH SUPERUSER = true AND LOGIN = true AND PASSWORD = 'super';
@@ -333,13 +333,13 @@ ALTER ROLE cassandra WITH SUPERUSER = false AND LOGIN = false;
 - 클러스터 전체 롤아웃(Rollout):
 
 - 각 클러스터 노드에서 2~3단계 반복
-- 모든 노드 재시작 완료 시 인증이 클러스터 전체에서 완전히 활성화됨
+- 모든 노드를 재시작하면 클러스터 전체에서 인증이 활성화됨
 
 <a id="권한-부여authorization"></a>
 
 ### 권한 부여(Authorization)
 
-- 권한 부여는 플러그인 방식(pluggable)으로 구성, `cassandra.yaml`의 `authorizer` 설정으로 구성
+- 권한 부여는 플러그인 방식(pluggable)이며, `cassandra.yaml`의 `authorizer`로 설정
 - 기본 배포판에 두 가지 옵션 포함
 
 <a id="기본-권한-부여기authorizer"></a>
@@ -379,7 +379,7 @@ $ cqlsh -u dba -p super
 GRANT SELECT ON ks.t1 TO db_user;
 ```
 
-- 나머지 노드들이 구성되기 전까지는 영향을 받지 않음 → 클라이언트 중단(disruption) 회피 가능
+- 나머지 노드는 구성되기 전까지 영향을 받지 않음 → 클라이언트 중단(disruption) 회피 가능
 
 - 5단계 - 클러스터 전체에 롤아웃:
 
@@ -396,8 +396,8 @@ GRANT SELECT ON ks.t1 TO db_user;
 
 - 각 캐시는 세 가지 구성 가능한 옵션 보유:
 
-- 유효 기간(Validity Period): 캐시 항목의 만료(expiration) 제어, 기간 경과 시 항목 무효화, 제거
-- 갱신 주기(Refresh Rate): 기저 데이터(underlying data) 변경 사항 반영을 위한 백그라운드 읽기(background read) 빈도 제어
+- 유효 기간(Validity Period): 캐시 항목의 만료(expiration) 제어, 기간이 지난 항목은 무효화하고 제거
+- 갱신 주기(Refresh Rate): 기저 데이터(underlying data)의 변경을 반영하는 백그라운드 읽기(background read) 빈도 제어
   - 비동기 갱신(async refresh) 중에는 캐시가 다소 오래된(stale) 데이터 반환 가능
 - 최대 항목 수(Max Entries): 캐시 크기의 상한(upper bound) 제어
 
@@ -411,7 +411,7 @@ GRANT SELECT ON ks.t1 TO db_user;
 - 여기서 `<type>`은 `credentials`, `permissions`, 또는 `roles`
 
 - 이 설정들은 `org.apache.cassandra.auth` 도메인 아래에서 JMX로도 노출됨
-  - JMX 기반 변경 사항은 영구적이지 않음(not persistent) → 노드 재시작 시 원래대로 되돌아감
+  - JMX로 변경한 값은 영구적이지 않음(not persistent) → 노드 재시작 시 원래대로 되돌아감
 
 <a id="jmx-접근-제어"></a>
 
@@ -470,8 +470,8 @@ jmx_user readwrite
 #### Cassandra 통합 인증 및 권한 부여
 
 - 표준 JMX 인증의 대안으로 Cassandra의 네이티브 인증, 권한 부여 제공자 사용 가능
-- 더 높은 유연성, 보안 제공하나, 노드가 링(ring)에 합류하기 전까지는 사용 불가 → 인증 서브시스템이 그 시점까지 완전히 초기화되지 않음
-- 모니터링 목적상 부트스트랩(bootstrap) 중에 JMX 접근이 필요한 경우가 많음
+- 유연성과 보안은 더 높지만, 인증 서브시스템이 완전히 초기화되지 않으므로 노드가 링(ring)에 합류하기 전까지는 사용 불가
+- 모니터링을 위해 부트스트랩(bootstrap) 중에 JMX 접근이 필요한 경우가 많음
   - 권장 방식: 부트스트랩 중에는 로컬 전용 JMX 인증 사용 → 노드가 링에 합류해 초기 설정 완료 후, 원격 연결 필요 시 통합 인증으로 전환
 - CQL 인증에 사용되는 데이터베이스 역할(database roles)로 JMX 접근 제어 가능
   - `cqlsh`를 통한 중앙 집중식 관리(centralized management) 가능
@@ -551,8 +551,8 @@ GRANT EXECUTE ON MBEAN 'org.apache.cassandra.db:type=Tables,keyspace=test_keyspa
 - `javax.net.ssl.trustStore`: 클라이언트 인증서가 포함된 트러스트스토어 경로(클라이언트 인증서 검증 시)
 - `javax.net.ssl.trustStorePassword`: 트러스트스토어 파일 비밀번호
 
-- 참고: `cassandra-env.sh` 시스템 속성을 통한 JMX SSL 구성 방식은 레거시(legacy)로 간주 → 하위 호환성(backward compatibility) 목적으로만 지원
-  - `cassandra-env.sh`와 `cassandra.yaml`의 `jmx_encryption_options` 양쪽으로 SSL 활성화 시 시작 시 설정 오류(configuration error) 발생
+- 참고: `cassandra-env.sh` 시스템 속성으로 JMX SSL을 구성하는 방식은 레거시(legacy)이며, 하위 호환성(backward compatibility) 목적으로만 지원
+  - `cassandra-env.sh`와 `cassandra.yaml`의 `jmx_encryption_options` 양쪽에서 SSL을 활성화하면 시작할 때 설정 오류(configuration error) 발생
   - JMX SSL의 경우 `SSLContext` 핫 리로딩(hot reloading)은 아직 미지원
   - `client/server_encryption_options`와 유사하게, `jmx_encryption_options`에서 PEM 기반 키 자료 지정 또는 `ssl_context_factory`로 SSL 설정 커스터마이징 가능
 
@@ -598,10 +598,10 @@ crypto_provider:
 ```
 
 - `DefaultCryptoProvider`는 Amazon Corretto Crypto Provider 설치
-  - JRE 기본 암호화 공급자보다 월등히 높은 성능 입증됨
+  - JRE 기본 암호화 공급자보다 성능이 훨씬 높은 것으로 입증됨
 - Amazon Corretto Crypto Provider는 x86_64, aarch64 플랫폼에서 동작
   - 설치 실패 시 기본 JRE 암호화 공급자로 폴백(fall back)
-  - `fail_on_missing_provider`를 `"true"`로 설정하면 공급자 설치 미완료 시 노드 시작 강제 실패
+  - `fail_on_missing_provider`를 `"true"`로 설정하면 공급자가 설치되지 않았을 때 노드 시작을 강제로 실패시킴
 - `JREProvider` 클래스는 커스텀 공급자 설치를 우회하고 JRE의 기본 공급자 사용
 
 #### 레거시 노드 업그레이드
@@ -610,7 +610,7 @@ crypto_provider:
 
 #### 커스텀 암호화 공급자 구현
 
-- 대체 암호화 공급자에 대한 설정 옵션 2가지 존재:
+- 다른 암호화 공급자를 설정하는 방법은 2가지:
 
 - 옵션 1: JRE의 `java.security` 파일을 구성해 암호화 공급자 지정 + 구현체를 JRE 클래스패스(classpath)에 추가
 - 옵션 2: `org.apache.cassandra.security.AbstractCryptoProvider`를 확장하고 다음 4가지 메서드 구현
@@ -621,14 +621,14 @@ crypto_provider:
 
 #### 공급자 설치 동작
 
-- 설치 시 `AbstractCryptoProvider`가 공급자 기설치 여부 확인
-  - 설치 + 첫 번째 위치(first)에 배치됨 → 메시지 로깅
-  - 설치되었으나 첫 번째가 아닌 상태에서 `fail_on_missing_provider`가 true → 예외 발생, 노드 시작 실패
+- 설치 시 `AbstractCryptoProvider`가 공급자가 이미 설치되어 있는지 확인
+  - 설치되어 있고 첫 번째 위치(first)임 → 메시지 로깅
+  - 설치되어 있으나 첫 번째가 아니고 `fail_on_missing_provider`가 true임 → 예외 발생, 노드 시작 실패
   - 설치 자체가 실패한 경우도 동일하게 노드 시작 실패
 
 #### 플랫폼별 라이브러리
 
-- 플랫폼별 라이브러리(platform-specific libraries)는 `cassandra.in.sh`에 의해 Cassandra 클래스패스에 자동 추가
+- `cassandra.in.sh`가 플랫폼별 라이브러리(platform-specific libraries)를 Cassandra 클래스패스에 자동으로 추가
   - 각 아키텍처용 JAR 파일은 `lib/aarch64`와 `lib/x86_64` 디렉터리에 위치
   - 플랫폼 판별은 `uname -m` 명령 출력 사용
 
@@ -639,7 +639,7 @@ crypto_provider:
 > 원본: https://cassandra.apache.org/doc/latest/cassandra/managing/operating/audit_logging.html
 
 - Cassandra의 감사 로깅(audit logging)은 수신되는 모든 CQL 명령 요청과 노드에 대한 인증(로그인 성공/실패)을 기록
-- 구현체는 성능 측면에서 커뮤니티가 권장하는 `BinAuditLogger`와 `FileAuditLogger` 2가지 사용 가능
+- 구현체는 `BinAuditLogger`(커뮤니티가 성능 면에서 권장)와 `FileAuditLogger` 2가지
 
 <a id="기록되는-항목"></a>
 
@@ -781,11 +781,11 @@ auditlogviewer <path1> [<path2>...<pathN>] [options]
 
 #### BinAuditLogger 설정
 
-- `BinAuditLogger`는 성능을 위해 커뮤니티가 권장하는 구현체, 바이너리 형식으로 로그 기록
+- `BinAuditLogger`는 커뮤니티가 성능 면에서 권장하는 구현체로, 로그를 바이너리 형식으로 기록
 
 - 고급 설정 옵션:
 
-- `block`: 로깅이 뒤처질 때 레코드를 차단(block)할지 드롭(drop)할지 여부(기본값: true)
+- `block`: 로깅이 뒤처질 때 차단(block)할지 레코드를 드롭(drop)할지 여부(기본값: true)
 - `max_queue_weight`: 메모리 큐 한도(기본값: 256MB)
 - `max_log_size`: 보존되는 최대 파일 크기(기본값: 16GB)
 - `roll_cycle`: 롤링 빈도(기본값: HOURLY)
@@ -1437,12 +1437,11 @@ Cassandra는 Dropwizard Metrics 라이브러리로 메트릭(metric)을 관리�
 HttpAdaptor version 3.0.2 started on port 8081
 ```
 
-- 포트(port), 주소(address) 설정은 `cassandra-env.sh` 파일의 `MX4J_ADDRESS`, `MX4J_PORT` 옵션으로 구성 가능
+- 포트(port)와 주소(address)는 `cassandra-env.sh` 파일의 `MX4J_ADDRESS`, `MX4J_PORT` 옵션으로 설정 가능
 
 #### 메트릭 리포터(Metric Reporters)
 
-- Cassandra의 메트릭은 Dropwizard Metrics 라이브러리의 내장 리포터(built-in reporters) 또는 서드파티 리포터 플러그인(third-party reporter plug-ins)으로 외부 모니터링 시스템에 내보내기(export) 가능
-  - Graphite, Prometheus 등 다양한 모니터링 도구와 연동 가능
+- Cassandra의 메트릭은 Dropwizard Metrics 라이브러리의 내장 리포터(built-in reporters) 또는 서드파티 리포터 플러그인(third-party reporter plug-ins)으로 Graphite, Prometheus 등 외부 모니터링 시스템에 내보내기(export) 가능
 
 <a id="가상-테이블을-통한-모니터링virtual-tables"></a>
 
@@ -1452,7 +1451,7 @@ HttpAdaptor version 3.0.2 started on port 8081
 
 #### 개요
 
-Apache Cassandra 4.0에서 도입한 가상 테이블(Virtual Tables)은 운영 메트릭과 구성 정보를 CQL로 조회할 수 있게 한다. 데이터는 SSTable에 저장해 관리하는 대신 API에서 가져오며, 테이블은 전용 가상 키스페이스(virtual keyspace)에 놓인다.
+Apache Cassandra 4.0에서 도입한 가상 테이블(Virtual Tables)은 운영 메트릭과 구성 정보를 CQL로 조회할 수 있게 한다. 데이터는 SSTable에 저장하지 않고 API에서 가져오며, 테이블은 전용 가상 키스페이스(virtual keyspace)에 놓인다.
 
 #### 주요 특성
 
@@ -1474,14 +1473,12 @@ Apache Cassandra 4.0에서 도입한 가상 테이블(Virtual Tables)은 운영 
 
 #### 가상 테이블의 제약 사항
 
-- 제약 사항:
-
 - 가상 키스페이스는 변경(alter), 삭제(drop) 불가
 - 가상 테이블은 DDL을 통한 생성, 수정, 트렁케이트(truncate), 삭제 불가
 - 보조 인덱스(secondary index), 타입(type), 함수(function), 집계(aggregate), 구체화된 뷰(materialized view), 트리거(trigger) 미지원
 - TTL 컬럼 생성 불가
 - 조건부 갱신/삭제(conditional update/delete) 금지
-- 가상 테이블의 변경(mutation)은 일반 테이블과 함께 배치 구문(batch statement)에 참여 불가
+- 가상 테이블의 변경(mutation)은 일반 테이블의 변경과 한 배치 구문(batch statement)에 넣을 수 없음
 
 #### 전체 가상 테이블 목록
 
@@ -1512,8 +1509,8 @@ Apache Cassandra 4.0에서 도입한 가상 테이블(Virtual Tables)은 운영 
 
 - clients 테이블
 
-  - 연결된 클라이언트를 나열, 주소(address), 포트(port), 드라이버 이름/버전, 프로토콜 버전(protocol version), 요청 횟수, SSL 정보 등의 컬럼 포함
-  - 업그레이드 전 오래된 드라이버 식별 또는 과도한 요청 패턴 탐지 시 유용
+  - 연결된 클라이언트를 주소(address), 포트(port), 드라이버 이름/버전, 프로토콜 버전(protocol version), 요청 횟수, SSL 정보 등의 컬럼으로 나열
+  - 업그레이드 전에 오래된 드라이버를 찾거나 과도한 요청 패턴을 탐지할 때 유용
 
 - caches 테이블
 
@@ -1557,7 +1554,7 @@ SELECT total - progress AS remaining FROM system_views.sstable_tasks;
 
 #### 구현 참고 사항
 
-- CASSANDRA-18238에 따라, `system_logs`를 제외한 모든 가상 테이블은 CQL 명세상 필요할 때 `ALLOW FILTERING`을 자동 적용 → 사용성 향상
+- CASSANDRA-18238에 따라, `system_logs`를 제외한 모든 가상 테이블은 CQL 명세상 필요할 때 `ALLOW FILTERING`을 자동 적용
 
 가상 테이블은 `DESCRIBE TABLE`로 조회할 수 있지만, 출력된 DDL로 다시 생성할 수는 없다. 가상 테이블의 생성과 관리를 Cassandra 내부에서 담당하기 때문이다.
 

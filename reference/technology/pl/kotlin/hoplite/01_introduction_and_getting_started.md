@@ -77,7 +77,7 @@ server:
   redirectUrl: /404.html
 ```
 
-설정 파일이 클래스패스에 있다고 가정하면, 이 파일로 `Config` 인스턴스를 만드는 코드는 다음이 전부다.
+설정 파일이 클래스패스에 있다고 가정하면, 이 파일로 `Config` 인스턴스를 만드는 코드는 다음과 같다.
 
 ```kotlin
 val config = ConfigLoaderBuilder.default()
@@ -92,7 +92,7 @@ val config = ConfigLoaderBuilder.default()
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#config-loader
 
-시작 예제에서 본 것처럼 Hoplite의 진입점은 `ConfigLoader`다. 이 로더 인스턴스는 `ConfigLoaderBuilder` 빌더로 만든다. 빌더에는 소스를 추가하고, 설정을 지정하고, 리포트를 켜고, 프리프로세서를 추가하는 등의 작업을 한다.
+시작 예제에서 본 것처럼 Hoplite의 진입점은 `ConfigLoader`다. 로더 인스턴스는 `ConfigLoaderBuilder`로 만든다. 소스나 프리프로세서를 추가하고, 설정을 지정하고, 리포트를 켜는 등의 작업은 이 빌더에서 한다.
 
 기본 빌더는 `ConfigLoaderBuilder.default()`로 만들고, 소스를 추가한 뒤 `build`를 호출한다.
 
@@ -174,7 +174,7 @@ val module2Config = configBinder.bindOrThrow<Module2Config>("module2")
 
 에러가 났을 때 예외를 던지는 방식을 골랐다면, 에러는 사람이 읽기 좋은 형태로 가능한 한 많은 위치 정보와 함께 출력된다. 400줄짜리 설정 파일에서 `NumberFormatException`의 원인을 찾아 헤맬 필요가 없다.
 
-다음은 단위 테스트에 쓰는 테스트 파일의 에러 출력 예다. 에러마다 값을 어느 파일에서 가져왔는지 표시하는 것을 볼 수 있다. 예제처럼 문제가 있는 항목 여러 개가 한 번의 출력에 함께 나온다.
+다음은 단위 테스트에 쓰는 테스트 파일의 에러 출력 예다. 에러마다 값을 어느 파일에서 가져왔는지 표시하고, 문제가 있는 항목이 여러 개면 한 번에 함께 출력한다.
 
 ```
 Error loading config because:

@@ -142,7 +142,7 @@ Extraction "add.ml" add.
 
 ## axiom realization 주의
 
-axiom에는 계산할 본문이 없으므로 추출된 프로그램에서 사용하려면 외부 구현을 제공해야 한다. 이 realization이 잘못되면 Rocq에서 증명한 의미와 실제 runtime 동작이 달라질 수 있다. 추출 전에 `Print Assumptions`로 논리적 의존성을 확인해야 하는 이유다. 증명에만 쓰이는 axiom은 제거될 수 있지만, informative axiom은 runtime 동작에 영향을 줄 수 있다.
+axiom에는 계산할 본문이 없으므로 추출된 프로그램에서 사용하려면 외부 구현을 제공해야 한다. 이 realization이 잘못되면 Rocq에서 증명한 의미와 실제 runtime 동작이 달라질 수 있다. 따라서 추출 전에 `Print Assumptions`로 논리적 의존성을 확인해야 한다. 증명에만 쓰이는 axiom은 제거될 수 있지만, informative axiom은 runtime 동작에 영향을 줄 수 있다.
 
 ## Rocq와 ML type 차이
 

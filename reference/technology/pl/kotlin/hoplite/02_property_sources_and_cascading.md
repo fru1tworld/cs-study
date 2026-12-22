@@ -179,7 +179,7 @@ elasitcsearch.clusterName = product-search // only defined in application.yaml
 
 `port`는 `application-prod.yaml`의 값이 우선하고, `host`는 `application-prod.yaml`에만, `clusterName`은 `application.yaml`에만 정의되어 있다.
 
-이번에는 JSON으로 조금 더 복잡한 예를 보자.
+다음은 JSON 파일을 쓰는 조금 더 복잡한 예다.
 
 `default.json`
 
@@ -286,7 +286,7 @@ Hoplite는 `ParameterMapper` 인터페이스를 제공한다. 이 인터페이�
 data class Database(val instanceHostName: String)
 ```
 
-설정 파일(YAML 예시)은 당연히 이렇게 쓸 수 있다.
+설정 파일(YAML 예시)에는 필드 이름을 그대로 쓸 수 있다.
 
 ```yml
 database:

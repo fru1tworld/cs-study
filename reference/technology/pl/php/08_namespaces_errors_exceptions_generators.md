@@ -110,8 +110,7 @@ namespace MyProject; // fatal error - namespace must be the first statement in t
 > 원문: https://www.php.net/manual/en/language.namespaces.nested.php
 
 - (PHP 5 >= 5.3.0, PHP 7, PHP 8)
-- 디렉터리와 파일처럼, PHP 네임스페이스도 네임스페이스 이름의 계층을 지정할 수 있음
-- 따라서 네임스페이스 이름을 하위 레벨을 두어 정의할 수 있음
+- 디렉터리와 파일처럼, PHP 네임스페이스도 이름에 하위 레벨을 두어 계층을 지정할 수 있음
 
 #### 예제 #1 계층이 있는 단일 네임스페이스 선언
 
@@ -137,8 +136,7 @@ function connect() { /* ... */  }
 - 한 파일에 여러 네임스페이스를 선언할 수도 있음. 허용되는 문법은 두 가지
 
 - 예제 #1 단순 결합 문법: `namespace MyProject;` 로 선언하고 코드를 둔 뒤 같은 파일에서 다시 `namespace AnotherProject;` 로 선언하는 방식 (중괄호 없음)
-- 이 문법은 여러 네임스페이스를 한 파일에 결합할 때 권장되지 않음
-- 대신 중괄호(bracketed) 문법을 권장함
+- 여러 네임스페이스를 한 파일에 결합할 때는 이 문법 대신 중괄호(bracketed) 문법을 권장함
 
 #### 예제 #2 여러 네임스페이스 선언, 중괄호 문법
 
@@ -198,8 +196,7 @@ MyProject\Connection::start();
 > 원문: https://www.php.net/manual/en/language.namespaces.basics.php
 
 - (PHP 5 >= 5.3.0, PHP 7, PHP 8)
-- 네임스페이스 사용을 논하기 전에, 코드가 어떤 네임스페이스 요소를 요청하는지 PHP가 어떻게 알아내는지 이해해야 함
-- PHP 네임스페이스는 파일 시스템에 비유할 수 있음. 파일 시스템에서 파일에 접근하는 방법은 세 가지
+- 코드가 어떤 네임스페이스 요소를 요청하는지 PHP가 알아내는 방식은 파일 시스템에 비유할 수 있음. 파일 시스템에서 파일에 접근하는 방법은 세 가지
 
 | 파일 시스템 | 예 | 해석 결과 |
 | --- | --- | --- |
@@ -394,7 +391,7 @@ $b = namespace\CONSTANT; // assigns value of constant MyProject\CONSTANT to $b
 > 원문: https://www.php.net/manual/en/language.namespaces.importing.php
 
 - (PHP 5 >= 5.3.0, PHP 7, PHP 8)
-- 외부의 완전한 이름을 별칭으로 참조하는 기능(임포트)은 네임스페이스의 중요한 기능임
+- 임포트: 외부의 완전한 이름을 별칭으로 참조하는 기능
 - 유닉스 계열 파일 시스템에서 파일이나 디렉터리에 심볼릭 링크를 만드는 것과 비슷함
 - PHP에서 별칭/임포트할 수 있는 대상: 상수, 함수, 클래스, 인터페이스, 트레이트, enum(8.1+), 네임스페이스
 - 버전별 지원 범위
@@ -462,8 +459,6 @@ $obj = new \Another\thing; // instantiates object of class Another\thing
 
 - `use` 키워드는 파일의 가장 바깥 스코프(전역 스코프)나 네임스페이스 선언 안에서 선언해야 함
 - 임포트는 런타임이 아닌 컴파일 시간에 수행되므로 블록 스코프를 가질 수 없음
-- 다음은 `use` 키워드의 잘못된 사용 예
-
 - 예제 #5: 함수 `toGreenlandic()` 본문 안에 `use Languages\Danish;` 를 쓰는 것은 잘못된 사용임
 
 - 참고: 임포트 규칙은 파일 단위임 → include된 파일은 부모 파일의 임포트 규칙을 상속하지 않음
@@ -521,9 +516,8 @@ function fopen() {
 > 원문: https://www.php.net/manual/en/language.namespaces.fallback.php
 
 - (PHP 5 >= 5.3.0, PHP 7, PHP 8)
-- 네임스페이스 안에서 PHP가 클래스 이름, 함수, 상수 문맥의 비한정 이름을 만나면 서로 다른 우선순위로 해석함
-- 클래스 이름은 항상 현재 네임스페이스 이름으로 해석됨
-- 따라서 내부 클래스나 네임스페이스 없는 사용자 클래스에 접근하려면 완전한 이름으로 참조해야 함
+- 네임스페이스 안에서 PHP가 비한정 이름을 해석하는 우선순위는 클래스 이름, 함수, 상수 중 어느 문맥에 쓰였는지에 따라 다름
+- 클래스 이름은 항상 현재 네임스페이스 이름으로 해석됨 → 내부 클래스나 네임스페이스 없는 사용자 클래스에 접근하려면 완전한 이름으로 참조해야 함
 
 - 예제 #1: `namespace A\B\C;` 에서 `class Exception extends \Exception {}` 를 정의하면
   - `new Exception('hi')` → `A\B\C\Exception` 객체
@@ -715,7 +709,7 @@ A\B::foo();   // calls method "foo" of class "B" from namespace "A\A"
 
 - 백슬래시가 없는 `name` 같은 함수나 상수 이름은 두 단계로 해석됨
   - 먼저 현재 네임스페이스 이름을 `name` 앞에 붙임
-  - 마지막으로, 그 상수나 함수 이름이 현재 네임스페이스에 없으면 전역 상수나 함수 이름이 존재할 경우 그것을 사용함
+  - 그 상수나 함수가 현재 네임스페이스에 없으면, 같은 이름의 전역 상수나 함수가 있을 경우 그것을 사용함
 
 #### 예제 #8 비한정 함수 또는 상수 이름
 
@@ -858,7 +852,7 @@ const true = 'stupid'; // also fatal error;
 - `display_errors`: 진단을 스크립트 출력에 표시할지 제어
   - 데이터베이스 비밀번호 같은 기밀 정보가 포함될 수 있으므로 운영 환경에서는 항상 끔
   - 개발 환경에서는 문제를 즉시 볼 수 있어 유용함
-- `log_errors`: 켜면 `error_log` 에 지정된 파일이나 syslog에 진단을 기록함 → 운영 환경에서 발생 시점 기록과 이후 보고서 작성에 매우 유용함
+- `log_errors`: 켜면 `error_log` 에 지정된 파일이나 syslog에 진단을 기록함 → 운영 환경에서 발생 시점 기록과 이후 보고서 작성에 유용함
 - 개별 진단은 `@` 연산자로 억제할 수 있음
 - 경고: 8.0.0 이전에는 스크립트를 종료시키는 치명적 진단도 `@` 로 억제할 수 있었음
   - 5.6/7.0에서 `@` 가 붙은 호출 안에서 fatal error가 나면 메시지 없이 스크립트가 죽을 수 있음
@@ -908,8 +902,7 @@ set_error_handler('exceptions_error_handler');
 
 > 원문: https://www.php.net/manual/en/language.errors.php7.php (제거됨, doc-en `language/errors/php7.xml`)
 
-- PHP 7은 대부분의 에러를 보고하는 방식을 바꿈
-- PHP 5의 전통적인 에러 보고 메커니즘 대신, 대부분의 에러가 `Error` 예외를 던지는 방식으로 보고됨
+- PHP 7은 대부분의 에러를 PHP 5의 전통적인 에러 보고 메커니즘 대신 `Error` 예외를 던지는 방식으로 보고함
 - 일반 예외처럼 `Error` 도 처음으로 일치하는 `catch` 블록에 도달할 때까지 위로 전파됨
   - 일치하는 블록이 없으면 `set_exception_handler()` 로 설치한 기본 예외 핸들러가 호출됨
   - 기본 예외 핸들러도 없으면 fatal error로 변환되어 전통적인 에러처럼 처리됨
@@ -996,7 +989,7 @@ function handler(Throwable $e) { /* ... */ }
 
 - Throwable 에러는 정상적인 명령 흐름을 끊는 실행 이벤트임
 - 던져지면 `catch` 블록에 잡히거나 전역 스코프에 도달할 때까지 호출 스택을 되감음(unwind). 그 과정에서 만나는 모든 `finally` 블록이 실행됨
-- 잡히지 않으면 `set_exception_handler()` 로 설정한 핸들러가 있으면 거기로 전달되고, 없으면 fatal error로 종료됨
+- 잡히지 않은 에러는 `set_exception_handler()` 로 설정한 핸들러로 전달되고, 핸들러가 없으면 fatal error로 종료됨
 - PHP 코드에서 던지려면 `throw` 키워드를 사용하고, 처리하려면 해당 코드를 `try` 블록으로 감쌈
 - 팁: SPL은 다양한 내장 예외를 제공함. `Exception` 을 상속해 커스텀 예외를 만들 수도 있음
 - 경고: Throwable 객체는 복제할 수 없음
@@ -1175,7 +1168,7 @@ finally catch
 
 - 예제 #1: `throw new class {};` → `PHP Fatal error:  Uncaught Error: Cannot throw objects that do not implement Throwable` (익명 클래스는 7.0+ 문법)
 - `throw` 후에는 정상 실행이 멈추고, `catch` 에 잡히거나 전역 스코프에 도달할 때까지 스택이 되감기며 그 과정의 모든 `finally` 가 실행됨
-- 전역 스코프에 도달하면 `set_exception_handler()` 핸들러가 있으면 호출되고 반환 후 스크립트 종료. 없으면 던진 위치의 스택 트레이스를 담은 fatal error로 종료
+- 전역 스코프에 도달하면 `set_exception_handler()` 핸들러를 호출하고, 핸들러가 반환하면 스크립트 종료. 핸들러가 없으면 던진 위치의 스택 트레이스를 담은 fatal error로 종료
 
 #### 예제 #2 전역 스코프에서 예외 던지기
 
@@ -1377,7 +1370,7 @@ RuntimeException (extends Exception)
 > 원문: https://www.php.net/manual/en/language.generators.overview.php
 
 - (PHP 5 >= 5.5.0, PHP 7, PHP 8)
-- 제너레이터는 `Iterator` 인터페이스를 구현하는 클래스를 만드는 오버헤드나 복잡함 없이 간단한 반복자를 구현하는 쉬운 방법을 제공함
+- 제너레이터를 쓰면 `Iterator` 인터페이스를 구현하는 클래스를 만드는 오버헤드나 복잡함 없이 간단한 반복자를 쉽게 구현할 수 있음
 - 배열을 미리 메모리에 만들지 않고 `foreach` 루프에 데이터를 제공함
   - 배열을 미리 만들면 메모리 한도를 넘거나 생성에 상당한 처리 시간이 들 수 있음
 - 제너레이터 함수는 일반 함수와 같지만, 한 번 `return` 하는 대신 순회할 값을 제공하기 위해 필요한 만큼 여러 번 `yield` 할 수 있음
@@ -1438,7 +1431,7 @@ Single digit odd numbers from xrange(): 1 3 5 7 9
 
 - 제너레이터 함수를 호출하면 내부 `Generator` 클래스의 새 객체가 반환됨
 - 이 객체는 전진 전용(forward-only) 반복자 객체와 거의 같은 방식으로 `Iterator` 인터페이스를 구현함
-- 제너레이터 상태를 조작하는 메서드를 제공함 → 값을 보내거나 반환값을 받는 것 포함
+- 값을 보내거나 반환값을 받는 등 제너레이터 상태를 조작하는 메서드를 제공함
 
 ## 제너레이터 문법
 
@@ -1455,7 +1448,6 @@ Single digit odd numbers from xrange(): 1 3 5 7 9
 
 ### yield 키워드
 
-- 제너레이터 함수의 핵심은 `yield` 키워드임
 - 가장 단순한 형태의 `yield` 문은 `return` 문과 비슷해 보임
   - 차이: 함수 실행을 멈추고 반환하는 대신, 제너레이터를 순회하는 코드에 값을 제공하고 제너레이터 함수의 실행을 일시 정지함
 
@@ -1524,7 +1516,6 @@ Bye world!
 
 ### 키와 함께 값 yield
 
-- PHP는 연관 배열을 지원하며 제너레이터도 마찬가지임
 - 단순 값 외에 키를 함께 yield할 수 있음. 문법은 연관 배열 정의와 매우 비슷함
 
 #### 예제 #2 키/값 쌍 yield
@@ -1615,7 +1606,7 @@ foreach (gen_reference() as &$number) {
 
 ### yield from 을 통한 제너레이터 위임 (7.0+)
 
-- 제너레이터 위임은 `yield from` 키워드로 다른 제너레이터, `Traversable` 객체, 배열에서 값을 yield하게 해 줌
+- 제너레이터 위임: `yield from` 키워드로 다른 제너레이터, `Traversable` 객체, 배열의 값을 yield하는 기능
 - 바깥 제너레이터는 안쪽 제너레이터/객체/배열이 더 이상 유효하지 않을 때까지 모든 값을 yield하고, 그 뒤 바깥 제너레이터의 실행이 계속됨
 - 제너레이터에 `yield from` 을 쓰면 `yield from` 표현식은 안쪽 제너레이터가 반환한 값도 반환함
 - 5.6에는 없음 → 5.6에서는 `foreach ($inner as $k => $v) { yield $k => $v; }` 로 직접 위임해야 함
@@ -1715,8 +1706,7 @@ echo $gen->getReturn();
 
 > 원문: https://www.php.net/manual/en/language.generators.comparison.php
 
-- 제너레이터의 주된 장점은 단순함임
-- `Iterator` 클래스를 구현하는 것보다 훨씬 적은 상용구 코드로 작성할 수 있고, 일반적으로 가독성도 훨씬 좋음
+- 제너레이터의 주된 장점은 단순함임. `Iterator` 클래스를 구현하는 것보다 훨씬 적은 상용구 코드로 작성할 수 있고, 일반적으로 가독성도 훨씬 좋음
 - 예: 다음 함수와 클래스는 동등함
 
 ```php
@@ -1778,7 +1768,7 @@ class LineIterator implements Iterator {
 }
 ```
 
-- 이 유연함에는 대가가 있음
+- 대신 다음 제약이 있음
   - 제너레이터는 전진 전용 반복자이며, 순회가 시작된 뒤에는 되감을(rewind) 수 없음
   - 같은 제너레이터를 여러 번 순회할 수도 없음 → 제너레이터 함수를 다시 호출해 새로 만들어야 함
 - 함께 보기: 객체 순회(Object Iteration)

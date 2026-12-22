@@ -196,7 +196,7 @@ sudo systemctl mask cups.service       # /etc/systemd/system/cups.service → /d
 sudo systemctl unmask cups.service
 ```
 
-- 내부적으로 `/etc/systemd/system/cups.service` 를 `/dev/null` 로 향하는 심볼릭 링크로 만듦 → 어떤 수단으로도 해당 unit을 시작할 수 없음
+- 내부적으로 `/etc/systemd/system/cups.service` 를 `/dev/null` 로 향하는 심볼릭 링크로 만듦 → 수동으로도 시작할 수 없음
 
 - 언제 쓰나:
 - 절대 시작되면 안 되는 서비스
@@ -396,7 +396,8 @@ graphical.target @4.567s
               └─...
 ```
 
-- 각 노드는 `@시점 +지속시간` 형식 → 진짜 부팅 지연의 critical path를 보여줌 → 이 경로 위의 unit을 최적화하지 않으면 부팅 속도 개선 불가
+- 각 노드는 `@시점 +지속시간` 형식
+  - 부팅 지연을 실제로 좌우하는 critical path를 보여주므로, 이 경로 위의 unit을 최적화하지 않으면 부팅 속도 개선 불가
 
 - 특정 unit의 critical-chain만 보기:
 
@@ -413,7 +414,7 @@ systemd-analyze plot > boot.svg
 xdg-open boot.svg
 ```
 
-`plot`은 부팅 과정을 Gantt 차트로 그려 SVG로 출력한다. 각 unit의 시작 시점과 활성화 시점을 한눈에 볼 수 있어 병렬 부팅 패턴을 이해하기에 가장 좋은 도구다.
+`plot`은 부팅 과정을 Gantt 차트로 그려 SVG로 출력한다. 각 unit의 시작 시점과 활성화 시점을 한눈에 볼 수 있어 병렬 부팅 패턴을 파악하기에 가장 좋다.
 
 <a id="unit-검증"></a>
 

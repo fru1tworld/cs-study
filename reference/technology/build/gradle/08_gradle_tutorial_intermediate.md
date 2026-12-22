@@ -6,7 +6,7 @@
 
 ### 개요
 
-초급 튜토리얼에서 `gradle init`과 디렉터리 구조를 익혔다면, 이번에는 생성된 코드를 실행하고 테스트한 뒤 패키징한다. 이 과정을 통해 다음 작업을 익힌다.
+초급 튜토리얼에서 다룬 `gradle init`과 디렉터리 구조에 이어, 생성된 코드를 실행하고 테스트한 뒤 패키징한다. 다루는 작업은 다음과 같다.
 
 - Java 애플리케이션 프로젝트 초기화
 - 생성된 디렉터리 구조와 소스 코드 읽어내기
@@ -164,9 +164,6 @@ tasks.named("task1") {
 // task2도 동일한 패턴으로 named + doFirst/doLast 구성
 ```
 
-- `register { ... }`, `named { ... }` 블록 본문 자체는 구성 단계에서 즉시 실행됨
-- `doFirst`/`doLast`로 감싼 코드만 실행 단계로 지연됨
-
 ### 실습 3: `task1` 실행 결과로 확인하는 생명주기
 
 ```text
@@ -196,7 +193,7 @@ BUILD SUCCESSFUL in 25s
 
 ### 개요
 
-Part 1에서 초기화하고 Part 2에서 생명주기를 확인한 `authoring-tutorial` 예제는 루트 프로젝트와 `app` 서브프로젝트로 구성되어 있다. 이번에는 여기에 새 서브프로젝트를 추가한다. 이어서 별도의 Gradle 빌드를 포함하는 컴포짓 빌드를 살펴보며, 모듈을 나누는 두 방식의 차이를 확인한다.
+Part 1에서 초기화하고 Part 2에서 생명주기를 확인한 `authoring-tutorial` 예제는 루트 프로젝트와 `app` 서브프로젝트로 구성되어 있다. 이번에는 여기에 새 서브프로젝트를 추가한다. 이어서 별도의 Gradle 빌드를 포함하는 컴포짓 빌드를 구성해, 모듈을 나누는 두 방식의 차이를 확인한다.
 
 ### 멀티 프로젝트 빌드의 기본 골격
 
@@ -323,7 +320,7 @@ includeBuild("gradle/license-plugin")
 - `include(...)`: `Settings` API의 메서드
 - `includeBuild(...)`: `Settings` API의 메서드
 
-Settings 스크립트는 모든 build 스크립트보다 먼저 평가된다. 그래서 플러그인 관리, 프로젝트 구조, 외부 빌드와의 관계처럼 빌드 전역에 영향을 주는 설정이 이 파일에 모인다. 위 예제에서도 `include()`는 같은 빌드의 서브프로젝트를 추가하고, `includeBuild()`는 별도의 독립된 빌드를 포함한다.
+Settings 스크립트는 모든 build 스크립트보다 먼저 평가된다. 그래서 플러그인 관리, 프로젝트 구조, 외부 빌드와의 관계처럼 빌드 전역에 영향을 주는 설정이 이 파일에 모인다.
 
 ## Part 5. Build 스크립트 작성하기 (Writing a Build Script)
 
@@ -331,7 +328,7 @@ Settings 스크립트는 모든 build 스크립트보다 먼저 평가된다. �
 
 ### 개요
 
-- Intermediate Tutorial의 5번째 파트로, `build.gradle(.kts)` 파일을 실제로 뜯어보면서 각 블록이 어떤 API에서 왔는지, 그리고 커스텀 플러그인을 만들 때 build 스크립트를 어떻게 고쳐 나가는지를 다룸
+- Intermediate Tutorial의 5번째 파트로, `build.gradle(.kts)` 파일의 각 블록이 어떤 API에서 왔는지, 그리고 커스텀 플러그인을 만들 때 build 스크립트를 어떻게 고쳐 나가는지를 다룸
   - Part 1(프로젝트 초기화), Part 2(빌드 라이프사이클), Part 3(서브프로젝트 구성), Part 4(settings 파일)를 이해했다는 전제 위에서 진행되며, 예제는 Gradle plugin 프로젝트(`java-gradle-plugin` 적용)를 기준으로 함
 
 ### Project 객체와 build 스크립트의 관계
@@ -382,7 +379,7 @@ gradlePlugin {
   - 출처: `Project.dependencies()`
 - `gradlePlugin { }`: 개발 중인 플러그인의 id, 구현 클래스 정의
   - 출처: Java Gradle Plugin 플러그인이 추가한 확장
-- `tasks.register(...)` / `tasks.named(...)`: 새 태스크 등록 / 기존 태스크 설정
+- `tasks.register(...)` / `tasks.named(...)`: 새 태스크 등록 / 기존 태스크(예: 플러그인이 만들어 둔 `test`) 설정
   - 출처: `TaskContainer`
 
 - `plugins { }`는 코어 플러그인(버전 불필요)과 커뮤니티 플러그인(버전 필요)을 함께 선언 가능
@@ -390,7 +387,6 @@ gradlePlugin {
   - `implementation`은 보통 런타임 클래스패스에만 필요한 경우에 씀
 - `gradlePlugin { }` 같은 블록은 "dependency configuration"과는 별개의 개념으로, 적용된 플러그인을 설정(configure)하는 블록임
   - `java-gradle-plugin`을 적용하면 개발 중인 플러그인의 정보를 반드시 `gradlePlugin { }`으로 채워야 함
-- 태스크는 `tasks.register()`로 새로 만들거나 `tasks.named()`로 이미 존재하는 태스크(예: 플러그인이 만들어 둔 `test`)를 찾아 설정함
 
 ### 실습: greeting 플러그인을 license 플러그인으로 바꾸기
 
@@ -438,10 +434,10 @@ class LicensePlugin : Plugin<Project> {
 
 ### 개요
 
-- 1~5편에서 Java 앱 초기화, 빌드 생명주기, 멀티 프로젝트 구성, 설정/빌드 파일 구조를 다뤘다면, 이번 6편은 그 위에서 실제로 "내 손으로 태스크를 만드는" 단계다
-  - 목표는 두 가지다
+- 1~5편에서 다룬 Java 앱 초기화, 빌드 생명주기, 멀티 프로젝트 구성, 설정/빌드 파일 구조를 바탕으로 6편에서는 태스크를 직접 만듦
+  - 목표는 다음 두 가지임
 
-- 빌드 스크립트 안에서 간단한 태스크를 등록하고, 이미 등록된 태스크를 다시 손보는 방법을 익힌다
+- 빌드 스크립트 안에서 간단한 태스크를 등록하고, 이미 등록된 태스크를 다시 손보는 방법을 익힘
 - `DefaultTask`를 상속한 커스텀 태스크 클래스를 직접 작성해, 재사용 가능한 로직을 태스크로 캡슐화함
 
 ### 태스크의 정체: 액션들의 묶음
@@ -454,8 +450,6 @@ class LicensePlugin : Plugin<Project> {
 - (커스텀 타입이라면) 입력, 출력을 나타내는 프로퍼티
 
 ### register()로 새 태스크 만들기, named()로 기존 태스크 손보기
-
-- 두 메서드는 이름이 비슷해 보이지만 역할이 다름
 
 - `tasks.register("이름") { ... }`: 아직 존재하지 않는 태스크를 새로 등록함
 - `tasks.named("이름") { ... }`: 이미 등록된 태스크를 찾아 설정 블록을 추가함
@@ -472,8 +466,8 @@ tasks.named("task1") {
 }
 ```
 
-- 여기서 눈에 띄는 점은, `register`/`named` 블록 안에 바로 쓴 `println`은 구성 단계(configuration phase)에서 즉시 찍히고, `doFirst`/`doLast` 안에 넣은 코드만 실행 단계(execution phase)로 미뤄진다는 것임
-  - 이 구분을 헷갈리면 "왜 이 로그가 태스크를 실행하지도 않았는데 찍히지" 하는 혼란을 겪기 쉬움
+- `register`/`named` 블록 안에 바로 쓴 `println`은 구성 단계(configuration phase)에서 즉시 찍히고, `doFirst`/`doLast` 안에 넣은 코드만 실행 단계(execution phase)로 미뤄짐
+  - 그래서 태스크를 실행하지 않았는데도 블록에 바로 쓴 로그가 찍힐 수 있음
 
 ### 커스텀 태스크 작성하기: LicenseTask 예제
 
@@ -494,8 +488,6 @@ abstract class LicenseTask : DefaultTask() {
 }
 ```
 
-- 구조를 뜯어보면 지금까지 배운 규칙이 그대로 재확인됨
-
 - 실제 동작은 `@TaskAction`이 붙은 메서드 안에만 있으며, 이 메서드가 실행 단계에서 호출됨
 - 라이선스 파일 경로는 `@Input`으로 선언된 프로퍼티이며, 이 값의 변경 여부가 재실행을 결정하는 기준이 됨
 - 클래스로 뽑아뒀기 때문에 `tasks.register<LicenseTask>("addLicense")`처럼 여러 프로젝트, 여러 빌드에서 같은 로직을 그대로 재사용할 수 있음
@@ -505,7 +497,7 @@ abstract class LicenseTask : DefaultTask() {
 - 문서는 `@Input` 애너테이션의 역할을 다음과 같이 요약함
   - "Gradle은 `@Input`으로 선언된 값을 보고 태스크를 다시 실행해야 하는지 판단한다. 이전에 실행된 적이 없거나, 이전 실행 이후로 입력 값이 바뀌었다면 Gradle은 태스크를 실행한다."
 
-- 즉, 커스텀 태스크를 쓸모 있게 만드는 것은 `@TaskAction` 메서드의 로직이 아니라, 그 로직이 의존하는 값을 `@Input`(또는 `@InputFile`, `@OutputFile` 등)으로 빠짐없이 선언하는 작업임
+- 따라서 커스텀 태스크에서는 `@TaskAction` 메서드의 로직이 의존하는 값을 `@Input`(또는 `@InputFile`, `@OutputFile` 등)으로 빠짐없이 선언해야 함
   - 이 선언이 빠지면 Gradle은 "무엇이 바뀌었는지" 판단할 근거가 없어, 매번 무조건 태스크를 다시 돌리게 됨
 
 ## Gradle 중급 튜토리얼 7편: 플러그인 작성하기
@@ -543,7 +535,7 @@ class LicensePlugin : Plugin<Project> {
 }
 ```
 
-이 예제에서 플러그인은 이미 만든 `LicenseTask`를 프로젝트의 `license` 태스크로 등록한다. 실행 로직은 태스크 클래스에 두고, 플러그인은 그 태스크를 프로젝트에 연결하는 역할을 맡는다.
+실행 로직은 태스크 클래스에 두고, 플러그인은 그 태스크를 프로젝트에 연결하는 역할을 맡는다.
 
 ### 플러그인이 참조하는 리소스: license.txt
 
@@ -568,7 +560,7 @@ plugins {
 ### 태스크 실행과 결과 확인
 
 - `./gradlew :app:license`를 실행하면 `LicenseTask`의 `@TaskAction` 메서드가 동작해 `app` 서브프로젝트의 `.java` 소스 파일 맨 앞에 라이선스 헤더가 삽입됨
-  - 실행 전후로 같은 소스 파일(`App.java`)을 비교해보면, 헤더 텍스트가 파일 맨 위에 그대로 붙어 있는 것을 확인할 수 있음
-  - 빌드 로그에는 플러그인이 속한 `license-plugin` 프로젝트의 컴파일, 태스크들이 대부분 `UP-TO-DATE`로 표시되고, 실제로 새로 실행된 것은 `app:license` 하나뿐이라는 점도 확인 가능. 이전 편들에서 다룬 최신 상태(up-to-date) 검사와 캐싱이 여기서도 그대로 작동하는 모습임
+  - 실행 전후의 소스 파일(`App.java`)을 비교하면 결과를 확인할 수 있음
+  - 최신 상태(up-to-date) 검사와 캐싱이 적용되어, 빌드 로그에는 플러그인이 속한 `license-plugin` 프로젝트의 컴파일, 태스크들이 대부분 `UP-TO-DATE`로 표시되고 실제로 새로 실행된 것은 `app:license` 하나뿐임
 
 플러그인 개발의 자세한 내용은 다음 단계인 고급 튜토리얼에서 이어서 다룬다.

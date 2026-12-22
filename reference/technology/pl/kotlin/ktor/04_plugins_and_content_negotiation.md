@@ -170,7 +170,7 @@ routing {
 - 1\. 콘텐츠 협상: 클라이언트의 `Accept` 헤더와 서버가 지원하는 포맷을 매칭
 - 2\. 직렬화/역직렬화: JSON / XML / CBOR / ProtoBuf 등을 객체 ↔ 본문으로 자동 변환
 
-따라서 DTO를 본문으로 변환하는 `call.receive<MyDto>()`와 `call.respond(myDto)`를 사용하려면 이 플러그인을 설치해야 한다.
+따라서 DTO와 본문을 서로 변환하는 `call.receive<MyDto>()`와 `call.respond(myDto)`를 사용하려면 이 플러그인을 설치해야 한다.
 
 ### 의존성
 

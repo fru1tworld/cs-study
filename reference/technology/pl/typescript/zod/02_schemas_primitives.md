@@ -370,7 +370,7 @@ phone.parse("555-555-5555"); // ❌
 
 ### ISO 날짜시간 (ISO datetimes)
 
-Zod의 문자열 검증에는 날짜/시간 관련 검증이 몇 가지 있다. 정규식 기반이라 완전한 날짜/시간 라이브러리만큼 엄격하지는 않지만, 사용자 입력을 검증하기에는 매우 편리하다.
+Zod의 문자열 검증에는 날짜/시간 관련 검증이 몇 가지 있다. 정규식 기반이라 완전한 날짜/시간 라이브러리만큼 엄격하지는 않지만, 사용자 입력을 검증할 때 쓰기 편하다.
 
 `z.iso.datetime()`은 날짜와 시간 표기에 관한 국제 표준인 ISO 8601 가운데 엄격한 부분집합만 받는다. 기본적으로 UTC를 뜻하는 `Z`만 받고, `+02:00`처럼 UTC와의 시차를 덧붙이는 시간대 오프셋(offset)은 허용하지 않는다.
 
@@ -865,7 +865,7 @@ FishEnum.parse(0); // => ✅
 FishEnum.parse(2); // => ❌
 ```
 
-> **참고:** 외부에서 선언한 TypeScript enum에도 `z.enum()`을 쓴다. `z.nativeEnum()` API는 폐기 예정(deprecated)이다.
+> **참고:** 외부에서 선언한 TypeScript enum에 쓰던 `z.nativeEnum()` API는 폐기 예정(deprecated)이므로 `z.enum()`을 쓴다.
 >
 > TypeScript의 `enum` 키워드 자체는 [권장하지 않는다](https://www.totaltypescript.com/why-i-dont-like-typescript-enums).
 

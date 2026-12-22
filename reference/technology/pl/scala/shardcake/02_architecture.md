@@ -74,8 +74,7 @@ Pod2가 응답하지 않으면 Pod1은 Shard Manager의 `notifyUnhealthyPod` 엔
 하나의 샤드가 서로 다른 두 파드에 동시에 할당되지 않도록, 기존 할당을 해제한 뒤 새 할당을 진행한다.
 
 - 1\. Shard Manager가 어떤 샤드를 할당하고 할당 해제할지 결정([할당 알고리즘](#4-할당-알고리즘assignment-algorithm) 참고)
-- 2\. Shard Manager가 할당과 할당 해제에 관련된 모든 파드에 핑(ping)을 보내 응답 여부 확인(기본 타임아웃 3초, `pingTimeout`으로 정의
-  - [설정](03_configuration.md#2-shard-manager-설정) 참고)
+- 2\. Shard Manager가 할당과 할당 해제에 관련된 모든 파드에 핑(ping)을 보내 응답 여부 확인(기본 타임아웃 3초, `pingTimeout`으로 정의, [설정](03_configuration.md#2-shard-manager-설정) 참고)
   - 죽은 노드 때문에 리밸런스가 느려지지 않도록 하는 단계
   - 응답하지 않는 파드는 할당과 할당 해제 대상에서 제외
   - 핑은 병렬로 수행

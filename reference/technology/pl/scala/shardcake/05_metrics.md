@@ -5,7 +5,7 @@
 <a id="1-메트릭-개요"></a>
 ## 1. 메트릭 개요
 
-Shardcake는 등록된 파드 수, 샤드 할당 상태, 리밸런스 횟수 등을 메트릭으로 제공한다. 이 값은 [ZIO Metrics](https://zio.dev/reference/observability/metrics/)로 노출되므로 [원하는 백엔드](https://zio.dev/zio-metrics-connectors/)에 연결해 볼 수 있다. 아래에서는 Shard Manager 전체 상태와 개별 파드 상태를 나눠 살펴본다.
+Shardcake는 등록된 파드 수, 샤드 할당 상태, 리밸런스 횟수 등을 메트릭으로 제공한다. 이 값은 [ZIO Metrics](https://zio.dev/reference/observability/metrics/)로 노출되므로 [원하는 백엔드](https://zio.dev/zio-metrics-connectors/)에 연결해 볼 수 있다.
 
 <a id="2-shard-manager-메트릭"></a>
 

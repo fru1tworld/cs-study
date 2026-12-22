@@ -17,12 +17,12 @@ val greet: String => String = name => s"Hi, $name"
 // 위 셋 모두 결국 Any의 자손이다
 ```
 
-- 처음 배우는 분께: "통합된 타입 시스템"이 실무에 주는 이득
+- "통합된 타입 시스템"이 실무에 주는 이득
 - Java에서는 `int`(원시 타입)와 `Integer`(래퍼 클래스)가 별개 → 컬렉션에 담으려면 박싱(boxing) 필요, 제네릭에도 원시 타입을 직접 못 넣음
-- Scala는 처음부터 `Int`도 하나의 타입으로 계층에 편입 → `List[Any]`에 정수, 문자열, 함수를 함께 담는 것이 타입 규칙상 자연스럽게 허용됨
+- Scala는 처음부터 `Int`도 하나의 타입으로 계층에 편입 → 타입 규칙상 `List[Any]`에 정수, 문자열, 함수를 함께 담을 수 있음
 - 다만 실제 실행 시에는 JVM 바이트코드 최적화로 원시 타입 그대로 처리되는 경우가 많음 → 성능 손해는 없음
 
-- 이번 문서는 이 통합 타입 계층의 뼈대(`Any`/`AnyVal`/`AnyRef`/`Nothing`/`Null`)와, 그 위에서 "객체처럼 보이지만 실행 시 오버헤드가 없는" 타입을 만드는 값 클래스(value class)를 함께 다룸
+- 이 문서는 통합 타입 계층의 뼈대(`Any`/`AnyVal`/`AnyRef`/`Nothing`/`Null`)와, "객체처럼 보이지만 실행 시 오버헤드가 없는" 타입을 만드는 값 클래스(value class)를 다룸
 
 <a id="2-타입-계층-한눈에-보기"></a>
 
@@ -58,7 +58,7 @@ val greet: String => String = name => s"Hi, $name"
   - 의미: 참조 타입 전용 바닥 타입
     - 유일한 값은 `null`
 
-타입 계층을 통합해도 JVM에서 원시 타입과 객체 참조를 구분하는 방식까지 사라지지는 않는다. 성능을 위해 `AnyVal`의 자식은 바이트코드에서 `int`, `boolean` 같은 원시 타입으로 컴파일되고, `AnyRef`의 자식은 힙에 할당되는 참조로 컴파일된다. 공통 조상인 `Any` 덕분에 타입 시스템에서는 둘을 함께 다룰 수 있지만, 실행 시에는 이 구분이 유지된다.
+공통 조상인 `Any` 덕분에 타입 시스템에서는 값 타입과 참조 타입을 함께 다룰 수 있지만, JVM에서 실행할 때는 원시 타입과 객체 참조의 구분이 유지된다. 성능을 위해 `AnyVal`의 자식은 바이트코드에서 `int`, `boolean` 같은 원시 타입으로 컴파일되고, `AnyRef`의 자식은 힙에 할당되는 참조로 컴파일된다.
 
 <a id="3-anyval--아홉-가지-값-타입"></a>
 
@@ -87,11 +87,10 @@ val result: Unit = printLine("hi")   // result는 ()
 class Point(val x: Int, val y: Int)   // 암묵적으로 extends AnyRef
 ```
 
-- 처음 배우는 분께: `Any`, `AnyVal`, `AnyRef` 이름이 헷갈릴 때
+- `Any`, `AnyVal`, `AnyRef` 이름의 의미
 - `Any` = "아무거나" (전체 최상위)
 - `AnyVal` = "아무 값(Val) 타입" = 원시 타입 계열
 - `AnyRef` = "아무 참조(Ref) 타입" = 객체 계열
-- 이름 그대로 값 타입 쪽과 참조 타입 쪽을 가리키는 이름으로 이해하면 헷갈리지 않음
 
 <a id="5-바닥의-두-타입-nothing과-null"></a>
 
@@ -112,7 +111,7 @@ def fail(msg: String): Nothing = throw new RuntimeException(msg)
 val x: Int = if (n > 0) n else fail("음수 불가")
 ```
 
-- 왜 필요한가: `Nothing`이 "모든 타입의 자손"이라는 게 왜 쓸모 있나
+- `Nothing`이 "모든 타입의 자손"이어야 하는 이유
 - `if`의 두 분기는 같은 타입을 반환해야 타입 검사가 통과됨
 - 한쪽 분기가 예외를 던지고 끝나면 "정상적으로 반환할 값"이 없음 → 그 분기의 타입을 `Nothing`으로 두면 어떤 타입과도 타입 검사상 충돌하지 않음 → `if` 전체가 자연스럽게 타입을 가짐
 
@@ -145,7 +144,7 @@ val values: List[Any] = List("문자열", 1, true, 'a', (x: Int) => x + 1)
 ### 7. 값 클래스(Value Class): 객체처럼 쓰고 원시값처럼 실행되는 타입
 
 - `AnyVal`을 상속하는 사용자 정의 클래스를 값 클래스(value class)라 부름
-- Scala 2.10에 도입, 목적은 하나
+- Scala 2.10에 도입
 
 - 목적: 타입 안전성을 위해 값을 감싸는 래퍼(wrapper) 클래스를 만들되, 런타임에는 객체 할당(allocation) 비용이 들지 않게 함
 
@@ -186,7 +185,7 @@ class Meters(val value: Double) extends AnyVal with Printable {
 
 #### 7.2 암시적 클래스와 결합: "확장 메서드" 패턴
 
-- 값 클래스는 `implicit class`와 함께 쓰여 기존 타입에 메서드를 추가하면서도 할당 비용이 없는 확장(extension)을 만드는 데 자주 활용됨
+- 값 클래스는 `implicit class`와 함께 써서, 할당 비용 없이 기존 타입에 메서드를 추가하는 확장(extension)을 만드는 데 자주 활용됨
 
 ```scala
 implicit class RichInt(val self: Int) extends AnyVal {
@@ -197,9 +196,8 @@ implicit class RichInt(val self: Int) extends AnyVal {
              // 컴파일러가 정적 메서드 호출로 최적화함
 ```
 
-- 처음 배우는 분께: `implicit class`가 뭐였는지 기억이 안 난다면
 - `implicit class`는 기존 타입(여기서는 `Int`)에 새 메서드를 덧붙이는 Scala 2 방식(`00_prerequisites_scala_basics.md` 9번 항목 참고)
-- 여기에 `extends AnyVal`을 얹으면 → 컴파일러가 "이 래퍼는 실행 시 굳이 안 만들어도 되겠다"고 판단해 인스턴스 생성을 생략하고 곧바로 안의 메서드 호출로 바꿔치기함
+- 여기에 `extends AnyVal`을 붙이면 → 컴파일러가 래퍼 인스턴스 생성을 생략하고 안의 메서드를 직접 호출하는 코드로 바꿈
 - Scala 3에서는 이 조합 전체가 `extension` 키워드 하나로 대체됨(`03_contextual_extensions_typeclasses.md` 참고)
 
 <a id="73-결국-인스턴스가-만들어지는-경우"></a>
@@ -218,7 +216,7 @@ asPrintable(new Meters(3.5))
 // Meters를 Printable(트레이트)로 취급하는 순간 실제 객체가 할당된다
 ```
 
-값 클래스의 할당 생략은 조건이 맞을 때 적용되는 컴파일러 최적화다. 위 예제처럼 다형성 호출에 사용하거나 배열에 저장하고 런타임 타입을 검사할 때는 실제 객체가 필요하다. 성능을 위해 값 클래스를 사용한다면, 해당 코드 경로가 이 세 경우에 속하는지 확인해야 한다.
+성능을 위해 값 클래스를 사용한다면, 해당 코드 경로가 이 세 경우에 속하는지 확인해야 한다.
 
 <a id="74-값-클래스가-될-수-없는-경우"></a>
 
@@ -279,7 +277,7 @@ opaque type Meters = Double
   - 병렬성(Parallelism): `.par`를 호출하면 순차 컬렉션과 같은 API로 여러 코어에서 병렬 실행
   - 범용성(Universality): `String`, `Array`처럼 컬렉션이 아닌 것처럼 보이는 타입도 동일한 연산을 지원
 
-- 이 방향성을 보여주는 대표 예시가 `partition`.
+- 대표적인 예는 `partition`.
 
 ```scala
 val people: List[Person] = ???
@@ -295,15 +293,15 @@ val (minors, adults) = people.partition(_.age < 18)
 
 > 원문: https://docs.scala-lang.org/overviews/collections-2.13/overview.html
 
-- Scala 컬렉션은 불변(immutable)과 가변(mutable) 두 갈래로 명확히 나뉨
+- Scala 컬렉션은 불변(immutable)과 가변(mutable) 두 갈래로 나뉨
 
 - 불변 컬렉션: 한 번 만들어지면 절대 바뀌지 않음
-  - "추가/삭제"처럼 보이는 연산도 사실은 새 컬렉션을 만들어 반환하는 것
+  - "추가/삭제"처럼 보이는 연산도 새 컬렉션을 만들어 반환
 - 가변 컬렉션: 제자리(in place)에서 원소를 갱신, 추가, 삭제할 수 있음
 
-- 처음 배우는 분께: 왜 기본값이 불변인가
+- 기본값이 불변인 이유
 - Scala는 특별한 이유가 없다면 불변 컬렉션을 기본으로 사용하도록 설계됨
-- 여러 스레드가 같은 컬렉션을 동시에 들여다봐도 안전함 → "누가 몰래 내용을 바꿨는지" 추적할 필요가 없음
+- 여러 스레드가 같은 컬렉션을 동시에 읽어도 안전함 → 어디서 내용을 바꿨는지 추적할 필요가 없음
 - 가변 컬렉션이 필요하면 반드시 명시적으로 가져와야 함
 
 - 패키지도 이 구분을 그대로 반영
@@ -326,7 +324,7 @@ grows += 4                        // 제자리에서 변경 가능
 
 ### 3. 컬렉션 계층 구조 한눈에 보기
 
-- 컬렉션 트레이트는 크게 네 갈래로 나뉘고, 이 문서의 주인공인 `Iterable`이 그 맨 위에 있음
+- 컬렉션 트레이트는 크게 네 갈래로 나뉘고, `Iterable`이 그 맨 위에 있음
 
 ```
 Iterable                     ← 모든 컬렉션의 공통 조상
@@ -338,7 +336,7 @@ Iterable                     ← 모든 컬렉션의 공통 조상
 ```
 
 - `Buffer`는 `Seq` 계열이지만 가변 전용으로만 존재함(예: `ArrayBuffer`, `ListBuffer`)
-- `Seq`, `Set`, `Map` 각각은 `Iterable`이 정의한 걸 물려받으면서, 자기만의 `apply`를 추가함
+- `Seq`, `Set`, `Map`은 `Iterable`의 메서드를 물려받고, 각자의 `apply`를 추가함
   - `Seq`의 `apply`: 인덱스로 접근. 예를 들어 `seq(2)`는 "세 번째 원소"
   - `Set`의 `apply`: 포함 여부 검사. 예를 들어 `set(x)`는 "x가 들어 있는가"(Boolean)
   - `Map`의 `apply`: 키 조회. 예를 들어 `map(k)`는 "키 k에 대응하는 값"
@@ -364,7 +362,7 @@ Map("x" -> 24, "y" -> 25)
 
 > 원문: https://docs.scala-lang.org/overviews/collections-2.13/trait-iterable.html
 
-- `Iterable`은 컬렉션 계층의 최상단에 있는 트레이트로, 딱 하나의 추상 메서드만 요구함
+- `Iterable`은 컬렉션 계층의 최상단에 있는 트레이트로, 추상 메서드 하나만 요구함
 
 ```scala
 trait Iterable[A] {
@@ -376,7 +374,7 @@ trait Iterable[A] {
 `iterator`는 원소를 하나씩 꺼내는 방법을 제공한다. `Iterable`은 이 순회 방법을 바탕으로 `map`, `filter`, `fold`, `take`, `grouped` 같은 메서드를 공통 구현으로 제공한다. 새 컬렉션 타입에서도 원소를 순회하는 방법을 구현하면 이 연산들을 재사용할 수 있다.
 
 - `Iterable`은 한 단계 더 기본적인 `IterableOnce[A]`를 상속함
-  - `IterableOnce`는 "단 한 번만 순회할 수 있어도 됨"을 뜻하는 최소 계약이고, `Iterable`은 여기에 "몇 번이든 다시 순회할 수 있음"(`iterator`를 다시 호출하면 처음부터 다시 순회)이라는 보장을 얹은 것
+  - `IterableOnce`는 "단 한 번만 순회할 수 있어도 됨"을 뜻하는 최소 계약이고, `Iterable`은 여기에 "몇 번이든 다시 순회할 수 있음"(`iterator`를 다시 호출하면 처음부터 다시 순회)이라는 보장을 더함
 
 ```scala
 def sumAll(xs: IterableOnce[Int]): Int =
@@ -389,15 +387,15 @@ def sumAll(xs: IterableOnce[Int]): Int =
 
 ### 5. `Iterable`이 제공하는 주요 연산
 
-- `Iterable`의 메서드는 성격별로 다음과 같이 묶어볼 수 있음
+- `Iterable`의 메서드를 성격별로 묶으면 다음과 같음
 
 - 분할/윈도우: `grouped(n)`, `sliding(n)`: 아래 예시 참고
 - 변환: `map`, `flatMap`, `collect`: 원소마다 함수를 적용해 새 컬렉션 생성
 - 부분 선택: `take`, `drop`, `takeWhile`, `dropWhile`, `filter`, `filterNot`: 개수/조건으로 일부만 골라냄
 - 집계: `foldLeft`, `foldRight`, `sum`, `product`, `min`, `max`: 원소들을 하나의 값으로 합침
-- 변환(타입): `toList`, `toSet`, `toArray`, `toMap`: 다른 컬렉션 종류로 바꿔치기
+- 변환(타입): `toList`, `toSet`, `toArray`, `toMap`: 다른 컬렉션 종류로 변환
 
-- `grouped`와 `sliding`은 이름이 비슷해 헷갈리기 쉬운데, 차이는 겹치는지 여부
+- `grouped`는 원소를 겹치지 않게 나누고, `sliding`은 겹치게 나눔
 
 ```scala
 val xs = List(1, 2, 3, 4, 5)
@@ -452,11 +450,11 @@ m.map { case (k, v) => (k + 1, v) }   // Map(2 -> "a", 3 -> "b"). 쌍 유지 →
 m.map { case (k, v) => k + v.length } // Iterable(2, 3). 쌍 깨짐 → Iterable
 ```
 
-- 컴파일러가 함수의 반환 타입을 보고 더 구체적인 오버로드를 자동으로 선택함 → 개발자는 별다른 타입 표기 없이도 "쌍이면 Map, 아니면 Iterable"이라는 결과를 얻음
+- 컴파일러가 함수의 반환 타입을 보고 더 구체적인 오버로드를 자동으로 선택함 → 타입을 따로 표기하지 않아도 쌍이면 `Map`, 아니면 `Iterable`이 됨
 
 Scala 2.12까지는 `map`의 반환 타입을 결정하기 위해 각 연산이 암시적 `CanBuildFrom` 매개변수를 받았다. 이 방식은 컴파일 속도를 떨어뜨리고 이해하기 어려운 타입 오류를 만들었다. 2.13에서는 이를 오버로드와 팩토리 트레이트의 조합으로 대체해 구조를 단순화했다.
 
-- 실제 생성 로직은 컬렉션 자신이 들고 있지 않고, `IterableFactory`, `MapFactory` 같은 팩토리 트레이트가 담당 → 템플릿 트레이트는 "결과를 어떻게 만드는지"는 몰라도 되고, "무엇을 만들어야 하는지"만 알면 됨
+- 실제 생성 로직은 컬렉션이 아니라 `IterableFactory`, `MapFactory` 같은 팩토리 트레이트가 담당 → 템플릿 트레이트는 "무엇을 만들어야 하는지"만 알면 되고, "어떻게 만드는지"는 몰라도 됨
 - 기본적으로 대부분의 연산은 즉시 평가하지 않고 `View`로 계산을 지연시킴
 - `groupBy`, `partition`처럼 결과를 바로 확정 지어야 하는 연산만 `StrictOptimized` 계열 트레이트가 `Builder`를 이용해 즉시(strict) 계산하도록 별도로 최적화되어 있음
 

@@ -90,7 +90,7 @@ FSS는 journal 파일의 무결성을 사후에 검증하는 암호학적 기능
 - 5\. 시간이 흐르면 seed key가 forward-evolve하여 과거 시점의 tag를 위조할 수 없게 됨
 - 6\. 검증 시 verification key로 모든 tag를 재계산해 일치 여부를 확인
 
-- 핵심: 공격자가 서버에 침투해 seed key를 훔쳐도 이미 sealing된 과거 데이터는 변조 불가(forward security).
+- 따라서 공격자가 서버에 침투해 seed key를 훔쳐도 이미 sealing된 과거 데이터는 변조 불가(forward security)
 
 ### 활성화
 

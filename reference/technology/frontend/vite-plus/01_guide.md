@@ -111,14 +111,14 @@ Vite+는 프로젝트 시작부터 개발, 검사, 테스트, 프로덕션 빌�
 
 > 원문: https://viteplus.dev/guide/why
 
-오늘날 JavaScript 생태계에서 개발하려면 Node.js 같은 런타임, pnpm 같은 패키지 매니저, 개발 서버, 린터, 포매터, 테스트 러너, 번들러, 태스크 러너, 그리고 계속 늘어나는 설정 파일이 필요하다. Vite가 아키텍처를 다시 생각해 프론트엔드 도구를 극적으로 빠르게 만들었듯이, Vite+는 같은 발상을 로컬 개발 워크플로 나머지 전체에 적용해 하나의 패키지로 통합한다.
+오늘날 JavaScript 생태계에서 개발하려면 Node.js 같은 런타임, pnpm 같은 패키지 매니저, 개발 서버, 린터, 포매터, 테스트 러너, 번들러, 태스크 러너, 그리고 계속 늘어나는 설정 파일이 필요하다. Vite는 아키텍처를 새로 설계해 프론트엔드 도구의 속도를 크게 높였다. Vite+는 같은 발상을 로컬 개발 워크플로의 나머지 부분에도 적용해 하나의 패키지로 통합한다.
 
 ### Vite+가 해결하려는 문제
 
 JavaScript 도구 생태계는 파편화와 잦은 교체를 겪어 왔다. 웹 앱이 커질수록 도구의 성능, 복잡도, 불일치가 실제 병목이 된다.
 
 - 팀마다 다른 도구 스택을 쓰는 조직에서 병목이 더 커짐
-- 의존성 관리, 빌드 인프라, 코드 품질이 팀별로 파편화된 책임이 되고, 누구도 우선순위로 소유하지 않는 경우가 많음
+- 의존성 관리, 빌드 인프라, 코드 품질의 책임이 팀별로 흩어지고, 누구도 우선순위를 두고 맡지 않는 경우가 많음
 - 그 결과 의존성이 어긋나고, 빌드가 느려지고, 코드 품질이 떨어짐. 나중에 고치려면 훨씬 큰 비용이 듦
 
 ### Vite+에 포함된 것
@@ -131,14 +131,14 @@ JavaScript 도구 생태계는 파편화와 잦은 교체를 겪어 왔다. 웹 
 | tsdown | 라이브러리 빌드, 독립 실행 파일 |
 | Vite Task | 태스크 오케스트레이션 |
 
-실제로 개발자는 `vp dev`, `vp check`, `vp test`, `vp build`라는 하나의 일관된 워크플로만 다루게 된다. 설정 부담이 줄고 성능이 좋아지며, 여러 프로젝트에서 일관된 도구를 유지하기 쉬워진다.
+개발자는 `vp dev`, `vp check`, `vp test`, `vp build`로 이어지는 하나의 워크플로만 다루면 된다. 설정 부담이 줄고 성능이 좋아지며, 여러 프로젝트에서 같은 도구를 유지하기 쉬워진다.
 
 ### 기본적으로 빠르고 확장 가능함
 
 - Vite, Rolldown, Oxc, Vitest, Vite Task 같은 최신 도구 위에 구축됨
 - Rust를 사용해 일반 작업을 10배, 때로는 100배까지 빠르게 함
 - 많은 Rust 기반 툴체인은 기존 도구와 호환되지 않거나 JavaScript로 확장할 수 없지만, Vite+는 NAPI-RS로 Rust와 JavaScript를 연결해 익숙하고 설정하기 쉬우며 확장 가능한 JavaScript 인터페이스를 제공함
-- 툴체인 통합 자체의 성능 이점도 있음. 타입 인식(type-aware) 린트 규칙은 린트 단계에서 전체 타입 체크가 필요한데, `vp check`는 포맷, 린트, 타입 체크를 한 번에 처리해 타입 인식 린트와 타입 체크를 따로 돌릴 때보다 정적 검사가 2배 빠름
+- 툴체인을 통합한 것만으로도 빨라지는 부분이 있음. 타입 인식(type-aware) 린트 규칙은 린트 단계에서 전체 타입 체크가 필요한데, `vp check`는 포맷, 린트, 타입 체크를 한 번에 처리해 타입 인식 린트와 타입 체크를 따로 돌릴 때보다 정적 검사가 2배 빠름
 
 ### 완전한 오픈 소스
 
@@ -295,7 +295,7 @@ curl -fsSL https://vite.plus | bash
 
 #### `NPM_CONFIG_REGISTRY`
 
-Vite+가 고정된 npm, pnpm, Yarn, Bun 버전을 내려받을 때는 워크스페이스 루트와 사용자 `.npmrc`도 읽는다. 패키지 스코프 레지스트리와 레지스트리 스코프 `_authToken`, `_auth`, `username`/`_password` 자격 증명을 존중한다. 비밀 값은 환경 변수에 두고 `.npmrc`에서 참조한다.
+Vite+가 고정된 npm, pnpm, Yarn, Bun 버전을 내려받을 때는 워크스페이스 루트와 사용자 `.npmrc`도 읽는다. 패키지 스코프 레지스트리와 레지스트리 스코프 `_authToken`, `_auth`, `username`/`_password` 자격 증명을 그대로 적용한다. 비밀 값은 환경 변수에 두고 `.npmrc`에서 참조한다.
 
 ```ini
 registry=https://npm.corp.example/repository/npm/
@@ -390,7 +390,7 @@ export SSL_CERT_FILE=/path/to/custom-ca.pem
 VP_INSECURE_TLS=1 vp env install 22
 ```
 
-- `VP_INSECURE_TLS`는 진단용 탈출구일 뿐이며 프로덕션에서는 쓰지 않아야 함
+- `VP_INSECURE_TLS`는 문제를 진단할 때만 쓰고 프로덕션에서는 쓰지 않아야 함
 
 ### 로깅과 디버깅
 
@@ -413,9 +413,9 @@ VP_DEBUG_SHIM=1 node -v
 
 #### Nushell과 XDG 디렉터리
 
-`XDG_DATA_HOME`이나 `XDG_CONFIG_HOME`을 바꾸려면 Nushell을 시작하기 전에 터미널 앱, OS, 부모 셸에서 설정해야 한다. `config.nu`나 `env.nu`에서만 설정하면 실행 중인 세션의 시작 디렉터리에 반영되지 않는다는 Nushell의 시작 요구사항 때문이다.
+`XDG_DATA_HOME`이나 `XDG_CONFIG_HOME`을 바꾸려면 Nushell을 시작하기 전에 터미널 앱, OS, 부모 셸에서 설정해야 한다. 이는 Nushell의 시작 요구사항으로, `config.nu`나 `env.nu`에서만 설정하면 실행 중인 세션의 시작 디렉터리에 반영되지 않는다.
 
-- 그 파일의 할당은 자식 프로세스에는 영향을 줌. 설치 프로그램은 벤더 autoload 디렉터리를 찾으려고 자식 Nushell을 띄우므로, 일반 새 세션이 읽지 않는 디렉터리에 `vite-plus.nu`를 쓸 수 있음. 이 경우 설치는 성공해도 새 세션에서 `vp`를 쓸 수 없음
+- 두 파일에서 설정한 값은 자식 프로세스에는 적용됨. 설치 프로그램은 벤더 autoload 디렉터리를 찾으려고 자식 Nushell을 띄우므로, 일반 새 세션이 읽지 않는 디렉터리에 `vite-plus.nu`를 쓸 수 있음. 이 경우 설치는 성공해도 새 세션에서 `vp`를 쓸 수 없음
 - 해결하려면 `config nu`로 설정을 열고 설치된 Vite+ `env.nu`를 `source`함
 
 ```nu
@@ -634,7 +634,7 @@ npm 프로젝트에서 `vite`가 이미 `dependencies`나 `devDependencies`에 �
 사용자 코드가 `vite-plus`에서 import하더라도 의존성과 플러그인은 `vite`나 `vitest`를 직접 import할 수 있다. 오버라이드는 이들의 의존성을 Vite+가 쓰는 툴체인에 맞춘다.
 
 - `vite` 별칭은 그 import를 Vite+ 코어 패키지로 보냄. Vite 인스턴스가 분리되면 런타임 동일성 검사가 깨질 수 있음(TanStack Start가 두 사본을 가로지르는 `instanceof` 검사 때문에 404를 반환한 사례가 있었음)
-- 코어 버전은 번들된 Vite 버전을 인코딩함. major와 minor는 Vite의 major, minor이고 patch는 Vite patch × 1000 + 릴리스 카운터임. 예를 들어 코어 `8.3.5000`은 Vite `8.3.5`를 번들함
+- 코어 버전으로 번들된 Vite 버전을 알 수 있음. major와 minor는 Vite의 major, minor이고 patch는 Vite patch × 1000 + 릴리스 카운터임. 예를 들어 코어 `8.3.5000`은 Vite `8.3.5`를 번들함
   - 패키지 매니저가 이 버전을 플러그인의 `vite` peer 범위와 비교하므로, 번들된 Vite를 지원하는 플러그인은 검사를 통과함
   - pnpm, Yarn은 지원하지 않는 플러그인에 peer 경고를 냄. npm은 `overrides.vite`를 peer 의존성에도 적용해 경고하지 않고, Bun은 peer 문제를 보고하지 않음
   - 예전 `1.x` 코어 버전은 모든 peer 검사에 실패했음
@@ -812,7 +812,7 @@ vp create https://gitlab.com/group/subgroup/repo
 
 ### 코드 생성기 (Code Generators)
 
-모노레포는 UI 컴포넌트, 서비스, 사내 규칙을 따르는 내부 패키지 같은 구성 요소를 스스로 스캐폴딩해야 할 때가 많다. Vite+는 Bingo 템플릿 기반 생성기 패키지로 이를 지원한다.
+모노레포에서는 UI 컴포넌트, 서비스, 사내 규칙을 따르는 내부 패키지 같은 구성 요소를 직접 스캐폴딩해야 할 때가 많다. Vite+는 Bingo 템플릿 기반 생성기 패키지로 이를 지원한다.
 
 #### 생성기 스캐폴딩
 
@@ -847,7 +847,7 @@ export default defineConfig({
 ```
 
 - 다시 실행해도 멱등이라 중복 항목이 생기지 않고, 기존 `create.defaultTemplate`은 보존됨
-- 직접 손으로 항목을 추가할 수도 있음. `template` 값은 생성기의 워크스페이스 패키지 이름이나 상대 경로 `./path`임
+- 항목을 직접 추가할 수도 있음. `template` 값은 생성기의 워크스페이스 패키지 이름이나 상대 경로 `./path`임
 
 #### 생성기 실행
 
@@ -895,7 +895,7 @@ export default createTemplate({
 
 ### 조직 템플릿 (Organization Templates)
 
-조직은 `package.json`에 `createConfig.templates` 매니페스트를 담은 `@org/create` 패키지를 배포해 하나의 npm 스코프 아래 선별된 템플릿 세트를 제공할 수 있다. 배포하면 `vp create @org`가 그 템플릿들에 대한 대화형 선택기를 연다.
+조직은 `package.json`에 `createConfig.templates` 매니페스트를 담은 `@org/create` 패키지를 배포해 하나의 npm 스코프 아래 선별한 템플릿 세트를 제공할 수 있다. 배포한 뒤 `vp create @org`를 실행하면 그 템플릿을 고르는 대화형 선택기가 열린다.
 
 ```bash
 # @your-org/create 매니페스트에 대한 대화형 선택기
@@ -913,8 +913,8 @@ vp create
 ```
 
 - `vp create @org`는 기존 npm `create-*` 관례대로 `@org/create`에 매핑됨
-- 패키지에 `createConfig.templates`가 없으면 패키지를 일반적으로 실행하는 방식으로 폴백하므로, 이미 `@org/create`를 배포하는 조직도 위험 없이 도입 가능함
-- 사설 레지스트리도 자동으로 동작함. 프로젝트 루트와 `~/`의 `.npmrc`를 읽어 `@your-org:registry=...` 스코프 매핑과 `//host/:_authToken=...` 자격 증명을 존중함
+- 패키지에 `createConfig.templates`가 없으면 패키지를 평소처럼 실행하므로, 이미 `@org/create`를 배포하는 조직도 위험 없이 도입 가능함
+- 사설 레지스트리도 자동으로 동작함. 프로젝트 루트와 `~/`의 `.npmrc`를 읽어 `@your-org:registry=...` 스코프 매핑과 `//host/:_authToken=...` 자격 증명을 적용함
 
 #### `@org/create` 작성
 
@@ -1109,7 +1109,7 @@ vp migrate my-app
 
 ### Vite+ 0.3에서 1.0으로 업그레이드
 
-Vite+ 1.0은 Vitest 5의 호환성 깨짐을 포함하고, 라이브러리 빌드는 tsdown 0.23을 쓴다. 마이그레이션이 이전 러너를 식별할 때까지 프로젝트의 원래 의존성과 lockfile을 유지해야 한다. 의존성을 먼저 갱신하면 v4 동작을 보존하지 못할 수 있다. 워크스페이스 루트에서 다음 중 하나를 따른다.
+Vite+ 1.0에는 Vitest 5의 호환되지 않는 변경이 포함되고, 라이브러리 빌드는 tsdown 0.23을 쓴다. 마이그레이션이 이전 러너를 식별할 때까지 프로젝트의 원래 의존성과 lockfile을 유지해야 한다. 의존성을 먼저 갱신하면 v4 동작을 보존하지 못할 수 있다. 워크스페이스 루트에서 다음 중 하나를 따른다.
 
 - 전역 CLI가 있는 경우: 전역 CLI를 목표 1.0 릴리스로 업그레이드한 뒤 `vp migrate --no-interactive`를 실행함. 프리뷰는 프리뷰 설치 방법을 따름
 - 전역 CLI가 없는 경우: `^22.18.0 || ^24.11.0 || >=26.0.0`을 만족하는 Node.js로, 프로젝트에 먼저 추가하지 않고 목표 마이그레이터를 패키지 매니저로 실행함
@@ -1288,7 +1288,7 @@ vp migrate --agent claude --editor zed
 - `--full`: git 훅, 에디터 설정, 에이전트 파일, ESLint, Prettier, tsup, tsx 마이그레이션, 프레임워크 심, tsconfig `baseUrl` 수정, Volta에서 `.node-version`으로 변환 같은 설정 작업도 실행함
 - `--full`은 기존 Renovate 설정에 `group:vitePlus` 프리셋이 있는지도 확인함
 - `--hooks`, `--agent`, `--editor`는 `--full` 없이 해당 설정 작업 하나만 켬
-- 기본 업그레이드가 적용 가능한 설정 작업을 건너뛰면 `vp migrate --full`을 실행하라는 힌트를 출력함. 타입 체크를 하는 ts-node 명령이나 `require('ts-node').register()` 호출처럼 `--full`이 경고와 함께 유지하는 러너 사용은 힌트를 유발하지 않음
+- 기본 업그레이드가 적용 가능한 설정 작업을 건너뛰면 `vp migrate --full`을 실행하라는 힌트를 출력함. 타입 체크를 하는 ts-node 명령이나 `require('ts-node').register()` 호출처럼 `--full`을 써도 경고와 함께 그대로 남는 러너 사용에는 힌트를 출력하지 않음
 - Vite+가 아닌 새 프로젝트는 항상 전체 마이그레이션을 실행함
 
 ### Oxlint JSON 상속
@@ -1419,7 +1419,7 @@ build: {
 
 ### 의존성 규칙
 
-마이그레이션은 프로젝트의 패키지 매니저 선언 정책을 보존한다. 기존 `packageManager`나 `devEngines.packageManager`가 기준이 되고, lockfile에만 의존하는 프로젝트는 고정되지 않은 상태로 남는다. 마이그레이션이 자기 설치에 쓴 패키지 매니저 버전을 기여자나 CI의 새 정확한 요구사항으로 만들지 않는다. 선언되지 않은 패키지 매니저를 추론하면 경고를 출력하고 명시적 고정을 원하는 프로젝트에 `vp env pin`을 안내한다.
+마이그레이션은 프로젝트의 패키지 매니저 선언 정책을 보존한다. 기존 `packageManager`나 `devEngines.packageManager`가 기준이 되고, lockfile에만 의존하는 프로젝트는 고정되지 않은 상태로 남는다. 마이그레이션이 설치에 쓴 패키지 매니저 버전이 기여자나 CI가 정확히 맞춰야 하는 새 요구사항이 되지는 않는다. 선언되지 않은 패키지 매니저를 추론하면 경고를 출력하고 명시적 고정을 원하는 프로젝트에 `vp env pin`을 안내한다.
 
 | 의존성 | 처리 방식 |
 | --- | --- |
@@ -1445,11 +1445,11 @@ build: {
 
 - pnpm 패키지는 `vite`를 선언하지 않고도 `vite-plus`를 쓸 수 있음. `vite-plus`가 코어로 별칭된 `vite` 의존성을 포함해 Vitest의 필수 peer를 제공함. 워크스페이스 오버라이드는 다른 Vite 소비자를 위해 유지함
 - 패키지가 Vite+ 관리 `vitest`를 직접 설치하면 pnpm 11.18.0 이상은 Vitest가 자동 설치하는 Vite peer에 워크스페이스 오버라이드를 적용함. 이전 pnpm에서는 `vite` 선언이 없을 때 `devDependencies.vite`에 코어 별칭을 추가해 `@cloudflare/vitest-plugin` 같은 플러그인이 `vp test`와 같은 Vitest 러너에 테스트를 등록하게 함
-- 패키지의 공개 `peerDependencies.vite` 범위는 보존함. 그것이 유일한 Vite 선언이면 pnpm 8, 9에서 `auto-install-peers=false`일 때 Vitest의 Vite peer가 빠지거나 pnpm 8이 업스트림 Vite를 설치할 수 있으므로, 워크스페이스의 코어 별칭을 `devDependencies.vite`에 추가하고 공개 peer 범위는 유지함
+- 패키지의 공개 `peerDependencies.vite` 범위는 보존함. 이 범위가 유일한 Vite 선언이면 워크스페이스의 코어 별칭을 `devDependencies.vite`에 추가함. pnpm 8, 9에서 `auto-install-peers=false`일 때 Vitest의 Vite peer가 빠지거나 pnpm 8이 업스트림 Vite를 설치할 수 있기 때문임
 - 루트 오버라이드가 있다는 이유만으로 직접 `vite` 선언을 제거하지 않음
 - 일반 별칭이나 오래된 별칭은 정규화하고 이름 있는 카탈로그 참조는 유지함
 - npm이나 Bun 오버라이드에서 패키지 자체 고정(`"."`)을 설정하거나 제거할 때 `overrides.vite.postcss` 같은 하위 항목은 유지함
-- pnpm에서 관리 오버라이드 키는 `vite@*`, `vitest@*`처럼 명시적 `@*` 범위를 씀. 키만 쓰면 `catalog:`까지 매칭되어 `vp up`이 그 참조를 구체적 버전으로 바꿔 버리기 때문임. `@*`는 전이 의존성과 peer 선언의 semver 범위에만 적용되고 `catalog:` 참조는 카탈로그에 맡김. 마이그레이션은 키만 쓴 프로젝트를 다시 키잉함
+- pnpm에서 관리 오버라이드 키는 `vite@*`, `vitest@*`처럼 명시적 `@*` 범위를 씀. 키만 쓰면 `catalog:`까지 매칭되어 `vp up`이 그 참조를 구체적 버전으로 바꿔 버리기 때문임. `@*`는 전이 의존성과 peer 선언의 semver 범위에만 적용되고 `catalog:` 참조는 카탈로그에 맡김. 키만 쓴 프로젝트는 마이그레이션이 이 형식의 키로 바꿈
 - Bun은 peer 해석기를 위해 코어 별칭을 직접 의존성으로 미러링하고, npm 브라우저 프로바이더 레이아웃은 중첩 Vitest 패키지가 `vite`를 해석하도록 최상위 `vite` 엣지가 필요할 수 있음
 
 #### Vitest가 직접 필요한 경우
@@ -1485,7 +1485,7 @@ build: {
 
 `vite`와 `vite/*` import는 설정 진입 파일(`vite.config.*`, `vitest.config.*`, 마이그레이션이 해석한 설정 파일)에서만 `vite-plus`로 재작성한다. 나머지 파일은 `vite` import를 유지한다.
 
-- `vite-plus`는 Vite 공개 표면의 완전한 상위 집합이 아님. 직접 소유한 것은 `defineConfig`, `defineProject`, `lazyPlugins`, `resolveConfigFromFile`뿐이라, `createBuilder`나 `loadConfigFromFile` 같은 통과 심볼(`typeof import('vite')` 타입 위치 포함)을 재작성하면 깨질 수 있음
+- `vite-plus`가 Vite의 공개 API를 모두 포함하지는 않음. 직접 소유한 것은 `defineConfig`, `defineProject`, `lazyPlugins`, `resolveConfigFromFile`뿐이라, `createBuilder`나 `loadConfigFromFile` 같은 통과 심볼(`typeof import('vite')` 타입 위치 포함)을 재작성하면 깨질 수 있음
 - 재작성하지 않은 `vite` import도 Vite+ 프로젝트에서는 `@voidzero-dev/vite-plus-core` 별칭으로 해석됨
 - 플러그인 패키지(`vite-plugin-`이나 `unplugin-`으로 시작하는 스코프 없는 이름, 또는 `peerDependencies`/`dependencies`에 `vite`가 있는 패키지)는 설정 파일에서도 재작성을 건너뜀
 - `vite/rolldown`과 `vite/rolldown/*`은 `vite-plus`가 그 서브패스를 export하지 않으므로 재작성하지 않음
@@ -1506,7 +1506,7 @@ Vite+가 Oxlint를 번들하므로 독립 `oxlint` 의존성은 제거된다. �
 - `oxlint/plugins-dev` → `vite-plus/lint/plugins-dev`
 - `defineRule`, `definePlugin`, `Context` 같은 작성 API 바인딩을 가져오는 `oxlint` → `vite-plus/lint/plugins`(예전 Oxlint는 이 API를 메인 진입점에서 노출했음)
 - Vite+를 통한 import는 항상 번들된 Oxlint 버전과 일치함
-- 그대로 두는 형태: `defineConfig`, `OxlintConfig`, `OxlintOverride` 같은 설정 표면만 가져오는 `oxlint` import, default와 namespace `oxlint` import, 부수 효과만 있는 `oxlint` import
+- 그대로 두는 형태: `defineConfig`, `OxlintConfig`, `OxlintOverride` 같은 설정용 API만 가져오는 `oxlint` import, default와 namespace `oxlint` import, 부수 효과만 있는 `oxlint` import
 - `oxlint`나 `@oxlint/plugins`를 `dependencies`, `optionalDependencies`, `peerDependencies`에 선언한 패키지는 건너뜀
 - 소스, 패키지 import 별칭, 빌드된 플러그인(`dist`, `build`, `out` 같은 무시된 출력 포함)이 아직 참조하면 `@oxlint/plugins` 개발 의존성을 유지함
 
@@ -1584,7 +1584,7 @@ Vite 8은 esbuild를 설치하지 않으므로 `build.minify: 'esbuild'`, `build
 
 - `tsx watch`는 `vpx watch`(npm 패키지 `watch` 실행)가 아니라 항상 `vpx --watch`가 됨. Node.js 옵션과 tsx watch 옵션은 순서를 유지하고 `--no-cache`는 제거됨
 - 따옴표로 감싼 명령은 `concurrently`, `nodemon --exec`, `sh -c`, `cross-env-shell`처럼 그것을 실행하는 프로그램에서만 재작성함. `echo "tsx a.ts"`의 인자는 데이터로 취급함
-- `vpx`는 Vite+와 같은 Node.js 버전이 필요하며, 마이그레이션이 호환되지 않는 런타임 고정을 이미 올림
+- `vpx`는 Vite+와 같은 Node.js 버전이 필요하며, 호환되지 않는 런타임 고정은 이 시점에 마이그레이션이 이미 올려 둔 상태임
 - `node --import tsx` 형태는 Node.js와 옵션, 래퍼, 인자를 유지하고 `vite-plus/register`를 써서 eval, 테스트 탐색, 네이티브 watch 동작을 유지함. `vite-plus/register`와 `vpx`는 `TSX_TSCONFIG_PATH`를 폴백으로 받고, 명시적 `--tsconfig`가 우선함
 - `--eval`, `--print`, `--check`, REPL, 파일 없는 `--test`나 watch 모드의 `--test`, 확장자 없는 진입 파일, `NODE_OPTIONS`로 tsx를 로드하는 명령, 파이프나 변수나 서브셸이 있는 명령은 경고와 함께 tsx를 유지함
 - 명령이 지정한 스크립트(로컬 `--require`, `--import` 모듈 포함)를 읽어, 아직 없는 스크립트나 Vite+ 로더가 실패할 파일(tsx만 `a.ts`로 해석하는 `./a.js`의 `require()`, `import`/`export`가 있는 `.cts`, `"type": "module"`이 없는 패키지에서 `import`와 `__dirname`, `__filename`, `require()`, `module.exports`를 섞은 파일)이면 tsx를 유지함
@@ -1630,11 +1630,11 @@ Vite 8은 esbuild를 설치하지 않으므로 `build.minify: 'esbuild'`, `build
 
 ### CI 규칙
 
-`.github` 아래 GitHub Actions 워크플로와 composite action에서 정확히 `voidzero-dev/setup-vp@v1`인 참조를 그 Vite+ 버전이 아는 최신 정확한 `setup-vp` 릴리스로 바꾼다. 고정된 `v1` 태그는 새 릴리스를 받지 않는다. 기존의 정확한 버전과 커밋 SHA는 그대로 둔다.
+`.github` 아래 GitHub Actions 워크플로와 composite action에서 정확히 `voidzero-dev/setup-vp@v1`인 참조를 그 Vite+ 버전이 아는 최신 `setup-vp` 릴리스의 정확한 버전으로 바꾼다. 고정된 `v1` 태그는 새 릴리스를 받지 않는다. 기존의 정확한 버전과 커밋 SHA는 그대로 둔다.
 
 ### Node.js 버전 규칙
 
-Vite+는 Volta를 읽지 않으므로 Volta의 `volta.node` 고정을 `.node-version`으로 변환한다. 기존 Vite+ 프로젝트에서는 전체 설정 범주라 `vp migrate --full`로 실행되고, 새 마이그레이션에서는 무조건 실행된다. `.node-version`이나 `.nvmrc`가 있으면 그대로 두고 변환을 건너뛴다.
+Vite+는 Volta를 읽지 않으므로 Volta의 `volta.node` 고정을 `.node-version`으로 변환한다. 이 변환은 전체 설정 작업에 속하므로 기존 Vite+ 프로젝트에서는 `vp migrate --full`로 실행되고, 새 마이그레이션에서는 무조건 실행된다. `.node-version`이나 `.nvmrc`가 있으면 그대로 두고 변환을 건너뛴다.
 
 ### 패키지 매니저 규칙
 
@@ -1646,11 +1646,11 @@ Vite+는 Volta를 읽지 않으므로 Volta의 `volta.node` 고정을 `.node-ver
 - 카탈로그: pnpm 9.5.0부터 지원되는 별개 기능임. 10.6.2 미만에서도 워크스페이스 카탈로그의 오래된 래퍼 별칭을 정리하고 `catalog:` 오버라이드를 참조로 유지함
   - 기본 카탈로그는 최상위 `catalog` 또는 `catalogs.default` 중 하나만 가능하며, 기존 형태를 유지하고 다른 형태를 옆에 만들지 않음
   - 이름 있는 카탈로그가 이미 `vite-plus`, `vite`, `vitest`를 소유하면 그 카탈로그를 재사용함
-- peer 규칙: pnpm은 `vite` peer 범위를 `vite` 별칭(코어 버전이 번들 Vite 버전을 인코딩함)과 비교하므로 번들 Vite를 지원하는 플러그인은 통과함
+- peer 규칙: pnpm은 `vite` peer 범위를 `vite` 별칭(코어 버전에 번들 Vite 버전이 담겨 있음)과 비교하므로 번들 Vite를 지원하는 플러그인은 통과함
   - `peerDependencyRules.allowAny`나 `allowedVersions`에 `vite`를 추가하지 않고, `allowAny`의 `vite`와 값이 `'*'`인 `allowedVersions.vite`는 제거함(예전 `1.x` 코어 별칭을 허용하던 항목). `'7 || 8'` 같은 다른 범위는 유지함
   - 프리뷰 빌드(`0.0.0-commit.<sha>`)나 프리릴리스 코어(`8.4.0-vp.0` 등), pnpm 10.2.0 미만에서는 `vite` 규칙을 계속 씀. pnpm 10.0, 10.1은 `ERR_PNPM_INVALID_PEER_DEPENDENCY_SPECIFICATION`을 낼 수 있어 10.2.0 이상을 권장함
   - 마이그레이션 후 `vite` peer 범위가 번들 Vite를 제외하는 플러그인(예: `^7.0.0`)은 peer 경고를 내고, `strictPeerDependencies`면 설치가 실패함. 플러그인을 올리거나 그 플러그인만 범위를 넓힘. pnpm 12.17.0 이상은 오버라이드 `'vite-plugin-foo>vite:peer': '*'`(이 버전에서 `peerDependencyRules`가 deprecated됨), 이전 버전은 `allowedVersions: { 'vite-plugin-foo>vite': '*' }`를 씀
-- Vitest peer 규칙: 제거된 `@voidzero-dev/vite-plus-test` 래퍼용이던 규칙이라 더 이상 필요 없음. `vitest`를 추가하지 않고 `allowAny`와 `'*'` 값을 제거함. Vitest를 직접 쓰는 워크스페이스는 `vitest@*` 오버라이드를 유지하는데, pnpm이 오버라이드를 peer에도 적용해 경고 없이 설치되므로 깨끗한 설치가 호환성을 증명하지 않음. 각 Vitest 플러그인의 peer 범위를 확인해야 함
+- Vitest peer 규칙: 제거된 `@voidzero-dev/vite-plus-test` 래퍼용이던 규칙이라 더 이상 필요 없음. `vitest`를 추가하지 않고 `allowAny`와 `'*'` 값을 제거함. Vitest를 직접 쓰는 워크스페이스는 `vitest@*` 오버라이드를 유지하는데, pnpm은 오버라이드를 peer에도 적용하므로 경고 없이 설치되어도 호환된다는 뜻은 아님. 각 Vitest 플러그인의 peer 범위를 확인해야 함
 - 관련 없는 선택자 형태와 객체 값 오버라이드는 보존함
 
 #### npm
@@ -1743,14 +1743,14 @@ test: {
 3. 한 번에 하나씩 제거하고, 상속 옵션, 플러그인, setup 파일을 포함해 제거 후 실제 값이 무엇인지 확인함
 4. 먼저 코드 변경 없이 영향받는 스위트를 실행함. 관련 있으면 브라우저와 커버리지 실행도 포함함(Node 스위트 통과가 브라우저 로케이터를 검증하지 않음)
 5. 로케이터 수정이나 몇몇 테스트의 모의 설정 조정처럼 테스트 의도를 보존하는 작고 국소적인 수정은 가능함. 단언과 커버리지는 유지하고 스냅샷 변경은 검토함. 광범위한 수정이 필요하면 호환성을 유지하고 후속 작업으로 기록함
-6. 테스트가 새 skip 없이 통과하고 결과 동작을 지지하면 제거를 유지하고 생성 주석도 지움. 실패하거나 불확실하면 설정과 주석을 복원하되, 완료된 마이그레이션 수정과 무관한 작업은 보존함
+6. 새 skip 없이 테스트가 통과하고 제거 후의 동작이 테스트로 뒷받침되면 제거를 유지하고 생성 주석도 지움. 실패하거나 불확실하면 설정과 주석을 복원하되, 완료된 마이그레이션 수정과 무관한 작업은 보존함
 
-- 테스트 통과가 커버리지 강제가 그대로라는 증거는 아님. 파일별 임계값에서 집계 검사로 바꿀 의도가 아니면 생성된 glob 임계값 `perFile: true`를 유지하며, 에이전트는 이 변경에 사용자 승인을 받아야 함
+- 테스트가 통과해도 커버리지 강제가 그대로 유지된다는 증거는 아님. 파일별 임계값에서 집계 검사로 바꿀 의도가 아니면 생성된 glob 임계값 `perFile: true`를 유지하며, 에이전트는 이 변경에 사용자 승인을 받아야 함
 - 개별 검사 후 승인된 제거를 모두 적용한 상태로 전체 검증을 실행하고, 후보마다 설정 경로, 제거 결정, 코드 변경, 검증 명령과 결과, 남은 작업을 보고함. 프로젝트 선택으로 유지하는 옵션은 호환성 주석을 그 이유로 바꿈
 
 ### 소스 변경
 
-마이그레이션은 문법과 import 바인딩으로 대상 수정을 한다. 동적 옵션, 모호한 래퍼, `async`를 받을 수 없는 콜백은 검토 항목이 된다.
+마이그레이션은 문법과 import 바인딩을 기준으로 필요한 부분만 수정한다. 동적 옵션, 모호한 래퍼, `async`를 받을 수 없는 콜백은 검토 항목이 된다.
 
 ```ts
 // Before
@@ -1897,7 +1897,7 @@ vp migrate
 
 ### 수동 업데이트
 
-`vite-plus`와 `vite` 별칭(`@voidzero-dev/vite-plus-core`)을 함께 갱신한다. 두 패키지는 버전이 다르며, 코어 버전은 번들 Vite 버전을 인코딩한다(Vite `8.3.5`는 `8.3.5000`). 설치 전에 그 `vite-plus` 버전이 쓰는 별칭을 확인한다.
+`vite-plus`와 `vite` 별칭(`@voidzero-dev/vite-plus-core`)을 함께 갱신한다. 두 패키지는 버전이 다르며, 코어 버전에는 번들 Vite 버전이 담겨 있다(Vite `8.3.5`는 `8.3.5000`). 설치 전에 그 `vite-plus` 버전이 쓰는 별칭을 확인한다.
 
 ```bash
 npm view vite-plus@<version> dependencies.vite
@@ -2001,7 +2001,7 @@ registry=https://registry.example.com/repository/npm/
 
 - `vp` 실행 전에 `NPM_TOKEN`을 export함. 네이티브 pnpm 다운로더와 pnpm 의존성 설치 모두 이 설정을 씀
 - `NPM_CONFIG_USERCONFIG`로 다른 파일을 고르거나 `NPM_CONFIG_REGISTRY`로 레지스트리를 재정의할 수 있음. 상대 경로는 현재 디렉터리 기준이며 Homebrew 전용 npm 변수는 필요 없음
-- 인증 실패는 설정을 멈춤. 설정을 고친 뒤 `vp`를 다시 실행하면 관리 선택은 보존됨
+- 인증에 실패하면 설정이 멈춤. 레지스트리 설정을 고친 뒤 `vp`를 다시 실행하면 관리 선택은 보존됨
 
 ### 실패한 설정 복구
 
@@ -2160,7 +2160,7 @@ VP_PACKAGE_MANAGER=pnpm@10.18.0 vp install
 VP_PNPM_VERSION=10.20.0 pnpm --version
 ```
 
-- 이 변수들은 `10.18.0`, `10`, `latest`, `latest-10` 같은 버전, 범위, npm dist-tag를 받고 해당 심의 프로젝트, 기본 버전을 재정의함. `vp install`이 고르는 매니저나 버전은 바꾸지 않음
+- 이 변수들은 `10.18.0`, `10`, `latest`, `latest-10` 같은 버전, 범위, npm dist-tag를 받고, 해당 심에 적용되는 프로젝트 버전과 기본 버전을 재정의함. `vp install`이 고르는 매니저나 버전은 바꾸지 않음
 - `vp env use pnpm@10.20.0`은 `vp env use node@22`가 `VP_NODE_VERSION`을 설정하듯 현재 셸에 `VP_PNPM_VERSION`을 설정함. 매니저마다 오버라이드가 따로라 Yarn을 바꿔도 pnpm 오버라이드는 남고, `vp env use`는 `VP_PACKAGE_MANAGER`를 건드리지 않음
 - 직접 심은 해당 환경 변수 → (셸 래퍼가 없을 때) 해당 세션 파일 → 프로젝트 설정 → 패밀리 기본값 순으로 버전을 해석함. `vp env current pnpm`, `vp env which pnpm`은 이 심 선택을, `vp env current pm`은 vp 명령에 선택된 매니저를 보여 줌
 - 오버라이드는 관리 모드에서 적용됨. 패키지 매니저는 Vite+가 실행한 뒤 스스로 버전을 바꿀 수도 있음. 예를 들어 pnpm 11+의 `pmOnFail` 기본값은 `download`라 `package.json`의 버전으로 되돌아갈 수 있으므로 `pmOnFail: ignore`를 설정함. pnpm 10의 대응 설정은 `managePackageManagerVersions`임
@@ -2263,7 +2263,7 @@ vp-use --unset
 | `vp env list` | Node.js, npm, pnpm, Yarn, Bun 섹션을 따로 표시, 선택자로 좁힘 |
 | `vp env list-remote` | Node.js와 네 PM 레지스트리를 동시에 조회, 선택자로 네트워크 작업을 줄임. `--lts`는 암묵적으로 Node.js를 선택함 |
 
-프로젝트 설정은 `vp env pin`으로 버전을 고정하고 `vp install`, `vp dev`, `vp build`를 평소처럼 쓰면 Vite+가 프로젝트에 맞는 런타임을 고른다.
+프로젝트를 설정할 때는 `vp env pin`으로 버전을 고정한다. 이후 `vp install`, `vp dev`, `vp build`를 평소처럼 쓰면 Vite+가 프로젝트에 맞는 런타임을 고른다.
 
 ### 예시
 
@@ -2353,7 +2353,7 @@ vp node -e "console.log(1+1)" # node 플래그나 인자를 그대로 전달
 ```
 
 - 선택자를 주면 선택하지 않은 최상위 필드나 PM 패밀리를 생략함
-- 레지스트리 목록은 전부 아니면 오류임. 선택한 레지스트리 요청 하나라도 실패하면 부분 결과를 출력하지 않음
+- 선택한 레지스트리 요청이 하나라도 실패하면 부분 결과를 출력하지 않고 오류를 냄
 
 ### 커스텀 Node.js 미러
 
@@ -2434,7 +2434,7 @@ eval "$(fnm env --use-on-cd)"
 6. 필요한 전역 명령줄 도구를 `vp install -g`로 다시 설치함. nvm, fnm 아래에서 `npm install -g`로 설치한 패키지는 그 도구의 디렉터리에 남음
 7. 프로젝트를 확인한 뒤 nvm이나 fnm을 제거함
 
-- `vp env`는 Node.js 프로젝트가 해당 OS와 CPU 아키텍처용 바이너리를 게시한 릴리스라면 오래된 버전도 설치할 수 있음. 다만 실행하는 패키지 매니저와 다른 도구는 자체 Node.js 요구사항을 가짐
+- `vp env`는 Node.js 프로젝트가 해당 OS와 CPU 아키텍처용 바이너리를 게시한 릴리스라면 오래된 버전도 설치할 수 있음. 다만 실행하는 패키지 매니저와 다른 도구에는 각자의 Node.js 요구사항이 있음
 
 ## Vite+ 업그레이드 (Upgrading Vite+)
 
@@ -2520,7 +2520,7 @@ brew upgrade voidzero-dev/vite-plus/vp
 - 적격 PR의 각 커밋이 레지스트리 브리지(https://registry-bridge.viteplus.dev/)에 게시됨. 브리지는 이 빌드를 `0.0.0-commit.<sha>` 형식의 일반 npm 버전으로 제공하고 나머지 패키지는 npm 레지스트리로 프록시함. 변경 가능한 URL 대신 일반 버전 명세로 설치하므로 CI에서도 같은 버전이 해석됨
 - `vite-plus`와 `@voidzero-dev/vite-plus-core`가 같은 `0.0.0-commit.<sha>` 버전으로 게시되고, 각 PR에 최신 커밋의 정확한 버전과 설치 방법이 댓글로 달림
 - 업스트림 의존성을 자동 업데이트하는 PR에서도 프리뷰 빌드를 찾을 수 있음
-- PR 번호나 커밋 SHA로 지정하는 것이지 안정 버전 범위가 아니므로, 메인테이너가 요청하지 않는 한 오래 사는 브랜치에 남겨 두지 않음
+- PR 번호나 커밋 SHA로 지정하는 것이지 안정 버전 범위가 아니므로, 메인테이너가 요청하지 않는 한 오래 유지하는 브랜치에 남겨 두지 않음
 
 #### 전역 `vp` 프리뷰
 
@@ -2605,7 +2605,7 @@ Vite Plus Extension Pack(`VoidZero.vite-plus-extension-pack`)을 설치한다. �
 ```
 
 - 프로젝트가 공유하는 기본 포매터를 지정하고 저장 시 Oxc 기반 수정 액션을 켬
-- `[javascript]`, `[typescript]` 같은 언어별 블록이 필요한 이유: VS Code는 사용자 수준 `[language]` 설정을 워크스페이스 수준 `editor.defaultFormatter`보다 우선하므로, 없으면 전역 Prettier 설정이 조용히 이김
+- `[javascript]`, `[typescript]` 같은 언어별 블록이 필요한 이유: VS Code는 사용자 수준 `[language]` 설정을 워크스페이스 수준 `editor.defaultFormatter`보다 우선하므로, 없으면 전역 Prettier 설정이 별다른 알림 없이 적용됨
 - `oxc.disableNestedConfig`, `oxc.fmt.disableNestedConfig`는 중첩된 Oxlint, Oxfmt 설정이 루트 Vite+ 설정과 어긋나지 않게 함
 - Oxfmt가 부분 포맷을 지원하지 않으므로 `formatOnSaveMode: "file"`을 씀
 
@@ -2743,7 +2743,7 @@ JetBrains 마켓플레이스에서 Oxc 플러그인을 설치한다. XML 파일 
 
 - 예시의 `<setup-vp-version>`은 `setup-vp` 릴리스 페이지의 정확한 버전이나 커밋 SHA로 설정함
 - `v1` 태그는 더 이상 업데이트되지 않으므로 쓰지 않음
-- `vp migrate`는 `.github` 아래 워크플로와 composite action의 정확한 `voidzero-dev/setup-vp@v1` 참조를 해당 Vite+ 버전이 아는 최신 정확한 릴리스로 바꾸고, 기존 정확한 버전과 커밋 SHA는 그대로 둠
+- `vp migrate`는 `.github` 아래 워크플로와 composite action의 정확한 `voidzero-dev/setup-vp@v1` 참조를 해당 Vite+ 버전이 아는 최신 릴리스의 정확한 버전으로 바꾸고, 기존 정확한 버전과 커밋 SHA는 그대로 둠
 
 ### 설치 중 Node.js
 
@@ -3049,7 +3049,7 @@ build:
 
 ### 브라우저 모드 테스트 (Vitest / Playwright)
 
-브라우저에는 root가 아닌 `vp` 사용자로 실행하는 것이 맞다. 브라우저를 root로 실행하면 Chromium 샌드박스가 꺼지기 때문이다. 브라우저와 시스템 라이브러리는 작업에서 설치하며, `playwright install --with-deps`는 `apt-get install`에 root가 필요하므로 `vp` 사용자의 비밀번호 없는 `sudo`를 쓴다.
+브라우저는 root가 아닌 `vp` 사용자로 실행하는 것이 맞다. root로 실행하면 Chromium 샌드박스가 꺼지기 때문이다. 브라우저와 시스템 라이브러리는 작업에서 설치하며, `playwright install --with-deps`는 `apt-get install`에 root가 필요하므로 `vp` 사용자의 비밀번호 없는 `sudo`를 쓴다.
 
 ```yaml
 # .gitlab-ci.yml

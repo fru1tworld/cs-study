@@ -44,7 +44,7 @@ class Editor(formatter: Formatter, compiler: Compiler) {
 
 #### 1.4 ZIO 의존성 주입의 특징(Features)
 
-- ZIO의 의존성 주입은 다음 다섯 가지 핵심 역량을 제공
+- ZIO의 의존성 주입은 다음 다섯 가지 특징을 가짐
 
 - 합성 가능(Composable): 환경(Environment)과 의존성(Dependencies)을 자유롭게 합성 가능
 - 타입 안전(Type-Safe): 의존성의 충족 여부를 컴파일 타임(compile-time)에 검증
@@ -121,7 +121,7 @@ ZIO는 이펙트가 실행되는 데 필요한 환경을 `ZIO[R, E, A]`의 첫 �
 
 - 구현(implementation)이 아닌 인터페이스(interface)를 대상으로 코딩
 - 서비스 모킹(mocking)을 통한 테스트 가능한 이펙트 작성
-- 강력한 타입 추론(type inference)과 함께 서비스를 합성
+- 타입 추론(type inference)을 활용한 서비스 합성
 
 <a id="4-zenvironment"></a>
 
@@ -129,13 +129,11 @@ ZIO는 이펙트가 실행되는 데 필요한 환경을 `ZIO[R, E, A]`의 첫 �
 
 #### 4.1 ZEnvironment란 무엇인가
 
-`ZEnvironment[R]`는 서비스와 그 구현을 저장하는 내장 타입 레벨 맵이다. 이 맵이 ZIO 이펙트의 환경을 유지하며 의존성 주입에 사용된다. 이 관계를 함수로 비유하면 다음과 같다.
+`ZEnvironment[R]`는 서비스와 그 구현을 저장하는 내장 타입 레벨 맵이다. 이 맵이 ZIO 이펙트의 환경을 유지하며 의존성 주입에 사용된다. ZIO 이펙트는 개념적으로 환경(environment)을 받아 결과(outcome)를 반환하는 다음 함수에 비유할 수 있다.
 
 ```scala
 type ZIO[R, E, A] = ZEnvironment[R] => Either[E, A]
 ```
-
-- 즉, ZIO 이펙트는 개념적으로 환경(environment)에서 결과(outcome)로 가는 함수
 
 #### 4.2 ZEnvironment 생성하기
 
@@ -233,8 +231,6 @@ object AppConfig {
 }
 ```
 
-- 타입 레벨 맵 구조는 내부적으로 서비스와 그 구현을 표현하며, ZIO 애플리케이션 전반에 걸쳐 타입 안전한(type-safe) 의존성 관리를 지원
-
 <a id="5-zlayer"></a>
 
 ### 5. ZLayer
@@ -253,13 +249,13 @@ RIn => async Either[E, ROut]
 - E: 에러 타입(error type)
 - ROut: 출력 서비스 타입(output service type)
 
-- 레이어들은 뛰어난 합성 속성(composition properties)을 가지므로, ZIO에서 다른 서비스에 의존하는 서비스를 생성하는 관용적(idiomatic)인 방법으로 사용됨
+- 레이어는 합성하기 쉬우므로(composition properties), ZIO에서 다른 서비스에 의존하는 서비스를 생성할 때 관용적(idiomatic)으로 사용함
 
 <a id="6-zlayer-타입-별칭type-aliases"></a>
 
 ### 6. ZLayer 타입 별칭(Type Aliases)
 
-- `ZLayer[RIn, E, ROut]`의 흔한 형태를 간결하게 표현하기 위해 다음 타입 별칭(type alias)들이 제공됨
+- ZIO는 `ZLayer[RIn, E, ROut]`의 흔한 형태를 간결하게 표현하는 다음 타입 별칭(type alias)을 제공
 
 - `RLayer[-RIn, +ROut]`: `ZLayer[RIn, Throwable, ROut]`
   - `RIn`을 입력으로 요구, `Throwable`로 실패 가능, `ROut` 출력
@@ -544,8 +540,6 @@ object MainApp extends ZIOAppDefault {
 }
 ```
 
-- 누락된 의존성은 어떤 타입을 제공해야 하는지 알려 주는 컴파일러 에러를 발생시킴
-
 #### 11.2 자동 레이어 조립(Automatic Layer Assembly)
 
 - ZLayer.make[R]: 개별 레이어들을 타입 `R`의 단일 레이어로 조립
@@ -615,7 +609,7 @@ object MainApp extends ZIOAppDefault {
 
 #### 11.4 컴파일 에러 메시지(Compilation Error Messages)
 
-- 자동 구성 시스템은 구체적인 진단 피드백을 제공
+- 의존성이 누락되면 어떤 타입을 제공해야 하는지 컴파일러 에러로 알려 줌
   - 예를 들어 `Chocolate`과 `Flour`가 누락된 경우 다음과 같은 메시지가 나타남
 
 ```text
@@ -737,7 +731,7 @@ object MainApp extends ZIOAppDefault {
 
 두 이펙트가 메모이제이션된 레이어를 공유하므로 `initialized`는 한 번만 출력된다.
 
-- 핵심 통찰: "`memoize`는 스코프 이펙트(scoped effect)를 반환하며, 그것을 평가(evaluate)하면 이 레이어의 지연 계산된(lazily computed) 결과를 반환."
+- "`memoize`는 스코프 이펙트(scoped effect)를 반환하며, 그것을 평가(evaluate)하면 이 레이어의 지연 계산된(lazily computed) 결과를 반환."
 
 <a id="13-의존성-그래프-재정의overriding-the-dependency-graph"></a>
 
@@ -909,7 +903,7 @@ object MainApp extends ZIOAppDefault {
 }
 ```
 
-- 이 패턴은 객체지향 프로그래밍의 모범 사례(생성자 주입, 인터페이스 지향 설계)를 그대로 따르면서도, `ZLayer`의 합성성, 자원 안전성 같은 함수형 프로그래밍의 이점을 함께 누림
+- 이 패턴은 객체지향 프로그래밍의 생성자 주입과 인터페이스 지향 설계를 따르면서 `ZLayer`의 합성성과 자원 안전성을 함께 활용
 
 <a id="3-zio-환경의-세-가지-법칙the-three-laws-of-zio-environment"></a>
 
@@ -996,13 +990,13 @@ object MainApp extends ZIOAppDefault {
 - HTTP 요청 컨텍스트(`ZIO[HttpRequest, ...]`): 구현 세부사항이 아니라 인터페이스 의미론(semantics)의 일부
 - 데이터베이스 트랜잭션(`ZIO[DatabaseTransaction, ...]`): 트랜잭션 안에서의 동작이 서비스 자체의 핵심 의미론에 해당
 
-- 두 경우 모두 "로컬 컨텍스트(local context)"로서 구현과 무관하게 독립적이므로 법칙 1의 예외로 허용
+- 두 경우의 환경은 모두 구현과 무관한 "로컬 컨텍스트(local context)"이므로 법칙 1의 예외로 허용
 
 <a id="4-다형적-서비스polymorphic-services"></a>
 
 ### 4. 다형적 서비스(Polymorphic Services)
 
-타입 파라미터를 가진 서비스에는 `Tag` 타입 클래스가 필요하다. `ZEnvironment`가 서비스 타입과 구현을 연결할 때 내부적으로 `izumi.reflect.Tag`를 사용하기 때문이다. 다음 예제에서는 타입 파라미터에 `Tag`가 없을 때 접근자 메서드에서 발생하는 오류를 살펴본다.
+타입 파라미터를 가진 서비스에는 `Tag` 타입 클래스가 필요하다. `ZEnvironment`가 서비스 타입과 구현을 연결할 때 내부적으로 `izumi.reflect.Tag`를 사용하기 때문이다.
 
 #### 문제 상황(The Problem)
 
@@ -1091,8 +1085,6 @@ def get[K: Tag, V: Tag, E: Tag, F[_, _]: TagKK](key: K):
   ZIO[KeyValueStore[K, V, E, F], Nothing, F[E, V]] =
   ZIO.serviceWith[KeyValueStore[K, V, E, F]](_.get(key))
 ```
-
-- 핵심: 다형적인 서비스 코드를 작성할 때는 항상 타입 파라미터에 `Tag`(단일 타입) 또는 `TagKK`(고차 타입 생성자) 컨텍스트 바운드를 명시
 
 <a id="5-재로드-가능한-서비스reloadable-services"></a>
 
@@ -1187,8 +1179,6 @@ object Counter {
     // 또는: live.reloadableAuto(Schedule.fixed(5.seconds))
 }
 ```
-
-- 5초마다 자동으로 리로드되므로 애플리케이션 코드에서 수동으로 `reload`를 호출할 필요 없음
 
 #### 5.5 ServiceReloader(zio-macros)
 
@@ -1413,7 +1403,7 @@ ConfigProvider.consoleProvider  // 콘솔 입력으로부터 값을 읽음
 
 ### 6. 커스텀 ConfigProvider와 Runtime.setConfigProvider
 
-- `Runtime.setConfigProvider`를 `bootstrap` 레이어에 설치하면 애플리케이션 전역의 설정 백엔드를 교체 가능
+- `Runtime.setConfigProvider`를 `bootstrap` 레이어에 설치하면 애플리케이션 전역의 설정 백엔드를 실행 환경(로컬 개발, CI, 운영)에 따라 교체 가능
 
 ```scala
 import zio._
@@ -1430,8 +1420,6 @@ object MainAppScoped extends ZIOAppDefault {
     } yield ()
 }
 ```
-
-- 이 방식으로 실행 환경(로컬 개발, CI, 운영)에 따라 설정 소스(콘솔 입력, 환경 변수, 원격 설정 서버 등)를 자유롭게 교체 가능
 
 <a id="7-테스트에서-설정-모킹하기"></a>
 
@@ -1462,7 +1450,7 @@ object MyServiceTest extends ZIOSpecDefault {
 }
 ```
 
-- `Runtime.setConfigProvider`로 만든 레이어를 `provideLayer`로 테스트 스펙에 주입 → 실제 시스템 환경에 전혀 의존하지 않는 결정론적(deterministic) 설정 테스트 작성 가능
+- `Runtime.setConfigProvider`로 만든 레이어를 `provideLayer`로 테스트 스펙에 주입 → 결정론적(deterministic) 설정 테스트 작성 가능
 
 <a id="8-참고-자료"></a>
 

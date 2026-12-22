@@ -4,7 +4,7 @@
 
 ## 1. Chromium: 신뢰된 클릭의 생성 원리
 
-Chromium 블로그와 개발 문서에서 설명하는 "신뢰된 입력 자동화"의 핵심은 경로에 있다. 클릭은 페이지 JavaScript의 `dispatchEvent()`가 아니라, 브라우저 프로세스(Browser Process)에서 렌더러 프로세스로 IPC를 통해 전달되는 실제 입력 이벤트 경로를 거쳐야 `isTrusted: true`가 된다. [CDP Input 도메인](../cdp/05_input.md)의 `dispatchMouseEvent`/`dispatchKeyEvent`는 바로 이 경로를 프로그래밍 방식으로 트리거하는 공식 인터페이스다.
+Chromium 블로그와 개발 문서는 "신뢰된 입력 자동화"를 이벤트가 전달되는 경로로 설명한다. 클릭은 페이지 JavaScript의 `dispatchEvent()`가 아니라, 브라우저 프로세스(Browser Process)에서 렌더러 프로세스로 IPC를 통해 전달되는 실제 입력 이벤트 경로를 거쳐야 `isTrusted: true`가 된다. [CDP Input 도메인](../cdp/05_input.md)의 `dispatchMouseEvent`/`dispatchKeyEvent`는 이 경로를 프로그래밍 방식으로 트리거하는 공식 인터페이스다.
 
 ```
 일반적인 사용자 클릭 경로:
@@ -17,7 +17,7 @@ CDP Input 도메인 경로:
   페이지 JS → 렌더러 프로세스 내부에서 바로 이벤트 생성 → DOM 이벤트(isTrusted=false)
 ```
 
-즉 CDP `Input` 도메인은 "가짜로 신뢰 플래그를 켜는" 우회가 아니다. 실제 입력이 브라우저 프로세스를 거치는 정상 경로를 프로그래밍 인터페이스로 재현하는 것이다.
+CDP `Input` 도메인은 신뢰 플래그만 가짜로 켜는 우회 수단이 아니라, 실제 입력이 브라우저 프로세스를 거치는 정상 경로를 재현한다.
 
 ## 2. Puppeteer: clickablePoint()
 
@@ -67,7 +67,7 @@ nativeInputValueSetter.call(inputElement, "새 값");
 inputElement.dispatchEvent(new Event("input", { bubbles: true }));
 ```
 
-CDP `Input` 도메인으로 실제 키 입력을 하나씩 시뮬레이션하면 이 문제 자체가 발생하지 않는다. React가 감시하는 네이티브 setter 경로를 실제 키 입력이 정상적으로 통과하기 때문이다. 즉 이 문제는 "값을 직접 대입"하는 방식에서만 생기는 React 특유의 함정이다.
+이 문제는 React에서 값을 직접 대입하는 방식에서만 생긴다. CDP `Input` 도메인으로 실제 키 입력을 하나씩 시뮬레이션하면, React가 감시하는 네이티브 setter 경로를 키 입력이 정상적으로 통과하므로 발생하지 않는다.
 
 ## 참고 자료
 

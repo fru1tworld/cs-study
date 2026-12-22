@@ -8,7 +8,7 @@
 
 ### 개요
 
-Kafka 브로커는 수백 개 이상의 설정 옵션을 제공한다. 여기서는 중요하고 자주 사용하는 설정을 카테고리별로 살펴본다. 각 항목에는 타입, 기본값, 유효값, 중요도, 업데이트 모드를 함께 정리했으므로 값을 선택할 때와 적용 방법을 확인할 때 참고할 수 있다.
+Kafka 브로커는 수백 개 이상의 설정 옵션을 제공한다. 여기서는 중요하고 자주 사용하는 설정의 타입, 기본값, 유효값, 중요도, 업데이트 모드를 카테고리별로 정리한다.
 
 #### 업데이트 모드 (Update Mode)
 
@@ -131,11 +131,11 @@ listeners=SASL_SSL://0.0.0.0:9094
 - `SASL_PLAINTEXT`: SASL 인증, 암호화 없음
 - `SASL_SSL`: SASL 인증 + TLS/SSL 암호화
 
-> 참고: 포트 번호가 1024 미만이면 root 권한 필요. 이는 권장되지 않음.
+> 참고: 포트 번호가 1024 미만이면 root 권한이 필요하므로 권장하지 않음.
 
 #### advertised.listeners
 
-클라이언트와 다른 브로커에게 알려 줄 접속 주소다. 앞의 `listeners`가 브로커에서 연결을 받는 주소라면, `advertised.listeners`는 접속하는 쪽이 사용할 주소를 지정한다. 클라우드나 NAT 환경에서 두 주소가 다를 때 이 설정이 필요하다.
+클라이언트와 다른 브로커에게 알려 줄 접속 주소다. `listeners`가 브로커에서 연결을 받는 주소라면, `advertised.listeners`는 접속하는 쪽이 사용할 주소를 지정한다. 클라우드나 NAT 환경에서 두 주소가 다를 때 이 설정이 필요하다.
 
 - 타입: string
 - 기본값: null (listeners 값 사용)
@@ -511,7 +511,7 @@ min.insync.replicas=2
 
 #### replica.lag.time.max.ms
 
-- 팔로워가 리더와 동기화되지 않은 상태를 허용하는 최대 시간임
+- 팔로워가 리더와 동기화되지 않은 상태로 있을 수 있는 최대 시간임
   - 이 시간을 초과하면 해당 팔로워는 ISR(In-Sync Replicas)에서 제거됨
 
 - 타입: long
@@ -1019,7 +1019,7 @@ sasl.enabled.mechanisms=PLAIN,SCRAM-SHA-256,SCRAM-SHA-512
 
 ### 공유 그룹 설정 (Share Groups Configurations)
 
-> 참고: 공유 그룹(Share Groups)은 Kafka 4.0에서 도입된 새로운 기능임.
+> 참고: 공유 그룹(Share Groups)은 Kafka 4.0에서 도입됨.
 
 #### group.share.max.size
 
@@ -1050,7 +1050,7 @@ sasl.enabled.mechanisms=PLAIN,SCRAM-SHA-256,SCRAM-SHA-512
 
 ### 브로커 설정 동적 업데이트
 
-앞서 각 항목의 업데이트 모드에서 확인했듯이, 일부 설정은 브로커를 재시작하지 않고 변경할 수 있다. 다음 예제에서는 클러스터 전체와 개별 브로커를 구분해 설정을 적용하고 조회한다.
+업데이트 모드가 cluster-wide나 per-broker인 설정은 브로커를 재시작하지 않고 변경할 수 있다.
 
 #### 클러스터 전체 업데이트 (cluster-wide)
 
@@ -1302,16 +1302,13 @@ kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity
 
 - 기본값: 0
 
-- 이 시간이 지나기 전에는 메시지가 컴팩션되지 않음
-- 컨슈머가 모든 메시지를 읽을 수 있도록 하려면 이 값을 설정 필요
+- 컨슈머가 모든 메시지를 읽을 수 있도록 하려면 이 값을 설정해야 함
 
 #### max.compaction.lag.ms
 
 - 메시지가 컴팩션 대상이 되기까지의 최대 시간임
 
 - 기본값: 9223372036854775807 (Long.MAX_VALUE)
-
-- 이 시간이 지나면 메시지는 컴팩션 대상이 됨
 
 #### delete.retention.ms
 
@@ -1440,7 +1437,7 @@ kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity
 
 #### unclean.leader.election.enable
 
-- ISR(In-Sync Replica) 세트에 없는 복제본이 최후의 수단으로 리더가 될 수 있는지 여부를 허용함
+- ISR(In-Sync Replica) 세트에 없는 복제본이 최후의 수단으로 리더가 되는 것을 허용할지 지정함
 
 - 기본값: false
 
@@ -1479,7 +1476,7 @@ kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity
 - 기본값은 OS의 백그라운드 플러시에 의존함
 - 낮은 값은 내구성을 높이지만 성능에 영향을 줌
 
-> 참고: 일반적으로 복제에 의존하는 것이 fsync에 의존하는 것보다 권장됨.
+> 참고: 일반적으로 fsync보다 복제에 의존하는 방식을 권장함.
 
 #### flush.ms
 
@@ -1558,7 +1555,7 @@ kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity
 
 #### preallocate
 
-- 새 로그 세그먼트에 대해 디스크의 파일을 미리 할당할지 여부임
+- 새 로그 세그먼트를 만들 때 디스크에 파일을 미리 할당할지 여부임
 
 - 기본값: false
 

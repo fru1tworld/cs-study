@@ -362,7 +362,7 @@ DynamicUser=yes
 - `User=`, `Group=`: 서비스를 실행할 UID/GID. 미지정 시 root
 - `SupplementaryGroups=`: 추가 그룹 (디바이스 접근 등)
 - `DynamicUser=yes`: 동적 사용자 → 서비스 실행 시 임시 UID 할당, 종료 시 회수
-  - `/etc/passwd` 를 더럽히지 않음
+  - `/etc/passwd` 에 항목을 남기지 않음
   - 강력 권장
 - `UMask=0077`: 파일 생성 마스크
 
@@ -473,7 +473,7 @@ PrivateNetwork=yes
 
 - 서비스가 자체 네트워크 namespace를 가져 호스트 네트워크 접근 불가
   - 루프백만 사용 가능
-  - 외부 통신이 필요 없는 서비스에 매우 강력
+  - 외부 통신이 필요 없는 서비스에 효과적
 
 #### User namespace
 
@@ -725,7 +725,7 @@ Control Groups(cgroups)는 프로세스 그룹의 CPU, 메모리, IO, 네트워�
 
 - 모든 컨트롤러가 단일 계층 공유
 - 한 프로세스는 정확히 한 cgroup에 속함
-- 더 단순하고 강력한 정책 표현 가능
+- 구조가 더 단순하고 정책 표현력이 높음
 - Linux 4.5에서 안정화, 5.x에서 성숙
 - systemd는 가능하면 항상 v2 선호
 

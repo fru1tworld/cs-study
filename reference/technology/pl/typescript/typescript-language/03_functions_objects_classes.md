@@ -59,7 +59,7 @@ myFunc.description = "default description";
 doSomething(myFunc);
 ```
 
-- 함수 타입 표현식과 비교 시 구문이 약간 다름 → 매개변수 목록과 반환 타입 사이에 `=>`가 아닌 `:`를 사용
+- 함수 타입 표현식과 달리 매개변수 목록과 반환 타입 사이에 `=>`가 아닌 `:`를 사용
 
 ### 생성 시그니처
 
@@ -75,8 +75,8 @@ function fn(ctor: SomeConstructor) {
 }
 ```
 
-- JavaScript의 `Date` 객체와 같은 일부 객체는 `new`와 함께 또는 없이 호출 가능
-- 같은 타입에서 호출과 생성 시그니처를 임의로 결합 가능
+- JavaScript의 `Date` 객체와 같은 일부 객체는 `new`를 붙여서도, 붙이지 않고도 호출 가능
+- 한 타입 안에 호출 시그니처와 생성 시그니처를 임의로 결합 가능
 
 ```ts
 interface CallOrConstruct {
@@ -101,7 +101,7 @@ fn(Date);
 
 ### 제네릭 함수
 
-배열의 첫 원소를 반환하는 함수라면 반환 타입은 배열 원소의 타입과 연결되어야 한다. 먼저 `any[]`로 작성했을 때 어떤 정보가 사라지는지 살펴보자.
+배열의 첫 원소를 반환하는 함수라면 반환 타입은 배열 원소의 타입과 연결되어야 한다. 다음은 매개변수를 `any[]`로 작성한 경우다.
 
 ```ts
 function firstElement(arr: any[]) {
@@ -109,7 +109,7 @@ function firstElement(arr: any[]) {
 }
 ```
 
-이 함수는 첫 요소를 반환하지만 반환 타입이 `any`라서 배열 요소의 타입 정보를 잃는다. 입력 배열의 요소 타입과 반환 타입을 연결하려면 제네릭을 사용한다. 아래처럼 함수 시그니처에 타입 매개변수를 선언하면 두 값 사이의 관계를 표현할 수 있다.
+이 함수는 반환 타입이 `any`라서 배열 요소의 타입 정보를 잃는다. 입력 배열의 요소 타입과 반환 타입을 연결하려면 제네릭을 사용해 함수 시그니처에 타입 매개변수를 선언한다.
 
 ```ts
 function firstElement<Type>(arr: Type[]): Type | undefined {
@@ -117,8 +117,8 @@ function firstElement<Type>(arr: Type[]): Type | undefined {
 }
 ```
 
-- 타입 매개변수 `Type`을 함수에 추가하고 두 곳에서 사용 → 함수의 입력(배열)과 출력(반환 값) 사이에 링크가 생성됨
-- 호출 시 더 구체적인 타입이 도출됨
+- 타입 매개변수 `Type`을 두 곳에서 사용해 함수의 입력(배열)과 출력(반환 값)을 연결
+- 호출하면 더 구체적인 타입을 얻음
 
 ```ts
 declare function firstElement<Type>(arr: Type[]): Type | undefined;
@@ -132,8 +132,8 @@ const u = firstElement([]);
 
 #### 추론
 
-- 이 샘플에서 `Type`을 지정할 필요가 없었음 → TypeScript가 타입을 추론(자동으로 선택)함
-- 여러 타입 매개변수 사용도 가능함
+- 위 샘플에서는 TypeScript가 타입을 추론(자동으로 선택)하므로 `Type`을 지정할 필요가 없음
+- 타입 매개변수를 여러 개 사용할 수도 있음
 - 예: `map`의 독립형 버전
 
 ```ts
@@ -147,7 +147,7 @@ function map<Input, Output>(arr: Input[], func: (arg: Input) => Output): Output[
 const parsed = map(["1", "2", "3"], (n) => parseInt(n));
 ```
 
-- 이 예제에서 TypeScript는 `Input` 타입 매개변수(주어진 `string` 배열에서)와 함수 표현식의 반환 값(`number`)을 기반으로 `Output` 타입 매개변수까지 모두 추론 가능
+- 이 예제에서 TypeScript는 `Input`을 주어진 `string` 배열에서, `Output`을 함수 표현식의 반환 값(`number`)에서 추론
 
 #### 제약 조건
 
@@ -171,11 +171,11 @@ const longerString = longest("alice", "bob");
 const notOK = longest(10, 100);
 ```
 
-- 이 예제의 흥미로운 점
-  - TypeScript가 `longest`의 반환 타입을 추론하도록 허용함 → 반환 타입 추론은 제네릭 함수에서도 작동함
-  - `Type`을 `{ length: number }`로 제약했기 때문에, `a`와 `b` 매개변수의 `.length` 속성에 접근 가능해짐
+- 이 예제에서 확인할 수 있는 점
+  - `longest`의 반환 타입을 적지 않아도 TypeScript가 추론함 → 반환 타입 추론은 제네릭 함수에서도 작동함
+  - `Type`을 `{ length: number }`로 제약했으므로 `a`와 `b` 매개변수의 `.length` 속성에 접근 가능
     - 타입 제약이 없었다면, 값이 length 속성이 없는 다른 타입일 수 있어 해당 속성에 접근 불가
-  - `longerArray`와 `longerString`의 타입은 인수를 기반으로 추론됨 → 제네릭은 같은 타입으로 두 개 이상의 값을 관련시키는 것임
+  - `longerArray`와 `longerString`의 타입은 인수를 기반으로 추론됨 → 제네릭은 두 개 이상의 값을 같은 타입으로 연결함
   - `longest(10, 100)` 호출은 `number` 타입에 `.length` 속성이 없어 거부됨
 
 #### 제약된 값으로 작업하기
@@ -212,7 +212,7 @@ console.log(arr.slice(0));
 
 #### 타입 인수 지정하기
 
-- TypeScript는 일반적으로 제네릭 호출에서 의도된 타입 인수를 추론 가능하나, 항상 그런 것은 아님
+- TypeScript는 보통 제네릭 호출에서 의도한 타입 인수를 추론하지만, 항상 그런 것은 아님
 - 예: 두 배열을 결합하는 함수
 
 ```ts
@@ -238,7 +238,7 @@ const arr = combine<string | number>([1, 2, 3], ["hello"]);
 
 #### 좋은 제네릭 함수 작성 가이드라인
 
-타입 매개변수는 값 사이의 타입 관계를 표현하는 데 사용한다. 매개변수가 불필요하게 많거나 제약이 과하면 추론이 어려워져 호출자가 타입 인수를 직접 지정해야 할 수 있다. 다음 예제에서는 이런 선언을 줄이는 방법을 살펴본다.
+타입 매개변수는 값 사이의 타입 관계를 표현하는 데 사용한다. 매개변수가 불필요하게 많거나 제약이 과하면 추론이 어려워져 호출자가 타입 인수를 직접 지정해야 할 수 있다.
 
 - 타입 매개변수를 밀어내리기
 
@@ -259,9 +259,9 @@ const arr = combine<string | number>([1, 2, 3], ["hello"]);
   const b = firstElement2([1, 2, 3]);
   ```
 
-  - 처음에는 동일해 보일 수 있으나, `firstElement1`이 훨씬 더 좋은 작성 방법임
+  - 비슷해 보이지만 `firstElement1`이 훨씬 더 좋은 작성 방법임
     - `firstElement1`의 추론된 반환 타입은 `Type`
-    - `firstElement2`의 추론된 반환 타입은 `any` → TypeScript가 호출 중에 요소를 해결하기 위해 "기다리기"보다 제약 타입을 사용해 `arr[0]` 표현식을 해결해야 하기 때문
+    - `firstElement2`의 추론된 반환 타입은 `any` → TypeScript가 호출 시점까지 요소 타입의 결정을 "기다리지" 않고 제약 타입으로 `arr[0]` 표현식의 타입을 정하기 때문
 
   > **규칙**: 가능하면 제약하기보다 타입 매개변수 자체를 사용하세요
 
@@ -306,15 +306,14 @@ const arr = combine<string | number>([1, 2, 3], ["hello"]);
   }
   ```
 
-  - 타입 매개변수는 여러 값의 타입을 관련시키기 위한 것임
-  - 타입 매개변수가 함수 시그니처에서 한 번만 사용되면, 아무것도 관련시키지 않음
-    - 추론된 반환 타입도 포함됨 → 예를 들어, `Str`이 `greet`의 추론된 반환 타입의 일부라면, 인수와 반환 타입을 관련시키므로 작성된 코드에서 한 번만 나타나더라도 두 번 사용된 것으로 봄
+  - 타입 매개변수는 여러 값의 타입을 연결하는 데 사용하므로, 함수 시그니처에서 한 번만 사용되면 아무것도 연결하지 않음
+    - 사용 횟수에는 추론된 반환 타입도 포함됨 → 예를 들어, `Str`이 `greet`의 추론된 반환 타입의 일부라면 인수와 반환 타입을 연결하므로, 작성된 코드에 한 번만 나타나더라도 두 번 사용된 것으로 봄
 
   > **규칙**: 타입 매개변수가 한 위치에만 나타나면, 정말로 필요한지 강력하게 재고하세요
 
 ### 선택적 매개변수
 
-- JavaScript에서 함수는 종종 가변적인 수의 인수를 받음
+- JavaScript에는 인수의 개수가 달라질 수 있는 함수가 흔함
 - 예: `number`의 `toFixed` 메서드는 선택적인 자릿수를 받음
 
 ```ts
@@ -324,7 +323,7 @@ function f(n: number) {
 }
 ```
 
-- TypeScript에서 `?`로 매개변수를 선택적으로 표시해 모델링 가능
+- TypeScript에서는 매개변수에 `?`를 붙여 선택적임을 표시
 
 ```ts
 function f(x?: number) {
@@ -342,8 +341,8 @@ function f(x = 10) {
 }
 ```
 
-- `f`의 본문에서 `x`는 `number` 타입을 가짐 → `undefined` 인수는 `10`으로 대체되기 때문
-- 매개변수가 선택적일 때, 호출자는 항상 `undefined`를 전달 가능 → "누락된" 인수를 시뮬레이션하는 것과 동일
+- `undefined` 인수는 `10`으로 대체되므로, `f`의 본문에서 `x`는 `number` 타입을 가짐
+- 매개변수가 선택적일 때, 호출자는 항상 `undefined`를 전달 가능 → "누락된" 인수를 흉내 내는 것과 같음
 
 ```ts
 declare function f(x?: number): void;
@@ -355,7 +354,7 @@ f(undefined);
 
 #### 콜백의 선택적 매개변수
 
-- 선택적 매개변수와 함수 타입 표현식을 배우면, 콜백을 호출하는 함수를 작성할 때 다음과 같은 실수를 저지르기 쉬움
+- 콜백을 호출하는 함수를 작성할 때 다음과 같은 실수를 저지르기 쉬움
 
 ```ts
 function myForEach(arr: any[], callback: (arg: any, index?: number) => void) {
@@ -365,7 +364,7 @@ function myForEach(arr: any[], callback: (arg: any, index?: number) => void) {
 }
 ```
 
-- `index?`를 선택적 매개변수로 작성할 때 일반적으로 의도하는 것: 아래 두 호출이 모두 합법적이길 원하는 것
+- `index?`를 선택적 매개변수로 작성하는 의도는 보통 아래 두 호출을 모두 허용하는 것
 
 ```ts
 // 이 두 호출은 허용됨. 선택적 인덱스를 사용하지 않거나 그대로 출력하므로 오류가 없음.
@@ -402,9 +401,8 @@ myForEach([1, 2, 3], (a, i) => {
 });
 ```
 
-- JavaScript에서 매개변수보다 더 많은 인수로 함수를 호출하면, 추가 인수는 단순히 무시됨
-- TypeScript도 같은 방식으로 동작함
-- (같은 타입의) 더 적은 매개변수를 가진 함수는 항상 더 많은 매개변수를 가진 함수의 자리를 차지 가능
+- JavaScript에서 매개변수보다 더 많은 인수로 함수를 호출하면 추가 인수는 무시되며, TypeScript도 같은 방식으로 동작함
+- 매개변수가 더 많은 함수가 필요한 자리에는 (같은 타입의) 매개변수가 더 적은 함수를 항상 사용할 수 있음
 
 > **규칙**: 콜백에 대한 함수 타입을 작성할 때, 해당 인수를 전달하지 _않고_ 함수를 _호출_하려는 의도가 아니라면 선택적 매개변수를 _절대_ 작성하지 마세요
 
@@ -412,8 +410,8 @@ myForEach([1, 2, 3], (a, i) => {
 
 - 일부 JavaScript 함수는 다양한 인수 수와 타입으로 호출 가능
 - 예: 타임스탬프(하나의 인수)나 월/일/연도 지정(세 개의 인수)을 받아 `Date`를 생성하는 함수
-- TypeScript에서 오버로드 시그니처를 작성해 다른 방식으로 호출할 수 있는 함수를 지정 가능
-  - 몇 개의 함수 시그니처(보통 두 개 이상)를 작성한 다음, 함수 본문을 작성
+- TypeScript에서는 여러 방식으로 호출할 수 있는 함수를 오버로드 시그니처로 표현
+  - 함수 시그니처를 몇 개(보통 두 개 이상) 작성한 다음, 함수 본문을 작성
 
 ```ts
 // 의도한 오류: makeDate는 인수 1개 또는 3개만 받으므로 인수 2개로 호출할 수 없음.
@@ -447,14 +445,12 @@ function fn() {
 fn();
 ```
 
-- 다시 말해, 함수 본문을 작성하는 데 사용된 시그니처는 외부에서 "볼" 수 없음
-
 > _구현_의 시그니처는 외부에서 보이지 않습니다.
 
 > 오버로드된 함수를 작성할 때, 항상 함수 구현 위에 _두 개_ 이상의 시그니처가 있어야 합니다.
 
 - 구현 시그니처도 오버로드 시그니처와 호환돼야 함
-- 예: 구현 시그니처가 올바른 방식으로 오버로드와 일치하지 않아 오류가 발생하는 함수
+- 예: 구현 시그니처가 오버로드와 맞지 않아 오류가 발생하는 함수
 
 ```ts
 // 의도한 오류: string 인수를 받는 오버로드와 boolean만 받는 구현이 호환되지 않음.
@@ -476,8 +472,7 @@ function fn(x: string | number) {
 
 #### 좋은 오버로드 작성하기
 
-- 제네릭과 마찬가지로, 함수 오버로드를 사용할 때 따라야 할 몇 가지 가이드라인이 있음
-- 이러한 원칙을 따르면 함수를 더 쉽게 호출, 이해, 구현 가능
+- 제네릭과 마찬가지로 함수 오버로드에도 가이드라인이 있으며, 이를 따르면 함수를 호출, 이해, 구현하기 쉬워짐
 - 문자열이나 배열의 길이를 반환하는 함수 예시
 
 ```ts
@@ -499,7 +494,7 @@ len([0]); // OK
 len(Math.random() > 0.5 ? "hello" : [0]);
 ```
 
-- 두 오버로드가 같은 인수 수와 같은 반환 타입을 가지므로, 대신 오버로드되지 않은 버전의 함수 작성 가능
+- 두 오버로드의 인수 개수와 반환 타입이 같으므로, 오버로드 없이 함수를 작성할 수 있음
 
 ```ts
 function len(x: any[] | string) {
@@ -507,7 +502,7 @@ function len(x: any[] | string) {
 }
 ```
 
-- 이것이 훨씬 나음 → 호출자는 어느 종류의 값으로든 호출 가능하며, 올바른 구현 시그니처를 알아낼 필요도 없음
+- 호출자는 어느 종류의 값으로든 호출할 수 있고, 작성자는 올바른 구현 시그니처를 알아낼 필요가 없음
 
 > 가능하면 항상 오버로드보다 유니온 타입의 매개변수를 선호하세요
 
@@ -544,7 +539,7 @@ const admins = db.filterUsers(function (this: User) {
 });
 ```
 
-- 이 패턴은 콜백 스타일 API에서 흔함 → 다른 객체가 일반적으로 함수가 호출되는 시기를 제어함
+- 이 패턴은 함수의 호출 시점을 주로 다른 객체가 제어하는 콜백 스타일 API에서 흔함
 - 이 동작을 얻으려면 화살표 함수가 아닌 `function`을 사용해야 함
 
 ```ts
@@ -564,8 +559,7 @@ const admins = db.filterUsers(() => this.admin);
 
 ### 알아두면 좋은 다른 타입들
 
-- 함수 타입으로 작업할 때 자주 나타나는 몇 가지 추가 타입이 있음
-- 모든 타입과 마찬가지로 어디서나 사용 가능하지만, 이것들은 특히 함수 맥락에서 관련이 있음
+- 다음 타입은 다른 타입처럼 어디서나 사용할 수 있지만, 특히 함수 타입을 다룰 때 자주 나타남
 
 #### `void`
 
@@ -592,13 +586,13 @@ function noop() {
 
 > `object`는 `Object`가 아닙니다. **항상** `object`를 사용하세요!
 
-- JavaScript에서 함수 값은 객체임 → 속성을 가지고, 프로토타입 체인에 `Object.prototype`이 있고, `instanceof Object`이고, `Object.keys`를 호출할 수 있는 등
+- JavaScript에서 함수 값은 객체임 → 속성을 가지고, 프로토타입 체인에 `Object.prototype`이 있고, `instanceof Object`이고, `Object.keys`를 호출할 수 있음
 - 이러한 이유로 함수 타입은 TypeScript에서 `object`로 간주됨
 
 #### `unknown`
 
 - `unknown` 타입은 어떤 값이든 나타냄
-- `any` 타입과 유사하지만, `unknown` 값으로 무언가를 하는 것이 합법적이지 않아 더 안전함
+- `any` 타입과 유사하지만, `unknown` 값에는 어떤 연산도 허용되지 않아 더 안전함
 
 ```ts
 // 의도한 오류: unknown인 a의 타입을 좁히기 전에 b 속성에 접근할 수 없음.
@@ -610,8 +604,8 @@ function f2(a: unknown) {
 }
 ```
 
-- 함수 본문에 `any` 값이 없이 어떤 값이든 받는 함수를 설명 가능하므로 함수 타입을 설명할 때 유용함
-- 반대로, unknown 타입의 값을 반환하는 함수도 설명 가능함
+- 함수 본문에서 `any` 값을 쓰지 않고도 어떤 값이든 받는 함수를 표현할 수 있어, 함수 타입을 설명할 때 유용함
+- 반대로, unknown 타입의 값을 반환하는 함수도 표현 가능함
 
 ```ts
 declare const someRandomString: string;
@@ -634,8 +628,8 @@ function fail(msg: string): never {
 ```
 
 - `never` 타입은 절대 관찰되지 않는 값을 나타냄
-- 반환 타입에서 이것은 함수가 예외를 발생시키거나 프로그램 실행을 종료함을 의미함
-- `never`는 TypeScript가 유니온에 아무것도 남지 않았다고 결정할 때도 나타남
+- 반환 타입이 `never`이면 함수가 예외를 발생시키거나 프로그램 실행을 종료한다는 의미임
+- `never`는 TypeScript가 유니온에 아무것도 남지 않았다고 판단할 때도 나타남
 
 ```ts
 function fn(x: string | number) {
@@ -652,7 +646,7 @@ function fn(x: string | number) {
 #### `Function`
 
 - 전역 타입 `Function`은 JavaScript의 모든 함수 값에 존재하는 `bind`, `call`, `apply` 및 기타 속성을 설명함
-- `Function` 타입의 값은 항상 호출 가능한 특별한 속성이 있음 → 이러한 호출은 `any`를 반환함
+- `Function` 타입의 값은 항상 호출할 수 있다는 특별한 성질이 있으며, 이러한 호출은 `any`를 반환함
 
 ```ts
 function doSomething(f: Function) {
@@ -660,15 +654,15 @@ function doSomething(f: Function) {
 }
 ```
 
-- 이것은 타입이 지정되지 않은 함수 호출이며, 안전하지 않은 `any` 반환 타입 때문에 일반적으로 회피 권장
+- 이것은 타입이 지정되지 않은 함수 호출이며, 반환 타입이 안전하지 않은 `any`이므로 일반적으로 피하는 것이 좋음
 - 임의의 함수를 받아들여야 하지만 호출할 의도가 없다면, `() => void` 타입이 일반적으로 더 안전함
 
 ### 나머지 매개변수와 인수
 
 #### 나머지 매개변수
 
-- 선택적 매개변수나 오버로드를 사용해 다양한 고정 인수 수를 받아들이는 함수를 만드는 것 외에도, 나머지 매개변수를 사용하면 무한한 수의 인수를 받는 함수도 정의 가능
-- 나머지 매개변수는 다른 모든 매개변수 뒤에 나타나며, `...` 구문을 사용함
+- 선택적 매개변수나 오버로드로는 정해진 몇 가지 개수의 인수를 받는 함수를, 나머지 매개변수로는 개수 제한 없이 인수를 받는 함수를 정의 가능
+- 나머지 매개변수는 다른 모든 매개변수 뒤에 두며, `...` 구문을 사용함
 
 ```ts
 function multiply(n: number, ...m: number[]) {
@@ -678,11 +672,11 @@ function multiply(n: number, ...m: number[]) {
 const a = multiply(10, 1, 2, 3, 4);
 ```
 
-- TypeScript에서 이러한 매개변수의 타입 어노테이션은 암시적으로 `any`가 아닌 `any[]`이며, 주어진 모든 타입 어노테이션은 `Array<T>` 또는 `T[]` 형태이거나, 튜플 타입(나중에 다룸)이어야 함
+- 나머지 매개변수의 암시적 타입은 `any`가 아닌 `any[]`이며, 타입 어노테이션을 지정한다면 `Array<T>` 또는 `T[]` 형태이거나, 튜플 타입(나중에 다룸)이어야 함
 
 #### 나머지 인수
 
-- 반대로, 스프레드 구문을 사용해 반복 가능한 객체(예: 배열)에서 가변적인 수의 인수를 제공 가능
+- 반대로, 반복 가능한 객체(예: 배열)를 스프레드 구문으로 펼쳐 임의 개수의 인수로 전달 가능
 - 예: 배열의 `push` 메서드는 여러 인수를 받음
 
 ```ts
@@ -691,7 +685,7 @@ const arr2 = [4, 5, 6];
 arr1.push(...arr2);
 ```
 
-- TypeScript는 일반적으로 배열이 불변이라고 가정하지 않음 → 이는 놀라운 동작을 초래할 수 있음
+- TypeScript는 일반적으로 배열이 불변이라고 가정하지 않으므로, 예상과 다르게 동작할 수 있음
 
 ```ts
 // 의도한 오류: Math.atan2에 펼칠 인수는 길이가 정해진 튜플이어야 하며 number[]로는 인수 개수를 보장할 수 없음.
@@ -701,7 +695,7 @@ const args = [8, 5];
 const angle = Math.atan2(...args);
 ```
 
-- 이 상황에 대한 최선의 수정은 코드에 따라 약간 다르지만, 일반적으로 `const` 컨텍스트가 가장 간단한 해결책임
+- 가장 좋은 수정 방법은 코드에 따라 약간 다르지만, 일반적으로 `const` 컨텍스트가 가장 간단한 해결책임
 
 ```ts
 // 2-길이 튜플로 추론됨
@@ -710,7 +704,7 @@ const args = [8, 5] as const;
 const angle = Math.atan2(...args);
 ```
 
-- 나머지 인수를 사용하려면 이전 런타임을 대상으로 할 때 [`downlevelIteration`](https://www.typescriptlang.org/tsconfig#downlevelIteration)을 켜야 할 필요가 있을 수 있음
+- 오래된 런타임을 대상으로 나머지 인수를 사용하려면 [`downlevelIteration`](https://www.typescriptlang.org/tsconfig#downlevelIteration)을 켜야 할 수 있음
 
 ### 매개변수 구조 분해
 
@@ -762,7 +756,7 @@ const f3: voidFunc = function () {
 };
 ```
 
-- 이러한 함수 중 하나의 반환 값이 다른 변수에 할당될 때도, `void` 타입을 유지함
+- 이 함수들의 반환 값을 다른 변수에 할당해도 `void` 타입을 유지함
 
 ```ts
 type voidFunc = () => void;
@@ -851,20 +845,19 @@ function greet(person: Person) {
 }
 ```
 
-- 위 세 가지 예제 모두, `name`(`string`이어야 함)과 `age`(`number`여야 함) 속성을 포함하는 객체를 받는 함수를 작성한 것임
+- 위 세 예제의 함수는 모두 `name`(`string`이어야 함)과 `age`(`number`여야 함) 속성을 포함하는 객체를 받음
 
 ### 빠른 참조
 
-- 일상적인 구문을 한눈에 빠르게 보고 싶다면 [`type`과 `interface`](https://www.typescriptlang.org/cheatsheets)에 대한 치트시트 참고
+- 자주 쓰는 구문을 한눈에 보려면 [`type`과 `interface`](https://www.typescriptlang.org/cheatsheets)에 대한 치트시트 참고
 
 ### 속성 수정자
 
-- 객체 타입의 각 속성은 타입, 속성이 선택적인지 여부, 속성을 쓸 수 있는지 여부와 같은 몇 가지 항목을 지정 가능
+- 객체 타입의 각 속성에는 타입, 선택적인지 여부, 쓸 수 있는지 여부를 지정 가능
 
 #### 선택적 속성
 
-- 많은 경우 속성이 설정되어 있을 수도 있는 객체를 다루게 됨
-- 그러한 경우, 속성 이름 끝에 물음표(`?`)를 추가해 해당 속성을 선택적으로 표시 가능
+- 객체에 설정되어 있지 않을 수도 있는 속성은 이름 끝에 물음표(`?`)를 추가해 선택적임을 표시
 
 ```ts
 interface Shape {}
@@ -910,8 +903,8 @@ function paintShape(opts: PaintOptions) {
 }
 ```
 
-- JavaScript에서 속성이 설정되지 않았더라도 여전히 접근 가능함 → 값 `undefined`를 얻을 뿐
-- `undefined`를 특별히 검사해 처리 가능함
+- JavaScript에서는 설정되지 않은 속성에도 접근할 수 있으며, 이때 값 `undefined`를 얻음
+- `undefined`인지 검사해 따로 처리 가능함
 
 ```ts
 interface Shape {}
@@ -932,7 +925,7 @@ function paintShape(opts: PaintOptions) {
 }
 ```
 
-- 지정되지 않은 값에 대해 기본값을 설정하는 이 패턴은 매우 흔해서 JavaScript에는 이를 지원하는 구문이 있음
+- 지정되지 않은 값에 기본값을 설정하는 패턴은 매우 흔해서 JavaScript에 이를 지원하는 구문이 있음
 
 ```ts
 interface Shape {}
@@ -981,8 +974,7 @@ function paintShape({ shape, xPos = 0, yPos = 0 }: PaintOptions) {
 
 #### `readonly` 속성
 
-- TypeScript에서 속성을 `readonly`로 표시 가능
-- 런타임에 동작을 변경하지는 않지만, `readonly`로 표시된 속성은 타입 검사 중에 쓸 수 없음
+- 속성을 `readonly`로 표시하면 런타임 동작은 바뀌지 않지만, 타입 검사에서 그 속성에 쓰는 것이 금지됨
 
 ```ts
 // 의도한 오류: readonly 속성 obj.prop에 재할당할 수 없음.
@@ -1052,8 +1044,7 @@ console.log(readonlyPerson.age); // '43'을 출력
 
 #### 인덱스 시그니처
 
-- 때때로 타입의 모든 속성 이름을 미리 알지 못하지만, 값의 형태는 알고 있는 경우가 있음
-- 이러한 경우 인덱스 시그니처를 사용해 가능한 값의 타입을 설명 가능
+- 타입의 모든 속성 이름을 미리 알지는 못해도 값의 형태를 알고 있다면, 인덱스 시그니처로 가능한 값의 타입을 설명 가능
 
 ```ts
 declare function getStringArray(): StringArray;
@@ -1066,13 +1057,11 @@ const secondItem = myArray[1];
 // secondItem의 추론 타입: string.
 ```
 
-- 위 예시: 인덱스 시그니처를 가진 `StringArray` 인터페이스
-- 이 인덱스 시그니처는 `StringArray`가 `number`로 인덱싱되면 `string`을 반환한다고 명시함
+- `StringArray` 인터페이스의 인덱스 시그니처는 `StringArray`를 `number`로 인덱싱하면 `string`을 반환한다고 명시함
 - 인덱스 시그니처 속성에는 `string`, `number`, `symbol`, 템플릿 문자열 패턴, 이들로만 구성된 유니온 타입만 허용됨
 
-- 여러 유형의 인덱서 지원
+- 여러 유형의 인덱서를 함께 지원 가능
 
-  - 여러 유형의 인덱서를 함께 지원 가능
   - `number`와 `string` 인덱서를 모두 사용하면 숫자 인덱서의 반환 타입은 문자열 인덱서의 반환 타입의 하위 타입이어야 함
     - JavaScript는 `number` 인덱스를 실제 객체에 적용하기 전에 `string`으로 변환함
     - `100`(`number`)으로 인덱싱하는 것은 `"100"`(`string`)으로 인덱싱하는 것과 같으므로 두 반환 타입이 일관돼야 함
@@ -1095,9 +1084,9 @@ const secondItem = myArray[1];
   }
   ```
 
-  - 문자열 인덱스 시그니처가 "사전" 패턴을 설명하는 강력한 방법이지만, 모든 속성이 반환 타입과 일치하도록 강제함
+  - 문자열 인덱스 시그니처는 "사전" 패턴을 설명할 수 있지만, 모든 속성이 반환 타입과 일치하도록 강제함
     - 문자열 인덱스가 `obj.property`도 `obj["property"]`로 사용 가능하다고 선언하기 때문
-  - 다음 예제에서 `name`의 타입은 문자열 인덱스의 타입과 일치하지 않아, 타입 검사기가 오류를 제공함
+  - 다음 예제에서 `name`의 타입은 문자열 인덱스의 타입과 일치하지 않아 오류가 발생함
 
   ```ts
   // 의도한 오류: name의 string 타입은 문자열 인덱서가 요구하는 number와 호환되지 않음.
@@ -1119,7 +1108,7 @@ const secondItem = myArray[1];
   }
   ```
 
-  - 마지막으로, 인덱스에 할당을 방지하기 위해 인덱스 시그니처를 `readonly`로 만들 수 있음
+  - 인덱스를 통한 할당을 막으려면 인덱스 시그니처를 `readonly`로 만들 수 있음
 
   ```ts
   declare function getReadOnlyStringArray(): ReadonlyStringArray;
@@ -1132,12 +1121,10 @@ const secondItem = myArray[1];
   myArray[2] = "Mallory";
   ```
 
-  - 인덱스 시그니처가 `readonly`이기 때문에 `myArray[2]`를 설정 불가
-
 ### 초과 속성 검사
 
-- 객체가 타입에 할당되는 위치와 방법은 타입 시스템에서 차이를 만들 수 있음
-- 핵심 예 중 하나가 초과 속성 검사임 → 객체가 생성되고 생성 중에 객체 타입에 할당될 때 객체를 더 철저하게 검증함
+- 객체를 어디에서 어떻게 타입에 할당하는지에 따라 타입 시스템의 검사가 달라질 수 있음
+- 대표적인 예가 초과 속성 검사임 → 객체를 생성하면서 객체 타입에 할당하면 더 철저하게 검증함
 
 ```ts
 // 의도한 오류: 객체 리터럴의 colour는 SquareConfig에 없는 속성임.
@@ -1174,8 +1161,7 @@ function createSquare(config: SquareConfig): { color: string; area: number } {
 let mySquare = createSquare({ colour: "red", width: 100 });
 ```
 
-- 이러한 검사를 피하는 것은 실제로 매우 간단함
-- 가장 쉬운 방법: 타입 단언 사용
+- 이러한 검사를 피하는 가장 쉬운 방법: 타입 단언 사용
 
 ```ts
 // 이 예제는 타입 단언으로 초과 속성 검사를 피하므로 opacity 때문에 오류가 나지 않음.
@@ -1193,8 +1179,8 @@ function createSquare(config: SquareConfig): { color: string; area: number } {
 let mySquare = createSquare({ width: 100, opacity: 0.5 } as SquareConfig);
 ```
 
-- 더 나은 접근 방식: 객체가 특별한 방식으로 사용되는 일부 추가 속성을 가질 수 있다고 확신하는 경우 문자열 인덱스 시그니처를 추가하는 것
-- `SquareConfig`가 위의 타입으로 `color`와 `width` 속성을 가질 수 있지만, 그 외의 속성도 개수 제한 없이 가질 수 있다면, 다음과 같이 정의 가능
+- 객체에 특별한 방식으로 사용되는 추가 속성이 있을 수 있다고 확신한다면, 문자열 인덱스 시그니처를 추가하는 편이 더 나음
+- `SquareConfig`가 위 타입의 `color`와 `width` 외에 다른 속성도 개수 제한 없이 가질 수 있다면, 다음과 같이 정의 가능
 
 ```ts
 interface SquareConfig {
@@ -1204,9 +1190,9 @@ interface SquareConfig {
 }
 ```
 
-- 여기서 `SquareConfig`가 원하는 수의 속성을 가질 수 있으며, `color`나 `width`가 아닌 한 타입은 중요하지 않다고 명시하는 것임
-- 이러한 검사를 피하는 마지막 방법: 약간 놀랍게도 객체를 다른 변수에 할당하는 것
-  - `squareOptions`는 초과 속성 검사를 받지 않으므로, 컴파일러가 오류를 제공하지 않음
+- 이 정의에서 `color`나 `width`가 아닌 속성의 타입은 중요하지 않음
+- 이러한 검사를 피하는 마지막 방법: 객체를 다른 변수에 할당하는 것
+  - `squareOptions`는 초과 속성 검사를 받지 않으므로, 컴파일러가 오류를 표시하지 않음
 
 ```ts
 interface SquareConfig {
@@ -1224,8 +1210,7 @@ let squareOptions = { colour: "red", width: 100 };
 let mySquare = createSquare(squareOptions);
 ```
 
-- 위 해결 방법은 `squareOptions`와 `SquareConfig` 사이에 공통 속성이 있는 한 작동함(이 예제에서는 `width` 속성)
-- 변수가 공통 객체 속성이 없으면 실패함
+- 위 방법은 `squareOptions`와 `SquareConfig` 사이에 공통 속성이 있는 한 작동하며(이 예제에서는 `width` 속성), 공통 속성이 없으면 실패함
 
 ```ts
 // 의도한 오류: squareOptions와 SquareConfig에 공통 속성이 없어 인수로 전달할 수 없음.
@@ -1248,7 +1233,7 @@ let mySquare = createSquare(squareOptions);
 
 ### 타입 확장하기
 
-- 다른 타입의 더 구체적인 버전일 수 있는 타입을 가지는 것은 흔한 패턴임
+- 어떤 타입을 더 구체화한 타입을 따로 두는 것은 흔한 패턴임
 - 예: 미국에서 편지와 소포를 보내는 데 필요한 필드를 설명하는 `BasicAddress` 타입
 
 ```ts
@@ -1261,8 +1246,8 @@ interface BasicAddress {
 }
 ```
 
-- 일부 상황에서는 이것으로 충분하지만, 주소의 건물에 여러 유닛이 있는 경우 종종 유닛 번호가 연관됨
-- 그런 다음 `AddressWithUnit`을 설명 가능함
+- 일부 상황에서는 이것으로 충분하지만, 건물에 여러 유닛이 있으면 주소에 유닛 번호가 붙는 경우가 많음
+- 이런 주소는 `AddressWithUnit`으로 설명 가능함
 
 ```ts
 interface AddressWithUnit {
@@ -1292,10 +1277,10 @@ interface AddressWithUnit extends BasicAddress {
 }
 ```
 
-- `interface`의 `extends` 키워드를 사용하면 다른 명명된 타입에서 멤버를 효과적으로 복사하고 원하는 새 멤버를 추가 가능
-- 이것은 작성해야 하는 타입 선언 상용구의 양을 줄이고, 같은 속성의 여러 다른 선언이 관련될 수 있다는 의도를 알리는 데 유용함
-  - 예: `AddressWithUnit`은 `street` 속성을 반복할 필요가 없었고, `street`가 `BasicAddress`에서 유래하므로 독자는 두 타입이 어떤 방식으로 관련되어 있다는 것을 알게 됨
-- `interface`는 여러 타입에서 확장할 수도 있음
+- `interface`에 `extends` 키워드를 사용하면 이름이 있는 다른 타입의 멤버를 사실상 복사하고 원하는 새 멤버를 추가 가능
+- 반복되는 타입 선언을 줄이고, 여러 곳에 있는 같은 속성의 선언이 서로 관련되어 있다는 의도를 알리는 데 유용함
+  - 예: `AddressWithUnit`은 `street` 속성을 반복할 필요가 없고, `street`가 `BasicAddress`에서 유래하므로 독자는 두 타입이 관련되어 있음을 알 수 있음
+- `interface`는 여러 타입을 확장할 수도 있음
 
 ```ts
 interface Colorful {
@@ -1316,9 +1301,8 @@ const cc: ColorfulCircle = {
 
 ### 교차 타입
 
-- `interface`를 사용하면 다른 타입을 확장해 새 타입을 구축 가능함
-- TypeScript는 주로 기존 객체 타입을 결합하는 데 사용되는 교차 타입이라는 또 다른 구문도 제공함
-- 교차 타입은 `&` 연산자를 사용해 정의됨
+- `interface`의 확장 외에, TypeScript는 주로 기존 객체 타입을 결합하는 데 사용하는 교차 타입도 제공함
+- 교차 타입은 `&` 연산자로 정의함
 
 ```ts
 interface Colorful {
@@ -1331,7 +1315,7 @@ interface Circle {
 type ColorfulCircle = Colorful & Circle;
 ```
 
-- 여기서 `Colorful`과 `Circle`을 교차하여 `Colorful` 과 `Circle`의 모든 멤버를 가진 새 타입을 생성함
+- 이 교차 타입은 `Colorful`과 `Circle`의 모든 멤버를 가진 새 타입임
 
 ```ts
 // 의도한 오류: raidus는 Colorful & Circle에 없는 속성이며 필요한 속성 이름은 radius임.
@@ -1355,14 +1339,14 @@ draw({ color: "red", raidus: 42 });
 
 ### 인터페이스 확장 vs. 교차
 
-- 유사하지만 실제로는 미묘하게 다른 두 가지 타입 결합 방법을 위에서 다룸
-  - 인터페이스: `extends` 절을 사용해 다른 타입에서 확장 가능
+- 타입을 결합하는 두 방법은 유사하지만 미묘하게 다름
+  - 인터페이스: `extends` 절을 사용해 다른 타입을 확장 가능
   - 교차: 유사한 작업을 수행하고 타입 별칭으로 결과에 이름 지정 가능
-- 둘 사이의 주요 차이점은 충돌이 처리되는 방식임 → 이 차이점이 일반적으로 인터페이스와 교차 타입의 타입 별칭 중 하나를 선택하는 주요 이유가 됨
-- 인터페이스가 같은 이름으로 정의되면, TypeScript는 속성이 호환되면 병합을 시도함
+- 주요 차이점은 충돌을 처리하는 방식이며, 이것이 일반적으로 인터페이스와 교차 타입의 타입 별칭 중 하나를 선택하는 주요 이유가 됨
+- 같은 이름의 인터페이스를 여러 번 정의하면, TypeScript는 속성이 호환되는 경우 병합을 시도함
   - 속성이 호환되지 않으면(즉, 같은 속성 이름이지만 다른 타입), TypeScript는 오류를 발생시킴
 - 교차 타입의 경우, 다른 타입의 속성이 자동으로 병합됨
-  - 타입이 나중에 사용될 때, TypeScript는 속성이 두 타입을 동시에 만족하기를 기대함 → 예상치 못한 결과를 생성할 수 있음
+  - 나중에 타입을 사용할 때 TypeScript는 속성이 두 타입을 동시에 만족하기를 기대하므로, 예상치 못한 결과가 나올 수 있음
 - 예: 다음 코드는 속성이 호환되지 않아 오류를 발생시킴
 
 ```ts
@@ -1375,7 +1359,7 @@ interface Person {
 }
 ```
 
-- 대조적으로, 다음 코드는 컴파일되지만, `never` 타입이 됨
+- 반면 다음 코드는 컴파일되지만, `name` 속성이 `never` 타입이 됨
 
 ```ts
 interface Person1 {
@@ -1393,7 +1377,7 @@ staffer.name;
 // staffer.name의 타입: never (string & number).
 ```
 
-- 이 경우, Staff는 name 속성이 string과 number 모두여야 하므로, 속성이 `never` 타입이 됨
+- Staff의 name 속성이 string이면서 동시에 number여야 하기 때문
 
 ### 제네릭 객체 타입
 
@@ -1405,8 +1389,8 @@ interface Box {
 }
 ```
 
-- 현재 `contents` 속성은 `any`로 타입화되어 있어 작동하지만, 나중에 사고로 이어질 수 있음
-- 대신 `unknown`을 사용 가능하지만, `contents`의 타입을 이미 알고 있는 경우 예방 검사를 수행하거나 오류가 발생하기 쉬운 타입 단언을 사용해야 함
+- 현재 `contents` 속성의 타입은 `any`라서 작동은 하지만, 나중에 사고로 이어질 수 있음
+- 대신 `unknown`을 사용할 수 있지만, `contents`의 타입을 이미 알고 있는 경우에도 예방 검사를 하거나 오류가 발생하기 쉬운 타입 단언을 사용해야 함
 
 ```ts
 interface Box {
@@ -1426,7 +1410,7 @@ if (typeof x.contents === "string") {
 console.log((x.contents as string).toLowerCase());
 ```
 
-- 타입 안전 접근 방식 중 하나: 모든 `contents` 타입에 대해 다른 `Box` 타입을 스캐폴드하는 것
+- 타입 안전한 접근 방식 중 하나: `contents` 타입마다 별도의 `Box` 타입을 만드는 것
 
 ```ts
 // 각 인터페이스를 따로 선언하는 이 예제에는 타입 할당 오류가 없음.
@@ -1443,7 +1427,7 @@ interface BooleanBox {
 }
 ```
 
-- 하지만 이것은 이러한 타입에서 작동하기 위해 다른 함수 또는 함수의 오버로드를 만들어야 한다는 것을 의미함
+- 하지만 이 타입들을 다루려면 별도의 함수나 함수 오버로드를 만들어야 함
 
 ```ts
 interface NumberBox {
@@ -1502,7 +1486,7 @@ boxB.contents;
 // boxB의 타입: StringBox, boxB.contents의 타입: string.
 ```
 
-- `Box`는 `Type`을 무엇으로든 대체할 수 있어 재사용 가능함 → 새 타입에 대해 박스가 필요할 때, 새 `Box` 타입을 전혀 선언할 필요 없음(원한다면 확실히 할 수 있지만)
+- `Box`는 `Type`을 무엇으로든 대체할 수 있어 재사용 가능함 → 새 타입을 담을 박스가 필요해도 새 `Box` 타입을 선언할 필요 없음(원한다면 선언할 수는 있음)
 
 ```ts
 interface Box<Type> {
@@ -1517,7 +1501,7 @@ interface Apple {
 type AppleBox = Box<Apple>;
 ```
 
-- 이것은 또한 [제네릭 함수](https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions)를 대신 사용해 오버로드를 완전히 피할 수 있다는 것을 의미함
+- 오버로드 대신 [제네릭 함수](https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions)를 사용할 수도 있음
 
 ```ts
 interface Box<Type> {
@@ -1529,8 +1513,7 @@ function setContents<Type>(box: Box<Type>, newContents: Type) {
 }
 ```
 
-- 타입 별칭도 제네릭일 수 있다는 점도 주목할 가치가 있음
-- 새로운 `Box<Type>` 인터페이스를 정의할 수도 있었음
+- 타입 별칭도 제네릭일 수 있음. 예: 다음 `Box<Type>` 인터페이스
 
 ```ts
 interface Box<Type> {
@@ -1538,7 +1521,7 @@ interface Box<Type> {
 }
 ```
 
-- 타입 별칭을 대신 사용할 수도 있음
+- 위 인터페이스는 타입 별칭으로 바꿔 쓸 수 있음
 
 ```ts
 type Box<Type> = {
@@ -1546,7 +1529,7 @@ type Box<Type> = {
 };
 ```
 
-- 타입 별칭은 인터페이스와 달리 객체 타입 이상을 설명 가능하므로, 다른 종류의 제네릭 헬퍼 타입을 작성하는 데도 사용 가능함
+- 타입 별칭은 인터페이스와 달리 객체 타입이 아닌 타입도 설명할 수 있으므로, 다른 종류의 제네릭 헬퍼 타입을 작성하는 데도 사용 가능함
 
 ```ts
 // 타입 별칭만 정의하는 이 예제에는 함수 호출 인수 개수 오류가 없음.
@@ -1607,8 +1590,7 @@ interface Array<Type> {
 }
 ```
 
-- 현대 JavaScript는 `Map<K, V>`, `Set<T>`, `Promise<T>`와 같이 제네릭인 다른 데이터 구조도 제공함
-- 이것이 의미하는 바: `Map`, `Set`, `Promise`가 동작하는 방식 때문에 모든 타입 세트와 함께 작동 가능함
+- 현대 JavaScript는 `Map<K, V>`, `Set<T>`, `Promise<T>`와 같이 제네릭인 다른 데이터 구조도 제공하며, 이들도 동작 방식상 어떤 타입과도 함께 사용할 수 있음
 
 #### `ReadonlyArray` 타입
 
@@ -1626,9 +1608,9 @@ function doStuff(values: ReadonlyArray<string>) {
 }
 ```
 
-- 속성의 `readonly` 수정자와 마찬가지로, 이것은 주로 의도를 위해 사용할 수 있는 도구임
-- `ReadonlyArray`를 반환하는 함수를 볼 때, 내용을 전혀 변경해서는 안 된다는 신호로 읽을 수 있음
-- `ReadonlyArray`를 사용하는 함수를 볼 때, 내용이 변경될 걱정 없이 해당 함수에 어떤 배열이든 전달 가능함을 알 수 있음
+- 속성의 `readonly` 수정자와 마찬가지로, 주로 의도를 표현하는 데 사용하는 도구임
+- 함수가 `ReadonlyArray`를 반환하면, 내용을 전혀 변경해서는 안 된다는 뜻으로 읽을 수 있음
+- 함수가 `ReadonlyArray`를 받으면, 내용이 변경될 걱정 없이 어떤 배열이든 전달할 수 있음
 - `Array`와 달리, 사용할 수 있는 `ReadonlyArray` 생성자는 없음
 
 ```ts
@@ -1642,7 +1624,7 @@ new ReadonlyArray("red", "green", "blue");
 const roArray: ReadonlyArray<string> = ["red", "green", "blue"];
 ```
 
-- TypeScript가 `Array<Type>`에 대해 `Type[]`으로 줄임말 구문을 제공하는 것처럼, `ReadonlyArray<Type>`에 대해 `readonly Type[]`으로 줄임말 구문도 제공함
+- TypeScript는 `Array<Type>`을 `Type[]`으로 줄여 쓰는 것처럼, `ReadonlyArray<Type>`을 `readonly Type[]`으로 줄여 쓰는 구문도 제공함
 
 ```ts
 // 의도한 오류: readonly string[]에는 배열을 변경하는 push 메서드가 없음.
@@ -1657,7 +1639,7 @@ function doStuff(values: readonly string[]) {
 }
 ```
 
-- 마지막으로 주목할 점: `readonly` 속성 수정자와 달리, 일반 `Array`와 `ReadonlyArray` 사이의 할당 가능성은 양방향이 아님
+- `readonly` 속성 수정자와 달리, 일반 `Array`와 `ReadonlyArray` 사이의 할당 가능성은 양방향이 아님
 
 ```ts
 // 의도한 오류: readonly string[]인 x를 변경 가능한 string[]인 y에 할당할 수 없음.
@@ -1670,16 +1652,15 @@ y = x;
 
 #### 튜플 타입
 
-- 튜플 타입은 정확히 몇 개의 요소를 포함하고 특정 위치에 정확히 어떤 타입을 포함하는지 아는 또 다른 종류의 `Array` 타입임
+- 튜플 타입은 요소의 개수와 특정 위치에 있는 요소의 타입이 정확히 정해진 `Array` 타입의 일종임
 
 ```ts
 type StringNumberPair = [string, number];
 // 두 요소의 순서와 타입을 지정한 튜플 [string, number].
 ```
 
-- 여기서 `StringNumberPair`는 `string`과 `number`의 튜플 타입임
-- `ReadonlyArray`처럼 런타임에 표현이 없지만, TypeScript에는 중요함
-- 타입 시스템에서 `StringNumberPair`는 `0` 인덱스에 `string`을 포함하고 `1` 인덱스에 `number`를 포함하는 배열을 설명함
+- `StringNumberPair`는 `string`과 `number`의 튜플 타입임
+- `ReadonlyArray`처럼 런타임에는 표현이 없지만, 타입 시스템에서는 `0` 인덱스에 `string`, `1` 인덱스에 `number`가 있는 배열을 설명함
 
 ```ts
 function doSomething(pair: [string, number]) {
@@ -1728,7 +1709,7 @@ function doSomething(stringHash: [string, number]) {
 
 > 요소의 의미가 명확한지에 대한 판단은 사용자마다 다를 수 있으므로, 의미를 드러내는 속성 이름을 가진 객체를 사용하는 편이 API에 더 적합한지 검토할 필요가 있음.
 
-- 길이 검사 외에, 이와 같은 단순한 튜플 타입은 특정 인덱스에 대한 속성을 선언하고 `length`를 숫자 리터럴 타입으로 선언하는 `Array` 버전의 타입과 동일함
+- 길이 검사를 제외하면, 이와 같은 단순한 튜플 타입은 특정 인덱스의 속성을 선언하고 `length`를 숫자 리터럴 타입으로 선언한 `Array` 타입과 동일함
 
 ```ts
 interface StringNumberPair {
@@ -1765,11 +1746,11 @@ type StringBooleansNumber = [string, ...boolean[], number];
 type BooleansStringNumber = [...boolean[], string, number];
 ```
 
-- `StringNumberBooleans`: 처음 두 요소가 각각 `string`과 `number`이지만, 그 뒤에 몇 개의 `boolean`이든 가질 수 있는 튜플
-- `StringBooleansNumber`: 첫 번째 요소가 `string`이고, 그 다음에 몇 개의 `boolean`이든 있고 `number`로 끝나는 튜플
-- `BooleansStringNumber`: 시작 요소가 몇 개의 `boolean`이든 있고 `string` 다음 `number`로 끝나는 튜플
+- `StringNumberBooleans`: 처음 두 요소가 각각 `string`과 `number`이고, 그 뒤에 `boolean`이 몇 개든 올 수 있는 튜플
+- `StringBooleansNumber`: 첫 번째 요소가 `string`이고, 그 뒤에 `boolean`이 몇 개든 오며 `number`로 끝나는 튜플
+- `BooleansStringNumber`: `boolean`이 몇 개든 먼저 오고 `string`, `number` 순서로 끝나는 튜플
 
-- 나머지 요소가 있는 튜플은 "길이"가 설정되지 않음 → 다른 위치에 잘 알려진 요소 세트만 있음
+- 나머지 요소가 있는 튜플은 "길이"가 정해지지 않으며, 다른 위치의 요소만 정해져 있음
 
 ```ts
 type StringNumberBooleans = [string, number, ...boolean[]];
@@ -1795,11 +1776,11 @@ function readButtonInput(name: string, version: number, ...input: boolean[]) {
 }
 ```
 
-- 이것은 나머지 매개변수로 가변적인 수의 인수를 받고, 최소 수의 요소가 필요하지만 중간 변수를 도입하고 싶지 않을 때 편리함
+- 나머지 매개변수로 임의 개수의 인수를 받되 최소 개수의 요소가 필요하고, 중간 변수는 도입하고 싶지 않을 때 편리함
 
 #### `readonly` 튜플 타입
 
-- 튜플 타입에 대한 마지막 참고 사항: 튜플 타입은 `readonly` 변형을 가지며, 앞에 `readonly` 수정자를 붙여 지정 가능함(배열 줄임말 구문과 마찬가지)
+- 튜플 타입에도 `readonly` 변형이 있으며, 배열 줄임말 구문과 마찬가지로 앞에 `readonly` 수정자를 붙여 지정함
 
 ```ts
 function doSomething(pair: readonly [string, number]) {
@@ -1808,7 +1789,7 @@ function doSomething(pair: readonly [string, number]) {
 }
 ```
 
-- 예상할 수 있듯이, TypeScript에서 `readonly` 튜플의 어떤 속성에도 쓰는 것은 허용되지 않음
+- `readonly` 튜플의 속성에는 값을 쓸 수 없음
 
 ```ts
 // 의도한 오류: readonly 튜플의 인덱스 0에 재할당할 수 없음.
@@ -1817,8 +1798,8 @@ function doSomething(pair: readonly [string, number]) {
 }
 ```
 
-- 튜플은 대부분의 코드에서 생성되고 수정되지 않는 경향이 있으므로, 가능한 경우 타입을 `readonly` 튜플로 어노테이션하는 것이 좋은 기본값임
-- 이것은 `const` 단언이 있는 배열 리터럴이 `readonly` 튜플 타입으로 추론된다는 점에서도 중요함
+- 튜플은 대부분의 코드에서 생성된 뒤 수정되지 않는 경향이 있으므로, 가능하면 타입을 `readonly` 튜플로 어노테이션하는 것이 좋은 기본값임
+- `const` 단언이 있는 배열 리터럴이 `readonly` 튜플 타입으로 추론된다는 점에서도 중요함
 
 ```ts
 // 의도한 오류: readonly [3, 4]를 변경 가능한 [number, number] 매개변수에 전달할 수 없음.
@@ -1841,17 +1822,15 @@ TypeScript는 ES2015의 `class` 문법을 지원한다. 여기에 타입 어노�
 
 ### 클래스 멤버
 
-- 다음은 가장 기본적인 클래스임 → 빈 클래스
+- 가장 기본적인 클래스는 멤버가 없는 빈 클래스임
 
 ```ts
 class Point {}
 ```
 
-- 이 클래스는 아직 유용하지 않으므로, 몇 가지 멤버를 추가함
-
 #### 필드
 
-- 필드 선언은 클래스에 공개 쓰기 가능 속성을 생성함
+- 필드를 선언하면 클래스에 쓰기 가능한 공개 속성이 생김
 
 ```ts
 // 컴파일러 설정: strictPropertyInitialization: false
@@ -1923,8 +1902,7 @@ pt.x = "0";
 
 #### `readonly`
 
-- 필드에 `readonly` 수정자를 접두사로 붙일 수 있음
-- 이것은 생성자 외부에서 필드에 대한 할당을 방지함
+- 필드 앞에 `readonly` 수정자를 붙이면 생성자 외부에서 필드에 할당할 수 없음
 
 ```ts
 // 의도한 오류: err()와 클래스 외부에서는 readonly 필드 name에 재할당할 수 없음.
@@ -1947,8 +1925,7 @@ g.name = "also not ok";
 
 #### 생성자
 
-- 클래스 생성자는 함수와 매우 유사함
-- 타입 어노테이션, 기본값 및 오버로드와 함께 매개변수를 추가 가능함
+- 클래스 생성자는 함수와 매우 유사하며, 매개변수에 타입 어노테이션, 기본값, 오버로드를 사용할 수 있음
 
 ```ts
 class Point {
@@ -1979,7 +1956,7 @@ class Point {
 
 - 클래스 생성자 시그니처와 함수 시그니처 사이의 차이점
 
-- 생성자는 타입 매개변수를 가질 수 없음 → 이것들은 외부 클래스 선언에 속하며, 나중에 다룸
+- 생성자는 타입 매개변수를 가질 수 없음 → 타입 매개변수는 바깥쪽 클래스 선언에 속하며, 나중에 다룸
 - 생성자는 반환 타입 어노테이션을 가질 수 없음 → 클래스 인스턴스 타입이 항상 반환되기 때문
 
 - Super 호출
@@ -2001,7 +1978,7 @@ class Point {
   }
   ```
 
-  - `super`를 호출하는 것을 잊는 것은 JavaScript에서 쉬운 실수이지만, TypeScript는 필요할 때 알려줌
+  - JavaScript에서는 `super` 호출을 잊기 쉽지만, TypeScript는 필요할 때 알려줌
 
 #### 메서드
 
@@ -2020,9 +1997,9 @@ class Point {
 }
 ```
 
-- 표준 타입 어노테이션 외에 TypeScript는 메서드에 새로운 것을 추가하지 않음
-- 메서드 본문 내에서 `this.`를 통해 필드 및 기타 메서드에 접근하는 것이 여전히 필수라는 점에 주의
-- 메서드 본문의 비한정 이름은 항상 둘러싼 범위의 무언가를 참조함
+- 표준 타입 어노테이션 외에 TypeScript가 메서드에 추가하는 것은 없음
+- 메서드 본문에서 필드나 다른 메서드에 접근하려면 여전히 `this.`를 붙여야 함
+- 메서드 본문에서 `this.` 없이 쓴 이름은 항상 바깥 범위에 있는 것을 참조함
 
 ```ts
 // 의도한 오류: 바깥 범위의 number 변수 x에 string을 할당할 수 없음.
@@ -2063,7 +2040,7 @@ class C {
 - `get`이 있지만 `set`이 없으면, 속성이 자동으로 `readonly`가 됨
 - 세터 매개변수의 타입이 지정되지 않으면, 게터의 반환 타입에서 추론됨
 
-- [TypeScript 4.3](https://devblogs.microsoft.com/typescript/announcing-typescript-4-3/)부터 가져오기와 설정에 대해 다른 타입을 가진 접근자를 가질 수 있음
+- [TypeScript 4.3](https://devblogs.microsoft.com/typescript/announcing-typescript-4-3/)부터 게터와 세터의 타입을 서로 다르게 지정할 수 있음
 
 ```ts
 class Thing {
@@ -2106,12 +2083,11 @@ class MyClass {
 
 ### 클래스 상속
 
-- 객체 지향 기능을 가진 다른 언어와 마찬가지로, JavaScript의 클래스는 기본 클래스에서 상속 가능함
+- 객체 지향 기능을 가진 다른 언어와 마찬가지로, JavaScript의 클래스는 기본 클래스를 상속할 수 있음
 
 #### `implements` 절
 
-- `implements` 절을 사용해 클래스가 특정 `interface`를 만족하는지 확인 가능함
-- 클래스가 올바르게 구현하지 못하면 오류가 발생함
+- `implements` 절은 클래스가 특정 `interface`를 만족하는지 검사하며, 올바르게 구현하지 못하면 오류가 발생함
 
 ```ts
 // 의도한 오류: Ball에는 Pingable이 요구하는 ping 메서드가 없음.
@@ -2171,7 +2147,7 @@ class Ball implements Pingable {
 
 #### `extends` 절
 
-- 클래스는 기본 클래스에서 `extend` 가능함
+- 클래스는 기본 클래스를 `extend`할 수 있음
 - 파생 클래스는 기본 클래스의 모든 속성과 메서드를 가지며, 추가 멤버도 정의 가능함
 
 ```ts
@@ -2226,8 +2202,7 @@ d.woof(3);
   d.greet("reader");
   ```
 
-  - 파생 클래스가 기본 클래스 계약을 따르는 것이 중요함
-  - 기본 클래스 참조를 통해 파생 클래스 인스턴스를 참조하는 것은 매우 흔함(그리고 항상 합법적임)
+  - 기본 클래스 참조로 파생 클래스 인스턴스를 가리키는 일이 매우 흔하고 항상 허용되므로, 파생 클래스는 기본 클래스의 계약을 따라야 함
 
   ```ts
   class Base {
@@ -2243,7 +2218,7 @@ d.woof(3);
   b.greet();
   ```
 
-  - `Derived`가 `Base`의 계약을 따르지 않으면 어떻게 되는지 아래에서 확인
+  - `Derived`가 `Base`의 계약을 따르지 않는 경우
 
   ```ts
   // 의도한 오류: 필수 name 인수를 추가한 Derived.greet는 인수 없이 호출 가능한 Base.greet와 호환되지 않음.
@@ -2261,7 +2236,7 @@ d.woof(3);
   }
   ```
 
-  - 오류에도 불구하고 이 코드를 컴파일하면, 이 샘플은 충돌함
+  - 오류를 무시하고 컴파일해 실행하면 다음 샘플은 충돌함
 
   ```ts
   declare class Base {
@@ -2276,8 +2251,8 @@ d.woof(3);
 - 타입 전용 필드 선언
 
   - `target >= ES2022` 또는 [`useDefineForClassFields`](https://www.typescriptlang.org/tsconfig#useDefineForClassFields)가 `true`이면, 클래스 필드는 부모 클래스 생성자가 완료된 후 초기화되어 부모 클래스가 설정한 값을 덮어씀
-  - 이것은 상속된 필드에 대해 더 정확한 타입만 다시 선언하고 싶을 때 문제가 될 수 있음
-  - 이러한 경우를 처리하려면, 이 필드 선언에 대한 런타임 효과가 없어야 함을 TypeScript에 나타내기 위해 `declare`를 작성 가능함
+  - 상속된 필드에 더 정확한 타입만 다시 선언하고 싶을 때 문제가 될 수 있음
+  - 이때 `declare`를 붙이면 이 필드 선언에 런타임 효과가 없어야 함을 TypeScript에 알릴 수 있음
 
   ```ts
   interface Animal {
@@ -2307,8 +2282,7 @@ d.woof(3);
 
 - 초기화 순서
 
-  - JavaScript 클래스가 초기화되는 순서는 일부 경우에 놀라울 수 있음
-  - 다음 코드로 확인
+  - JavaScript 클래스가 초기화되는 순서는 예상과 다를 수 있음
 
   ```ts
   class Base {
@@ -2326,8 +2300,6 @@ d.woof(3);
   const d = new Derived();
   ```
 
-  - 이 결과의 원인
-
   - JavaScript가 정의하는 클래스 초기화 순서
 
     - 기본 클래스 필드가 초기화됨
@@ -2342,11 +2314,10 @@ d.woof(3);
   > 참고: `Array`, `Error`, `Map` 등과 같은 내장 타입에서 상속할 계획이 없거나 컴파일 대상이 명시적으로 `ES6`/`ES2015` 이상으로 설정된 경우, 이 섹션을 건너뛸 수 있습니다.
 
   - ES2015에서 객체를 반환하는 생성자는 `super(...)`의 모든 호출자에 대해 `this` 값을 암시적으로 대체함
-  - 생성된 생성자 코드가 `super(...)`의 잠재적 반환 값을 캡처하고 `this`로 대체해야 함
+  - 따라서 컴파일러가 생성한 생성자 코드는 `super(...)`가 반환할 수 있는 값을 캡처해 `this`를 그 값으로 대체해야 함
   - 결과적으로, `Error`, `Array` 등의 서브클래싱이 더 이상 예상대로 작동하지 않을 수 있음
-    - `Error`, `Array` 등의 생성자 함수가 ECMAScript 6의 `new.target`을 사용해 프로토타입 체인을 조정하기 때문
-    - 그러나 ECMAScript 5에서 생성자를 호출할 때 `new.target`에 대한 값을 보장할 방법이 없음
-  - 다른 다운레벨 컴파일러도 일반적으로 기본적으로 같은 제한이 있음
+    - `Error`, `Array` 등의 생성자 함수는 ECMAScript 6의 `new.target`을 사용해 프로토타입 체인을 조정하지만, ECMAScript 5에서는 생성자를 호출할 때 `new.target`의 값을 보장할 방법이 없기 때문
+  - 다른 다운레벨 컴파일러에도 일반적으로 같은 제한이 있음
   - 다음과 같은 서브클래스의 경우
 
   ```ts
@@ -2362,8 +2333,8 @@ d.woof(3);
 
   - 다음과 같은 문제가 발생함
 
-  - 이러한 서브클래스를 생성하여 반환된 객체에서 메서드가 `undefined`일 수 있음 → `sayHello`를 호출하면 오류가 발생함
-  - 서브클래스의 인스턴스와 해당 인스턴스 사이에서 `instanceof`가 깨짐 → `(new MsgError()) instanceof MsgError`가 `false`를 반환함
+  - 이러한 서브클래스로 생성한 객체에서 메서드가 `undefined`일 수 있음 → `sayHello`를 호출하면 오류가 발생함
+  - 서브클래스와 그 인스턴스 사이에서 `instanceof`가 깨짐 → `(new MsgError()) instanceof MsgError`가 `false`를 반환함
 
   - 권장 사항: 모든 `super(...)` 호출 직후에 프로토타입을 수동으로 조정할 것
 
@@ -2389,12 +2360,11 @@ d.woof(3);
 
 ### 멤버 가시성
 
-- TypeScript를 사용해 특정 메서드나 속성이 클래스 외부의 코드에 표시되는지 여부를 제어 가능함
+- 특정 메서드나 속성을 클래스 외부의 코드에 공개할지 제어 가능함
 
 #### `public`
 
-- 클래스 멤버의 기본 가시성은 `public`임
-- `public` 멤버는 어디서든 접근 가능함
+- 클래스 멤버의 기본 가시성은 `public`이며, `public` 멤버는 어디서든 접근 가능함
 
 ```ts
 class Greeter {
@@ -2406,7 +2376,7 @@ const g = new Greeter();
 g.greet();
 ```
 
-- `public`이 이미 기본 가시성 수정자이므로, 클래스 멤버에 작성할 필요는 없지만, 스타일/가독성을 위해 선택 가능함
+- `public`은 기본값이므로 클래스 멤버에 작성할 필요는 없지만, 스타일/가독성을 위해 작성할 수 있음
 
 #### `protected`
 
@@ -2452,8 +2422,8 @@ g.getName();
   console.log(d.m); // OK
   ```
 
-  - `Derived`가 이미 `m`을 자유롭게 읽고 쓸 수 있었으므로, 이것은 이 상황의 "보안"을 의미 있게 변경하지 않음
-  - 여기서 주목할 주요 사항: 파생 클래스에서 이 노출이 의도적이지 않은 경우 `protected` 수정자를 반복하도록 주의해야 함
+  - `Derived`는 이미 `m`을 자유롭게 읽고 쓸 수 있었으므로, 이 변경이 "보안"에 의미 있는 차이를 만들지는 않음
+  - 이렇게 노출할 의도가 없다면 파생 클래스에서도 `protected` 수정자를 다시 적어야 함
 
 - 계층 간 `protected` 접근
 
@@ -2477,8 +2447,8 @@ g.getName();
   }
   ```
 
-  - 이것은 `Derived2`에서 `x`에 접근하는 것이 `Derived2`의 서브클래스에서만 합법적이어야 하고, `Derived1`은 그중 하나가 아니기 때문
-  - 또한, `Derived1` 참조를 통해 `x`에 접근하는 것이 불법이라면(확실히 그래야 함), 기본 클래스 참조를 통해 접근하는 것도 상황을 개선해서는 안 됨
+  - `Derived2`에서 `x`에 접근하는 것은 `Derived2`의 서브클래스에서만 허용되어야 하는데, `Derived1`은 그중 하나가 아니기 때문
+  - 또한, `Derived1` 참조를 통한 `x` 접근이 허용되지 않는다면(당연히 그래야 함), 기본 클래스 참조를 통한 접근도 허용되어서는 안 됨
 
 #### `private`
 
@@ -2507,7 +2477,7 @@ class Derived extends Base {
 }
 ```
 
-- `private` 멤버는 파생 클래스에 표시되지 않으므로, 파생 클래스는 가시성을 높일 수 없음
+- `private` 멤버는 파생 클래스에서 보이지 않으므로, 파생 클래스가 가시성을 높일 수 없음
 
 ```ts
 // 의도한 오류: Base의 private 속성 x를 Derived에서 public으로 재선언할 수 없음.
@@ -2521,7 +2491,7 @@ class Derived extends Base {
 
 - 인스턴스 간 `private` 접근
 
-  - 다른 OOP 언어는 같은 클래스의 다른 인스턴스가 서로의 `private` 멤버에 접근할 수 있는지에 대해 의견이 다름
+  - 같은 클래스의 다른 인스턴스가 서로의 `private` 멤버에 접근할 수 있는지는 OOP 언어마다 다름
     - Java, C#, C++, Swift, PHP와 같은 언어는 이를 허용
     - Ruby는 허용하지 않음
   - TypeScript는 인스턴스 간 `private` 접근을 허용함
@@ -2540,7 +2510,7 @@ class Derived extends Base {
 - 주의 사항
 
   - TypeScript 타입 시스템의 다른 측면과 마찬가지로, `private`과 `protected`는 [타입 검사 중에만 적용됨](https://www.typescriptlang.org/play?removeComments=true&target=99&ts=4.3.4#code/PTAEGMBsEMGddAEQPYHNQBMCmVoCcsEAHPASwDdoAXLUAM1K0gwQFdZSA7dAKWkoDK4MkSoByBAGJQJLAwAeAWABQIUH0HDSoiTLKUaoUggAW+DHorUsAOlABJcQlhUy4KpACeoLJzrI8cCwMGxU1ABVPIiwhESpMZEJQTmR4lxFQaQxWMm4IZABbIlIYKlJkTlDlXHgkNFAAbxVQTIAjfABrAEEC5FZOeIBeUAAGAG5mmSw8WAroSFIqb2GAIjMiIk8VieVJ8Ar01ncAgAoASkaAXxVr3dUwGoQAYWpMHBgCYn1rekZmNg4eUi0Vi2icoBWJCsNBWoA6WE8AHcAiEwmBgTEtDovtDaMZQLM6PEoQZbA5wSk0q5SO4vD4-AEghZoJwLGYEIRwNBoqAzFRwCZCFUIlFMXECdSiAhId8YZgclx0PsiiVqOVOAAaUAFLAsxWgKiC35MFigfC0FKgSAVVDTSyk+W5dB4fplHVVR6gF7xJrKFotEk-HXIRE9PoDUDDcaTAPTWaceaLZYQlmoPBbHYx-KcQ7HPDnK43FQqfY5+IMDDISPJLCIuqoc47UsuUCofAME3Vzi1r3URvF5QV5A2STtPDdXqunZDgDaYlHnTDrrEAF0dm28B3mDZg6HJwN1+2-hg57ulwNV2NQGoZbjYfNrYiENBwEFaojFiZQK08C-4fFKTVCozWfTgfFgLkeT5AUqiAA)
-  - 이것은 `in`이나 간단한 속성 조회와 같은 JavaScript 런타임 구문이 여전히 `private` 또는 `protected` 멤버에 접근 가능함을 의미함
+  - 따라서 `in`이나 간단한 속성 조회와 같은 JavaScript 런타임 구문은 여전히 `private` 또는 `protected` 멤버에 접근 가능함
 
   ```ts
   class MySafe {
@@ -2555,8 +2525,8 @@ class Derived extends Base {
   console.log(s.secretKey);
   ```
 
-  - `private`은 또한 타입 검사 중에 대괄호 표기법을 사용한 접근을 허용함
-  - 이것은 `private`으로 선언된 필드를 유닛 테스트와 같은 것에 대해 잠재적으로 더 쉽게 접근할 수 있게 하지만, 이러한 필드가 소프트 private이며 프라이버시를 엄격하게 적용하지 않는다는 단점이 있음
+  - `private`은 타입 검사 중에도 대괄호 표기법을 사용한 접근을 허용함
+  - 덕분에 유닛 테스트 등에서 `private` 필드에 접근하기는 쉬워질 수 있지만, 이러한 필드는 소프트 private이며 프라이버시를 엄격하게 적용하지 않는다는 단점이 있음
 
   ```ts
   // 의도한 오류: 점 표기법 s.secretKey로 MySafe의 private 속성에 접근할 수 없음.
@@ -2573,7 +2543,7 @@ class Derived extends Base {
   console.log(s["secretKey"]);
   ```
 
-  - TypeScript의 `private`과 달리, JavaScript의 [private 필드](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_class_fields)(`#`)는 컴파일 후에도 private으로 유지되며 대괄호 표기법 접근과 같은 앞서 언급한 탈출구를 제공하지 않아 하드 private임
+  - TypeScript의 `private`과 달리, JavaScript의 [private 필드](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_class_fields)(`#`)는 하드 private임 → 컴파일 후에도 private으로 유지되며, 대괄호 표기법 접근과 같은 탈출구를 제공하지 않음
 
   ```ts
   class Dog {
@@ -2585,14 +2555,13 @@ class Derived extends Base {
   ```
 
   - ES2021 이하로 컴파일할 때, TypeScript는 `#` 대신 WeakMap을 사용함
-  - 악의적인 행위자로부터 클래스의 값을 보호해야 하는 경우, 클로저, WeakMap 또는 private 필드와 같은 하드 런타임 프라이버시를 제공하는 메커니즘을 사용해야 함
-  - 이러한 추가된 프라이버시 검사는 런타임 중 성능에 영향을 미칠 수 있음
+  - 악의적인 행위자로부터 클래스의 값을 보호해야 하는 경우, 클로저, WeakMap 또는 private 필드와 같이 하드 런타임 프라이버시를 제공하는 메커니즘을 사용해야 함
+  - 이때 추가되는 런타임 프라이버시 검사는 성능에 영향을 미칠 수 있음
 
 ### 정적 멤버
 
 - 클래스는 `static` 멤버를 가질 수 있음
-- 이러한 멤버는 클래스의 특정 인스턴스와 연관되지 않음
-- 클래스 생성자 객체 자체를 통해 접근 가능함
+- 이러한 멤버는 클래스의 특정 인스턴스와 연관되지 않으며, 클래스 생성자 객체 자체를 통해 접근함
 
 ```ts
 class MyClass {
@@ -2632,7 +2601,7 @@ class Derived extends Base {
 
 - `Function` 프로토타입의 속성을 덮어쓰는 것은 일반적으로 안전하지 않거나 불가능함
 - 클래스 자체가 `new`로 호출할 수 있는 함수이므로, 특정 `static` 이름은 사용 불가함
-- `name`, `length`, `call`과 같은 함수 속성은 `static` 멤버로 정의하기에 유효하지 않음
+- `name`, `length`, `call`과 같은 함수 속성은 `static` 멤버로 정의할 수 없음
 
 ```ts
 // 의도한 오류: 정적 속성 name이 생성자 함수의 기본 제공 name 속성과 충돌함.
@@ -2643,10 +2612,10 @@ class S {
 
 #### 왜 정적 클래스가 없나요?
 
-- TypeScript(및 JavaScript)에는 예를 들어 C#처럼 `static class`라는 구문이 없음
-- 이러한 구문은 해당 언어가 모든 데이터와 함수를 클래스 내부에 강제하기 때문에 존재함 → TypeScript에는 그러한 제한이 없으므로, 필요 없음
-- 단일 인스턴스만 있는 클래스는 일반적으로 JavaScript/TypeScript에서 일반 객체로 표현됨
-- 예: 일반 객체(또는 최상위 함수)가 동일하게 작업을 수행하므로 TypeScript에서 "정적 클래스" 구문이 불필요함
+- TypeScript(및 JavaScript)에는 C# 등에 있는 `static class` 구문이 없음
+- 이러한 구문은 모든 데이터와 함수를 클래스 안에 두도록 강제하는 언어에 필요한 것이며, TypeScript에는 그러한 제한이 없음
+- 인스턴스가 하나뿐인 클래스는 JavaScript/TypeScript에서 보통 일반 객체로 표현됨
+- 예: 일반 객체(또는 최상위 함수)가 같은 작업을 수행하므로 TypeScript에서 "정적 클래스" 구문이 불필요함
 
 ```ts
 // 불필요한 "정적" 클래스
@@ -2665,8 +2634,8 @@ const MyHelperObject = {
 
 ### 클래스의 `static` 블록
 
-- 정적 블록을 사용하면 포함하는 클래스 내의 private 필드에 접근할 수 있는 자체 범위를 가진 일련의 명령문을 작성 가능함
-- 이것은 명령문 작성의 모든 기능, 변수 누출 없음, 클래스 내부에 대한 완전한 접근으로 초기화 코드를 작성할 수 있다는 것을 의미함
+- 정적 블록에는 자체 범위를 가진 일련의 명령문을 작성할 수 있으며, 이 명령문은 블록이 속한 클래스의 private 필드에 접근 가능함
+- 따라서 초기화 코드에서 모든 명령문을 사용할 수 있고, 변수가 밖으로 누출되지 않으며, 클래스 내부에 완전히 접근할 수 있음
 
 ```ts
 declare function loadLastInstances(): any[]
@@ -2708,7 +2677,7 @@ const b = new Box("hello!");
 
 #### 정적 멤버의 타입 매개변수
 
-- 이 코드는 합법적이지 않으며, 왜 그런지 명확하지 않을 수 있음
+- 정적 멤버에 클래스의 타입 매개변수를 쓴 다음 코드는 허용되지 않음
 
 ```ts
 // 의도한 오류: 정적 멤버는 클래스의 타입 매개변수 Type을 참조할 수 없음.
@@ -2721,7 +2690,7 @@ class Box<Type> {
 
 ### 클래스에서의 런타임 `this`
 
-클래스에 타입을 붙여도 JavaScript의 `this` 동작은 바뀌지 않는다. 같은 메서드를 다른 객체의 속성으로 호출하면 무엇을 읽는지 다음 예제로 확인할 수 있다.
+클래스에 타입을 붙여도 JavaScript의 `this` 동작은 바뀌지 않는다. 다음은 같은 메서드를 다른 객체의 속성으로 호출하는 예제다.
 
 ```ts
 class MyClass {
@@ -2740,7 +2709,7 @@ const obj = {
 console.log(obj.getName());
 ```
 
-함수 내부의 `this`는 기본적으로 호출 방식에 따라 정해진다. 위에서는 `obj.getName()`으로 호출했으므로 `this`가 `obj`를 가리켜 `"obj"`가 출력된다. 클래스 인스턴스의 이름을 읽으려던 의도와 달라질 수 있으므로, 아래에서는 이런 오류를 줄이는 방법을 살펴본다.
+함수 내부의 `this`는 기본적으로 호출 방식에 따라 정해진다. 위에서는 `obj.getName()`으로 호출했으므로 `this`가 `obj`를 가리켜 `"obj"`가 출력된다. 클래스 인스턴스의 이름을 읽으려던 의도와 달라질 수 있으며, 이런 오류는 화살표 함수나 `this` 매개변수로 줄일 수 있다.
 
 #### 화살표 함수
 
@@ -2759,10 +2728,10 @@ const g = c.getName;
 console.log(g());
 ```
 
-- 이것의 트레이드오프
+- 화살표 함수 속성의 트레이드오프
 
-- `this` 값은 TypeScript로 검사되지 않은 코드에서도 런타임에 올바름이 보장됨
-- 각 클래스 인스턴스가 이런 방식으로 정의된 각 함수의 자체 복사본을 가지므로 더 많은 메모리를 사용함
+- TypeScript로 검사하지 않은 코드에서도 런타임에 `this` 값이 올바름이 보장됨
+- 클래스 인스턴스마다 이런 방식으로 정의된 함수의 복사본을 따로 가지므로 더 많은 메모리를 사용함
 - 파생 클래스에서 `super.getName`을 사용할 수 없음 → 프로토타입 체인에 기본 클래스 메서드를 가져올 항목이 없기 때문
 
 #### `this` 매개변수
@@ -2785,7 +2754,7 @@ function fn(x) {
 ```
 
 - TypeScript는 `this` 매개변수가 있는 함수가 올바른 컨텍스트로 호출되는지 검사함
-- 화살표 함수를 사용하는 대신, 메서드 정의에 `this` 매개변수를 추가해 메서드가 올바르게 호출되도록 정적으로 적용 가능함
+- 화살표 함수 대신 메서드 정의에 `this` 매개변수를 추가해, 메서드를 올바르게 호출하도록 정적으로 강제할 수 있음
 
 ```ts
 // 의도한 오류: g()를 독립 함수로 호출하면 getName이 요구하는 MyClass 타입의 this가 없음.
@@ -2804,16 +2773,15 @@ const g = c.getName;
 console.log(g());
 ```
 
-- 이 메서드는 화살표 함수 접근 방식의 반대 트레이드오프를 만듦
+- 이 방법의 트레이드오프는 화살표 함수와 반대임
 
-- JavaScript 호출자는 여전히 인식하지 못하고 클래스 메서드를 잘못 사용할 수 있음
-- 클래스 인스턴스당 하나가 아닌 클래스 정의당 하나의 함수만 할당됨
+- JavaScript 호출자는 여전히 알아차리지 못한 채 클래스 메서드를 잘못 사용할 수 있음
+- 함수가 클래스 인스턴스마다가 아니라 클래스 정의마다 하나씩만 할당됨
 - 기본 메서드 정의는 여전히 `super`를 통해 호출 가능함
 
 ### `this` 타입
 
 - 클래스에서 `this`라는 특별한 타입은 현재 클래스의 타입을 동적으로 참조함
-- 이것이 어떻게 유용한지 아래에서 확인
 
 ```ts
 class Box {
@@ -2827,7 +2795,7 @@ class Box {
 ```
 
 - 여기서 TypeScript는 `set`의 반환 타입을 `Box`가 아닌 `this`로 추론함
-- 이제 `Box`의 서브클래스를 만들어 확인
+- 따라서 `Box`의 서브클래스에서 `set`을 호출하면 서브클래스 타입을 반환함
 
 ```ts
 class Box {
@@ -2859,7 +2827,7 @@ class Box {
 }
 ```
 
-- 이것은 `other: Box`를 작성하는 것과 다름 → 파생 클래스가 있는 경우, `sameAs` 메서드는 이제 같은 파생 클래스의 다른 인스턴스만 받아들임
+- `other: Box`를 작성하는 것과 다름 → 파생 클래스가 있는 경우, 그 `sameAs` 메서드는 같은 파생 클래스의 다른 인스턴스만 받아들임
 
 ```ts
 // 의도한 오류: base에는 DerivedBox의 otherContent가 없어 derived.sameAs에 전달할 수 없음.
@@ -2882,7 +2850,7 @@ derived.sameAs(base);
 #### `this` 기반 타입 가드
 
 - 클래스와 인터페이스의 메서드에서 반환 위치에 `this is Type`을 사용 가능함
-- 타입 좁히기(예: `if` 문)와 혼합하면 대상 객체의 타입이 지정된 `Type`으로 좁혀짐
+- 타입 좁히기(예: `if` 문)와 함께 사용하면 대상 객체의 타입이 지정된 `Type`으로 좁혀짐
 
 ```ts
 // 컴파일러 설정: strictPropertyInitialization: false
@@ -2927,8 +2895,8 @@ if (fso.isFile()) {
 }
 ```
 
-- this 기반 타입 가드의 흔한 사용 사례: 특정 필드의 지연 유효성 검사를 허용하는 것
-- 예: 이 경우 `hasValue`가 true로 확인되면 box 내부에 있는 값에서 `undefined`를 제거함
+- this 기반 타입 가드의 흔한 사용 사례: 특정 필드의 유효성을 필요한 시점에 지연 검사하는 것
+- 예: 다음 코드에서는 `hasValue`가 true로 확인되면 box 내부에 있는 값의 타입에서 `undefined`를 제거함
 
 ```ts
 class Box<T> {
@@ -2954,8 +2922,8 @@ if (box.hasValue()) {
 ### 매개변수 속성
 
 - TypeScript는 생성자 매개변수를 같은 이름과 값을 가진 클래스 속성으로 바꾸는 특별한 구문을 제공함
-- 이것들을 매개변수 속성이라고 하며, 생성자 인수에 가시성 수정자 `public`, `private`, `protected`, 또는 `readonly` 중 하나를 접두사로 붙여 생성함
-- 결과 필드는 해당 수정자를 얻음
+- 이를 매개변수 속성이라고 하며, 생성자 인수 앞에 가시성 수정자 `public`, `private`, `protected`, 또는 `readonly` 중 하나를 붙여 생성함
+- 생성된 필드에도 해당 수정자가 적용됨
 
 ```ts
 // 의도한 오류: private 매개변수 속성 z에 클래스 외부에서 접근할 수 없음.
@@ -2977,7 +2945,7 @@ console.log(a.z);
 ### 클래스 표현식
 
 - 클래스 표현식은 클래스 선언과 매우 유사함
-- 유일한 실제 차이점: 클래스 표현식은 이름이 필요하지 않지만, 결국 바인딩된 식별자를 통해 참조 가능함
+- 유일한 실제 차이점: 클래스 표현식은 이름이 없어도 되며, 바인딩된 식별자를 통해 참조할 수 있음
 
 ```ts
 const someClass = class<Type> {
@@ -2993,8 +2961,8 @@ const m = new someClass("Hello, world");
 
 ### 생성자 시그니처
 
-- JavaScript 클래스는 `new` 연산자로 인스턴스화됨
-- 클래스 자체의 타입이 주어지면, [InstanceType](https://www.typescriptlang.org/docs/handbook/utility-types.html#instancetypetype) 유틸리티 타입이 이 작업을 모델링함
+- JavaScript 클래스는 `new` 연산자로 인스턴스화함
+- [InstanceType](https://www.typescriptlang.org/docs/handbook/utility-types.html#instancetypetype) 유틸리티 타입은 이 작업을 모델링해, 클래스 자체의 타입에서 인스턴스 타입을 얻음
 
 ```ts
 class Point {
@@ -3035,8 +3003,7 @@ abstract class Base {
 const b = new Base();
 ```
 
-- `Base`가 추상이므로 `new`로 인스턴스화 불가함
-- 대신, 파생 클래스를 만들고 추상 멤버를 구현해야 함
+- `Base`를 상속한 파생 클래스를 만들고 추상 멤버를 구현해야 함
 
 ```ts
 abstract class Base {
@@ -3068,7 +3035,7 @@ class Derived extends Base {
 
 #### 추상 생성 시그니처
 
-추상 클래스의 파생 클래스를 인수로 받아 인스턴스를 만드는 함수를 생각해 보자. 매개변수를 `typeof Base`로 선언하면 어떤 문제가 생기는지 다음 예제에서 확인할 수 있다.
+추상 클래스의 파생 클래스를 인수로 받아 인스턴스를 만드는 함수에서 매개변수를 `typeof Base`로 선언하면 오류가 발생한다.
 
 ```ts
 // 의도한 오류: typeof Base는 추상 생성자이므로 new ctor()로 인스턴스화할 수 없음.
@@ -3087,8 +3054,8 @@ function greet(ctor: typeof Base) {
 }
 ```
 
-- TypeScript는 추상 클래스를 인스턴스화하려고 한다고 올바르게 알려줌
-- 결국, `greet`의 정의가 주어지면, 추상 클래스를 생성하게 될 이 코드를 작성하는 것이 완전히 합법적임
+- TypeScript는 추상 클래스를 인스턴스화하려 한다고 올바르게 알려줌
+- `greet`의 정의대로라면 추상 클래스를 생성하게 될 다음 코드도 허용되기 때문
 
 ```ts
 declare const greet: any, Base: any;
@@ -3096,7 +3063,7 @@ declare const greet: any, Base: any;
 greet(Base);
 ```
 
-- 대신, 생성 시그니처가 있는 것을 받아들이는 함수를 작성해야 함
+- 대신, 생성 시그니처가 있는 값을 받는 함수를 작성해야 함
 
 ```ts
 // 의도한 오류: 추상 생성자 Base는 구체 생성자를 요구하는 new () => Base에 전달할 수 없음.
@@ -3117,12 +3084,12 @@ greet(Derived);
 greet(Base);
 ```
 
-- 이제 TypeScript는 어떤 클래스 생성자 함수를 호출할 수 있는지 올바르게 알려줌 → `Derived`는 구체적이므로 가능하지만, `Base`는 불가능함
+- 이제 TypeScript는 어떤 클래스 생성자 함수를 호출할 수 있는지 올바르게 알려줌 → `Derived`는 구체 클래스이므로 가능하지만, `Base`는 불가능함
 
 ### 클래스 간의 관계
 
 - 대부분의 경우, TypeScript의 클래스는 다른 타입과 같이 구조적으로 비교됨
-- 예: 이 두 클래스는 동일하기 때문에 서로 대신 사용 가능함
+- 예: 다음 두 클래스는 구조가 동일하므로 서로 대신 사용 가능함
 
 ```ts
 class Point1 {
@@ -3158,9 +3125,7 @@ class Employee {
 const p: Person = new Employee();
 ```
 
-- 이것은 간단하게 들리지만, 다른 것보다 더 이상하게 보이는 경우도 있음
-- 빈 클래스에는 멤버가 없음
-- 구조적 타입 시스템에서 멤버가 없는 타입은 일반적으로 다른 모든 것의 슈퍼타입임
+- 이 규칙이 이상하게 보이는 경우도 있음 → 빈 클래스에는 멤버가 없는데, 구조적 타입 시스템에서 멤버가 없는 타입은 일반적으로 다른 모든 것의 슈퍼타입임
 - 따라서 빈 클래스를 작성하면(권장하지 않음!), 어떤 것이든 그 자리에 사용 가능함
 
 ```ts

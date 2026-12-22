@@ -260,7 +260,7 @@ fun Application.module() {
 
 ### 환경별 분기 처리
 
-- `dev`/`prod`처럼 배포 환경에 따라 동작을 바꾸고 싶을 때는 사전 정의된 키 대신 커스텀 프로퍼티를 하나 두고 환경변수로 채워 넣는 방식이 흔함
+- `dev`/`prod`처럼 배포 환경에 따라 동작을 바꾸고 싶을 때는 사전 정의된 키 대신 커스텀 프로퍼티를 하나 두고 환경변수로 값을 채우는 방식이 흔함
 
 ```hocon
 ktor {
@@ -288,7 +288,7 @@ fun Application.module() {
 }
 ```
 
-- 로컬에서는 `KTOR_ENV=dev`, 운영 환경에서는 `KTOR_ENV=prod`로 실행 시점에 값을 넣어주면 됨
+- 실행 시점에 로컬에서는 `KTOR_ENV=dev`, 운영 환경에서는 `KTOR_ENV=prod`로 값을 지정
 
 ### Application 모듈이란
 
@@ -342,7 +342,7 @@ ktor:
       - com.example.AdminKt.adminModule
 ```
 
-- 설정 파일에서 등록할 때는 모듈 함수의 완전한 정규화 이름(예: `com.example.ApplicationKt.module`)을 정확히 명시 필요
+- 설정 파일에서 등록할 때는 모듈 함수의 완전한 정규화 이름(예: `com.example.ApplicationKt.module`)을 정확히 명시해야 함
 
 ### 모듈 간 의존성 공유
 
@@ -377,7 +377,7 @@ fun Application.customerModule() {
 }
 ```
 
-- 모듈끼리 서로 직접 참조하지 않고 `Application` 인스턴스를 통해 값을 주고받음 → 느슨한 결합을 얻는 대신, 타입이 attributes 맵 뒤에 숨어 컴파일 타임 검증을 잃음
+- 모듈끼리 서로 직접 참조하지 않고 `Application` 인스턴스를 통해 값을 주고받음 → 결합이 느슨해지는 대신, 의존성이 attributes 맵 뒤에 숨어 컴파일 타임에 검증할 수 없음
 
 #### DI 플러그인
 

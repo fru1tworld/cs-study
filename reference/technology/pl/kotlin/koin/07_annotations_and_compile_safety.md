@@ -162,7 +162,7 @@ fun main() {
 
 > 원문: https://insert-koin.io/docs/reference/koin-core/starting-koin
 
-Compiler Plugin에서는 `@KoinApplication`을 붙인 애플리케이션 클래스가 적재할 모듈을 기술하고, 그 클래스로 Koin을 시작한다. 플러그인은 `startKoin<MyApp>()`을, `@KoinApplication`에 나열한 모듈과 발견한 `@Configuration` 모듈을 적재하는 `startKoin { }` 호출로 바꿔 끼운다.
+Compiler Plugin에서는 `@KoinApplication`을 붙인 애플리케이션 클래스가 적재할 모듈을 기술하고, 그 클래스로 Koin을 시작한다. 플러그인은 `startKoin<MyApp>()`을 `startKoin { }` 호출로 바꿔 끼우며, 이 호출은 `@KoinApplication`에 나열한 모듈과 발견한 `@Configuration` 모듈을 적재한다.
 
 | 호출 | 결과 |
 | --- | --- |
@@ -226,7 +226,7 @@ class TestApp // loads TestDatabaseModule and LoggingModule
 
 값 없는 `@Configuration`은 `"default"` 라벨이며 `@Configuration("default")`와 같다. `configurations`가 없는 `@KoinApplication`은 `"default"` 라벨만 적재한다. 라벨을 나열하면 그 라벨만 적재되므로, 기본 모듈도 원하면 목록에 `"default"`를 넣는다. 모듈 하나가 여러 라벨을 가질 수 있다.
 
-적재 순서는 이렇다. Compiler Plugin은 먼저 소스와 의존성에서 발견한 `@Configuration` 모듈을, 다음으로 `@KoinApplication(modules = [...])`에 나열한 모듈을 선언 순서대로 적재한다. 나중에 적재된 것이 이기므로 앱의 모듈이 라이브러리의 기본값을 덮어쓴다. 예를 들어 라이브러리의 `@Configuration` 모듈이 `DefaultFeature`를, 앱의 `@KoinApplication(modules = [AppModule::class])`에 나열한 `AppModule`이 `AppFeature`를 제공하면 `get<Feature>()`는 `AppFeature`를 반환한다. 명시 목록 안에서는 `modules = [A::class, B::class, C::class]`가 A, B, C 순으로 적재되고, 명시 목록과 `@Configuration` 양쪽에 걸린 모듈은 명시 목록의 위치에서 한 번만 적재된다.
+Compiler Plugin은 먼저 소스와 의존성에서 발견한 `@Configuration` 모듈을, 다음으로 `@KoinApplication(modules = [...])`에 나열한 모듈을 선언 순서대로 적재한다. 나중에 적재된 것이 이기므로 앱의 모듈이 라이브러리의 기본값을 덮어쓴다. 예를 들어 라이브러리의 `@Configuration` 모듈이 `DefaultFeature`를, 앱의 `@KoinApplication(modules = [AppModule::class])`에 나열한 `AppModule`이 `AppFeature`를 제공하면 `get<Feature>()`는 `AppFeature`를 반환한다. 명시 목록 안에서는 `modules = [A::class, B::class, C::class]`가 A, B, C 순으로 적재되고, 명시 목록과 `@Configuration` 양쪽에 걸린 모듈은 명시 목록의 위치에서 한 번만 적재된다.
 
 ## KSP 프로세서(폐기 예정)
 

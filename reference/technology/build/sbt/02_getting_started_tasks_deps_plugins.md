@@ -232,8 +232,7 @@ end
   - 예시 값: `packageBin`, `packageSrc`, `packageDoc`
 
 - 세 축의 조합이 하나의 스코프를 이루며, 각 축은 `Zero`라는 특수값(보편적 대체값)을 가질 수 있음
-  - 세 축이 모두 `Zero`인 스코프를 `Global`이라고 부름
-  - 즉 `Global`은 `Zero / Zero / Zero`의 축약형
+  - 세 축이 모두 `Zero`인 스코프(`Zero / Zero / Zero`)를 줄여서 `Global`이라고 부름
 
 #### 2.3 빌드 정의에서 스코프 지정하기
 
@@ -413,7 +412,7 @@ Compile / sourceDirectories ++= Seq(file("sources1"), file("sources2"))
 Compile / sourceDirectories := Seq(file("sources1"), file("sources2"))
 ```
 
-- `+=`, `++=`는 내부적으로 기존 값을 읽어와 뒤에 이어붙이는 태스크로 확장된다는 점에서 `:=`와 근본적으로 다름(4.6절 예제 F에서 이 확장 형태를 다시 다룸).
+- `:=`와 달리 `+=`, `++=`는 내부적으로 기존 값을 읽어와 뒤에 이어붙이는 태스크로 확장됨(4.6절 예제 F에서 이 확장 형태를 다시 다룸).
 
 #### 3.2 정의되지 않은 값 참조 시 주의점
 
@@ -437,7 +436,6 @@ cleanFiles += file("coverage-report-" + name.value + ".txt")
 ```
 
 - 프로젝트 이름(`name.value`)을 읽어 파일 경로를 동적으로 구성한 뒤 `cleanFiles` 목록에 추가하는 예
-  - 이렇게 `+=`/`++=`는 정적인 상수뿐 아니라 다른 설정, 태스크 값을 조합한 결과도 자연스럽게 이어붙일 수 있게 해줌
 
 <a id="4-스코프-위임-scope-delegation"></a>
 
@@ -512,7 +510,7 @@ lazy val projB = (project in file("b"))
 - Rule 5: 위임된 스코프는 독립적으로 평가됨
 
 - 위임된 스코프의 키와 그 키가 의존하는 설정/태스크는 원래 호출 지점의 문맥을 그대로 이어받지 않고, 위임 대상 스코프 자신의 문맥에서 평가됨
-  - 객체지향의 동적 디스패치(this가 호출자 문맥을 따라가는 방식)와는 다르다는 점에 유의해야 함
+  - 객체지향의 동적 디스패치(this가 호출자 문맥을 따라가는 방식)와는 다름
 
 ```scala
 lazy val root = (project in file("."))
@@ -532,8 +530,8 @@ lazy val projE = (project in file("e"))
 ```
 
 - `projE / version`은 정의돼 있지 않으므로 `ThisBuild / version`으로 위임됨
-  - 그런데 이 `ThisBuild / version`은 `scalaVersion.value`를 참조할 때도 `ThisBuild / scalaVersion`("2.12.2")을 사용하지, `projE`에서 재정의한 `"2.11.11"`을 사용하지 않음
-  - 결과는 `"2.12.2_0.1.0"`. 이것이 Rule 5가 말하는 "원래 호출 문맥을 갖고 가지 않는다"는 의미
+  - `ThisBuild / version`이 참조하는 `scalaVersion.value`는 `projE`에서 재정의한 `"2.11.11"`이 아니라 `ThisBuild / scalaVersion`("2.12.2")의 값임
+  - 결과는 `"2.12.2_0.1.0"`.
 
 #### 4.3 축 우선순위가 실제로 갈리는 경우
 
@@ -648,7 +646,7 @@ someKey := {
 "bippy-D0-D3-D4"
 ```
 
-- 이 예제는 `+=`의 확장 규칙과 스코프 위임 규칙이 각 대입 시점마다 독립적으로 적용된다는 것, 그리고 나중에 더 구체적인 스코프에 값을 다시 설정하면 이전 위임 경로를 덮어쓴다는 것을 함께 보여줌
+- `+=`의 확장 규칙과 스코프 위임 규칙은 각 대입 시점마다 독립적으로 적용되며, 나중에 더 구체적인 스코프에 값을 다시 설정하면 이전 위임 경로를 덮어씀
 
 ## sbt 라이브러리 의존성, 플러그인, 커스텀 설정, 빌드 구성
 
@@ -756,7 +754,7 @@ resolvers += Resolver.mavenLocal
 resolvers += "Local Maven Repository" at "file://"+Path.userHome.absolutePath+"/.m2/repository"
 ```
 
-- `resolvers` 키는 어디까지나 기존 저장소 목록에 항목을 추가할 뿐임
+- `resolvers` 키는 기존 저장소 목록에 항목을 추가하기만 함
   - 기본 저장소 자체를 교체하려면 `externalResolvers`를 직접 재정의해야 함
 
 #### 구성별(per-configuration) 의존성
@@ -879,7 +877,7 @@ lazy val core = (project in file("core"))
 
 #### 전역 플러그인
 
-`$HOME/.sbt/1.0/plugins/build.sbt`에 `addSbtPlugin(...)`을 선언하면 해당 머신의 모든 sbt 프로젝트에 플러그인이 적용된다. 다만 다른 머신에는 같은 설정이 없을 수 있으므로 빌드 재현성이 떨어질 수 있다. 전역 플러그인을 사용할 때는 이 환경 의존성을 고려해야 한다.
+`$HOME/.sbt/1.0/plugins/build.sbt`에 `addSbtPlugin(...)`을 선언하면 해당 머신의 모든 sbt 프로젝트에 플러그인이 적용된다. 다만 다른 머신에는 같은 설정이 없을 수 있으므로 빌드 재현성이 떨어질 수 있다.
 
 <a id="3-커스텀-설정과-태스크-키-정의"></a>
 

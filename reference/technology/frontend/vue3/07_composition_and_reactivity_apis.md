@@ -1,6 +1,6 @@
 # Vue 3 애플리케이션, 컴포지션 및 반응성 API
 
-애플리케이션 생성, 반응형 상태, 라이프사이클과 의존성 주입에 사용하는 API를 모았습니다. 각 항목에서 타입과 반환값, 사용 예제 및 호출 조건을 함께 확인할 수 있습니다.
+애플리케이션 생성, 반응형 상태, 라이프사이클과 의존성 주입에 사용하는 API의 타입과 반환값, 사용 예제, 호출 조건을 모았습니다.
 
 <a id="api-index-composition-api"></a>
 
@@ -85,11 +85,11 @@
 
 - **세부사항**
 
-  인자는 실제 DOM 엘리먼트이거나 CSS 선택자일 수 있습니다(첫 번째로 일치하는 엘리먼트가 사용됩니다). 루트 컴포넌트 인스턴스를 반환합니다.
+  인자로 실제 DOM 엘리먼트나 CSS 선택자를 받습니다(선택자는 첫 번째로 일치하는 엘리먼트를 사용합니다). 루트 컴포넌트 인스턴스를 반환합니다.
 
-  컴포넌트에 템플릿(template)이나 렌더 함수가 정의되어 있으면, 컨테이너 내부의 기존 DOM 노드를 대체합니다. 그렇지 않고 런타임 컴파일러가 사용 가능한 경우, 컨테이너의 `innerHTML`이 템플릿으로 사용됩니다.
+  컴포넌트에 템플릿(template)이나 렌더 함수가 정의되어 있으면, 컨테이너 내부의 기존 DOM 노드를 대체합니다. 정의되어 있지 않고 런타임 컴파일러를 사용할 수 있으면, 컨테이너의 `innerHTML`을 템플릿으로 사용합니다.
 
-  SSR 하이드레이션 모드에서는 컨테이너 내부의 기존 DOM 노드를 하이드레이트합니다. [불일치](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-hydration-mismatch)가 있는 경우, 기존 DOM 노드가 예상 출력에 맞게 변형됩니다.
+  SSR 하이드레이션 모드에서는 컨테이너 내부의 기존 DOM 노드를 하이드레이트합니다. [불일치](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-hydration-mismatch)가 있으면 기존 DOM 노드를 예상 출력에 맞게 변경합니다.
 
   각 앱 인스턴스마다 `mount()`는 한 번만 호출할 수 있습니다.
 
@@ -111,7 +111,7 @@
 <a id="api-application-app-unmount"></a>
 
 ### app.unmount()
-마운트된 애플리케이션 인스턴스를 언마운트(unmount)하며, 애플리케이션의 컴포넌트 트리 내 모든 컴포넌트에 대한 언마운트 라이프사이클(lifecycle) 훅을 트리거합니다.
+마운트된 애플리케이션 인스턴스를 언마운트(unmount)하며, 컴포넌트 트리 내 모든 컴포넌트의 언마운트 라이프사이클(lifecycle) 훅을 트리거합니다.
 
 - **타입**
 
@@ -224,7 +224,7 @@
 
   플러그인은 `install()` 메서드를 가진 객체이거나, `install()` 메서드로 사용할 함수일 수 있습니다. 옵션(`app.use()`의 두 번째 인자)은 플러그인의 `install()` 메서드에 전달됩니다.
 
-  동일한 플러그인에 대해 `app.use()`가 여러 번 호출되어도 플러그인은 한 번만 설치됩니다.
+  같은 플러그인으로 `app.use()`를 여러 번 호출해도 플러그인은 한 번만 설치됩니다.
 
 - **예시**
 
@@ -360,7 +360,7 @@
 <a id="api-application-app-version"></a>
 
 ### app.version
-애플리케이션이 생성된 Vue의 버전을 제공합니다. 이는 [플러그인](03_components_and_reusability.md#guide-reusability-plugins) 내부에서, 다양한 Vue 버전에 따라 조건부 로직이 필요할 때 유용합니다.
+애플리케이션을 생성한 Vue의 버전을 제공합니다. [플러그인](03_components_and_reusability.md#guide-reusability-plugins) 내부에서 Vue 버전에 따라 로직을 나눠야 할 때 유용합니다.
 
 - **타입**
 
@@ -390,7 +390,7 @@
 <a id="api-application-app-config"></a>
 
 ### app.config
-모든 애플리케이션 인스턴스는 해당 애플리케이션의 설정을 담고 있는 `config` 객체를 노출합니다. 애플리케이션을 마운트하기 전에 이 객체의 속성(아래에 문서화됨)을 수정할 수 있습니다.
+모든 애플리케이션 인스턴스는 해당 애플리케이션의 설정을 담은 `config` 객체를 노출합니다. 애플리케이션을 마운트하기 전에 아래에서 설명하는 이 객체의 속성을 수정할 수 있습니다.
 
 ```js
 import { createApp } from 'vue'
@@ -421,7 +421,7 @@ console.log(app.config)
 
 - **세부사항**
 
-  에러 핸들러는 세 개의 인자를 받습니다: 에러, 에러를 발생시킨 컴포넌트 인스턴스, 에러 소스 타입을 지정하는 정보 문자열.
+  에러 핸들러는 에러, 에러를 발생시킨 컴포넌트 인스턴스, 에러 소스 타입을 나타내는 정보 문자열을 차례로 인자로 받습니다.
 
   다음 소스에서 발생한 에러를 포착할 수 있습니다:
 
@@ -471,7 +471,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   경고 핸들러는 첫 번째 인자로 경고 메시지, 두 번째 인자로 소스 컴포넌트 인스턴스, 세 번째 인자로 컴포넌트 트레이스 문자열을 받습니다.
 
-  특정 경고를 필터링하여 콘솔 출력이 장황해지는 것을 줄이는 데 사용할 수 있습니다. 다만 모든 Vue 경고는 개발 중에 해결되어야 하므로, 이 설정은 많은 경고 중 일부에 집중하고자 하는 디버그 세션에서만 권장되며, 디버깅이 끝나면 제거해야 합니다.
+  특정 경고를 걸러 내 콘솔 출력을 줄이는 데 사용할 수 있습니다. 다만 모든 Vue 경고는 개발 중에 해결해야 하므로, 이 설정은 많은 경고 중 일부에 집중하려는 디버그 세션에서만 권장됩니다. 디버깅이 끝나면 제거해야 합니다.
 
   **참고**
   경고는 개발 중에만 동작하므로, 이 설정은 프로덕션 모드에서는 무시됩니다.
@@ -518,7 +518,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   태그를 네이티브 커스텀 엘리먼트로 처리해야 한다면 `true`를 반환해야 합니다. 일치하는 태그에 대해 Vue는 해당 태그를 Vue 컴포넌트로 해석하지 않고 네이티브 엘리먼트로 렌더링합니다.
 
-  네이티브 HTML 및 SVG 태그는 이 함수에서 일치시킬 필요가 없습니다. Vue의 파서는 이를 자동으로 인식합니다.
+  네이티브 HTML 및 SVG 태그는 Vue의 파서가 자동으로 인식하므로 이 함수에서 일치시킬 필요가 없습니다.
 
 - **예시**
 
@@ -545,7 +545,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
   Vue는 더 효율적인 컴파일 결과를 위해 템플릿의 공백 문자를 제거/축약합니다. 기본 전략은 "condense"이며, 다음과 같이 동작합니다:
 
   1. 엘리먼트 내부의 앞/뒤 공백 문자는 하나의 공백으로 축약됩니다.
-  2. 줄바꿈이 포함된 엘리먼트 사이의 공백 문자는 제거됩니다.
+  2. 엘리먼트 사이의 공백 문자 중 줄바꿈이 포함된 것은 제거됩니다.
   3. 텍스트 노드 내 연속된 공백 문자는 하나의 공백으로 축약됩니다.
 
   이 옵션을 `'preserve'`로 설정하면 (2)와 (3)이 비활성화됩니다.
@@ -567,7 +567,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
 - **세부사항**
 
-  이는 이중 중괄호(mustache) 구문을 사용하는 서버 사이드 프레임워크와의 충돌을 피하기 위해 주로 사용됩니다.
+  주로 이중 중괄호(mustache) 구문을 함께 사용하는 서버 사이드 프레임워크와의 충돌을 피할 때 사용합니다.
 
 - **예시**
 
@@ -587,7 +587,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
 - **세부사항**
 
-  기본적으로 Vue는 프로덕션에서 주석을 제거합니다. 이 옵션을 `true`로 설정하면 프로덕션에서도 주석이 유지됩니다. 개발 중에는 항상 주석이 유지됩니다. 이 옵션은 주로 HTML 주석에 의존하는 다른 라이브러리와 함께 Vue를 사용할 때 사용됩니다.
+  개발 중에는 항상 주석이 유지되지만, 프로덕션에서는 기본적으로 Vue가 주석을 제거합니다. 이 옵션을 `true`로 설정하면 프로덕션에서도 주석이 유지됩니다. 주로 HTML 주석에 의존하는 다른 라이브러리와 Vue를 함께 쓸 때 사용합니다.
 
 - **예시**
 
@@ -610,7 +610,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
 - **세부사항**
 
-  이는 Vue 3에서 더 이상 존재하지 않는 Vue 2의 `Vue.prototype`을 대체합니다. 모든 전역 설정과 마찬가지로, 신중하게 사용해야 합니다.
+  Vue 3에서 없어진 Vue 2의 `Vue.prototype`을 대체합니다. 모든 전역 설정과 마찬가지로 신중하게 사용해야 합니다.
 
   전역 속성이 컴포넌트의 자체 속성과 충돌하는 경우, 컴포넌트의 자체 속성이 우선합니다.
 
@@ -649,9 +649,9 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
 - **세부사항**
 
-  일부 플러그인/라이브러리는 커스텀 컴포넌트 옵션 지원을 추가합니다(전역 믹스인 주입 등). 동일한 옵션이 여러 소스(예: 믹스인 또는 컴포넌트 상속)에서 "병합"되어야 할 때, 이러한 옵션에는 특별한 병합 로직이 필요할 수 있습니다.
+  일부 플러그인/라이브러리는 전역 믹스인을 주입하는 등의 방법으로 커스텀 컴포넌트 옵션 지원을 추가합니다. 여러 소스(예: 믹스인 또는 컴포넌트 상속)의 동일한 옵션을 "병합"해야 할 때, 이러한 옵션에는 특별한 병합 로직이 필요할 수 있습니다.
 
-  커스텀 옵션의 병합 전략 함수는, 옵션 이름을 키로 사용해 `app.config.optionMergeStrategies` 객체에 할당하는 방식으로 등록할 수 있습니다.
+  커스텀 옵션의 병합 전략 함수는 옵션 이름을 키로 사용해 `app.config.optionMergeStrategies` 객체에 할당하여 등록합니다.
 
   병합 전략 함수는 부모와 자식 인스턴스에 정의된 해당 옵션의 값을 각각 첫 번째, 두 번째 인자로 받습니다.
 
@@ -687,7 +687,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 <a id="api-application-app-config-idprefix"></a>
 
 ### app.config.idPrefix  (3.5+)
-이 애플리케이션 내에서 [useId()](07_composition_and_reactivity_apis.md#api-composition-api-helpers-useid)를 통해 생성된 모든 ID에 대한 접두사를 설정합니다.
+이 애플리케이션 내에서 [useId()](07_composition_and_reactivity_apis.md#api-composition-api-helpers-useid)로 생성하는 모든 ID의 접두사를 설정합니다.
 
 - **타입:** `string`
 
@@ -718,7 +718,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   기본적으로 Vue 애플리케이션 내에서 throw되었지만 명시적으로 처리되지 않은 에러는 개발 모드와 프로덕션 모드에서 서로 다르게 동작합니다:
 
-  - 개발 모드에서는 에러가 throw되어 애플리케이션이 중단될 수 있습니다. 이는 에러를 더 눈에 띄게 하여 개발 중에 발견하고 수정할 수 있도록 하기 위함입니다.
+  - 개발 모드에서는 에러가 throw되어 애플리케이션이 중단될 수 있습니다. 에러를 눈에 띄게 하여 개발 중에 발견하고 수정하도록 하기 위한 동작입니다.
 
   - 프로덕션 모드에서는 에러가 콘솔에만 기록되어 최종 사용자에게 미치는 영향을 최소화합니다. 그러나 이로 인해 프로덕션에서만 발생하는 에러가 에러 모니터링 서비스에 포착되지 않을 수 있습니다.
 
@@ -861,7 +861,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   첫 번째 인자로 컴포넌트 옵션 객체를 받습니다. 반환값은 동일한 옵션 객체이며, 이 함수는 타입 추론을 위한 런타임 no-op입니다.
 
-  반환 타입은 약간 특별합니다: 옵션을 기반으로 추론된 컴포넌트 인스턴스(instance) 타입의 생성자 타입이 됩니다. 이는 반환 타입이 TSX에서 태그로 사용될 때 타입 추론에 사용됩니다.
+  반환 타입은 옵션을 기반으로 추론된 컴포넌트 인스턴스(instance) 타입의 생성자 타입입니다. 반환값을 TSX에서 태그로 사용할 때 타입 추론에 쓰입니다.
 
   컴포넌트의 인스턴스 타입(옵션 내에서의 `this` 타입과 동일)을 `defineComponent()`의 반환 타입에서 다음과 같이 추출할 수 있습니다:
 
@@ -879,7 +879,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   `defineComponent()`는 컴포지션 API 및 [렌더 함수 또는 JSX](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function)와 함께 사용하기 위한 대체 시그니처도 제공합니다.
 
-  옵션 객체를 전달하는 대신, 함수를 전달해야 합니다. 이 함수는 컴포지션 API의 [`setup()`](07_composition_and_reactivity_apis.md#api-composition-api-setup-composition-api-setup) 함수와 동일하게 동작하며, props와 setup context를 받습니다. 반환값은 렌더 함수여야 하며, `h()`와 JSX 모두 지원됩니다:
+  이 시그니처에는 옵션 객체 대신 함수를 전달합니다. 이 함수는 컴포지션 API의 [`setup()`](07_composition_and_reactivity_apis.md#api-composition-api-setup-composition-api-setup) 함수와 동일하게 동작하며, props와 setup context를 받습니다. 반환값은 렌더 함수여야 하며, `h()`와 JSX 모두 지원됩니다:
 
   ```js
   import { ref, h } from 'vue'
@@ -903,7 +903,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
   )
   ```
 
-  이 시그니처의 주요 사용 사례는 TypeScript(특히 TSX)와 함께 사용하는 것입니다. 제네릭을 지원하기 때문입니다:
+  이 시그니처는 제네릭을 지원하므로 주로 TypeScript(특히 TSX)와 함께 사용합니다:
 
   ```tsx
   const Comp = defineComponent(
@@ -929,7 +929,7 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 
   #### webpack 트리 셰이킹에 대한 참고
 
-  `defineComponent()`는 함수 호출이기 때문에, 일부 빌드 도구(예: webpack)에서는 부수 효과이 있는 것으로 간주할 수 있습니다. 이로 인해 컴포넌트가 실제로 사용되지 않더라도 트리 셰이킹되지 않을 수 있습니다.
+  `defineComponent()`는 함수 호출이기 때문에, 일부 빌드 도구(예: webpack)는 부수 효과가 있는 것으로 간주할 수 있습니다. 그러면 실제로 사용하지 않는 컴포넌트도 트리 셰이킹되지 않을 수 있습니다.
 
   이 함수 호출이 트리 셰이킹에 안전하다는 것을 webpack에 알리려면, 함수 호출 앞에 `/*#__PURE__*/` 주석을 추가할 수 있습니다:
 
@@ -937,14 +937,14 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
   export default /*#__PURE__*/ defineComponent(/* ... */)
   ```
 
-  Vite를 사용하는 경우에는 이 주석이 필요하지 않습니다. Vite의 기본 프로덕션 번들러(bundler)인 Rollup은 수동 주석 없이도 `defineComponent()`가 실제로 부수 효과이 없다는 것을 충분히 판단할 수 있습니다.
+  Vite를 사용하는 경우에는 이 주석이 필요하지 않습니다. Vite의 기본 프로덕션 번들러(bundler)인 Rollup은 수동 주석 없이도 `defineComponent()`에 실제로 부수 효과가 없다고 판단할 수 있습니다.
 
 - **관련 항목** [가이드 - TypeScript와 함께 Vue 사용하기](05_scaling_typescript_and_best_practices.md#guide-typescript-overview-general-usage-notes)
 
 <a id="api-general-defineasynccomponent"></a>
 
 ### defineAsyncComponent()
-렌더링(rendering)될 때에만 지연 로드되는 비동기 컴포넌트를 정의합니다. 인자는 로더 함수이거나, 로딩 동작을 더 세밀하게 제어할 수 있는 옵션 객체일 수 있습니다.
+렌더링(rendering)될 때에만 지연 로드되는 비동기 컴포넌트를 정의합니다. 인자로 로더 함수나, 로딩 동작을 더 세밀하게 제어할 수 있는 옵션 객체를 받습니다.
 
 - **타입**
 
@@ -987,13 +987,13 @@ Vue의 런타임 경고에 대한 커스텀 핸들러를 지정합니다.
 <a id="api-composition-api-setup-basic-usage"></a>
 
 ### 기본 사용법
-`setup()` 훅(hook)은 다음과 같은 경우 컴포지션 API를 컴포넌트(component)에서 사용할 수 있는 진입점 역할을 합니다:
+`setup()` 훅(hook)은 다음과 같은 경우 컴포넌트(component)에서 컴포지션 API를 사용하는 진입점입니다:
 
 1. 빌드 단계 없이 컴포지션 API를 사용할 때
 2. 옵션 API 컴포넌트에서 컴포지션 API 기반 코드와 통합할 때
 
 **참고**
-싱글 파일 컴포넌트에서 컴포지션 API를 사용하는 경우, 더 간결하고 사용하기 쉬운 문법을 위해 [`<script setup>`](08_component_and_advanced_apis.md#api-sfc-script-setup) 사용을 강력히 권장합니다.
+싱글 파일 컴포넌트에서 컴포지션 API를 사용한다면, 문법이 더 간결하고 사용하기 쉬운 [`<script setup>`](08_component_and_advanced_apis.md#api-sfc-script-setup)을 강력히 권장합니다.
 
 
 [반응성 API](07_composition_and_reactivity_apis.md#api-reactivity-core)를 사용하여 반응형 상태를 선언하고, `setup()`에서 객체를 반환하여 템플릿(template)에 노출할 수 있습니다. 반환된 객체의 속성들은 (다른 옵션이 사용되는 경우) 컴포넌트 인스턴스(instance)에서도 사용할 수 있습니다:
@@ -1025,14 +1025,14 @@ export default {
 
 `setup`에서 반환된 [ref](07_composition_and_reactivity_apis.md#api-reactivity-core-ref)는 템플릿에서 접근할 때 [자동으로 얕게 언래핑](02_essentials.md#guide-essentials-reactivity-fundamentals-deep-reactivity)되므로 `.value`를 사용할 필요가 없습니다. `this`에서 접근할 때도 동일하게 언래핑됩니다.
 
-`setup()` 자체는 컴포넌트 인스턴스에 접근할 수 없습니다. `setup()` 내부에서 `this`는 `undefined` 값을 가집니다. 옵션 API에서는 컴포지션 API로 노출된 값에 접근할 수 있지만, 그 반대는 불가능합니다.
+`setup()` 자체는 컴포넌트 인스턴스에 접근할 수 없으며, `setup()` 내부에서 `this`는 `undefined`입니다. 옵션 API에서는 컴포지션 API로 노출된 값에 접근할 수 있지만, 그 반대는 불가능합니다.
 
 `setup()`은 _동기적으로_ 객체를 반환해야 합니다. `async setup()`은 컴포넌트가 [Suspense](04_built_ins_and_animation.md#guide-built-ins-suspense) 컴포넌트의 하위 컴포넌트인 경우에만 사용할 수 있습니다.
 
 <a id="api-composition-api-setup-accessing-props"></a>
 
 ### Props 접근하기
-`setup` 함수의 첫 번째 인자는 `props`입니다. 일반 컴포넌트에서 기대하는 것처럼, `setup` 함수 내부의 `props`는 반응형이며 새로운 props가 전달될 때 업데이트됩니다.
+`setup` 함수의 첫 번째 인자는 `props`입니다. 일반 컴포넌트와 마찬가지로 `setup` 함수 내부의 `props`는 반응형이며 새로운 props가 전달될 때 업데이트됩니다.
 
 ```js
 export default {
@@ -1045,9 +1045,9 @@ export default {
 }
 ```
 
-`props` 객체를 구조 분해 할당하면, 구조 분해된 변수는 반응성(reactivity)을 잃게 됩니다. 따라서 항상 `props.xxx` 형태로 props에 접근하는 것이 권장됩니다.
+`props` 객체를 구조 분해 할당하면, 구조 분해된 변수는 반응성(reactivity)을 잃습니다. 따라서 항상 `props.xxx` 형태로 props에 접근하는 것을 권장합니다.
 
-정말로 props를 구조 분해해야 하거나, 반응성을 유지한 채로 외부 함수에 prop을 전달해야 하는 경우, [toRefs()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-torefs) 및 [toRef()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-toref) 유틸리티 API를 사용할 수 있습니다:
+꼭 props를 구조 분해해야 하거나, 반응성을 유지한 채로 외부 함수에 prop을 전달해야 하는 경우, [toRefs()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-torefs) 및 [toRef()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-toref) 유틸리티 API를 사용할 수 있습니다:
 
 ```js
 import { toRefs, toRef } from 'vue'
@@ -1068,7 +1068,7 @@ export default {
 <a id="api-composition-api-setup-setup-context"></a>
 
 ### Setup Context
-`setup` 함수에 전달되는 두 번째 인자는 **Setup Context** 객체입니다. 컨텍스트 객체는 `setup` 내부에서 유용할 수 있는 다른 값들을 노출합니다:
+`setup` 함수에 전달되는 두 번째 인자는 **Setup Context** 객체입니다. 이 객체는 `setup` 내부에서 유용할 수 있는 다른 값들을 노출합니다:
 
 ```js
 export default {
@@ -1098,7 +1098,7 @@ export default {
 }
 ```
 
-`attrs`와 `slots`는 상태를 가지는 객체로, 컴포넌트 자체가 업데이트될 때마다 항상 업데이트됩니다. 따라서 이들을 구조 분해하지 말고 항상 `attrs.x` 또는 `slots.x`와 같이 속성에 접근해야 합니다. 또한, `props`와 달리 `attrs`와 `slots`의 속성은 **반응형이 아닙니다**. `attrs`나 `slots`의 변경에 따라 부수 효과를 적용하려면 `onBeforeUpdate` 라이프사이클(lifecycle) 훅 내부에서 처리해야 합니다.
+`attrs`와 `slots`는 상태를 가지는 객체로, 컴포넌트 자체가 업데이트될 때마다 함께 업데이트됩니다. 따라서 두 객체는 구조 분해하지 말고 항상 `attrs.x` 또는 `slots.x`와 같이 속성에 접근해야 합니다. 또한, `props`와 달리 `attrs`와 `slots`의 속성은 **반응형이 아닙니다**. `attrs`나 `slots`의 변경에 따라 부수 효과를 적용하려면 `onBeforeUpdate` 라이프사이클(lifecycle) 훅 내부에서 처리해야 합니다.
 
 <a id="api-composition-api-setup-exposing-public-properties"></a>
 
@@ -1155,8 +1155,6 @@ export default {
 }
 ```
 
-이제 `increment` 메서드는 템플릿 ref를 통해 부모 컴포넌트에서 사용할 수 있습니다.
-
 ---
 
 <a id="api-reactivity-core"></a>
@@ -1192,9 +1190,9 @@ export default {
 
 - **세부사항**
 
-  ref 객체는 변경 가능합니다. 즉, `.value`에 새로운 값을 할당할 수 있습니다. 또한 반응형이기도 하여, `.value`에 대한 읽기 작업은 추적되고, 쓰기 작업은 관련된 효과를 트리거합니다.
+  ref 객체는 변경 가능하므로 `.value`에 새로운 값을 할당할 수 있습니다. 또한 반응형이어서 `.value` 읽기는 추적되고, 쓰기는 관련된 효과를 트리거합니다.
 
-  객체가 ref의 값으로 할당되면, 해당 객체는 [reactive()](07_composition_and_reactivity_apis.md#api-reactivity-core-reactive)로 깊게 반응형이 됩니다. 이는 객체에 중첩된 ref가 있을 경우, 이들도 깊게 언랩된다는 의미입니다.
+  객체를 ref의 값으로 할당하면, 해당 객체는 [reactive()](07_composition_and_reactivity_apis.md#api-reactivity-core-reactive)로 깊게 반응형이 됩니다. 따라서 객체에 중첩된 ref가 있으면 이 ref도 깊게 언랩됩니다.
 
   깊은 변환을 피하려면 [`shallowRef()`](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowref)를 사용하세요.
 
@@ -1215,7 +1213,7 @@ export default {
 <a id="api-reactivity-core-computed"></a>
 
 ### computed()
-[getter 함수](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get#description)를 받아, getter에서 반환된 값에 대한 읽기 전용 반응형 [ref](07_composition_and_reactivity_apis.md#api-reactivity-core-ref) 객체를 반환합니다. 또한 `get`과 `set` 함수가 포함된 객체를 받아서 쓰기 가능한 ref 객체를 생성할 수도 있습니다.
+[getter 함수](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get#description)를 받아, getter의 반환값을 담은 읽기 전용 반응형 [ref](07_composition_and_reactivity_apis.md#api-reactivity-core-ref) 객체를 반환합니다. 또한 `get`과 `set` 함수가 포함된 객체를 받아서 쓰기 가능한 ref 객체를 생성할 수도 있습니다.
 
 - **타입**
 
@@ -1299,11 +1297,11 @@ export default {
 
   반응형 변환은 모든 중첩 속성에 재귀적으로 적용됩니다. 반응형 객체는 [ref](07_composition_and_reactivity_apis.md#api-reactivity-core-ref) 속성도 깊게 언랩하면서 반응성(reactivity)을 유지합니다.
 
-  또한 ref가 반응형 배열이나 `Map`과 같은 네이티브 컬렉션 타입의 요소로 접근될 때는 ref 언래핑이 수행되지 않는다는 점에 유의해야 합니다.
+  단, 반응형 배열이나 `Map`과 같은 네이티브 컬렉션 타입의 요소인 ref에 접근할 때는 ref를 언래핑하지 않습니다.
 
   깊은 변환을 피하고 루트 레벨에서만 반응성을 유지하려면 [shallowReactive()](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowreactive)를 사용하세요.
 
-  반환된 객체와 그 중첩 객체들은 [ES Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)로 래핑되며, **원본 객체와 동일하지 않습니다**. 반응형 프록시만을 사용하고 원본 객체에 의존하지 않는 것이 권장됩니다.
+  반환된 객체와 그 중첩 객체들은 [ES Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)로 래핑되며, **원본 객체와 동일하지 않습니다**. 원본 객체에 의존하지 말고 반응형 프록시만 사용하는 것을 권장합니다.
 
 - **예시**
 
@@ -1334,7 +1332,7 @@ export default {
   console.log(count.value) // 3
   ```
 
-  ref가 배열이나 컬렉션 요소로 접근될 때는 **언랩되지 않습니다**:
+  배열이나 컬렉션 요소인 ref에 접근할 때는 **언랩되지 않습니다**:
 
   ```js
   const books = reactive([ref('Vue 3 Guide')])
@@ -1377,7 +1375,7 @@ export default {
 
 - **세부사항**
 
-  읽기 전용 프록시는 깊게 적용됩니다: 중첩된 모든 속성도 읽기 전용이 됩니다. 또한 `reactive()`와 동일한 ref 언래핑 동작을 가지지만, 언랩된 값도 읽기 전용이 됩니다.
+  읽기 전용 프록시는 깊게 적용되어 중첩된 모든 속성도 읽기 전용이 됩니다. ref는 `reactive()`와 동일하게 언래핑하지만, 언랩된 값도 읽기 전용이 됩니다.
 
   깊은 변환을 피하려면 [shallowReadonly()](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowreadonly)를 사용하세요.
 
@@ -1431,11 +1429,13 @@ export default {
 
 - **세부사항**
 
-  첫 번째 인자는 실행할 effect 함수입니다. effect 함수는 정리 콜백(callback)을 등록할 수 있는 함수를 인자로 받습니다. 정리 콜백은 effect가 다음에 다시 실행되기 직전에 호출되며, 예를 들어 대기 중인 비동기 요청과 같은 무효화된 부수 효과를 정리하는 데 사용할 수 있습니다(아래 예시 참고).
+  첫 번째 인자는 실행할 effect 함수입니다. effect 함수는 정리 콜백(callback)을 등록할 수 있는 함수를 인자로 받습니다. 정리 콜백은 effect가 다시 실행되기 직전에 호출되며, 대기 중인 비동기 요청처럼 무효화된 부수 효과를 정리하는 데 사용할 수 있습니다(아래 예시 참고).
 
   두 번째 인자는 선택적 옵션 객체로, effect의 flush 타이밍을 조정하거나 의존성 디버깅에 사용할 수 있습니다.
 
-  기본적으로 watcher는 컴포넌트(component) 렌더링 직전에 실행됩니다. `flush: 'post'`로 설정하면 watcher가 컴포넌트 렌더링(rendering) 후에 실행됩니다. 자세한 내용은 [콜백 flush 타이밍](02_essentials.md#guide-essentials-watchers-callback-flush-timing)을 참고하세요. 드물게, 반응형 의존성이 변경될 때 watcher를 즉시 트리거해야 하는 경우도 있습니다(예: 캐시 무효화). 이 경우 `flush: 'sync'`를 사용할 수 있습니다. 단, 이 설정은 여러 속성이 동시에 업데이트될 때 성능 및 데이터 일관성 문제를 일으킬 수 있으므로 주의해서 사용해야 합니다.
+  기본적으로 watcher는 컴포넌트(component) 렌더링 직전에 실행됩니다. `flush: 'post'`로 설정하면 watcher가 컴포넌트 렌더링(rendering) 후에 실행됩니다. 자세한 내용은 [콜백 flush 타이밍](02_essentials.md#guide-essentials-watchers-callback-flush-timing)을 참고하세요.
+
+  드물게 반응형 의존성이 변경될 때 watcher를 즉시 트리거해야 한다면(예: 캐시 무효화) `flush: 'sync'`를 사용할 수 있습니다. 단, 여러 속성이 동시에 업데이트될 때 성능 및 데이터 일관성 문제를 일으킬 수 있으므로 주의해서 사용해야 합니다.
 
   반환값은 effect의 재실행을 중지할 수 있는 핸들 함수입니다.
 
@@ -1592,9 +1592,9 @@ export default {
   - 반응형 객체
   - ...또는 위의 항목들의 배열
 
-  두 번째 인자는 소스가 변경될 때 호출되는 콜백입니다. 콜백은 새로운 값, 이전 값, 그리고 부수 효과 정리 콜백을 등록하는 함수, 이렇게 세 개의 인자를 받습니다. 정리 콜백은 effect가 다음에 다시 실행되기 직전에 호출되며, 예를 들어 대기 중인 비동기 요청과 같은 무효화된 부수 효과를 정리하는 데 사용할 수 있습니다.
+  두 번째 인자는 소스가 변경될 때 호출되는 콜백입니다. 콜백은 새로운 값, 이전 값, 부수 효과 정리 콜백을 등록하는 함수를 차례로 인자로 받습니다. 정리 콜백은 effect가 다시 실행되기 직전에 호출되며, 대기 중인 비동기 요청처럼 무효화된 부수 효과를 정리하는 데 사용할 수 있습니다.
 
-  여러 소스를 감시할 때, 콜백은 소스 배열에 대응하는 새로운 값/이전 값의 두 배열을 받습니다.
+  여러 소스를 감시할 때, 콜백은 소스 배열에 대응하는 새로운 값의 배열과 이전 값의 배열을 받습니다.
 
   세 번째 선택적 인자는 옵션 객체로, 다음과 같은 옵션을 지원합니다:
 
@@ -1633,7 +1633,7 @@ export default {
   })
   ```
 
-  여러 소스를 감시할 때, 콜백은 소스 배열에 대응하는 새로운 값/이전 값의 배열을 받습니다:
+  여러 소스 감시:
 
   ```js
   watch([fooRef, barRef], ([foo, bar], [prevFoo, prevBar]) => {
@@ -1641,7 +1641,7 @@ export default {
   })
   ```
 
-  getter 소스를 사용할 때, getter의 반환값이 변경된 경우에만 watcher가 실행됩니다. 깊은 변경에도 콜백이 실행되길 원한다면, `{ deep: true }`로 watcher를 명시적으로 깊은 모드로 설정해야 합니다. 깊은 모드에서는, 콜백이 깊은 변경에 의해 트리거된 경우 새 값과 이전 값이 동일한 객체가 됩니다:
+  getter 소스를 사용할 때, getter의 반환값이 변경된 경우에만 watcher가 실행됩니다. 깊은 변경에도 콜백을 실행하려면, `{ deep: true }`로 watcher를 명시적으로 깊은 모드로 설정해야 합니다. 깊은 모드에서 깊은 변경이 콜백을 트리거하면 새 값과 이전 값은 동일한 객체입니다:
 
   ```js
   const state = reactive({ count: 0 })
@@ -1663,7 +1663,7 @@ export default {
   })
   ```
 
-  `watch()`는 [`watchEffect()`](07_composition_and_reactivity_apis.md#api-reactivity-core-watcheffect)와 동일한 flush 타이밍 및 디버깅 옵션을 공유합니다:
+  `watch()`는 [`watchEffect()`](07_composition_and_reactivity_apis.md#api-reactivity-core-watcheffect)와 동일한 flush 타이밍 및 디버깅 옵션을 지원합니다:
 
   ```js
   watch(source, callback, {
@@ -1779,7 +1779,7 @@ export default {
   function isRef<T>(r: Ref<T> | unknown): r is Ref<T>
   ```
 
-  반환 타입이 [타입 프레디케이트](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)임에 유의하세요. 즉, `isRef`는 타입 가드로 사용할 수 있습니다:
+  반환 타입이 [타입 프레디케이트](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)이므로 `isRef`를 타입 가드로 사용할 수 있습니다:
 
   ```ts
   let foo: unknown
@@ -1792,7 +1792,7 @@ export default {
 <a id="api-reactivity-utilities-unref"></a>
 
 ### unref()
-인자가 ref이면 내부 값을 반환하고, 그렇지 않으면 인자 자체를 반환합니다. 이는 `val = isRef(val) ? val.value : val`의 축약 함수입니다.
+인자가 ref이면 내부 값을 반환하고, 그렇지 않으면 인자 자체를 반환합니다. `val = isRef(val) ? val.value : val`의 축약 함수입니다.
 
 - **타입**
 
@@ -1814,7 +1814,7 @@ export default {
 ### toRef()
 값 / ref / getter를 ref로 정규화하는 데 사용할 수 있습니다 (3.3+).
 
-또한 소스 반응형 객체의 속성에 대한 ref를 생성하는 데 사용할 수도 있습니다. 생성된 ref는 소스 속성과 동기화됩니다: 소스 속성을 변경하면 ref가 업데이트되고, 그 반대도 마찬가지입니다.
+또한 소스 반응형 객체의 속성에 대한 ref를 생성할 수도 있습니다. 생성된 ref는 소스 속성과 동기화되어, 소스 속성을 변경하면 ref가 업데이트되고 그 반대도 마찬가지입니다.
 
 - **타입**
 
@@ -1874,13 +1874,13 @@ export default {
   console.log(fooRef.value) // 3
   ```
 
-  이는 다음과 다릅니다:
+  다음과는 다릅니다:
 
   ```js
   const fooRef = ref(state.foo)
   ```
 
-  위의 ref는 `state.foo`와 **동기화되지 않습니다**. `ref()`가 단순 숫자 값을 받기 때문입니다.
+  `ref()`는 단순 숫자 값을 받으므로 이 ref는 `state.foo`와 **동기화되지 않습니다**.
 
   `toRef()`는 prop의 ref를 컴포저블(composable) 함수에 전달하고 싶을 때 유용합니다:
 
@@ -1899,18 +1899,18 @@ export default {
   </script>
   ```
 
-  `toRef`를 컴포넌트(component) props와 함께 사용할 때는 props 변경에 대한 일반적인 제한이 여전히 적용됩니다. ref에 새 값을 할당하려고 하면 prop을 직접 수정하려는 것과 동일하며 허용되지 않습니다. 이 경우 [`computed`](07_composition_and_reactivity_apis.md#api-reactivity-core-computed)의 `get`과 `set`을 사용하는 것을 고려할 수 있습니다. 자세한 내용은 [컴포넌트에서 `v-model` 사용하기](03_components_and_reusability.md#guide-components-v-model) 가이드를 참고하세요.
+  `toRef`를 컴포넌트(component) props와 함께 사용할 때는 props 변경에 대한 일반적인 제한이 그대로 적용됩니다. ref에 새 값을 할당하는 것은 prop을 직접 수정하는 것과 같으므로 허용되지 않습니다. 이 경우 [`computed`](07_composition_and_reactivity_apis.md#api-reactivity-core-computed)의 `get`과 `set`을 사용하는 방법을 고려할 수 있습니다. 자세한 내용은 [컴포넌트에서 `v-model` 사용하기](03_components_and_reusability.md#guide-components-v-model) 가이드를 참고하세요.
 
-  객체 속성 시그니처를 사용할 때, `toRef()`는 소스 속성이 현재 존재하지 않더라도 사용 가능한 ref를 반환합니다. 이를 통해 [`toRefs`](07_composition_and_reactivity_apis.md#api-reactivity-utilities-torefs)로는 감지되지 않는 선택적 속성도 다룰 수 있습니다.
+  객체 속성 시그니처를 사용할 때, `toRef()`는 소스 속성이 현재 존재하지 않더라도 사용 가능한 ref를 반환합니다. 따라서 [`toRefs`](07_composition_and_reactivity_apis.md#api-reactivity-utilities-torefs)로는 감지되지 않는 선택적 속성도 다룰 수 있습니다.
 
 <a id="api-reactivity-utilities-tovalue"></a>
 
 ### toValue()
 - 3.3+에서만 지원
 
-값 / ref / getter를 값으로 정규화합니다. 이는 [unref()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-unref)와 유사하지만, getter도 정규화한다는 점이 다릅니다. 인자가 getter라면 getter를 호출하고 그 결과를 반환합니다.
+값 / ref / getter를 값으로 정규화합니다. [unref()](07_composition_and_reactivity_apis.md#api-reactivity-utilities-unref)와 유사하지만, 인자가 getter이면 getter를 호출하고 그 결과를 반환한다는 점이 다릅니다.
 
-이 함수는 [컴포저블](03_components_and_reusability.md#guide-reusability-composables)에서 값, ref, getter 중 어떤 것이든 받을 수 있는 인자를 정규화할 때 사용할 수 있습니다.
+[컴포저블](03_components_and_reusability.md#guide-reusability-composables)에서 값, ref, getter 중 어떤 것이든 받을 수 있는 인자를 정규화할 때 사용할 수 있습니다.
 
 - **타입**
 
@@ -1984,7 +1984,7 @@ export default {
   console.log(state.foo) // 3
   ```
 
-  `toRefs`는 컴포저블 함수에서 반응형 객체를 반환하면서, 소비하는 컴포넌트가 반환된 객체를 구조 분해/스프레드해도 반응성(reactivity)을 잃지 않게 하고 싶을 때 유용합니다:
+  `toRefs`는 컴포저블 함수에서 반응형 객체를 반환할 때 유용합니다. 이를 사용하는 컴포넌트가 반환된 객체를 구조 분해/스프레드해도 반응성(reactivity)을 잃지 않습니다:
 
   ```js
   function useFeatureX() {
@@ -2102,7 +2102,7 @@ export default {
 <a id="api-reactivity-advanced-triggerref"></a>
 
 ### triggerRef()
-[shallow ref](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowref)에 의존하는 효과를 강제로 트리거합니다. 이는 일반적으로 shallow ref의 내부 값을 깊게 변경한 후에 사용됩니다.
+[shallow ref](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowref)에 의존하는 효과를 강제로 트리거합니다. 일반적으로 shallow ref의 내부 값을 깊게 변경한 후에 사용합니다.
 
 - **타입**
 
@@ -2152,7 +2152,7 @@ export default {
 
   `customRef()`는 팩토리 함수를 받으며, 이 함수는 `track`과 `trigger` 함수를 인자로 받아 `get`과 `set` 메서드를 가진 객체를 반환해야 합니다.
 
-  일반적으로 `track()`은 `get()` 내부에서, `trigger()`는 `set()` 내부에서 호출되어야 합니다. 하지만 언제 호출할지, 혹은 호출하지 않을지에 대한 완전한 제어권이 있습니다.
+  일반적으로 `track()`은 `get()` 내부에서, `trigger()`는 `set()` 내부에서 호출해야 합니다. 하지만 언제 호출할지, 혹은 호출하지 않을지는 직접 정할 수 있습니다.
 
 - **예시**
 
@@ -2217,7 +2217,7 @@ export default {
 
 - **세부사항**
 
-  `reactive()`와 달리, 깊은 변환이 없습니다: 얕은 반응성 객체에서는 루트 레벨 속성만 반응성을 가집니다. 속성 값은 그대로 저장되고 노출됩니다. 즉, ref 값을 가진 속성은 **자동으로 언래핑되지 않습니다**.
+  `reactive()`와 달리 깊은 변환이 없어, 얕은 반응성 객체에서는 루트 레벨 속성만 반응성을 가집니다. 속성 값은 그대로 저장되고 노출되므로, ref 값을 가진 속성은 **자동으로 언래핑되지 않습니다**.
 
   **주의해서 사용하세요**
   얕은 데이터 구조는 컴포넌트의 루트 레벨 상태에만 사용해야 합니다. 깊은 반응성 객체 내부에 중첩해서 사용하면 일관성 없는 반응성 트리 구조가 만들어져, 동작을 이해하고 디버깅하기 어려워질 수 있습니다.
@@ -2256,7 +2256,7 @@ export default {
 
 - **세부사항**
 
-  `readonly()`와 달리, 깊은 변환이 없습니다: 루트 레벨 속성만 읽기 전용으로 만들어집니다. 속성 값은 그대로 저장되고 노출됩니다. 즉, ref 값을 가진 속성은 **자동으로 언래핑되지 않습니다**.
+  `readonly()`와 달리 깊은 변환이 없어, 루트 레벨 속성만 읽기 전용이 됩니다. 속성 값은 그대로 저장되고 노출되므로, ref 값을 가진 속성은 **자동으로 언래핑되지 않습니다**.
 
   **주의해서 사용하세요**
   얕은 데이터 구조는 컴포넌트의 루트 레벨 상태에만 사용해야 합니다. 깊은 반응성 객체 내부에 중첩해서 사용하면 일관성 없는 반응성 트리 구조가 만들어져, 동작을 이해하고 디버깅하기 어려워질 수 있습니다.
@@ -2297,7 +2297,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
   `toRaw()`는 [`reactive()`](07_composition_and_reactivity_apis.md#api-reactivity-core-reactive), [`readonly()`](07_composition_and_reactivity_apis.md#api-reactivity-core-readonly), [`shallowReactive()`](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowreactive), [`shallowReadonly()`](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowreadonly)로 생성된 프록시에서 원본 객체를 반환할 수 있습니다.
 
-  이는 프록시 접근/추적 오버헤드 없이 임시로 읽거나, 변경을 트리거하지 않고 쓸 수 있는 탈출구입니다. 원본 객체에 대한 지속적인 참조를 유지하는 것은 **권장되지 않습니다**. 주의해서 사용하세요.
+  프록시 접근/추적 오버헤드 없이 임시로 읽거나, 변경을 트리거하지 않고 쓸 때 사용하는 탈출구입니다. 원본 객체에 대한 참조를 계속 유지하는 것은 **권장되지 않습니다**. 주의해서 사용하세요.
 
 - **예시**
 
@@ -2331,11 +2331,11 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
   ```
 
   **주의해서 사용하세요**
-  `markRaw()`와 `shallowReactive()`와 같은 얕은 API를 사용하면, 기본으로 적용되는 깊은 반응성/읽기 전용 변환에서 선택적으로 벗어나, 상태 그래프에 가공되지 않은(non-proxied) 객체를 삽입할 수 있습니다. 다양한 이유로 사용할 수 있습니다:
+  `markRaw()`나 `shallowReactive()` 같은 얕은 API를 사용하면, 기본으로 적용되는 깊은 반응성/읽기 전용 변환에서 선택적으로 벗어나 상태 그래프에 가공되지 않은(non-proxied) 객체를 넣을 수 있습니다. 다음과 같은 이유로 사용할 수 있습니다:
 
-  - 일부 값은 반응성으로 만들면 안 됩니다. 예를 들어 복잡한 3rd party 클래스 인스턴스(instance)나 Vue 컴포넌트 객체 등입니다.
+  - 복잡한 3rd party 클래스 인스턴스(instance)나 Vue 컴포넌트 객체처럼 반응성으로 만들면 안 되는 값이 있습니다.
 
-  - 프록시 변환을 건너뛰면 불변 데이터 소스를 가진 대용량 리스트 렌더링(rendering) 시 성능 향상을 얻을 수 있습니다.
+  - 불변 데이터 소스를 가진 대용량 리스트를 렌더링(rendering)할 때 프록시 변환을 건너뛰면 성능이 향상될 수 있습니다.
 
   프록시 변환에서 제외되는 것은 루트 객체뿐입니다. 내부의 중첩 객체까지 `markRaw`로 표시하지 않았다면, 그 중첩 객체를 다른 반응형 객체에 넣고 다시 읽을 때는 프록시를 얻게 됩니다. 이때 원본과 프록시를 섞어 쓰면 같은 객체인지 비교하는 연산에서 예상과 다른 결과가 나올 수 있습니다. 이를 **아이덴티티 위험**이라고 합니다:
 
@@ -2352,13 +2352,13 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
   console.log(foo.nested === bar.nested) // false
   ```
 
-  아이덴티티 위험은 일반적으로 드뭅니다. 하지만 이러한 위험을 안전하게 피하면서 API를 제대로 활용하려면, 반응성 시스템의 동작 원리를 확실하게 이해하고 있어야 합니다.
+  아이덴티티 위험은 일반적으로 드뭅니다. 하지만 이 위험을 피하면서 API를 제대로 활용하려면 반응성 시스템의 동작 원리를 확실하게 이해해야 합니다.
 
 
 <a id="api-reactivity-advanced-effectscope"></a>
 
 ### effectScope()
-효과 스코프 객체를 생성하며, 그 안에서 만들어진 반응성 효과(즉, computed와 watcher)를 함께 캡처하고 일괄적으로 해제(dispose)할 수 있습니다. 이 API의 자세한 사용 사례는 해당 [RFC](https://github.com/vuejs/rfcs/blob/master/active-rfcs/0041-reactivity-effect-scope.md)를 참고하세요.
+효과 스코프 객체를 생성합니다. 이 객체는 그 안에서 만들어진 반응성 효과(즉, computed와 watcher)를 캡처하여 한꺼번에 해제(dispose)할 수 있게 합니다. 이 API의 자세한 사용 사례는 해당 [RFC](https://github.com/vuejs/rfcs/blob/master/active-rfcs/0041-reactivity-effect-scope.md)를 참고하세요.
 
 - **타입**
 
@@ -2404,7 +2404,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 ### onScopeDispose()
 현재 활성화된 [effect scope](07_composition_and_reactivity_apis.md#api-reactivity-advanced-effectscope)에 dispose 콜백(callback)을 등록합니다. 해당 effect scope가 중지될 때 콜백이 호출됩니다.
 
-이 메서드는 재사용 가능한 컴포지션 함수에서 컴포넌트에 종속되지 않는 `onUnmounted`의 대안으로 사용할 수 있습니다. 각 Vue 컴포넌트의 `setup()` 함수도 effect scope 내에서 호출되기 때문입니다.
+각 Vue 컴포넌트의 `setup()` 함수도 effect scope 내에서 호출되므로, 재사용 가능한 컴포지션 함수에서 이 메서드를 `onUnmounted` 대신 사용하면 컴포넌트에 종속되지 않습니다.
 
 활성화된 effect scope 없이 이 함수를 호출하면 경고가 발생합니다. 3.5+에서는 두 번째 인자로 `true`를 전달하여 이 경고를 억제할 수 있습니다.
 
@@ -2426,7 +2426,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/api/composition-api-lifecycle.md
 
 **사용 참고**
-이 페이지에 나열된 모든 API는 컴포넌트(component)의 `setup()` 단계에서 동기적으로 호출되어야 합니다. 자세한 내용은 [가이드 - 라이프사이클(lifecycle) 훅](02_essentials.md#guide-essentials-lifecycle)을 참고하세요.
+이 페이지에 나열된 모든 API는 컴포넌트(component)의 `setup()` 단계에서 동기적으로 호출해야 합니다. 자세한 내용은 [가이드 - 라이프사이클(lifecycle) 훅](02_essentials.md#guide-essentials-lifecycle)을 참고하세요.
 
 
 <a id="api-composition-api-lifecycle-onmounted"></a>
@@ -2446,9 +2446,9 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
   - 모든 동기 자식 컴포넌트가 마운트된 후 (비동기 컴포넌트나 `<Suspense>` 트리 내의 컴포넌트는 포함하지 않음).
 
-  - 자신의 DOM 트리가 생성되어 부모 컨테이너에 삽입된 후. 애플리케이션의 루트 컨테이너가 문서 내에 있는 경우에만 컴포넌트의 DOM 트리가 문서 내에 있음이 보장됩니다.
+  - 자신의 DOM 트리가 생성되어 부모 컨테이너에 삽입된 후. 단, 애플리케이션의 루트 컨테이너가 문서 내에 있을 때만 컴포넌트의 DOM 트리도 문서 내에 있다고 보장됩니다.
 
-  이 훅(hook)은 일반적으로 컴포넌트의 렌더링(rendering)된 DOM에 접근해야 하는 부수 효과를 수행하거나, [서버 렌더링 애플리케이션](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr)에서 DOM 관련 코드를 클라이언트로 제한할 때 사용됩니다.
+  이 훅(hook)은 일반적으로 렌더링(rendering)된 컴포넌트의 DOM에 접근해야 하는 부수 효과를 수행하거나, [서버 렌더링 애플리케이션](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr)에서 DOM 관련 코드를 클라이언트로 제한할 때 사용됩니다.
 
   **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2487,7 +2487,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
   부모 컴포넌트의 updated 훅은 자식 컴포넌트의 훅이 호출된 후에 호출됩니다.
 
-  이 훅은 컴포넌트의 모든 DOM 업데이트 후에 호출되며, 이 업데이트는 서로 다른 상태 변경들로 인해 발생할 수 있습니다. 여러 상태 변경이 성능상의 이유로 하나의 렌더 사이클로 묶일 수 있기 때문입니다. 특정 상태 변경 후에 업데이트된 DOM에 접근해야 한다면 [nextTick()](07_composition_and_reactivity_apis.md#api-general-nexttick)을 대신 사용하세요.
+  이 훅은 컴포넌트의 DOM이 업데이트될 때마다 그 후에 호출됩니다. 성능상의 이유로 여러 상태 변경이 하나의 렌더 사이클로 묶일 수 있어, 한 번의 업데이트가 서로 다른 상태 변경들에서 비롯될 수 있습니다. 특정 상태 변경 후에 업데이트된 DOM에 접근해야 한다면 [nextTick()](07_composition_and_reactivity_apis.md#api-general-nexttick)을 대신 사용하세요.
 
   **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2569,7 +2569,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
 - **상세 설명**
 
-  이 훅이 호출될 때, 컴포넌트는 반응형 상태 설정을 마쳤지만 아직 DOM 노드가 생성되지 않았습니다. 곧 처음으로 DOM 렌더 효과를 실행할 예정입니다.
+  이 훅이 호출될 때, 컴포넌트는 반응형 상태 설정을 마쳤지만 아직 DOM 노드를 생성하지 않았습니다. 곧 DOM 렌더 효과를 처음으로 실행합니다.
 
   **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2603,7 +2603,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
 - **상세 설명**
 
-  이 훅이 호출될 때, 컴포넌트 인스턴스는 여전히 완전히 동작 가능한 상태입니다.
+  이 훅이 호출될 때, 컴포넌트 인스턴스는 아직 완전히 동작합니다.
 
   **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2626,7 +2626,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
 - **상세 설명**
 
-  오류는 다음과 같은 소스에서 포착될 수 있습니다:
+  다음 소스에서 발생한 오류를 포착할 수 있습니다:
 
   - 컴포넌트 렌더링
   - 이벤트 핸들러
@@ -2636,30 +2636,30 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
   - 커스텀 디렉티브(directive) 훅
   - 트랜지션(transition) 훅
 
-  이 훅은 오류, 오류를 발생시킨 컴포넌트 인스턴스, 오류 소스 타입을 지정하는 정보 문자열, 이렇게 세 개의 인자를 받습니다.
+  이 훅은 오류, 오류를 발생시킨 컴포넌트 인스턴스, 오류 소스 타입을 나타내는 정보 문자열을 차례로 인자로 받습니다.
 
   **참고**
   프로덕션 환경에서는 세 번째 인자(`info`)가 전체 정보 문자열 대신 축약된 코드로 제공됩니다. 코드와 문자열 매핑은 [프로덕션 오류 코드 참조](09_style_guide_examples_and_reference.md#error-reference-index-runtime-errors)에서 확인할 수 있습니다.
 
 
-  `onErrorCaptured()`에서 컴포넌트 상태를 수정하여 사용자에게 오류 상태를 표시할 수 있습니다. 하지만 오류 상태가 오류를 발생시킨 원래 콘텐츠를 렌더링하지 않도록 주의해야 합니다. 그렇지 않으면 컴포넌트가 무한 렌더 루프에 빠질 수 있습니다.
+  `onErrorCaptured()`에서 컴포넌트 상태를 수정하여 사용자에게 오류 상태를 표시할 수 있습니다. 하지만 오류 상태에서 오류를 발생시킨 원래 콘텐츠를 다시 렌더링하면 컴포넌트가 무한 렌더 루프에 빠질 수 있으므로 주의해야 합니다.
 
   이 훅은 `false`를 반환하여 오류의 추가 전파를 중단할 수 있습니다. 아래의 오류 전파 규칙을 참고하세요.
 
   **오류 전파 규칙**
 
-  - 기본적으로, 애플리케이션 레벨의 [`app.config.errorHandler`](07_composition_and_reactivity_apis.md#api-application-app-config-errorhandler)가 정의되어 있다면 모든 오류는 여전히 해당 핸들러로 전달됩니다. 이를 통해 오류를 한 곳에서 분석 서비스로 보고할 수 있습니다.
+  - 기본적으로, 애플리케이션 레벨의 [`app.config.errorHandler`](07_composition_and_reactivity_apis.md#api-application-app-config-errorhandler)가 정의되어 있다면 모든 오류는 여전히 해당 핸들러로 전달됩니다. 따라서 한 곳에서 오류를 분석 서비스로 보고할 수 있습니다.
 
   - 컴포넌트의 상속 체인 또는 부모 체인에 여러 개의 `errorCaptured` 훅이 존재하는 경우, 동일한 오류에 대해 모두 하위에서 상위 순서로 호출됩니다. 이는 네이티브 DOM 이벤트의 버블링 메커니즘과 유사합니다.
 
   - `errorCaptured` 훅 자체에서 오류가 발생하면, 이 오류와 원래 포착된 오류 모두 `app.config.errorHandler`로 전달됩니다.
 
-  - `errorCaptured` 훅이 `false`를 반환하면 오류의 추가 전파가 중단됩니다. 이는 "이 오류는 처리되었으니 무시해야 한다"는 의미입니다. 이 경우 추가적인 `errorCaptured` 훅이나 `app.config.errorHandler`는 이 오류에 대해 호출되지 않습니다.
+  - `errorCaptured` 훅이 `false`를 반환하면 오류의 추가 전파가 중단됩니다. "이 오류는 처리되었으니 무시해야 한다"는 의미이므로, 이 오류에 대해서는 다른 `errorCaptured` 훅이나 `app.config.errorHandler`가 더 이상 호출되지 않습니다.
 
 <a id="api-composition-api-lifecycle-onrendertracked"></a>
 
 ### onRenderTracked()  (개발 모드 전용)
-컴포넌트의 렌더 효과에 의해 반응형 의존성이 추적될 때 호출되는 디버그 훅을 등록합니다.
+컴포넌트의 렌더 효과가 반응형 의존성을 추적할 때 호출되는 디버그 훅을 등록합니다.
 
 **이 훅은 개발 모드에서만 동작하며, 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2710,7 +2710,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-lifecycle-onactivated"></a>
 
 ### onActivated()
-[`<KeepAlive>`](08_component_and_advanced_apis.md#api-built-in-components-keepalive)로 캐시된 트리의 일부로 컴포넌트 인스턴스가 DOM에 삽입된 후 호출될 콜백을 등록합니다.
+[`<KeepAlive>`](08_component_and_advanced_apis.md#api-built-in-components-keepalive)로 캐시된 트리에 속한 컴포넌트 인스턴스가 DOM에 삽입된 후 호출될 콜백을 등록합니다.
 
 **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2725,7 +2725,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-lifecycle-ondeactivated"></a>
 
 ### onDeactivated()
-[`<KeepAlive>`](08_component_and_advanced_apis.md#api-built-in-components-keepalive)로 캐시된 트리의 일부로 컴포넌트 인스턴스가 DOM에서 제거된 후 호출될 콜백을 등록합니다.
+[`<KeepAlive>`](08_component_and_advanced_apis.md#api-built-in-components-keepalive)로 캐시된 트리에 속한 컴포넌트 인스턴스가 DOM에서 제거된 후 호출될 콜백을 등록합니다.
 
 **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
@@ -2740,7 +2740,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-lifecycle-onserverprefetch"></a>
 
 ### onServerPrefetch()  (SSR only)
-컴포넌트 인스턴스가 서버에서 렌더링되기 전에 해결되어야 하는 비동기 함수를 등록합니다.
+서버에서 컴포넌트 인스턴스를 렌더링하기 전에 완료해야 하는 비동기 함수를 등록합니다.
 
 - **타입**
 
@@ -2805,11 +2805,11 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
 - **세부사항**
 
-  `provide()`는 두 개의 인자를 받습니다. 첫 번째는 문자열 또는 심볼이 될 수 있는 key이고, 두 번째는 주입할 값입니다.
+  첫 번째 인자는 문자열 또는 심볼인 key이고, 두 번째 인자는 주입할 값입니다.
 
   TypeScript를 사용할 때, key는 `InjectionKey`로 캐스팅된 심볼일 수 있습니다. `InjectionKey`는 Vue에서 제공하는 유틸리티 타입으로, `Symbol`을 확장하며 `provide()`와 `inject()` 간의 값 타입을 동기화하는 데 사용할 수 있습니다.
 
-  라이프사이클(lifecycle) 훅 등록 API와 유사하게, `provide()`는 컴포넌트(component)의 `setup()` 단계에서 동기적으로 호출되어야 합니다.
+  라이프사이클(lifecycle) 훅 등록 API와 유사하게, `provide()`는 컴포넌트(component)의 `setup()` 단계에서 동기적으로 호출해야 합니다.
 
 - **예시**
 
@@ -2837,7 +2837,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-dependency-injection-inject"></a>
 
 ### inject()
-상위 컴포넌트 또는 애플리케이션(`app.provide()`를 통해)에서 제공한 값을 주입합니다.
+상위 컴포넌트나 애플리케이션(`app.provide()` 사용)이 제공한 값을 주입합니다.
 
 - **타입**
 
@@ -2858,13 +2858,13 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 
 - **세부사항**
 
-  첫 번째 인자는 주입 키입니다. Vue는 부모 체인을 따라 올라가며 일치하는 키로 제공된 값을 찾습니다. 부모 체인에서 여러 컴포넌트가 동일한 키를 제공하는 경우, 주입하는 컴포넌트에 가장 가까운 컴포넌트가 체인 상위의 값들을 "가리며(shadow)", 그 컴포넌트의 값이 사용됩니다. 일치하는 키의 값이 없고 기본값도 제공되지 않았다면, `inject()`는 `undefined`를 반환합니다.
+  첫 번째 인자는 주입 키입니다. Vue는 부모 체인을 따라 올라가며 일치하는 키로 제공된 값을 찾습니다. 부모 체인에서 여러 컴포넌트가 동일한 키를 제공하면, 주입하는 컴포넌트에 가장 가까운 컴포넌트의 값이 체인 상위의 값들을 "가리고(shadow)" 사용됩니다. 일치하는 키의 값이 없고 기본값도 제공하지 않았다면, `inject()`는 `undefined`를 반환합니다.
 
   두 번째 인자는 선택 사항이며, 일치하는 값이 없을 때 사용할 기본값입니다.
 
-  두 번째 인자는 값 생성 비용이 큰 경우 값을 반환하는 팩토리 함수가 될 수도 있습니다. 이 경우, 세 번째 인자로 `true`를 전달하여 해당 함수가 값 자체가 아닌 팩토리로 사용되어야 함을 나타내야 합니다.
+  값 생성 비용이 크다면 두 번째 인자로 값을 반환하는 팩토리 함수를 전달할 수도 있습니다. 이 경우 세 번째 인자로 `true`를 전달하여, 해당 함수가 값 자체가 아닌 팩토리임을 나타내야 합니다.
 
-  라이프사이클 훅(hook) 등록 API와 유사하게, `inject()`는 컴포넌트의 `setup()` 단계에서 동기적으로 호출되어야 합니다.
+  라이프사이클 훅(hook) 등록 API와 유사하게, `inject()`는 컴포넌트의 `setup()` 단계에서 동기적으로 호출해야 합니다.
 
   TypeScript를 사용할 때, key는 `InjectionKey` 타입일 수 있습니다. `InjectionKey`는 Vue에서 제공하는 유틸리티 타입으로, `Symbol`을 확장하며 `provide()`와 `inject()` 간의 값 타입을 동기화하는 데 사용할 수 있습니다.
 
@@ -2906,7 +2906,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 ### hasInjectionContext()
 - 3.3+에서만 지원
 
-잘못된 위치(예: `setup()` 외부)에서 호출했다는 경고 없이 [inject()](07_composition_and_reactivity_apis.md#api-composition-api-dependency-injection-inject)를 사용할 수 있다면 true를 반환합니다. 이 메서드는 내부적으로 `inject()`를 사용하되 최종 사용자에게 경고를 발생시키지 않으려는 라이브러리에서 사용하도록 설계되었습니다.
+잘못된 위치(예: `setup()` 외부)에서 호출했다는 경고 없이 [inject()](07_composition_and_reactivity_apis.md#api-composition-api-dependency-injection-inject)를 사용할 수 있다면 true를 반환합니다. 내부적으로 `inject()`를 사용하면서 최종 사용자에게 경고를 띄우지 않으려는 라이브러리를 위해 설계되었습니다.
 
 - **타입**
 
@@ -2928,7 +2928,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-helpers-useattrs"></a>
 
 ### useAttrs()
-[Setup Context](07_composition_and_reactivity_apis.md#api-composition-api-setup-setup-context)에서 `attrs` 객체를 반환하며, 이 객체에는 현재 컴포넌트(component)의 [폴스루 속성(fallthrough attributes)](03_components_and_reusability.md#guide-components-attrs-fallthrough-attributes)이 포함되어 있습니다. 이 함수는 setup 컨텍스트 객체를 사용할 수 없는 `<script setup>`에서 사용하도록 설계되었습니다.
+[Setup Context](07_composition_and_reactivity_apis.md#api-composition-api-setup-setup-context)에서 `attrs` 객체를 반환하며, 이 객체에는 현재 컴포넌트(component)의 [폴스루 속성(fallthrough attributes)](03_components_and_reusability.md#guide-components-attrs-fallthrough-attributes)이 들어 있습니다. setup 컨텍스트 객체를 사용할 수 없는 `<script setup>`에서 사용하도록 설계되었습니다.
 
 - **타입**
 
@@ -2939,7 +2939,7 @@ Vue에서 생성된 프록시(proxy)의 원본, 즉 가공되지 않은 객체�
 <a id="api-composition-api-helpers-useslots"></a>
 
 ### useSlots()
-[Setup Context](07_composition_and_reactivity_apis.md#api-composition-api-setup-setup-context)에서 `slots` 객체를 반환하며, 이 객체에는 부모로부터 전달된 슬롯(slot)이 Virtual DOM 노드를 반환하는 호출 가능한 함수로 포함되어 있습니다. 이 함수는 setup 컨텍스트 객체를 사용할 수 없는 `<script setup>`에서 사용하도록 설계되었습니다.
+[Setup Context](07_composition_and_reactivity_apis.md#api-composition-api-setup-setup-context)에서 `slots` 객체를 반환하며, 이 객체에는 부모가 전달한 슬롯(slot)이 Virtual DOM 노드를 반환하는 호출 가능한 함수로 들어 있습니다. setup 컨텍스트 객체를 사용할 수 없는 `<script setup>`에서 사용하도록 설계되었습니다.
 
 TypeScript를 사용하는 경우, [`defineSlots()`](08_component_and_advanced_apis.md#api-sfc-script-setup-defineslots)를 대신 사용하는 것이 더 좋습니다.
 
@@ -3030,7 +3030,7 @@ TypeScript를 사용하는 경우, [`defineSlots()`](08_component_and_advanced_a
 <a id="api-composition-api-helpers-useid"></a>
 
 ### useId()  (3.5+)
-접근성 속성이나 폼 요소를 위한 애플리케이션별 고유 ID를 생성하는 데 사용됩니다.
+접근성 속성이나 폼 요소에 사용할, 애플리케이션별로 고유한 ID를 생성합니다.
 
 - **타입**
 
@@ -3057,11 +3057,11 @@ TypeScript를 사용하는 경우, [`defineSlots()`](08_component_and_advanced_a
 
 - **상세 설명**
 
-  `useId()`로 생성된 ID는 애플리케이션별로 고유합니다. 폼 요소와 접근성 속성의 ID를 생성하는 데 사용할 수 있습니다. 동일한 컴포넌트 내에서 여러 번 호출하면 서로 다른 ID가 생성되며, 동일한 컴포넌트의 여러 인스턴스(instance)가 `useId()`를 호출해도 각각 다른 ID가 생성됩니다.
+  동일한 컴포넌트 내에서 `useId()`를 여러 번 호출하면 서로 다른 ID가 생성되며, 동일한 컴포넌트의 여러 인스턴스(instance)가 `useId()`를 호출해도 각각 다른 ID가 생성됩니다.
 
   `useId()`로 생성된 ID는 서버와 클라이언트 렌더링(rendering) 간에도 안정적으로 유지되므로, SSR 애플리케이션에서 하이드레이션(hydration) 불일치 없이 사용할 수 있습니다.
 
   동일한 페이지에 여러 Vue 애플리케이션 인스턴스가 있는 경우, [`app.config.idPrefix`](07_composition_and_reactivity_apis.md#api-application-app-config-idprefix)를 통해 각 앱에 ID 접두사를 지정하여 ID 충돌을 방지할 수 있습니다.
 
   **주의**
-  `useId()`는 인스턴스 충돌을 일으킬 수 있으므로 `computed()` 속성 내부에서 호출하지 않아야 합니다. 대신 ID를 `computed()` 바깥에서 선언하고, 계산 함수 내부에서 이를 참조하세요.
+  `useId()`는 인스턴스 충돌을 일으킬 수 있으므로 `computed()` 속성 내부에서 호출하지 않아야 합니다. 대신 `computed()` 바깥에서 ID를 선언하고 계산 함수 내부에서 참조하세요.

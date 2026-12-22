@@ -20,7 +20,7 @@ Go 표준 라이브러리는 소켓 통신부터 HTTP 클라이언트와 서버,
 
 ### 연결 맺기: Dial 계열
 
-- 가장 자주 쓰는 진입점은 `Dial`. 네트워크 종류와 주소만 주면 해당 프로토콜에 맞는 연결 반환
+- 가장 자주 쓰는 진입점은 `Dial`이며, 네트워크 종류와 주소를 받아 해당 프로토콜에 맞는 연결을 반환
 
 ```go
 func Dial(network, address string) (Conn, error)
@@ -89,7 +89,7 @@ type Conn interface {
 ```
 
 - TCP, UDP, Unix 소켓 연결 모두 이 인터페이스 만족
-- 데드라인 메서드 → 특정 시각 이후로 I/O가 블로킹되지 않도록 강제하는 용도
+- 데드라인 메서드는 특정 시각 이후로 I/O가 블로킹되지 않도록 강제하는 용도
 
 #### Listener: 연결 수신
 
@@ -214,7 +214,7 @@ if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
 ### 개요
 
 - `net/http`는 `net`을 기반으로 HTTP/1.1, HTTP/2 클라이언트와 서버를 구현한 패키지
-  - 외부 웹 프레임워크 없이도 프로덕션급 서버 구축 가능할 만큼 기능이 완결됨
+  - 외부 웹 프레임워크 없이도 프로덕션에서 쓸 서버를 구축 가능
 
 ### 간단한 클라이언트 요청
 
@@ -265,7 +265,7 @@ resp, err := client.Do(req)
 
 ### 서버: Handler와 라우팅
 
-- 서버 쪽의 핵심 개념은 요청을 처리하는 `Handler` 인터페이스
+- 서버에서는 `Handler` 인터페이스가 요청을 처리
 
 ```go
 type Handler interface {

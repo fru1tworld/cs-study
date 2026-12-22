@@ -37,7 +37,7 @@
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/api/built-in-components.md
 
 **등록 및 사용법**
-내장 컴포넌트는 등록 없이 템플릿(template)에서 바로 사용할 수 있습니다. 또한 트리 셰이킹(tree-shaking)이 가능합니다. 즉, 사용된 경우에만 빌드에 포함됩니다.
+내장 컴포넌트는 등록 없이 템플릿(template)에서 바로 사용할 수 있습니다. 트리 셰이킹(tree-shaking)이 가능하므로 사용된 경우에만 빌드에 포함됩니다.
 
 [렌더 함수](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function)에서 사용할 때는 명시적으로 import 해야 합니다. 예시:
 
@@ -242,7 +242,7 @@ h(Transition, {
 
   한 번에 `<KeepAlive>`의 직접 자식으로는 하나의 활성 컴포넌트 인스턴스만 존재할 수 있습니다.
 
-  `<KeepAlive>` 내부에서 컴포넌트가 토글될 때, 해당 컴포넌트의 `activated` 및 `deactivated` 라이프사이클(lifecycle) 훅(hook)이 호출됩니다. 이는 `mounted`와 `unmounted`의 대안으로, 이 두 훅은 호출되지 않습니다. 이 동작은 `<KeepAlive>`의 직접 자식뿐만 아니라 모든 하위 컴포넌트에도 적용됩니다.
+  `<KeepAlive>` 내부에서 컴포넌트가 토글될 때, `mounted`와 `unmounted` 대신 해당 컴포넌트의 `activated` 및 `deactivated` 라이프사이클(lifecycle) 훅(hook)이 호출됩니다. 이 동작은 `<KeepAlive>`의 직접 자식뿐만 아니라 모든 하위 컴포넌트에도 적용됩니다.
 
 - **예시**
 
@@ -431,13 +431,13 @@ h(Transition, {
 
 - **세부사항**
 
-  `v-html`의 내용은 일반 HTML로 삽입되며, Vue 템플릿 문법은 처리되지 않습니다. `v-html`을 사용해 템플릿(template)을 조합하려고 한다면, 그 대신 컴포넌트(component)를 사용하는 방향으로 해결 방법을 다시 검토해 보세요.
+  `v-html`의 내용은 일반 HTML로 삽입되며, Vue 템플릿 문법은 처리되지 않습니다. `v-html`을 사용해 템플릿(template)을 조합하려고 한다면, 컴포넌트(component)로 해결할 수 있는지 다시 검토해 보세요.
 
   **보안 주의**
-  웹사이트에서 임의의 HTML을 동적으로 렌더링(rendering)하는 것은 매우 위험할 수 있습니다. 이는 쉽게 [XSS 공격](https://en.wikipedia.org/wiki/Cross-site_scripting)으로 이어질 수 있기 때문입니다. 신뢰할 수 있는 콘텐츠에만 `v-html`을 사용하고, 사용자가 제공한 콘텐츠에는 **절대** 사용하지 마세요.
+  웹사이트에서 임의의 HTML을 동적으로 렌더링(rendering)하면 쉽게 [XSS 공격](https://en.wikipedia.org/wiki/Cross-site_scripting)으로 이어질 수 있어 매우 위험할 수 있습니다. 신뢰할 수 있는 콘텐츠에만 `v-html`을 사용하고, 사용자가 제공한 콘텐츠에는 **절대** 사용하지 마세요.
 
 
-  [싱글 파일 컴포넌트](01_getting_started_and_tutorial.md#guide-scaling-up-sfc)에서는, `scoped` 스타일이 `v-html` 내부의 콘텐츠에는 적용되지 않습니다. 이는 해당 HTML이 Vue의 템플릿 컴파일러에 의해 처리되지 않기 때문입니다. `v-html` 콘텐츠에 scoped CSS를 적용하려면 [CSS 모듈](08_component_and_advanced_apis.md#api-sfc-css-features-css-modules)을 사용하거나, BEM처럼 수동 스코핑 전략을 적용한 별도의 전역 `<style>` 요소를 사용할 수 있습니다.
+  [싱글 파일 컴포넌트](01_getting_started_and_tutorial.md#guide-scaling-up-sfc)에서는 `scoped` 스타일이 `v-html` 내부의 콘텐츠에 적용되지 않습니다. Vue의 템플릿 컴파일러가 해당 HTML을 처리하지 않기 때문입니다. `v-html` 콘텐츠에 scoped CSS를 적용하려면 [CSS 모듈](08_component_and_advanced_apis.md#api-sfc-css-features-css-modules)을 사용하거나, BEM처럼 수동 스코핑 전략을 적용한 별도의 전역 `<style>` 요소를 사용할 수 있습니다.
 
 - **예시**
 
@@ -546,7 +546,7 @@ h(Transition, {
 
 - **세부사항**
 
-  디렉티브의 값은 현재 반복 중인 요소에 대한 별칭을 제공하기 위해 `alias in expression`이라는 특수 문법을 사용해야 합니다:
+  디렉티브의 값에는 현재 반복 중인 요소의 별칭을 지정하는 특수 문법 `alias in expression`을 사용해야 합니다:
 
   ```vue-html
   <div v-for="item in items">
@@ -783,11 +783,11 @@ h(Transition, {
 <a id="api-built-in-directives-v-slot"></a>
 
 ### v-slot
-props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스코프 슬롯(scoped slots)을 나타냅니다.
+props를 받는 명명된 슬롯(named slots) 또는 스코프 슬롯(scoped slots)을 나타냅니다.
 
 - **축약형:** `#`
 
-- **기대값:** 함수 인자 위치에서 유효한 JavaScript 표현식(구조 분해 지원 포함). 선택 사항 - 슬롯에 props가 전달될 것으로 예상될 때만 필요.
+- **기대값:** 함수 인자 위치에서 유효한 JavaScript 표현식(구조 분해 지원 포함). 선택 사항 - 슬롯이 props를 받을 때만 필요.
 
 - **인자:** 슬롯 이름(선택, 기본값은 `default`)
 
@@ -858,7 +858,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
 
 - **세부사항**
 
-  이후 다시 렌더링될 때, 해당 요소/컴포넌트와 모든 자식은 정적 콘텐츠로 간주되어 건너뛰게 됩니다. 이는 업데이트 성능을 최적화하는 데 사용할 수 있습니다.
+  이후 다시 렌더링할 때 해당 요소/컴포넌트와 모든 자식을 정적 콘텐츠로 간주해 건너뜁니다. 업데이트 성능을 최적화하는 데 사용할 수 있습니다.
 
   ```vue-html
   <!-- 단일 요소 -->
@@ -899,9 +899,9 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
   </div>
   ```
 
-  컴포넌트가 다시 렌더링될 때, `valueA`와 `valueB`가 모두 동일하다면 이 `<div>`와 그 자식에 대한 모든 업데이트를 건너뜁니다. 실제로, 메모이즈된 서브 트리의 복사본을 재사용할 수 있으므로 Virtual DOM VNode 생성조차도 건너뜁니다.
+  컴포넌트가 다시 렌더링될 때, `valueA`와 `valueB`가 모두 동일하다면 이 `<div>`와 그 자식에 대한 모든 업데이트를 건너뜁니다. 메모이즈된 서브 트리의 복사본을 재사용할 수 있으므로 Virtual DOM VNode 생성조차 건너뜁니다.
 
-  메모이제이션 배열을 올바르게 지정하는 것이 중요합니다. 그렇지 않으면 실제로 적용되어야 할 업데이트를 건너뛸 수 있습니다. 의존성 배열이 비어있는 `v-memo="[]"`는 기능적으로 `v-once`와 동일합니다.
+  메모이제이션 배열을 잘못 지정하면 실제로 적용되어야 할 업데이트를 건너뛸 수 있습니다. 의존성 배열이 비어있는 `v-memo="[]"`는 기능적으로 `v-once`와 동일합니다.
 
   **`v-for`와 함께 사용하기**
 
@@ -914,13 +914,13 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
   </div>
   ```
 
-  컴포넌트의 `selected` 상태가 변경될 때, 대부분의 항목이 동일하더라도 많은 VNode가 생성됩니다. 여기서 `v-memo` 사용은 "이 항목이 선택됨/해제됨으로 변경된 경우에만 업데이트하라"는 의미입니다. 영향을 받지 않은 항목은 이전 VNode를 재사용하여 diffing을 완전히 건너뜁니다. 이때, Vue가 항목의 `:key`에서 이를 자동으로 추론하므로 memo 의존성 배열에 `item.id`를 포함할 필요는 없습니다.
+  컴포넌트의 `selected` 상태가 변경될 때, 대부분의 항목이 동일하더라도 많은 VNode가 생성됩니다. 여기서 `v-memo`는 "이 항목이 선택됨/해제됨으로 변경된 경우에만 업데이트하라"는 의미입니다. 영향을 받지 않은 항목은 이전 VNode를 재사용하여 diffing을 완전히 건너뜁니다. Vue가 항목의 `:key`에서 이를 자동으로 추론하므로 memo 의존성 배열에 `item.id`를 포함할 필요는 없습니다.
 
   **주의**
   `v-memo`를 `v-for`와 함께 사용할 때는 반드시 같은 요소에 사용해야 합니다. **`v-memo`는 `v-for` 내부에서는 동작하지 않습니다.**
 
 
-  `v-memo`는 자식 컴포넌트 업데이트 체크가 비최적화된 특정 엣지 케이스에서 원치 않는 업데이트를 수동으로 방지하는 데도 사용할 수 있습니다. 하지만, 필요한 업데이트가 건너뛰어지지 않도록 올바른 의존성 배열을 지정하는 것은 개발자의 책임입니다.
+  `v-memo`는 자식 컴포넌트 업데이트 체크가 최적화되지 않은 특정 엣지 케이스에서 원치 않는 업데이트를 수동으로 방지하는 데도 사용할 수 있습니다. 하지만 필요한 업데이트를 건너뛰지 않도록 올바른 의존성 배열을 지정하는 것은 개발자의 책임입니다.
 
 - **참고**
   - [v-once](08_component_and_advanced_apis.md#api-built-in-directives-v-once)
@@ -938,7 +938,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
 
   in-DOM 템플릿을 사용할 때, "컴파일되지 않은 템플릿의 깜빡임"이 발생할 수 있습니다. 즉, 마운트(mount)된 컴포넌트가 렌더링된 콘텐츠로 교체되기 전까지 사용자가 원시 이중 중괄호 태그를 볼 수 있습니다.
 
-  `v-cloak`는 관련 컴포넌트 인스턴스(instance)가 마운트될 때까지 요소에 남아 있습니다. `[v-cloak] { display: none }`과 같은 CSS 규칙과 결합하여, 컴포넌트가 준비될 때까지 원시 템플릿을 숨기는 데 사용할 수 있습니다.
+  `v-cloak`는 관련 컴포넌트 인스턴스(instance)가 마운트될 때까지 요소에 남아 있습니다. `[v-cloak] { display: none }`과 같은 CSS 규칙과 결합하면 컴포넌트가 준비될 때까지 원시 템플릿을 숨길 수 있습니다.
 
 - **예시**
 
@@ -988,7 +988,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
   </ul>
   ```
 
-  또한 요소/컴포넌트(component)를 재사용하는 대신 교체하도록 강제할 때도 사용할 수 있습니다. 이는 다음과 같은 경우에 유용할 수 있습니다:
+  또한 요소/컴포넌트(component)를 재사용하는 대신 교체하도록 강제할 때도 사용할 수 있으며, 다음과 같은 경우에 유용할 수 있습니다:
 
   - 컴포넌트의 라이프사이클(lifecycle) 훅(hook)을 제대로 트리거하고 싶을 때
   - 트랜지션(transition)을 트리거하고 싶을 때
@@ -1045,7 +1045,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
   <ChildComponent :ref="(el) => child = el" />
   ```
 
-  ref 등록 타이밍에 대한 중요한 참고 사항: ref 자체는 렌더 함수의 결과로 생성되기 때문에, 컴포넌트가 마운트(mount)될 때까지 참조에 접근해서는 안 됩니다.
+  ref 등록 타이밍에 주의해야 합니다. ref 자체는 렌더 함수의 결과로 생성되기 때문에, 컴포넌트가 마운트(mount)될 때까지 참조에 접근해서는 안 됩니다.
 
   `this.$refs`는 반응형이 아니므로, 데이터 바인딩(binding)을 위해 템플릿에서 사용하려고 해서는 안 됩니다.
 
@@ -1065,7 +1065,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
  
   - 3.1+에서만 지원됩니다
 
-  `is` 속성이 네이티브 HTML 요소에 사용되면, [커스터마이즈드 내장 요소](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-customized-builtin-example)로 해석되며, 이는 웹 플랫폼의 네이티브 기능입니다.
+  네이티브 HTML 요소에 `is` 속성을 사용하면 웹 플랫폼의 네이티브 기능인 [커스터마이즈드 내장 요소](https://html.spec.whatwg.org/multipage/custom-elements.html#custom-elements-customized-builtin-example)로 해석됩니다.
 
   하지만 [in-DOM 템플릿 파싱 주의사항](02_essentials.md#guide-essentials-component-basics-in-dom-template-parsing-caveats)에서 설명한 것처럼, 네이티브 요소를 Vue 컴포넌트로 대체할 필요가 있을 수 있습니다. 이 경우 `is` 속성 값 앞에 `vue:`를 붙이면 Vue가 해당 요소를 Vue 컴포넌트로 렌더링합니다:
 
@@ -1182,7 +1182,7 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
 
   컴포넌트 자체를 `is`에 전달하는 경우(예: `<script setup>`에서)는 등록이 필요하지 않습니다.
 
-  `<component>` 태그에 `v-model`을 사용할 경우, 템플릿 컴파일러는 이를 `modelValue` prop과 `update:modelValue` 이벤트 리스너(listener)로 확장합니다. 이는 다른 컴포넌트와 마찬가지입니다. 하지만 이 동작은 `<input>`이나 `<select>`와 같은 네이티브 HTML 엘리먼트와는 호환되지 않습니다. 따라서 동적으로 생성된 네이티브 엘리먼트에 `v-model`을 사용하는 것은 동작하지 않습니다:
+  `<component>` 태그에 `v-model`을 사용할 경우, 템플릿 컴파일러는 다른 컴포넌트와 마찬가지로 이를 `modelValue` prop과 `update:modelValue` 이벤트 리스너(listener)로 확장합니다. 하지만 이 동작은 `<input>`이나 `<select>`와 같은 네이티브 HTML 엘리먼트와는 호환되지 않으므로, 동적으로 생성된 네이티브 엘리먼트에서는 `v-model`이 동작하지 않습니다:
 
   ```vue
   <script setup>
@@ -1272,9 +1272,9 @@ props를 받을 것으로 예상되는 명명된 슬롯(named slots) 또는 스�
 컴파일 타임 플래그는 `esm-bundler` 빌드의 Vue(즉, `vue/dist/vue.esm-bundler.js`)를 사용할 때만 적용됩니다.
 
 
-Vue를 빌드 단계와 함께 사용할 때, 여러 컴파일 타임 플래그를 설정하여 특정 기능을 활성화/비활성화할 수 있습니다. 컴파일 타임 플래그를 사용하면 비활성화된 기능이 트리 셰이킹(tree-shaking)을 통해 최종 번들에서 제거될 수 있다는 이점이 있습니다.
+Vue를 빌드 단계와 함께 사용할 때, 여러 컴파일 타임 플래그를 설정하여 특정 기능을 활성화/비활성화할 수 있습니다. 비활성화된 기능은 트리 셰이킹(tree-shaking)을 통해 최종 번들에서 제거될 수 있습니다.
 
-이 플래그들이 명시적으로 설정되지 않아도 Vue는 정상적으로 동작합니다. 그러나 가능한 경우 관련 기능이 제대로 제거될 수 있도록, 항상 플래그를 설정하는 것이 권장됩니다.
+이 플래그들을 명시적으로 설정하지 않아도 Vue는 정상적으로 동작합니다. 그러나 가능한 경우 관련 기능이 제대로 제거될 수 있도록 항상 플래그를 설정하는 것을 권장합니다.
 
 빌드 도구에 따라 플래그를 설정하는 방법은 [설정 가이드](08_component_and_advanced_apis.md#api-compile-time-flags-configuration-guides)를 참고하세요.
 
@@ -1464,7 +1464,7 @@ export default {
 
 - **세부사항**
 
-  `$options` 객체는 현재 컴포넌트의 해석된 옵션을 노출하며, 다음과 같은 가능한 소스들이 병합된 결과입니다:
+  `$options` 객체는 현재 컴포넌트의 해석된 옵션을 노출하며, 다음 소스들을 병합한 결과일 수 있습니다:
 
   - 전역 믹스인(mixin)
   - 컴포넌트 `extends` 기반
@@ -1569,7 +1569,7 @@ export default {
 
   [폴스루 속성](03_components_and_reusability.md#guide-components-attrs)은 부모 컴포넌트가 전달했지만, 자식에서 prop이나 emit 이벤트로 선언되지 않은 속성과 이벤트 핸들러입니다.
 
-  기본적으로, `$attrs`의 모든 내용은 컴포넌트에 단일 루트 엘리먼트가 있을 경우 해당 루트 엘리먼트에 자동으로 상속됩니다. 컴포넌트에 여러 루트 노드가 있으면 이 동작은 비활성화되며, [`inheritAttrs`](08_component_and_advanced_apis.md#api-options-misc-inheritattrs) 옵션으로 명시적으로 비활성화할 수 있습니다.
+  컴포넌트에 단일 루트 엘리먼트가 있으면 기본적으로 `$attrs`의 모든 내용이 해당 엘리먼트에 자동으로 상속됩니다. 컴포넌트에 여러 루트 노드가 있으면 이 동작은 비활성화되며, [`inheritAttrs`](08_component_and_advanced_apis.md#api-options-misc-inheritattrs) 옵션으로 명시적으로 비활성화할 수 있습니다.
 
 - **참고**
 
@@ -1705,7 +1705,7 @@ export default {
 
 - **세부사항**
 
-  Vue의 완전 자동 반응성(reactivity) 시스템 덕분에 이 기능이 필요할 일은 거의 없습니다. 고급 반응성 API를 사용하여 명시적으로 비반응성 컴포넌트 상태를 생성한 경우에만 필요할 수 있습니다.
+  Vue의 반응성(reactivity) 시스템은 완전히 자동으로 동작하므로 이 기능이 필요할 일은 거의 없습니다. 고급 반응성 API를 사용하여 명시적으로 비반응성 컴포넌트 상태를 생성한 경우에만 필요할 수 있습니다.
 
 <a id="api-component-instance-nexttick"></a>
 
@@ -1722,7 +1722,7 @@ export default {
 
 - **세부사항**
 
-  `nextTick()`의 전역 버전과의 유일한 차이점은, `this.$nextTick()`에 전달된 콜백의 `this` 컨텍스트가 현재 컴포넌트 인스턴스에 바인딩된다는 점입니다.
+  전역 `nextTick()`과의 유일한 차이점은 `this.$nextTick()`에 전달된 콜백의 `this` 컨텍스트가 현재 컴포넌트 인스턴스에 바인딩된다는 점입니다.
 
 - **참고** [`nextTick()`](07_composition_and_reactivity_apis.md#api-general-nexttick)
 
@@ -1740,7 +1740,7 @@ export default {
 <a id="api-custom-elements-definecustomelement"></a>
 
 ### defineCustomElement()
-이 메서드는 [`defineComponent`](07_composition_and_reactivity_apis.md#api-general-definecomponent)와 동일한 인자를 받지만, 대신 네이티브 [커스텀 엘리먼트](https://developer.mozilla.org/ko/docs/Web/Web_Components/Using_custom_elements) 클래스 생성자를 반환합니다.
+이 메서드는 [`defineComponent`](07_composition_and_reactivity_apis.md#api-general-definecomponent)와 동일한 인자를 받지만, 네이티브 [커스텀 엘리먼트](https://developer.mozilla.org/ko/docs/Web/Web_Components/Using_custom_elements) 클래스 생성자를 반환합니다.
 
 - **타입**
 
@@ -1809,7 +1809,7 @@ export default {
 
   - [가이드 - Vue로 커스텀 엘리먼트 빌드하기](06_reactivity_and_rendering_in_depth.md#guide-extras-web-components-building-custom-elements-with-vue)
 
-  - 또한, Single-File Component와 함께 `defineCustomElement()`를 사용할 때는 [특별한 설정](06_reactivity_and_rendering_in_depth.md#guide-extras-web-components-sfc-as-custom-element)이 필요함을 참고하세요.
+  - Single-File Component와 함께 `defineCustomElement()`를 사용할 때는 [특별한 설정](06_reactivity_and_rendering_in_depth.md#guide-extras-web-components-sfc-as-custom-element)이 필요합니다.
 
 <a id="api-custom-elements-usehost"></a>
 
@@ -1840,7 +1840,7 @@ export default {
 <a id="api-custom-renderer-createrenderer"></a>
 
 ### createRenderer()
-커스텀 렌더러를 생성합니다. 플랫폼별 노드 생성 및 조작 API를 제공함으로써, Vue의 코어 런타임을 활용하여 DOM이 아닌 환경을 대상으로 할 수 있습니다.
+커스텀 렌더러를 생성합니다. 플랫폼별 노드 생성 및 조작 API를 제공하면 DOM이 아닌 환경에서도 Vue의 코어 런타임을 활용할 수 있습니다.
 
 - **타입**
 
@@ -2240,7 +2240,7 @@ export default {
 
 - **세부사항**
 
-  `provide`와 [`inject`](08_component_and_advanced_apis.md#api-options-composition-inject)는 함께 사용되어, 상위 컴포넌트가 모든 하위 컴포넌트의 의존성 주입자로 동작할 수 있게 해줍니다. 컴포넌트(component) 계층 구조가 얼마나 깊든, 같은 부모 체인 내에 있는 한 주입이 가능합니다.
+  `provide`와 [`inject`](08_component_and_advanced_apis.md#api-options-composition-inject)를 함께 사용하면 상위 컴포넌트가 모든 하위 컴포넌트의 의존성 주입자로 동작할 수 있습니다. 컴포넌트(component) 계층 구조가 얼마나 깊든, 같은 부모 체인 내에 있는 한 주입이 가능합니다.
 
   `provide` 옵션은 객체이거나 객체를 반환하는 함수여야 합니다. 이 객체는 하위 컴포넌트에서 주입받을 수 있는 속성들을 포함하며, 키로 Symbol을 사용할 수 있습니다.
 
@@ -2315,7 +2315,7 @@ export default {
 
   일치하는 속성이나 기본값이 제공되지 않은 경우, 주입된 속성은 `undefined`가 됩니다.
 
-  주입된 바인딩은 **반응형이 아님**에 유의하세요. 이는 의도된 동작입니다. 하지만 주입된 값이 반응형 객체라면, 그 객체의 속성은 계속 반응형입니다. 자세한 내용은 [반응형과 함께 사용하기](03_components_and_reusability.md#guide-components-provide-inject-working-with-reactivity)를 참고하세요.
+  주입된 바인딩은 의도적으로 **반응형이 아니게** 설계되었습니다. 하지만 주입된 값이 반응형 객체라면, 그 객체의 속성은 계속 반응형입니다. 자세한 내용은 [반응형과 함께 사용하기](03_components_and_reusability.md#guide-components-provide-inject-working-with-reactivity)를 참고하세요.
 
 - **예시**
 
@@ -2416,7 +2416,7 @@ export default {
   믹스인 훅은 제공된 순서대로 호출되며, 컴포넌트 자체의 훅보다 먼저 호출됩니다.
 
   **더 이상 권장되지 않음**
-  Vue 2에서는 믹스인이 컴포넌트 로직의 재사용 가능한 조각을 만드는 주요 메커니즘이었습니다. Vue 3에서도 믹스인은 계속 지원되지만, 컴포넌트 간 코드 재사용에는 [컴포지션 API를 이용한 컴포저블(composable) 함수](03_components_and_reusability.md#guide-reusability-composables)가 이제 더 권장되는 방식입니다.
+  Vue 2에서는 믹스인이 컴포넌트 로직의 재사용 가능한 조각을 만드는 주요 메커니즘이었습니다. Vue 3에서도 믹스인은 계속 지원되지만, 컴포넌트 간 코드 재사용에는 이제 [컴포지션 API를 이용한 컴포저블(composable) 함수](03_components_and_reusability.md#guide-reusability-composables)를 더 권장합니다.
 
 
 - **예시**
@@ -2476,7 +2476,7 @@ export default {
   **컴포지션 API에서는 권장되지 않음**
   `extends`는 옵션 API를 위해 설계되었으며, `setup()` 훅의 병합을 처리하지 않습니다.
 
-  컴포지션 API에서는 로직 재사용을 위해 "상속"보다는 "조합"이 더 권장되는 사고방식입니다. 한 컴포넌트의 로직을 다른 컴포넌트에서 재사용해야 한다면, 관련 로직을 [컴포저블](03_components_and_reusability.md#guide-reusability-composables-composables)로 추출하는 것을 고려하세요.
+  컴포지션 API에서는 로직을 재사용할 때 "상속"보다 "조합"을 권장합니다. 한 컴포넌트의 로직을 다른 컴포넌트에서 재사용해야 한다면, 관련 로직을 [컴포저블](03_components_and_reusability.md#guide-reusability-composables-composables)로 추출하는 것을 고려하세요.
 
   그래도 컴포지션 API에서 컴포넌트를 "확장"하고자 한다면, 확장 컴포넌트의 `setup()`에서 기본 컴포넌트의 `setup()`을 호출할 수 있습니다:
 
@@ -2561,7 +2561,7 @@ export default {
 
 - **세부사항**
 
-  이 훅이 호출될 때, 컴포넌트는 반응형 상태 설정을 마쳤지만 아직 DOM 노드가 생성되지 않았습니다. 이제 컴포넌트가 처음으로 DOM 렌더 효과를 실행하려는 참입니다.
+  이 훅이 호출될 때, 컴포넌트는 반응형 상태 설정을 마쳤지만 아직 DOM 노드가 생성되지 않았습니다. 이 훅 다음에 컴포넌트가 처음으로 DOM 렌더 효과를 실행합니다.
 
   **이 훅은 서버 사이드 렌더링(rendering) 중에는 호출되지 않습니다.**
 
@@ -2626,12 +2626,12 @@ export default {
 
   부모 컴포넌트의 updated 훅은 자식 컴포넌트의 updated 훅이 호출된 후에 호출됩니다.
 
-  이 훅은 컴포넌트의 모든 DOM 업데이트 후에 호출되며, 이는 다양한 상태 변경에 의해 발생할 수 있습니다. 특정 상태 변경 후에 업데이트된 DOM에 접근해야 한다면 [nextTick()](07_composition_and_reactivity_apis.md#api-general-nexttick)을 대신 사용하세요.
+  이 훅은 어떤 상태 변경 때문이든 컴포넌트의 DOM이 업데이트될 때마다 호출됩니다. 특정 상태 변경 후에 업데이트된 DOM에 접근해야 한다면 [nextTick()](07_composition_and_reactivity_apis.md#api-general-nexttick)을 대신 사용하세요.
 
   **이 훅은 서버 사이드 렌더링 중에는 호출되지 않습니다.**
 
   **주의**
-  updated 훅 내에서 컴포넌트 상태를 변경하지 마세요. 그러면 무한 업데이트 루프를 유발할 수 있습니다!
+  updated 훅 내에서 컴포넌트 상태를 변경하지 마세요. 무한 업데이트 루프를 유발할 수 있습니다!
 
 
 <a id="api-options-lifecycle-beforeunmount"></a>
@@ -2708,7 +2708,7 @@ export default {
   - 커스텀 디렉티브(directive) 훅
   - 트랜지션(transition) 훅
 
-  이 훅은 세 개의 인자를 받습니다: 오류, 오류를 발생시킨 컴포넌트 인스턴스, 오류 소스 타입을 지정하는 정보 문자열.
+  이 훅은 오류, 오류를 발생시킨 컴포넌트 인스턴스, 오류 소스 타입을 나타내는 정보 문자열을 인자로 받습니다.
 
   **참고**
   프로덕션 환경에서는 세 번째 인자(`info`)가 전체 정보 문자열 대신 축약된 코드로 제공됩니다. 코드와 문자열의 매핑은 [프로덕션 오류 코드 참조](09_style_guide_examples_and_reference.md#error-reference-index-runtime-errors)에서 확인할 수 있습니다.
@@ -2720,19 +2720,19 @@ export default {
 
   **오류 전파 규칙**
 
-  - 기본적으로, 애플리케이션 레벨의 [`app.config.errorHandler`](07_composition_and_reactivity_apis.md#api-application-app-config-errorhandler)가 정의되어 있다면 모든 오류는 여전히 해당 핸들러로 전달되므로, 이러한 오류를 한 곳에서 분석 서비스로 보고할 수 있습니다.
+  - 애플리케이션 레벨의 [`app.config.errorHandler`](07_composition_and_reactivity_apis.md#api-application-app-config-errorhandler)가 정의되어 있다면 기본적으로 모든 오류가 해당 핸들러로도 전달되므로, 오류를 한 곳에서 분석 서비스로 보고할 수 있습니다.
 
   - 컴포넌트의 상속 체인 또는 부모 체인에 여러 개의 `errorCaptured` 훅이 존재하는 경우, 동일한 오류에 대해 모두 하위에서 상위 순서로 호출됩니다. 이는 네이티브 DOM 이벤트의 버블링 메커니즘과 유사합니다.
 
   - `errorCaptured` 훅 자체에서 오류가 발생하면, 이 오류와 원래 포착된 오류 모두 `app.config.errorHandler`로 전달됩니다.
 
-  - `errorCaptured` 훅에서 `false`를 반환하면 오류의 추가 전파를 막을 수 있습니다. 이는 "이 오류는 처리되었으니 무시해야 한다"는 의미입니다. 이 경우 추가적인 `errorCaptured` 훅이나 `app.config.errorHandler`는 이 오류에 대해 호출되지 않습니다.
+  - `errorCaptured` 훅에서 `false`를 반환하면 오류의 추가 전파를 막을 수 있습니다. "이 오류는 처리되었으니 무시해야 한다"는 의미이므로, 이 오류에 대해서는 추가적인 `errorCaptured` 훅이나 `app.config.errorHandler`가 호출되지 않습니다.
 
   **오류 포착 주의사항**
   
-  - 비동기 `setup()` 함수(최상위 `await` 사용)를 가진 컴포넌트에서는, `setup()`에서 오류가 발생하더라도 Vue가 **항상** 컴포넌트 템플릿(template)을 렌더링하려고 시도합니다. 이로 인해 렌더링 과정에서, 실패한 `setup()` 컨텍스트에 존재하지 않는 속성에 접근하게 되어 추가 오류가 발생할 수 있습니다. 이러한 컴포넌트에서 오류를 포착할 때는 실패한 비동기 `setup()`(항상 먼저 발생)과 실패한 렌더 프로세스 양쪽의 오류를 모두 처리할 준비가 되어 있어야 합니다.
+  - 비동기 `setup()` 함수(최상위 `await` 사용)를 가진 컴포넌트에서는, `setup()`에서 오류가 발생하더라도 Vue가 **항상** 컴포넌트 템플릿(template)을 렌더링하려고 시도합니다. 이때 실패한 `setup()` 컨텍스트에 존재하지 않는 속성에 접근하여 추가 오류가 발생할 수 있습니다. 이러한 컴포넌트에서 오류를 포착할 때는 실패한 비동기 `setup()`(항상 먼저 발생)과 실패한 렌더 프로세스 양쪽의 오류를 모두 처리해야 합니다.
 
-  -  (SSR only) 부모 컴포넌트에서 `<Suspense>` 내부 깊은 곳의 오류가 발생한 자식 컴포넌트를 대체하면 SSR에서 하이드레이션(hydration) 불일치가 발생할 수 있습니다. 대신, 오류가 발생할 수 있는 로직을 자식의 `setup()`에서 별도의 함수로 분리하고, 부모 컴포넌트의 `setup()`에서 `try/catch`로 안전하게 실행하세요. 그러면 실제 자식 컴포넌트를 렌더링하기 전에 필요하다면 대체 처리를 할 수 있습니다.
+  -  (SSR only) `<Suspense>` 내부 깊은 곳에서 오류가 발생한 자식 컴포넌트를 부모 컴포넌트에서 대체하면 SSR에서 하이드레이션(hydration) 불일치가 발생할 수 있습니다. 대신, 오류가 발생할 수 있는 로직을 자식의 `setup()`에서 별도의 함수로 분리하고, 부모 컴포넌트의 `setup()`에서 `try/catch`로 안전하게 실행하세요. 그러면 필요할 때 실제 자식 컴포넌트를 렌더링하기 전에 대체 처리를 할 수 있습니다.
 
 <a id="api-options-lifecycle-rendertracked"></a>
 
@@ -2899,11 +2899,11 @@ export default {
 
   싱글 파일 컴포넌트(SFC)를 사용할 때, 컴포넌트는 이미 파일 이름에서 자신의 이름을 추론합니다. 예를 들어, `MyComponent.vue`라는 파일은 "MyComponent"라는 표시 이름을 자동으로 갖게 됩니다.
 
-  또 다른 경우로, 컴포넌트가 [`app.component`](07_composition_and_reactivity_apis.md#api-application-app-component)로 전역 등록될 때, 전역 ID가 이름으로 자동 설정됩니다.
+  컴포넌트를 [`app.component`](07_composition_and_reactivity_apis.md#api-application-app-component)로 전역 등록할 때도 전역 ID가 이름으로 자동 설정됩니다.
 
   `name` 옵션을 사용하면 추론된 이름을 덮어쓸 수 있으며, 이름을 추론할 수 없는 경우(예: 빌드 도구를 사용하지 않거나 인라인된 비-SFC 컴포넌트 등) 명시적으로 이름을 지정할 수 있습니다.
 
-  `name`이 명시적으로 필요한 한 가지 경우가 있습니다: [`<KeepAlive>`](04_built_ins_and_animation.md#guide-built-ins-keep-alive)의 `include / exclude` props를 통해 캐시 가능한 컴포넌트와 매칭할 때입니다.
+  [`<KeepAlive>`](04_built_ins_and_animation.md#guide-built-ins-keep-alive)의 `include / exclude` props를 통해 캐시 가능한 컴포넌트와 매칭할 때는 `name`이 명시적으로 필요합니다.
 
   **참고**
   3.2.34 버전부터 `<script setup>`을 사용하는 싱글 파일 컴포넌트는 파일 이름을 기반으로 `name` 옵션을 자동으로 추론하므로, `<KeepAlive>`와 함께 사용할 때도 이름을 수동으로 선언할 필요가 없습니다.
@@ -3086,7 +3086,7 @@ export default {
 
 - **세부사항**
 
-  `template` 옵션을 통해 제공된 템플릿(template)은 런타임에 즉석에서 컴파일됩니다. 이는 템플릿 컴파일러가 포함된 Vue 빌드를 사용할 때만 지원됩니다. 템플릿 컴파일러는 이름에 `runtime`이 포함된 Vue 빌드(예: `vue.runtime.esm-bundler.js`)에는 **포함되어 있지 않습니다**. 다양한 빌드에 대한 자세한 내용은 [dist 파일 가이드](https://github.com/vuejs/core/tree/main/packages/vue#which-dist-file-to-use)를 참고하세요.
+  `template` 옵션을 통해 제공된 템플릿(template)은 런타임에 즉석에서 컴파일되므로, 템플릿 컴파일러가 포함된 Vue 빌드를 사용할 때만 지원됩니다. 템플릿 컴파일러는 이름에 `runtime`이 포함된 Vue 빌드(예: `vue.runtime.esm-bundler.js`)에는 **포함되어 있지 않습니다**. 다양한 빌드에 대한 자세한 내용은 [dist 파일 가이드](https://github.com/vuejs/core/tree/main/packages/vue#which-dist-file-to-use)를 참고하세요.
 
   문자열이 `#`로 시작하면 `querySelector`의 선택자로 사용되며, 선택된 요소의 `innerHTML`이 템플릿 문자열이 됩니다. 이를 통해 네이티브 `<template>` 요소로 소스 템플릿을 작성할 수 있습니다.
 
@@ -3126,7 +3126,7 @@ export default {
 
 - **세부사항**
 
-  `render`는 문자열 템플릿의 대안으로, 컴포넌트의 렌더 출력을 선언할 때 JavaScript의 완전한 프로그래밍 기능을 활용할 수 있게 해줍니다.
+  `render`는 문자열 템플릿의 대안으로, 컴포넌트의 렌더 출력을 선언할 때 JavaScript의 프로그래밍 기능을 모두 활용할 수 있습니다.
 
   예를 들어 싱글 파일 컴포넌트의 사전 컴파일된 템플릿은 빌드 시점에 `render` 옵션으로 컴파일됩니다. 컴포넌트에 `render`와 `template`이 모두 존재하는 경우, `render`가 더 높은 우선순위를 가집니다.
 
@@ -3219,11 +3219,11 @@ export default {
 
   이 함수는 일반 JavaScript 객체를 반환해야 하며, 반환된 객체는 Vue가 반응형으로 만듭니다. 인스턴스가 생성된 후에는 반응형 데이터 객체에 `this.$data`로 접근할 수 있습니다. 컴포넌트 인스턴스는 데이터 객체에 있는 모든 속성을 프록시(proxy)하므로, `this.a`는 `this.$data.a`와 동일합니다.
 
-  반환된 데이터 객체에는 모든 최상위 데이터 속성이 포함되어야 합니다. `this.$data`에 새로운 속성을 추가하는 것은 가능하지만, **권장되지 않습니다**. 속성에 넣을 값이 아직 준비되지 않았다면, `undefined`나 `null`과 같은 빈 값을 플레이스홀더로 포함시켜 Vue가 해당 속성이 존재함을 알 수 있도록 해야 합니다.
+  반환된 데이터 객체에는 모든 최상위 데이터 속성이 포함되어야 합니다. `this.$data`에 새로운 속성을 추가하는 것은 가능하지만, **권장되지 않습니다**. 속성에 넣을 값이 아직 준비되지 않았다면, `undefined`나 `null`과 같은 빈 값을 플레이스홀더로 넣어 Vue가 해당 속성이 있음을 알 수 있도록 해야 합니다.
 
   `_` 또는 `$`로 시작하는 속성은 Vue의 내부 속성 및 API 메서드와 충돌할 수 있으므로 컴포넌트 인스턴스에서 **프록시되지 않습니다**. 이러한 속성은 `this.$data._property`와 같이 접근해야 합니다.
 
-  자체 상태를 가진 브라우저 API 객체나 프로토타입 속성과 같은 객체를 반환하는 것은 **권장되지 않습니다**. 이상적으로, 반환되는 객체는 컴포넌트(component)의 상태만을 나타내는 일반 객체여야 합니다.
+  자체 상태를 가진 브라우저 API 객체나 프로토타입 속성과 같은 객체를 반환하는 것은 **권장되지 않습니다**. 컴포넌트(component)의 상태만을 나타내는 일반 객체를 반환하는 것이 이상적입니다.
 
 - **예시**
 
@@ -3791,7 +3791,7 @@ export default {
 <a id="api-render-function-mergeprops"></a>
 
 ### mergeProps()
-특정 props에 대해 특별한 처리를 하며 여러 props 객체를 병합합니다.
+여러 props 객체를 병합하며, 특정 props는 특별하게 처리합니다.
 
 - **타입**
 
@@ -3801,13 +3801,13 @@ export default {
 
 - **세부사항**
 
-  `mergeProps()`는 다음과 같은 props에 대해 특별한 처리를 하며 여러 props 객체를 병합할 수 있습니다:
+  `mergeProps()`는 여러 props 객체를 병합할 때 다음 props를 특별하게 처리합니다:
 
   - `class`
   - `style`
   - `onXxx` 이벤트 리스너(listener) - 동일한 이름의 여러 리스너는 배열로 병합됩니다.
 
-  병합 동작이 필요 없고 단순히 덮어쓰기를 원한다면, 네이티브 객체 스프레드를 대신 사용할 수 있습니다.
+  병합하지 않고 덮어쓰려면 네이티브 객체 스프레드를 대신 사용할 수 있습니다.
 
 - **예시**
 
@@ -3875,7 +3875,7 @@ vnode를 복제합니다.
 <a id="api-render-function-resolvecomponent"></a>
 
 ### resolveComponent()
-등록된 컴포넌트를 이름을 사용해 수동으로 해석할 때 사용합니다.
+등록된 컴포넌트를 이름으로 직접 해석할 때 사용합니다.
 
 - **타입**
 
@@ -3934,7 +3934,7 @@ vnode를 복제합니다.
 <a id="api-render-function-resolvedirective"></a>
 
 ### resolveDirective()
-등록된 디렉티브(directive)를 이름을 사용해 수동으로 해석할 때 사용합니다.
+등록된 디렉티브(directive)를 이름으로 직접 해석할 때 사용합니다.
 
 - **타입**
 
@@ -4072,7 +4072,7 @@ vnode에 커스텀 디렉티브를 추가할 때 사용합니다.
 <a id="api-sfc-css-features-child-component-root-elements"></a>
 
 #### 자식 컴포넌트 루트 요소
-`scoped`를 사용하면, 부모 컴포넌트의 스타일이 자식 컴포넌트로 누출되지 않습니다. 하지만, 자식 컴포넌트의 루트 노드는 부모의 scoped CSS와 자식의 scoped CSS 모두의 영향을 받습니다. 이는 부모가 레이아웃 목적으로 자식의 루트 요소를 스타일링할 수 있도록 의도된 동작입니다.
+`scoped`를 사용하면, 부모 컴포넌트의 스타일이 자식 컴포넌트로 누출되지 않습니다. 하지만, 자식 컴포넌트의 루트 노드는 부모의 scoped CSS와 자식의 scoped CSS 모두의 영향을 받습니다. 부모가 레이아웃 목적으로 자식의 루트 요소를 스타일링할 수 있도록 의도한 동작입니다.
 
 <a id="api-sfc-css-features-deep-selectors"></a>
 
@@ -4096,13 +4096,13 @@ vnode에 커스텀 디렉티브를 추가할 때 사용합니다.
 ```
 
 **참고**
-`v-html`로 생성된 DOM 콘텐츠는 scoped 스타일의 영향을 받지 않지만, 딥 셀렉터를 사용하여 여전히 스타일링할 수 있습니다.
+`v-html`로 생성된 DOM 콘텐츠는 scoped 스타일의 영향을 받지 않지만, 딥 셀렉터로는 스타일링할 수 있습니다.
 
 
 <a id="api-sfc-css-features-slotted-selectors"></a>
 
 #### 슬롯 셀렉터
-기본적으로, scoped 스타일은 `<slot/>`으로 렌더링(rendering)된 콘텐츠에 영향을 주지 않습니다. 슬롯 콘텐츠는 그것을 전달한 부모 컴포넌트의 소유로 간주되기 때문입니다. 슬롯(slot) 콘텐츠를 명시적으로 타겟팅하려면 `:slotted` 의사 클래스를 사용하세요:
+기본적으로, scoped 스타일은 `<slot/>`으로 렌더링(rendering)된 콘텐츠에 영향을 주지 않습니다. 슬롯 콘텐츠는 이를 전달한 부모 컴포넌트의 소유로 간주하기 때문입니다. 슬롯(slot) 콘텐츠를 명시적으로 타겟팅하려면 `:slotted` 의사 클래스를 사용하세요:
 
 ```vue
 <style scoped>
@@ -4145,7 +4145,7 @@ vnode에 커스텀 디렉티브를 추가할 때 사용합니다.
 #### Scoped 스타일 팁
 - **Scoped 스타일이 클래스의 필요성을 없애지는 않습니다.** 브라우저가 다양한 CSS 셀렉터를 렌더링하는 방식 때문에, `p { color: red }`와 같은 셀렉터는 scoped 상태(즉, 속성 셀렉터와 결합된 상태)에서 훨씬 느려집니다. 대신 `.example { color: red }`와 같이 클래스나 id를 사용하면 성능 저하를 사실상 없앨 수 있습니다.
 
-- **재귀 컴포넌트에서 자손 셀렉터를 사용할 때 주의하세요!** `.a .b`와 같은 셀렉터가 있는 CSS 규칙에서, `.a`에 해당하는 요소가 재귀 자식 컴포넌트를 포함하면, 해당 자식 컴포넌트 내의 모든 `.b`가 이 규칙에 의해 매칭됩니다.
+- **재귀 컴포넌트에서 자손 셀렉터를 사용할 때 주의하세요!** `.a .b`와 같은 셀렉터가 있는 CSS 규칙에서, `.a`에 해당하는 요소가 재귀 자식 컴포넌트를 포함하면, 해당 자식 컴포넌트 내의 모든 `.b`가 이 규칙에 매칭됩니다.
 
 <a id="api-sfc-css-features-css-modules"></a>
 
@@ -4164,9 +4164,9 @@ vnode에 커스텀 디렉티브를 추가할 때 사용합니다.
 </style>
 ```
 
-결과 클래스는 충돌을 방지하기 위해 해시 처리되어, CSS가 현재 컴포넌트에만 적용되는 것과 동일한 효과를 얻습니다.
+결과 클래스는 충돌을 방지하기 위해 해시 처리되므로, CSS가 현재 컴포넌트에만 적용되는 것과 동일한 효과를 얻습니다.
 
-[CSS Modules 명세](https://github.com/css-modules/css-modules)에서 [글로벌 예외](https://github.com/css-modules/css-modules/blob/master/docs/composition.md#exceptions) 및 [컴포지션](https://github.com/css-modules/css-modules/blob/master/docs/composition.md#composition) 등 자세한 내용을 참고하세요.
+[글로벌 예외](https://github.com/css-modules/css-modules/blob/master/docs/composition.md#exceptions) 및 [컴포지션](https://github.com/css-modules/css-modules/blob/master/docs/composition.md#composition) 등 자세한 내용은 [CSS Modules 명세](https://github.com/css-modules/css-modules)를 참고하세요.
 
 <a id="api-sfc-css-features-custom-inject-name"></a>
 
@@ -4367,12 +4367,12 @@ import MyComponent from './MyComponent.vue'
 </template>
 ```
 
-`MyComponent`를 변수로 참조한다고 생각하면 됩니다. JSX를 사용해본 적이 있다면 비슷한 개념입니다. 케밥 케이스의 `<my-component>`도 템플릿에서 동작하지만, 일관성을 위해 PascalCase 컴포넌트 태그 사용을 강력히 권장합니다. PascalCase를 사용하면 네이티브 커스텀 엘리먼트와 구분하는 데에도 도움이 됩니다.
+JSX와 비슷하게 `MyComponent`를 변수로 참조한다고 생각하면 됩니다. 케밥 케이스의 `<my-component>`도 템플릿에서 동작하지만, 일관성을 위해 PascalCase 컴포넌트 태그 사용을 강력히 권장합니다. PascalCase를 사용하면 네이티브 커스텀 엘리먼트와 구분하는 데에도 도움이 됩니다.
 
 <a id="api-sfc-script-setup-dynamic-components"></a>
 
 #### 동적 컴포넌트
-컴포넌트가 문자열 키로 등록되는 것이 아니라 변수로 참조되기 때문에, `<script setup>` 내부에서 동적 컴포넌트를 사용할 때는 동적 `:is` 바인딩(binding)을 사용해야 합니다:
+컴포넌트를 문자열 키로 등록하지 않고 변수로 참조하기 때문에, `<script setup>` 내부에서 동적 컴포넌트를 사용할 때는 동적 `:is` 바인딩(binding)을 사용해야 합니다:
 
 ```vue
 <script setup>
@@ -4445,7 +4445,7 @@ import { myDirective as vMyDirective } from './MyDirective.js'
 <a id="api-sfc-script-setup-defineprops-defineemits"></a>
 
 ### defineProps() & defineEmits()
-`props`와 `emits` 같은 옵션을 완전한 타입 추론을 지원받으면서 선언하려면, `<script setup>` 내부에서 자동으로 사용할 수 있는 `defineProps`와 `defineEmits` API를 사용할 수 있습니다:
+`<script setup>` 내부에서 자동으로 사용할 수 있는 `defineProps`와 `defineEmits` API로 `props`와 `emits` 같은 옵션을 선언하면 완전한 타입 추론을 지원받을 수 있습니다:
 
 ```vue
 <script setup>
@@ -4464,7 +4464,7 @@ const emit = defineEmits(['change', 'delete'])
 
 - `defineProps`와 `defineEmits`는 전달된 옵션을 기반으로 올바른 타입 추론을 제공합니다.
 
-- `defineProps`와 `defineEmits`에 전달된 옵션은 setup 바깥의 모듈 스코프로 호이스팅(hoisting)됩니다. 따라서 옵션은 setup 스코프에서 선언된 로컬 변수를 참조할 수 없습니다. 그렇게 하면 컴파일 에러가 발생합니다. 하지만 import된 바인딩은 모듈 스코프에 있으므로 참조할 수 있습니다.
+- `defineProps`와 `defineEmits`에 전달된 옵션은 setup 바깥의 모듈 스코프로 호이스팅(hoisting)됩니다. 따라서 옵션에서 setup 스코프에 선언된 로컬 변수를 참조하면 컴파일 에러가 발생합니다. 하지만 import된 바인딩은 모듈 스코프에 있으므로 참조할 수 있습니다.
 
 <a id="api-sfc-script-setup-type-only-props-emit-declarations"></a>
 
@@ -4491,7 +4491,7 @@ const emit = defineEmits<{
 
 - `defineProps`와 `defineEmits`는 런타임 선언과 타입 선언 중 하나만 사용할 수 있습니다. 둘을 동시에 사용하면 컴파일 에러가 발생합니다.
 
-- 타입 선언을 사용할 때, 정적 분석을 통해 동등한 런타임 선언이 자동으로 생성되어 중복 선언 없이도 올바른 런타임 동작을 보장합니다.
+- 타입 선언을 사용하면 정적 분석을 통해 동등한 런타임 선언이 자동으로 생성되므로, 중복 선언 없이도 올바른 런타임 동작이 보장됩니다.
 
   - 개발 모드에서는 컴파일러가 타입에서 해당 런타임 유효성 검사를 추론하려고 시도합니다. 예를 들어 위 예시에서 `foo: string` 타입은 `foo: String`으로 추론됩니다. TypeScript가 peer dependency로 설치되어 있다면, import된 타입도 해석됩니다.
 
@@ -4541,7 +4541,7 @@ const { msg = 'hello', labels = ['one', 'two'] } = defineProps<Props>()
 <a id="api-sfc-script-setup-default-props-values-when-using-type-declaration"></a>
 
 #### 타입 선언 사용 시 props 기본값  (TypeScript)
-3.5 이상에서는 반응형 props 구조 분해를 사용할 때 기본값을 자연스럽게 선언할 수 있습니다. 하지만 3.4 이하에서는 반응형 props 구조 분해가 기본적으로 활성화되어 있지 않습니다. 타입 기반 선언으로 props 기본값을 선언하려면 `withDefaults` 컴파일러 매크로가 필요합니다:
+3.5 이상에서는 반응형 props 구조 분해를 사용할 때 기본값을 자연스럽게 선언할 수 있습니다. 하지만 3.4 이하에서는 반응형 props 구조 분해가 기본적으로 활성화되어 있지 않으므로, 타입 기반 선언으로 props 기본값을 선언하려면 `withDefaults` 컴파일러 매크로가 필요합니다:
 
 ```ts
 interface Props {
@@ -4555,7 +4555,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 ```
 
-이 코드는 동등한 런타임 props `default` 옵션으로 컴파일됩니다. 또한, `withDefaults` 헬퍼는 기본값에 대한 타입 검사를 제공하고, 기본값이 선언된 속성에 대해 반환된 `props` 타입에서 선택적 플래그를 제거합니다.
+이 코드는 동등한 런타임 props `default` 옵션으로 컴파일됩니다. 또한 `withDefaults` 헬퍼는 기본값의 타입을 검사하고, 반환된 `props` 타입에서 기본값이 선언된 속성의 선택적 플래그를 제거합니다.
 
 **안내**
 `withDefaults`에서 배열이나 객체를 기본값으로 지정할 때는 함수로 감싸야 합니다. 그래야 각 컴포넌트 인스턴스가 별도의 기본값을 갖고, 한 인스턴스의 수정이 다른 인스턴스에 영향을 주지 않습니다. 구조 분해로 기본값을 지정할 때는 함수로 감쌀 **필요가 없습니다**.
@@ -4626,7 +4626,7 @@ if (modelModifiers.trim) {
 }
 ```
 
-수정자가 있을 때는 값을 읽거나 부모에 동기화하는 시점에 변환이 필요할 수 있습니다. `get`과 `set` 변환기 옵션을 사용해 이를 구현할 수 있습니다:
+수정자가 있을 때는 값을 읽거나 부모에 동기화하는 시점에 변환이 필요할 수 있습니다. 이 변환은 `get`과 `set` 변환기 옵션으로 구현할 수 있습니다:
 
 ```js
 const [modelValue, modelModifiers] = defineModel({
@@ -4707,7 +4707,7 @@ defineOptions({
 ### defineSlots() (TypeScript)
 - 3.3+에서만 지원
 
-이 매크로는 슬롯(slot) 이름과 props 타입 체크를 위한 IDE 타입 힌트를 제공하는 데 사용할 수 있습니다.
+이 매크로를 사용하면 슬롯(slot) 이름과 props 타입 체크를 위한 타입 힌트를 IDE에 제공할 수 있습니다.
 
 `defineSlots()`는 타입 파라미터만 받고 런타임 인자는 받지 않습니다. 타입 파라미터는 속성 키가 슬롯 이름이고, 값 타입이 슬롯 함수인 타입 리터럴이어야 합니다. 함수의 첫 번째 인자는 슬롯이 받을 props이며, 이 타입이 템플릿에서 슬롯 props로 사용됩니다. 반환 타입은 현재 무시되며 any가 될 수 있지만, 향후 슬롯 내용 체크에 활용될 수 있습니다.
 
@@ -4724,7 +4724,7 @@ const slots = defineSlots<{
 <a id="api-sfc-script-setup-useslots-useattrs"></a>
 
 ### `useSlots()` & `useAttrs()`
-템플릿에서는 `$slots`와 `$attrs`로 직접 접근할 수 있으므로, `<script setup>` 내부에서 `slots`와 `attrs`를 사용할 일은 비교적 드뭅니다. 드물게 필요할 경우 각각 `useSlots`와 `useAttrs` 헬퍼를 사용하세요:
+템플릿에서는 `$slots`와 `$attrs`로 직접 접근할 수 있으므로, `<script setup>` 내부에서 `slots`와 `attrs`를 사용할 일은 비교적 드뭅니다. 필요할 경우 각각 `useSlots`와 `useAttrs` 헬퍼를 사용하세요:
 
 ```vue
 <script setup>
@@ -4784,7 +4784,7 @@ const post = await fetch(`/api/post/1`).then((r) => r.json())
 또한, await된 표현식은 `await` 이후에도 현재 컴포넌트 인스턴스 컨텍스트가 유지되는 형식으로 자동 컴파일됩니다.
 
 **참고**
-`async setup()`은 [`Suspense`](04_built_ins_and_animation.md#guide-built-ins-suspense)와 함께 사용해야 하며, 현재는 실험적 기능입니다. 향후 릴리스에서 공식화 및 문서화할 예정이지만, 지금 궁금하다면 [테스트](https://github.com/vuejs/core/blob/main/packages/runtime-core/__tests__/components/Suspense.spec.ts)를 참고해 동작 방식을 확인할 수 있습니다.
+`async setup()`은 [`Suspense`](04_built_ins_and_animation.md#guide-built-ins-suspense)와 함께 사용해야 하며, 현재는 실험적 기능입니다. 향후 릴리스에서 공식화 및 문서화할 예정이지만, 지금은 [테스트](https://github.com/vuejs/core/blob/main/packages/runtime-core/__tests__/components/Suspense.spec.ts)에서 동작 방식을 확인할 수 있습니다.
 
 
 <a id="api-sfc-script-setup-imports-statements"></a>
@@ -4882,7 +4882,7 @@ ref<ComponentExposed<typeof genericComponent>>();
 <a id="api-sfc-spec-overview"></a>
 
 ### 개요
-Vue Single-File Component(SFC)는 관례적으로 `*.vue` 파일 확장자를 사용하며, Vue 컴포넌트(component)를 설명하기 위해 HTML과 유사한 구문을 사용하는 커스텀 파일 형식입니다. Vue SFC는 문법적으로 HTML과 호환됩니다.
+Vue Single-File Component(SFC)는 관례적으로 `*.vue` 파일 확장자를 사용하며, HTML과 유사한 구문으로 Vue 컴포넌트(component)를 기술하는 커스텀 파일 형식입니다. Vue SFC는 문법적으로 HTML과 호환됩니다.
 
 각 `*.vue` 파일은 세 가지 유형의 최상위 언어 블록(`<template>`, `<script>`, `<style>`)과 선택적으로 추가되는 커스텀 블록으로 구성됩니다:
 
@@ -4920,7 +4920,7 @@ export default {
 #### `<template>`
 - 각 `*.vue` 파일에는 최상위 `<template>` 블록이 최대 한 개만 포함될 수 있습니다.
 
-- 내용은 추출되어 `@vue/compiler-dom`에 전달되고, JavaScript 렌더 함수로 사전 컴파일되어 내보내지는 컴포넌트의 `render` 옵션에 연결됩니다.
+- 추출된 내용은 `@vue/compiler-dom`에 전달되어 JavaScript 렌더 함수로 사전 컴파일되고, 내보낸 컴포넌트의 `render` 옵션에 연결됩니다.
 
 <a id="api-sfc-spec-script"></a>
 
@@ -4948,7 +4948,7 @@ export default {
 <a id="api-sfc-spec-custom-blocks"></a>
 
 #### 커스텀 블록
-프로젝트별 필요에 따라 추가적인 커스텀 블록을 `*.vue` 파일에 포함할 수 있습니다. 예를 들어 `<docs>` 블록이 있습니다. 실제 커스텀 블록의 예시는 다음과 같습니다:
+프로젝트별 필요에 따라 `<docs>` 블록과 같은 추가적인 커스텀 블록을 `*.vue` 파일에 포함할 수 있습니다. 실제 커스텀 블록의 예시는 다음과 같습니다:
 
 - [Gridsome: `<page-query>`](https://gridsome.org/docs/querying-data/)
 - [vite-plugin-vue-gql: `<gql>`](https://github.com/wheatjs/vite-plugin-vue-gql)
@@ -5081,7 +5081,7 @@ p {{ msg }}
 
   ### SSR 컨텍스트 {#ssr-context}
 
-  선택적으로 컨텍스트 객체를 전달할 수 있으며, 렌더링(rendering) 중에 추가 데이터를 기록하는 데 사용할 수 있습니다. 예를 들어 [Teleport의 내용 접근](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-teleports)에 활용할 수 있습니다:
+  선택적으로 컨텍스트 객체를 전달하여 렌더링(rendering) 중에 추가 데이터를 기록할 수 있습니다. 예를 들어 [Teleport의 내용 접근](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-teleports)에 활용할 수 있습니다:
 
   ```js
   const ctx = {}
@@ -5315,7 +5315,7 @@ p {{ msg }}
 <a id="api-utility-types-proptype-t"></a>
 
 ### PropType\<T>
-런타임 props 선언을 사용할 때, prop에 더 고급 타입을 주석으로 달기 위해 사용합니다.
+런타임 props 선언에서 prop에 더 고급 타입을 지정할 때 사용합니다.
 
 - **예시**
 
@@ -5346,21 +5346,21 @@ p {{ msg }}
 ### MaybeRef\<T>
 - 3.3+에서만 지원
 
-`T | Ref<T>`의 별칭입니다. [컴포저블(composable)](03_components_and_reusability.md#guide-reusability-composables) 인자의 타입을 주석으로 달 때 유용합니다.
+`T | Ref<T>`의 별칭입니다. [컴포저블(composable)](03_components_and_reusability.md#guide-reusability-composables) 인자의 타입을 지정할 때 유용합니다.
 
 <a id="api-utility-types-maybereforgetter"></a>
 
 ### MaybeRefOrGetter\<T>
 - 3.3+에서만 지원
 
-`T | Ref<T> | (() => T)`의 별칭입니다. [컴포저블](03_components_and_reusability.md#guide-reusability-composables) 인자의 타입을 주석으로 달 때 유용합니다.
+`T | Ref<T> | (() => T)`의 별칭입니다. [컴포저블](03_components_and_reusability.md#guide-reusability-composables) 인자의 타입을 지정할 때 유용합니다.
 
 <a id="api-utility-types-extractproptypes"></a>
 
 ### ExtractPropTypes\<T>
 런타임 props 옵션 객체에서 컴포넌트(component) 내부가 사용하는 prop 타입을 추출합니다. 기본값과 불리언 변환이 적용된 뒤의 타입이므로, 불리언 props와 기본값이 있는 props는 필수 여부와 관계없이 항상 정의된 것으로 취급합니다.
 
-외부에서 전달 가능한 props, 즉 부모가 전달할 수 있는 props를 추출하려면 [`ExtractPublicPropTypes`](08_component_and_advanced_apis.md#api-utility-types-extractpublicproptypes)를 사용하세요.
+부모가 전달할 수 있는 외부용 props를 추출하려면 [`ExtractPublicPropTypes`](08_component_and_advanced_apis.md#api-utility-types-extractpublicproptypes)를 사용하세요.
 
 - **예시**
 
@@ -5392,7 +5392,7 @@ p {{ msg }}
 ### ExtractPublicPropTypes\<T>
 - 3.3+에서만 지원
 
-런타임 props 옵션 객체에서 prop 타입을 추출합니다. 추출된 타입은 외부에서 사용되는 타입입니다. 즉, 부모가 전달할 수 있는 props입니다.
+런타임 props 옵션 객체에서 외부용 prop 타입, 즉 부모가 전달할 수 있는 props의 타입을 추출합니다.
 
 - **예시**
 
@@ -5522,6 +5522,6 @@ style 속성 바인딩(binding)에서 허용되는 값을 확장할 때 사용�
 
 
 **관련 문서**
-SFC `<style>` 태그는 `v-bind` CSS 함수를 사용하여 CSS 값을 동적인 컴포넌트 상태에 연결하는 것을 지원합니다. 이를 통해 타입 확장 없이도 커스텀 속성을 사용할 수 있습니다.
+SFC `<style>` 태그에서는 `v-bind` CSS 함수로 CSS 값을 동적인 컴포넌트 상태에 연결할 수 있으므로, 타입 확장 없이도 커스텀 속성을 사용할 수 있습니다.
 
 - [CSS에서 v-bind()](08_component_and_advanced_apis.md#api-sfc-css-features-v-bind-in-css)

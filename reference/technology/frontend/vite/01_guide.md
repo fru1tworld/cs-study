@@ -6,10 +6,10 @@
 
 ### 개요
 
-Vite(프랑스어로 "빠른"이라는 뜻, 발음 `/viːt/`)는 현대 웹 프로젝트에 빠르고 가벼운 개발 경험을 제공하는 빌드 도구다. 두 가지 핵심 구성 요소로 이루어진다.
+Vite(프랑스어로 "빠른"이라는 뜻, 발음 `/viːt/`)는 현대 웹 프로젝트에 빠르고 가벼운 개발 경험을 제공하는 빌드 도구다. 다음 두 가지로 구성된다.
 
-- 개발 서버: 네이티브 ES 모듈 위에 구축, 극도로 빠른 Hot Module Replacement(HMR) 등 향상된 기능 제공
-- 빌드 명령: Rolldown을 사용하여 코드를 번들링, 고도로 최적화된 정적 에셋을 프로덕션용으로 생성함
+- 개발 서버: 네이티브 ES 모듈 위에 구축되어 빠른 Hot Module Replacement(HMR) 등의 기능을 제공함
+- 빌드 명령: Rolldown으로 코드를 번들링해 프로덕션용으로 최적화된 정적 에셋을 생성함
 
 ### 주요 특징
 
@@ -212,7 +212,7 @@ Vite는 프레임워크 유지보수자, 플러그인 제작자, 사용자, Vite
 - Nuxt, SvelteKit, Astro, React Router, Analog, SolidStart 등 다수의 프레임워크가 Vite를 빌드 레이어로 채택함
 - Vitest와 Storybook 같은 도구가 Vite의 활용 범위를 앱 번들링 너머로 확장함
 - Laravel, Ruby on Rails 같은 백엔드 프레임워크가 프론트엔드 에셋 파이프라인에 Vite를 통합함
-- vite-ecosystem-ci로 모든 Vite 변경 사항에 대해 주요 생태계 프로젝트를 테스트하여 생태계 건강성을 릴리스 프로세스의 일부로 관리함
+- vite-ecosystem-ci가 모든 Vite 변경 사항을 주요 생태계 프로젝트에서 테스트하며, 생태계가 정상인지 확인하는 일을 릴리스 프로세스에 포함함
 
 ### 통합 툴체인
 
@@ -222,11 +222,11 @@ Rolldown은 이를 Rust 기반 단일 번들러로 통합하면서 기존 플러
 
 ### 미래 방향
 
-- 풀 번들 모드: Rolldown으로 프로덕션과 유사한 개발 서버 번들링 모드 탐색 가능
-  - 번들링 없는 요청이 많은 대규모 코드베이스의 네트워크 오버헤드를 줄일 수 있음
+- 풀 번들 모드: 개발 서버에서도 프로덕션과 비슷하게 번들링하는 모드를 Rolldown으로 탐색할 수 있음
+  - 번들링하지 않은 모듈 요청이 많은 대규모 코드베이스의 네트워크 오버헤드를 줄일 수 있음
 - Environment API: "클라이언트"와 "SSR"만의 빌드 대상을 넘어, 프레임워크가 엣지 런타임, 서비스 워커, 배포 대상 등 커스텀 환경을 정의할 수 있게 함
   - 각 환경마다 고유한 모듈 해석과 실행 규칙을 가짐
-- JavaScript와 함께 발전: Oxc와 Rolldown이 Vite와 협업하여 새로운 언어 기능을 업스트림 의존성 지연 없이 전체 툴체인에 빠르게 도입 가능하게 함
+- JavaScript와 함께 발전: Oxc와 Rolldown이 Vite와 협업하므로, 새로운 언어 기능을 업스트림 의존성을 기다리지 않고 전체 툴체인에 빠르게 도입할 수 있음
 
 ## 기능 (Features)
 
@@ -303,7 +303,7 @@ const modules = import.meta.glob('./dir/*.js')
 
 ### 동적 임포트 (Dynamic Import)
 
-- 임포트 경로에서 변수 사용이 한 단계 깊이까지 가능하며, 번들링 가능한 코드를 보장하는 제한이 있음
+- 임포트 경로에 변수를 한 단계 깊이까지 쓸 수 있으며, 번들링할 수 있는 코드가 되도록 제한을 둠
 
 ### WebAssembly
 
@@ -319,7 +319,7 @@ const modules = import.meta.glob('./dir/*.js')
 
 ### 콘텐츠 보안 정책 (CSP)
 
-- `html.cspNonce` 설정을 통한 nonce 기반 CSP를 지원하며 자동 메타 태그 주입을 수행함
+- `html.cspNonce` 설정으로 nonce 기반 CSP를 지원하며 메타 태그를 자동으로 주입함
 
 ### 라이선스 생성
 
@@ -379,7 +379,7 @@ const modules = import.meta.glob('./dir/*.js')
 
 ### 개요
 
-- Vite는 Rollup의 잘 설계된 플러그인 인터페이스를 기반으로 하며, 몇 가지 Vite 전용 옵션이 추가된 플러그인을 통해 확장 가능함
+- Vite는 Rollup의 플러그인 인터페이스에 몇 가지 Vite 전용 옵션을 더한 플러그인으로 확장할 수 있음
 
 ### 플러그인 추가 방법
 
@@ -639,7 +639,7 @@ function getImageUrl(name) {
 
 - 제한사항:
 
-- 정적이 아닌 URL 문자열은 변환을 방지함
+- URL 문자열이 정적이 아니면 변환되지 않음
 - 서버 사이드 렌더링과는 호환되지 않음 (브라우저와 Node.js의 `import.meta.url` 의미 차이)
 - 서버 번들은 클라이언트 호스트 URL을 사전에 결정할 수 없음
 
@@ -1110,7 +1110,7 @@ Vite의 SSR은 React, Preact, Vue, Svelte 등의 프레임워크를 Node.js에�
 <script type="module" src="/src/entry-client.js"></script>
 ```
 
-- `<!--ssr-outlet-->` 대신 정확하게 대체 가능한 어떤 플레이스홀더든 사용 가능함
+- 정확하게 대체할 수 있다면 `<!--ssr-outlet-->` 대신 다른 플레이스홀더를 써도 됨
 
 ### 조건부 로직
 
@@ -1126,7 +1126,7 @@ if (import.meta.env.SSR) {
 
 ### 개발 서버 설정
 
-- 완전한 서버 제어를 위해 Vite를 미들웨어 모드로 사용(Express 등):
+- 서버를 완전히 제어하려면 Vite를 미들웨어 모드로 사용(Express 등):
 
 ```javascript
 import fs from 'node:fs'
@@ -1317,7 +1317,7 @@ export function mySSRPlugin() {
 
 ### 개요
 
-- 전통적인 백엔드 서버(Rails, Laravel 등)가 HTML을 서빙하면서 에셋 관리에 Vite를 사용하는 통합 방법을 안내함
+- 전통적인 백엔드 서버(Rails, Laravel 등)가 HTML을 서빙하고 에셋 관리에는 Vite를 사용하는 통합 방법임
 
 ### 1. Vite 설정
 
@@ -1348,7 +1348,7 @@ export default defineConfig({
 <script type="module" src="http://localhost:5173/main.js"></script>
 ```
 
-- 정적 에셋 요청은 서버 프록시 설정이 필요하거나 적절한 해석을 위해 `server.origin`을 설정해야 함
+- 정적 에셋이 올바르게 해석되려면 서버가 에셋 요청을 프록시하도록 설정하거나 `server.origin`을 설정해야 함
 
 ### 3. 프로덕션 매니페스트
 
@@ -1409,7 +1409,7 @@ export default defineConfig({
 
 - 자체 서명 SSL 인증서 문제
 
-- Chrome이 자체 서명 인증서로 캐싱 디렉티브를 무시함
+- 자체 서명 인증서를 쓰면 Chrome이 캐싱 디렉티브를 무시함
 - 신뢰할 수 있는 인증서를 설치하거나 적절한 SSL 설정을 사용함
 
 - 431 Request Header Fields Too Large
@@ -1419,7 +1419,7 @@ export default defineConfig({
 
 - VS Code Dev Containers
 
-- IPv6 포트 포워딩 제한을 지원하기 위해 `server.host`를 `127.0.0.1`로 설정함
+- IPv6 포트 포워딩 제한이 있으므로 `server.host`를 `127.0.0.1`로 설정함
 
 ### HMR 문제
 
@@ -1451,7 +1451,7 @@ export default defineConfig({
 
 - 1\. 버전 스큐: 캐시된 HTML이 배포 후 삭제된 청크 이름을 참조함
   - 해결: 이전 청크를 임시로 유지, 서비스 워커 구현, 오류 상황에 대비한 폴백 처리 추가
-- 2\. 불안정한 네트워크: 불안정한 연결이 요청을 실패시킬 수 있고 브라우저가 재시도를 방지함
+- 2\. 불안정한 네트워크: 연결이 불안정하면 요청이 실패할 수 있고, 브라우저가 재시도를 막음
 - 3\. 브라우저 확장 프로그램: 광고 차단기가 요청을 차단할 수 있음
   - `build.rolldownOptions.output.chunkFileNames`로 청크 파일명을 변경하여 차단 패턴을 회피함
 
@@ -1477,9 +1477,9 @@ export default defineConfig({
   - 브라우저 코드에서 사용을 피하거나 수동 폴리필을 추가할 것
 - 엄격 모드 에러: Vite는 ESM 엄격 모드만 사용함
   - 비엄격 코드가 실패하면 `patch-package`, `yarn patch`, 또는 `pnpm patch`를 사용하여 의존성을 수정
-- 브라우저 확장 프로그램 간섭: 확장 프로그램이 Vite 클라이언트 요청을 차단하여 흰 화면을 야기할 수 있음
+- 브라우저 확장 프로그램 간섭: 확장 프로그램이 Vite 클라이언트 요청을 차단하면 흰 화면이 나타날 수 있음
   - 확장 프로그램을 비활성화하여 테스트
-- Windows 크로스 드라이브 링크: `subst`나 `mklink`를 통한 드라이브 간 심볼릭 링크가 실패를 야기할 수 있음
+- Windows 크로스 드라이브 링크: `subst`나 `mklink`로 드라이브 간 심볼릭 링크를 만들면 Vite가 실패할 수 있음
 - CJS 기본 임포트 혼동: 기본 임포트는 `module.exports` 객체를 반환하며 `module.exports.default`가 아님
   - 예상되는 내보내기 구조를 확인할 것
 
@@ -1489,7 +1489,7 @@ export default defineConfig({
 
 ### 개요
 
-Vite는 기본적으로 좋은 성능을 유지하지만 프로젝트가 커지면서 성능 문제가 나타날 수 있다. 여기서는 느린 서버 시작, 느린 페이지 로드, 느린 빌드 같은 일반적인 문제를 다룬다.
+Vite는 기본적으로 좋은 성능을 유지하지만 프로젝트가 커지면서 성능 문제가 나타날 수 있다. 서버 시작, 페이지 로드, 빌드가 느려지는 것이 일반적인 문제다.
 
 ### 브라우저 설정 검토
 
@@ -1498,7 +1498,7 @@ Vite는 기본적으로 좋은 성능을 유지하지만 프로젝트가 커지�
   - 확장 프로그램 없는 개발 전용 프로필 생성
   - Vite 개발 서버 작업 시 시크릿 모드 사용
   - 브라우저 개발자 도구에서 "Disable Cache"가 활성화되어 있지 않은지 확인
-    - 이는 시작 및 전체 페이지 리로드 시간에 크게 영향을 미침
+    - 이 설정은 시작 시간과 전체 페이지 리로드 시간에 큰 영향을 줌
 - Vite 개발 서버는 사전 번들링된 의존성에 대한 강력한 캐싱과 소스 코드에 대한 빠른 304 응답을 구현함
 
 ### 설정된 Vite 플러그인 감사
@@ -1533,7 +1533,7 @@ Vite는 기본적으로 좋은 성능을 유지하지만 프로젝트가 커지�
 
 ### 배럴 파일 피하기 (Avoid Barrel Files)
 
-- 배럴 파일은 같은 디렉터리의 여러 파일에서 API를 재내보내기함:
+- 배럴 파일은 같은 디렉터리의 여러 파일에 있는 API를 다시 내보냄:
 
 ```javascript
 // src/utils/index.js
@@ -1586,4 +1586,4 @@ vite:transform 102.54ms /src/utils/big-utils.js +1ms
 - 네이티브 도구 사용:
 
 - Vite가 네이티브 도구를 사용하지만 일부 기능은 호환성을 위해 비네이티브 도구를 기본으로 함
-- 대규모 애플리케이션에서는 LightningCSS 지원 같은 실험적 대안을 탐색하는 것을 고려함
+- 대규모 애플리케이션에서는 LightningCSS 지원 같은 실험적 대안을 고려함

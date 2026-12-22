@@ -14,7 +14,7 @@ Kotlin gRPC는 grpc-java를 기반으로 코루틴에서 호출할 수 있는 �
 - `grpc-netty` (또는 `grpc-netty-shaded`): 전송 계층
 - `grpc-stub` / `grpc-core`: grpc-java 기반
 
-응답이 하나인 단방향과 클라이언트 스트리밍은 `suspend` 함수가 단일 값을 반환한다. 응답이 여러 개인 서버 스트리밍과 양방향 스트리밍은 `Flow<T>`를 반환하므로, 콜백이나 옵저버 대신 Flow 연산으로 응답을 소비한다. 아래의 공통 `.proto`로 이 네 가지 호출을 살펴본다.
+응답이 하나인 단방향과 클라이언트 스트리밍은 `suspend` 함수가 단일 값을 반환한다. 응답이 여러 개인 서버 스트리밍과 양방향 스트리밍은 `Flow<T>`를 반환하므로, 콜백이나 옵저버 대신 Flow 연산으로 응답을 소비한다. 아래 `.proto`는 이 네 가지 호출을 모두 정의하며, 이후 예제에서 공통으로 사용한다.
 
 ```proto
 syntax = "proto3";
@@ -235,4 +235,4 @@ suspend fun safeGet(stub: RouteGuideGrpcKt.RouteGuideCoroutineStub): Feature? =
     }
 ```
 
-> 스트리밍(`Flow`)에서는 수집 도중 예외가 던져지므로 `catch` 연산자나 `try/catch`로 `collect`를 감쌈.
+> 스트리밍(`Flow`)에서는 수집 도중 예외가 발생하므로 `catch` 연산자를 쓰거나 `collect`를 `try/catch`로 감쌈.

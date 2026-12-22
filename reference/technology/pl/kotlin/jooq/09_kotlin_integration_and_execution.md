@@ -75,7 +75,7 @@ val map: Map<Int, String> =
           .collect(intoMap())
 ```
 
-이 컬렉터는 두 컬럼으로 이루어진 결과 타입을 사용하므로, 아무 형태의 쿼리 결과에나 같은 방식으로 적용되지 않는다.
+이 컬렉터는 두 컬럼으로 이루어진 결과 타입을 사용하므로, 다른 형태의 쿼리 결과에는 같은 방식으로 적용할 수 없다.
 
 Kotlin 확장 모듈은 이를 더 간결하게 호출하는 함수를 제공한다.
 
@@ -112,7 +112,7 @@ Kotlin 확장은 `Field<Boolean>`에도 `and`, `or`, `not`을 제공한다.
 BOOLEAN_COLUMN1.and(BOOLEAN_COLUMN2)
 ```
 
-이 확장은 내부적으로 SQL 조건을 구성한다. 애플리케이션의 Boolean 값을 계산하는 Kotlin 연산과 구분해서 읽는다.
+이 확장은 애플리케이션의 Boolean 값을 계산하는 Kotlin 연산과 달리 내부적으로 SQL 조건을 구성한다.
 
 ## ARRAY와 JSON 접근
 
@@ -211,7 +211,7 @@ Flux.from(
     .block();
 ```
 
-원문의 이 예제는 마지막에 `block()`으로 목록을 기다린다. 코드가 Flux를 사용한다는 이유만으로 전체 호출 경로가 논블로킹이라고 읽어서는 안 된다.
+원문의 이 예제는 마지막에 `block()`으로 목록을 기다리므로, Flux를 사용해도 전체 호출 경로가 논블로킹인 것은 아니다.
 
 jOOQ에 R2DBC의 `Connection` 또는 `ConnectionFactory`를 제공하면 Publisher는 R2DBC 드라이버를 통해 논블로킹으로 쿼리를 실행한다. JDBC 연결을 제공한 경우에는 기반 연결에서 블로킹 작업을 수행한다.
 
@@ -221,7 +221,7 @@ jOOQ에 R2DBC의 `Connection` 또는 `ConnectionFactory`를 제공하면 Publish
 
 `ExecuteListener`는 쿼리, 루틴, 결과 집합의 렌더링·준비·바인딩·실행·조회 단계에 참여하는 이벤트 리스너다. 로깅, 디버깅, 프로파일링, 통계 수집 등에 사용할 수 있다. 고급 구현은 적절한 단계에서 사용자 정의 Connection, PreparedStatement, ResultSet을 제공할 수도 있다.
 
-다음은 실행 종류별 횟수를 세는 원문 예제의 핵심 부분이다.
+다음은 실행 종류별 횟수를 세는 원문 예제의 일부다.
 
 ```java
 public class StatisticsListener implements ExecuteListener {

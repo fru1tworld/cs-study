@@ -6,7 +6,7 @@
 
 ### 1. 개요
 
-Manifest V3는 확장 프로그램의 공격 표면을 줄이기 위해 Content Security Policy(CSP) 적용 방식을 Manifest V2보다 훨씬 엄격하게 바꿨다. 핵심은 "원격 코드 실행(Remote Code Execution)을 원천적으로 금지"하는 것이다.
+Manifest V3는 확장 프로그램의 공격 표면을 줄이기 위해 Content Security Policy(CSP) 적용 방식을 Manifest V2보다 훨씬 엄격하게 바꿨으며, 원격 코드 실행(Remote Code Execution)을 원천적으로 금지한다.
 
 ### 2. Manifest V2 → V3 CSP 변화
 

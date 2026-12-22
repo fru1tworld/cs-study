@@ -122,7 +122,7 @@ func ReadAtLeast(r Reader, buf []byte, min int) (n int, err error)
 - `ReadAtLeast`: 최소 `min`바이트를 채울 때까지 반복 읽음
   - `min > len(buf)`면 `ErrShortBuffer`
 
-- 세 함수 모두 소켓, 파이프처럼 한 번의 `Read` 호출이 요청량보다 적게 반환될 수 있는 스트림에서 "필요한 만큼 다 채워 읽기"를 대신 수행
+- 소켓, 파이프처럼 `Read`를 한 번 호출했을 때 요청량보다 적게 읽힐 수 있는 스트림에서, 세 함수 모두 필요한 만큼 채울 때까지 읽는 일을 대신 수행
 
 ### 문자열 쓰기
 
@@ -197,7 +197,7 @@ req, _ := http.NewRequest("POST", url, pr) // 요청 바디는 io.Reader
 
 ### 개요
 
-`bufio`는 `io.Reader`/`io.Writer`를 내부 버퍼로 감싸 시스템 콜(또는 네트워크 왕복) 횟수를 줄인다. 파일이나 소켓처럼 호출 비용이 큰 스트림을 한 바이트씩 또는 한 줄씩 다룰 때 `bufio`로 감싸는 이유도 이 때문이다.
+`bufio`는 `io.Reader`/`io.Writer`를 내부 버퍼로 감싸 시스템 콜(또는 네트워크 왕복) 횟수를 줄인다. 그래서 파일이나 소켓처럼 호출 비용이 큰 스트림을 한 바이트씩 또는 한 줄씩 다룰 때 `bufio`로 감싼다.
 
 ### Reader
 
@@ -294,7 +294,7 @@ if err := sc.Err(); err != nil {
 type SplitFunc func(data []byte, atEOF bool) (advance int, token []byte, err error)
 ```
 - `(0, nil, nil)`은 "더 읽어달라"는 뜻
-- `atEOF`가 `true`인데도 남은 데이터를 못 끊으면 마지막 토큰으로 처리 필요
+- `atEOF`가 `true`인데 남은 데이터를 더 나눌 수 없다면 마지막 토큰으로 처리해야 함
 
 ### ReadWriter
 
@@ -337,7 +337,7 @@ type File interface {
 }
 ```
 
-- `FS`는 딱 하나의 메서드 `Open`만 요구하는 최소 인터페이스
+- `FS`는 `Open` 메서드 하나만 요구하는 최소 인터페이스
 - 디렉터리를 나타내는 `File`은 보통 `ReadDirFile`(`ReadDir(n int) ([]DirEntry, error)`)도 함께 구현
 
 ```go
@@ -433,7 +433,7 @@ func ValidPath(name string) bool
 
 - `FS` 구현체가 `Open`에서 받은 이름이 유효한지 검사할 때 사용
 - 경로는 슬래시로 구분, 절대 경로가 아니어야 함
-- `.`이나 `..` 세그먼트나 빈 세그먼트를 포함하지 않아야 함(루트 자신은 `"."`)
+- `.`, `..`, 빈 세그먼트를 포함하지 않아야 함(루트 자신은 `"."`)
 
 - 공통 에러 값 `ErrInvalid`, `ErrPermission`, `ErrExist`, `ErrNotExist`, `ErrClosed`는 `errors.Is`로 검사하도록 설계됨 → `os` 패키지의 동일 이름 에러와 호환
 
@@ -693,7 +693,7 @@ err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
   - 유닉스에서는 항상 빈 문자열
 - `filepath.SplitList(path string) []string`: `PATH` 환경 변수처럼 `ListSeparator`로 구분된 문자열을 분리
 
-- 이러한 구분 덕분에 같은 코드가 크로스 컴파일만으로 유닉스와 윈도우 양쪽에서 올바르게 동작함
+- 이렇게 플랫폼별 차이를 처리하므로 같은 코드가 크로스 컴파일만으로 유닉스와 윈도우 양쪽에서 올바르게 동작함
 
 ## path 패키지
 

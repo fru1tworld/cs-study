@@ -6,11 +6,11 @@
 
 > 원문: https://www.typescriptlang.org/docs/handbook/variable-declarations.html
 
-TypeScript는 JavaScript의 `let`과 `const` 선언을 지원한다. `let`은 `var`에서 생기는 [스코프 관련 문제](https://www.typescriptlang.org/docs/handbook/basic-types.html#a-note-about-let)를 피할 수 있고, `const`는 여기에 재할당 제한을 더한다. 먼저 `var`의 동작을 살펴보면 두 선언을 사용하는 이유를 이해하기 쉽다.
+TypeScript는 JavaScript의 `let`과 `const` 선언을 지원한다. `let`은 `var`에서 생기는 [스코프 관련 문제](https://www.typescriptlang.org/docs/handbook/basic-types.html#a-note-about-let)를 피할 수 있고, `const`는 여기에 재할당 제한을 더한다. 두 선언을 사용하는 이유는 `var`의 동작에서 드러난다.
 
 ### `var` 선언
 
-- JavaScript에서 변수 선언은 전통적으로 `var` 키워드로 수행
+- JavaScript에서는 전통적으로 `var` 키워드로 변수를 선언
 
 ```ts
 var a = 10;
@@ -64,7 +64,7 @@ f(); // '2'를 반환
 
 #### 스코핑 규칙
 
-- `var` 선언: 다른 언어에 익숙한 사람에게 이상한 스코핑 규칙
+- `var` 선언의 스코핑 규칙은 다른 언어에 익숙한 사람에게 이상하게 보일 수 있음
 
 ```ts
 function f(shouldInitialize: boolean) {
@@ -109,7 +109,7 @@ for (var i = 0; i < 10; i++) {
 }
 ```
 
-- `setTimeout`: 특정 밀리초 후 함수 실행 시도(다른 것이 실행을 멈추기를 기다리며)
+- `setTimeout`: 지정한 밀리초가 지난 뒤 함수 실행 시도(실행 중인 다른 코드가 있으면 끝나기를 기다림)
 - 출력 결과
 
 ```
@@ -125,7 +125,7 @@ for (var i = 0; i < 10; i++) {
 10
 ```
 
-- 기대했던 출력(대부분의 기대)
+- 대부분이 기대하는 출력
 
 ```
 0
@@ -166,8 +166,8 @@ let hello = "Hello!";
 
 #### 블록-스코핑
 
-- `let` 사용 → 렉시컬-스코핑 또는 블록-스코핑
-- `var`(포함하는 함수로 스코프 누출)와 달리, 블록 스코프 변수는 가장 가까운 포함 블록, `for` 루프 외부에서 볼 수 없음
+- `let`은 렉시컬-스코핑 또는 블록-스코핑을 사용
+- 스코프가 바깥 함수까지 퍼지는 `var`와 달리, 블록 스코프 변수는 자신을 감싼 가장 가까운 블록이나 `for` 루프 밖에서 볼 수 없음
 
 ```ts
 function f(input: boolean) {
@@ -186,8 +186,8 @@ function f(input: boolean) {
 
 - 지역 변수 `a`, `b`
   - `a`: 스코프가 `f`의 본문으로 제한
-  - `b`: 스코프가 포함하는 `if` 문의 블록으로 제한
-- `catch` 절에서 선언된 변수도 유사한 스코핑 규칙
+  - `b`: 스코프가 자신을 감싼 `if` 문의 블록으로 제한
+- `catch` 절에서 선언된 변수에도 유사한 스코핑 규칙 적용
 
 ```ts
 try {
@@ -208,8 +208,8 @@ let a;
 ```
 
 - 블록 스코프 변수는 선언 전에도 여전히 캡처 가능
-  - 유일한 함정: 선언 전에 해당 함수를 호출하는 것은 불법
-  - ES2015 대상 시 현대 런타임은 오류 발생 → 현재 TypeScript는 관대하며 오류로 보고하지 않음
+  - 단, 선언 전에 해당 함수를 호출하는 것은 불법
+  - ES2015 대상이면 현대 런타임은 오류를 발생시키지만, 현재 TypeScript는 이를 오류로 보고하지 않음
 
 ```ts
 function foo() {
@@ -248,7 +248,7 @@ let x = 10;
 let x = 20; // 오류: 같은 스코프에서 'x'를 재선언할 수 없음
 ```
 
-- 변수가 모두 블록 스코프일 필요 없음 → TypeScript가 문제를 알려줌
+- 두 변수가 모두 블록 스코프가 아니어도 TypeScript가 문제를 알려줌
 
 ```ts
 function f(x) {
@@ -261,7 +261,7 @@ function g() {
 }
 ```
 
-- 블록 스코프 변수를 함수 스코프 변수로 선언할 수 없다는 뜻은 아님 → 명확히 다른 블록 내에서 선언돼야 함
+- 블록 스코프 변수를 함수 스코프 변수와 함께 선언할 수 없다는 뜻은 아님 → 명확히 다른 블록 내에서 선언하면 됨
 
 ```ts
 function f(condition, x) {
@@ -293,13 +293,13 @@ function sumMatrix(matrix: number[][]) {
 }
 ```
 
-- 이 버전: 내부 루프의 `i`가 외부 루프의 `i`를 섀도잉 → 합계가 올바르게 수행됨
-- 섀도잉은 명확한 코드 작성 관점에서 보통 피해야 함(적합한 시나리오도 존재 → 최선의 판단 필요)
+- 내부 루프의 `i`가 외부 루프의 `i`를 섀도잉 → 합계를 올바르게 계산
+- 명확한 코드를 위해 섀도잉은 보통 피해야 하지만, 적합한 경우도 있으므로 상황에 따라 판단
 
 #### 블록 스코프 변수 캡처
 
-- 스코프 실행 시마다 변수의 "환경" 생성
-  - 해당 환경, 캡처된 변수는 스코프 내 모든 것이 실행 완료된 후에도 존재 가능
+- 스코프를 실행할 때마다 변수의 "환경"을 생성
+  - 이 환경과 캡처된 변수는 스코프 안의 코드가 모두 실행된 뒤에도 남아 있을 수 있음
 
 ```ts
 function theCityThatAlwaysSleeps() {
@@ -369,8 +369,8 @@ kitty.name = "Cat";
 kitty.numLives--;
 ```
 
-- 별도 조치 없으면 `const` 변수의 내부 상태는 여전히 수정 가능
-  - TypeScript는 객체 멤버를 `readonly`로 지정 가능([인터페이스 챕터](https://www.typescriptlang.org/docs/handbook/interfaces.html) 참고)
+- 내부 상태의 수정을 막으려면 별도 조치 필요
+  - TypeScript에서는 객체 멤버를 `readonly`로 지정 가능([인터페이스 챕터](https://www.typescriptlang.org/docs/handbook/interfaces.html) 참고)
 
 ### `let` vs. `const`
 
@@ -378,9 +378,8 @@ kitty.numLives--;
 
 ### 구조 분해
 
-- TypeScript의 또 다른 ECMAScript 2015 기능
+- TypeScript가 지원하는 또 다른 ECMAScript 2015 기능
 - 전체 참조: [Mozilla Developer Network 글](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment)
-- 이 섹션은 간략한 개요 제공
 
 #### 배열 구조 분해
 
@@ -415,7 +414,7 @@ function f([first, second]: [number, number]) {
 f([1, 2]);
 ```
 
-- `...` 구문으로 목록의 나머지 항목에 대한 변수 생성 가능
+- `...` 구문으로 목록의 나머지 항목을 담는 변수 생성 가능
 
 ```ts
 let [first, ...rest] = [1, 2, 3, 4];
@@ -423,14 +422,14 @@ console.log(first); // 1을 출력
 console.log(rest); // [ 2, 3, 4 ]를 출력
 ```
 
-- 신경 쓰지 않는 후행 요소 무시 가능
+- 필요 없는 후행 요소 무시 가능
 
 ```ts
 let [first] = [1, 2, 3, 4];
 console.log(first); // 1을 출력
 ```
 
-- 또는 다른 요소
+- 다른 위치의 요소도 무시 가능
 
 ```ts
 let [, second, , fourth] = [1, 2, 3, 4];
@@ -524,7 +523,7 @@ let total = passthrough.b + passthrough.c.length;
   ```
 
   - `b?`: `b`가 선택적 → `undefined`일 수 있음을 나타냄
-  - `keepWholeObject`: `b`가 undefined인 경우에도 `wholeObject`뿐 아니라 속성 `a`, `b`에 대한 변수를 가짐
+  - `keepWholeObject`: `b`가 undefined인 경우에도 `wholeObject`와 함께 속성 `a`, `b`의 값을 담은 변수를 가짐
 
 ### 함수 선언
 
@@ -538,8 +537,8 @@ function f({ a, b }: C): void {
 }
 ```
 
-- 매개변수 기본값 지정이 더 일반적 → 구조 분해로 기본값을 올바르게 가져오는 것은 까다로울 수 있음
-  - 기본값 전에 패턴을 넣어야 함
+- 매개변수에는 기본값을 지정하는 경우가 더 흔하며, 구조 분해와 함께 올바르게 지정하는 것은 까다로울 수 있음
+  - 기본값 앞에 패턴을 써야 함
 
 ```ts
 function f({ a = "", b = 0 } = {}): void {
@@ -550,8 +549,8 @@ f();
 
 > 위 스니펫: 핸드북에서 앞서 설명한 타입 추론의 예
 
-- 주 이니셜라이저가 아닌 구조 분해된 속성의 선택적 속성에 대해 기본값 제공 필요
-  - `C`가 `b`를 선택적으로 정의
+- 선택적 속성의 기본값은 주 이니셜라이저가 아니라 구조 분해하는 속성에 지정해야 함
+  - 앞에서 `C`는 `b`를 선택적으로 정의
 
 ```ts
 function f({ a, b = 0 } = { a: "" }): void {
@@ -612,9 +611,9 @@ clone.m(); // 오류!
 
 ### `using` 선언
 
-- [Stage 3 명시적 리소스 관리](https://github.com/tc39/proposal-explicit-resource-management) 제안의 일부인 JavaScript의 다가오는 기능
-- `const` 선언과 유사하지만 선언에 바인딩된 값의 수명을 변수의 스코프와 결합
-- `using` 선언을 포함하는 블록에서 제어가 벗어나면 선언된 값의 `[Symbol.dispose]()` 메서드가 실행 → 값이 정리 수행 가능
+- [Stage 3 명시적 리소스 관리](https://github.com/tc39/proposal-explicit-resource-management) 제안의 일부로, JavaScript에 도입될 예정인 기능
+- `const` 선언과 유사하지만 선언에 바인딩된 값의 수명을 변수의 스코프에 맞춤
+- `using` 선언이 있는 블록을 벗어나면 선언된 값의 `[Symbol.dispose]()` 메서드가 실행 → 여기서 정리 작업 수행 가능
 
 ```ts
 function f() {
@@ -623,7 +622,7 @@ function f() {
 } // `x[Symbol.dispose]()`가 호출됨
 ```
 
-- 런타임에서 대략 동등한 효과
+- 런타임에서는 대략 다음과 동등
 
 ```ts
 function f() {
@@ -637,7 +636,7 @@ function f() {
 }
 ```
 
-- 파일 핸들 같은 네이티브 참조를 보유하는 JavaScript 객체 작업 시 메모리 누수 회피에 유용
+- 파일 핸들 같은 네이티브 참조를 보유하는 JavaScript 객체를 다룰 때 메모리 누수를 막는 데 유용
 
 ```ts
 {
@@ -647,7 +646,7 @@ function f() {
 } // `file`은 오류가 발생해도 dispose됨
 ```
 
-- 또는 추적 같은 스코프 작업
+- 추적처럼 스코프 단위로 하는 작업에도 유용
 
 ```ts
 function f() {
@@ -730,8 +729,8 @@ async function f() {
 } // `await x[Symbol.asyncDispose]()`가 호출됨
 ```
 
-- `await using` 선언: 제어가 포함하는 블록을 벗어날 때 값의 `[Symbol.asyncDispose]()` 메서드를 호출하고 await
-  - 데이터베이스 트랜잭션의 롤백, 커밋, 파일 스트림 닫기 전 보류 중인 쓰기 플러시 같은 비동기 정리 허용
+- `await using` 선언: 선언이 있는 블록을 벗어날 때 값의 `[Symbol.asyncDispose]()` 메서드를 호출하고 await
+  - 데이터베이스 트랜잭션의 롤백이나 커밋, 파일 스트림을 닫기 전 보류 중인 쓰기 플러시 같은 비동기 정리 가능
 - `await`와 마찬가지로 `await using`은 `async` 함수, 메서드, 모듈의 최상위 수준에서만 사용 가능
 
 #### 비동기적으로 disposable한 리소스 정의
@@ -799,7 +798,7 @@ async function transfer(db: Database, account1: Account, account2: Account, amou
 
 #### `await using`과 `return`
 
-- 먼저 `await`하지 않고 `Promise`를 반환하는 `async` 함수에서 `await using` 선언 사용 시 주의 사항 존재
+- `Promise`를 `await`하지 않고 반환하는 `async` 함수에서 `await using` 선언을 사용할 때는 주의 필요
 
 ```ts
 function g() {
@@ -844,7 +843,7 @@ for (using x = getReader(); !x.eof; x.next()) {
 }
 ```
 
-- 이 경우 `x`의 수명은 전체 `for` 문으로 스코프 → `break`, `return`, `throw`로 제어가 루프를 벗어나거나 루프 조건이 false일 때만 dispose
+- 이 경우 `x`의 수명은 `for` 문 전체 → `break`, `return`, `throw`로 제어가 루프를 벗어나거나 루프 조건이 false일 때만 dispose
 - `for` 문 외에도 두 선언 모두 `for..of` 문에서 사용 가능
 
 ```ts
@@ -862,7 +861,7 @@ for (using x of g()) {
 
 ### 이전 런타임에서 `using`과 `await using`
 
-- `Symbol.dispose`/`Symbol.asyncDispose`에 대한 호환 가능한 폴리필(예: 최근 버전 NodeJS 기본 제공) 사용 시 → 이전 ECMAScript 에디션 대상으로도 `using`, `await using` 선언 사용 가능
+- 호환되는 `Symbol.dispose`/`Symbol.asyncDispose` 폴리필(예: 최근 버전 NodeJS 기본 제공)이 있으면 이전 ECMAScript 에디션을 대상으로 할 때도 `using`, `await using` 선언 사용 가능
 
 ## 열거형 (Enums)
 
@@ -897,8 +896,8 @@ enum Direction {
 ```
 
 - `Up`은 `0`, `Down`은 `1` 등
-  - 자동 증가 동작: 멤버 값 자체는 신경 쓰지 않지만 각 값이 동일 열거형의 다른 값과 구별되어야 하는 경우에 유용
-- 열거형 사용: 열거형 자체의 속성으로 멤버에 접근, 열거형 이름으로 타입 선언
+  - 자동 증가 동작: 멤버 값 자체는 중요하지 않지만 각 값이 동일 열거형의 다른 값과 구별되어야 하는 경우에 유용
+- 열거형 사용: 열거형 자체의 속성으로 멤버에 접근하고, 열거형 이름으로 타입을 선언
 
 ```ts
 enum UserResponse {
@@ -913,8 +912,8 @@ function respond(recipient: string, message: UserResponse): void {
 respond("Princess Caroline", UserResponse.Yes);
 ```
 
-- 숫자 열거형은 [계산된 멤버와 상수 멤버(아래 참조)](#계산된-멤버와-상수-멤버)에 혼합 가능
-  - 이니셜라이저가 없는 열거형은 첫 번째이거나, 숫자 상수 또는 다른 상수 열거형 멤버로 초기화된 숫자 열거형 뒤에 와야 함
+- 숫자 열거형에는 [계산된 멤버와 상수 멤버(아래 참조)](#계산된-멤버와-상수-멤버)를 섞을 수 있음
+  - 이니셜라이저가 없는 열거형 멤버는 첫 번째이거나, 숫자 상수 또는 다른 상수 열거형 멤버로 초기화된 숫자 열거형 멤버 뒤에 와야 함
   - 다음은 허용되지 않음
 
 ```ts
@@ -928,8 +927,8 @@ enum E {
 
 ### 문자열 열거형
 
-- 비슷한 개념이지만 [런타임 차이](#런타임에서의-열거형) 존재
-- 문자열 열거형에서 각 멤버는 문자열 리터럴 또는 다른 문자열 열거형 멤버로 상수 초기화돼야 함
+- 숫자 열거형과 비슷하지만 [런타임 차이](#런타임에서의-열거형)가 있음
+- 문자열 열거형의 각 멤버는 문자열 리터럴 또는 다른 문자열 열거형 멤버로 상수 초기화해야 함
 
 ```ts
 enum Direction {
@@ -944,7 +943,7 @@ enum Direction {
 
 ### 이기종 열거형
 
-- 기술적으로 열거형은 문자열, 숫자 멤버 혼합 가능(권장 이유는 불명확)
+- 기술적으로는 열거형에 문자열 멤버와 숫자 멤버를 섞을 수 있지만, 그렇게 할 이유는 분명하지 않음
 
 ```ts
 enum BooleanLikeHeterogeneousEnum {
@@ -959,7 +958,7 @@ enum BooleanLikeHeterogeneousEnum {
 
 ### 계산된 멤버와 상수 멤버
 
-- 각 열거형 멤버는 상수이거나 계산된 값과 연관
+- 각 열거형 멤버의 값은 상수이거나 계산된 값
 - 열거형 멤버가 상수로 간주되는 경우
   - 열거형의 첫 번째 멤버이고 이니셜라이저가 없는 경우 → `0` 값 할당
 
@@ -992,7 +991,7 @@ enum E2 {
     - 상수 열거형 표현식: 컴파일 시간에 완전히 평가 가능한 TypeScript 표현식의 하위 집합
     - 상수 열거형 표현식으로 간주되는 경우
       - 리터럴 열거형 표현식(문자열 리터럴 또는 숫자 리터럴)
-      - 이전에 정의된 상수 열거형 멤버에 대한 참조(다른 열거형에서 유래 가능)
+      - 이전에 정의된 상수 열거형 멤버 참조(다른 열거형의 멤버도 가능)
       - 괄호로 묶인 상수 열거형 표현식
       - 상수 열거형 표현식에 적용된 `+`, `-`, `~` 단항 연산자 중 하나
       - 상수 열거형 표현식을 피연산자로 하는 `+`, `-`, `*`, `/`, `%`, `<<`, `>>`, `>>>`, `&`, `|`, `^` 이항 연산자
@@ -1018,8 +1017,8 @@ enum FileAccess {
     - 모든 문자열 리터럴(예: `"foo"`, `"bar"`, `"baz"`)
     - 모든 숫자 리터럴(예: `1`, `100`)
     - 모든 숫자 리터럴에 적용된 단항 마이너스(예: `-1`, `-100`)
-- 열거형의 모든 멤버가 리터럴 열거형 값을 가지면 특별한 의미 적용
-  - 열거형 멤버가 타입이 됨 → 특정 멤버가 열거형 멤버 값_만_ 가질 수 있다고 명시 가능
+- 열거형의 모든 멤버가 리터럴 열거형 값을 가지면 다음 의미가 추가됨
+  - 열거형 멤버가 타입이 됨 → 객체의 특정 멤버가 어떤 열거형 멤버의 값만 가질 수 있다고 명시 가능
 
 ```ts
 // 오류: Circle.kind에는 ShapeKind.Square를 할당할 수 없다.
@@ -1044,9 +1043,8 @@ let c: Circle = {
 };
 ```
 
-  - 열거형 타입 자체가 효과적으로 각 열거형 멤버의 유니온이 됨
-    - 유니온 열거형 → 타입 시스템이 열거형 자체에 존재하는 정확한 값 집합을 안다는 사실 활용 가능
-    - TypeScript가 값을 잘못 비교하는 버그를 잡을 수 있음
+  - 열거형 타입 자체가 사실상 각 열거형 멤버의 유니온이 됨
+    - 유니온 열거형에서는 타입 시스템이 열거형에 존재하는 정확한 값 집합을 앎 → TypeScript가 값을 잘못 비교하는 버그를 잡을 수 있음
 
 ```ts
 // 오류: 두 번째 비교에서 x는 E.Foo이므로 E.Bar와 겹치는 값이 없다.
@@ -1098,7 +1096,7 @@ f(E);
 
 ### 컴파일 시점의 열거형
 
-- 열거형이 런타임에 존재하는 실제 객체지만 `keyof` 키워드는 일반적인 객체와 다르게 작동
+- 열거형은 런타임에 존재하는 실제 객체지만 `keyof` 키워드는 일반적인 객체와 다르게 작동
   - 모든 열거형 키를 문자열로 나타내는 타입을 얻으려면 `keyof typeof` 사용
 
 ```ts
@@ -1130,7 +1128,7 @@ printImportant("ERROR", "This is a message");
 
 #### 역방향 매핑
 
-- 멤버의 속성 이름을 가진 객체를 만드는 것 외에도, 숫자 열거형 멤버는 열거형 값에서 열거형 이름으로의 역방향 매핑도 얻음
+- 숫자 열거형은 멤버 이름을 속성으로 가진 객체를 만들 뿐 아니라, 열거형 값에서 이름을 찾는 역방향 매핑도 제공
 
 ```ts
 enum Enum {
@@ -1154,13 +1152,13 @@ let nameOfA = Enum[a]; // "A"
 ```
 
 - 생성된 코드에서 열거형은 순방향(`name` -> `value`)과 역방향(`value` -> `name`) 매핑을 모두 저장하는 객체로 컴파일
-- 다른 열거형 멤버에 대한 참조는 항상 속성 접근으로 방출되고 인라인되지 않음
-- 문자열 열거형 멤버는 역방향 매핑이 전혀 생성되지 않음
+- 다른 열거형 멤버를 참조하는 코드는 항상 속성 접근으로 출력되고 인라인되지 않음
+- 문자열 열거형 멤버에는 역방향 매핑이 전혀 생성되지 않음
 
 #### `const` 열거형
 
-- 대부분의 경우 열거형은 유효한 솔루션이지만 요구 사항이 더 엄격한 경우 존재
-- 열거형 값 접근 시 추가 생성 코드 비용, 추가 간접 참조 비용 회피 목적 → `const` 열거형 사용
+- 대부분의 경우 일반 열거형으로 충분하지만 요구 사항이 더 엄격한 경우도 있음
+- 열거형 값에 접근할 때 드는 추가 생성 코드와 간접 참조 비용을 피하려면 `const` 열거형 사용
   - `const` 수정자로 정의
 
 ```ts
@@ -1170,8 +1168,8 @@ const enum Enum {
 }
 ```
 
-- const 열거형은 상수 열거형 표현식만 사용 가능 → 일반 열거형과 달리 컴파일 중에 완전히 제거
-  - const 열거형 멤버는 사용 사이트에서 인라인
+- const 열거형은 상수 열거형 표현식만 사용 가능하며, 일반 열거형과 달리 컴파일 중에 완전히 제거
+  - const 열거형 멤버는 사용하는 위치에 인라인
   - const 열거형은 계산된 멤버를 가질 수 없기 때문에 가능
 
 ```ts
@@ -1204,28 +1202,28 @@ let directions = [
 
 - const 열거형의 함정
 
-  - 열거형 값 인라인은 처음엔 간단하지만 미묘한 의미 존재
-  - 이러한 함정은 앰비언트 const 열거형(기본적으로 `.d.ts` 파일의 const 열거형)에만 해당 → 프로젝트 간 공유와 관련
-    - `.d.ts` 파일 게시, 소비 시 함정이 적용될 가능성 높음 → `tsc --declaration`이 `.ts` 파일을 `.d.ts` 파일로 변환하기 때문
+  - 열거형 값 인라인은 간단해 보이지만 미묘한 영향이 있음
+  - 이러한 함정은 앰비언트 const 열거형(기본적으로 `.d.ts` 파일의 const 열거형)과 이를 프로젝트 간에 공유할 때만 해당
+    - `tsc --declaration`이 `.ts` 파일을 `.d.ts` 파일로 변환하므로, `.d.ts` 파일을 게시하거나 사용한다면 함정에 해당할 가능성이 높음
   - 함정 목록
     - [`isolatedModules` 문서](https://www.typescriptlang.org/tsconfig#references-to-const-enum-members)에 설명된 이유로 해당 모드는 앰비언트 const 열거형과 근본적으로 호환 불가
-      - 앰비언트 const 열거형 게시 → 다운스트림 소비자가 [`isolatedModules`](https://www.typescriptlang.org/tsconfig#isolatedModules)와 해당 열거형 값을 동시에 사용 불가
+      - 앰비언트 const 열거형을 게시하면 다운스트림 사용자가 [`isolatedModules`](https://www.typescriptlang.org/tsconfig#isolatedModules)와 해당 열거형 값을 동시에 사용 불가
     - 컴파일 시간에 종속성 버전 A의 값을 인라인하고, 런타임에 버전 B를 가져올 수 있음
-      - 매우 주의하지 않으면 버전 A, B의 열거형 값이 달라짐 → `if` 문의 잘못된 분기를 타는 [놀라운 버그](https://github.com/microsoft/TypeScript/issues/5219#issue-110947903) 발생
-      - 자동화된 테스트를 프로젝트 빌드와 거의 동시에 동일한 종속성 버전으로 실행하는 것이 일반적 → 이런 버그를 완전히 놓치기 쉬움
-    - [`importsNotUsedAsValues: "preserve"`](https://www.typescriptlang.org/tsconfig#importsNotUsedAsValues)는 값으로 사용되는 const 열거형에 대한 임포트를 제거하지 않지만, 앰비언트 const 열거형은 런타임 `.js` 파일 존재를 보장하지 않음
+      - 매우 주의하지 않으면 버전 A, B의 열거형 값이 달라짐 → `if` 문의 잘못된 분기를 타는 등 [놀라운 버그](https://github.com/microsoft/TypeScript/issues/5219#issue-110947903) 발생
+      - 자동화된 테스트는 보통 프로젝트 빌드와 거의 동시에 동일한 종속성 버전으로 실행 → 이런 버그를 완전히 놓치기 쉬움
+    - [`importsNotUsedAsValues: "preserve"`](https://www.typescriptlang.org/tsconfig#importsNotUsedAsValues)는 값으로 사용되는 const 열거형의 임포트를 제거하지 않지만, 앰비언트 const 열거형은 런타임 `.js` 파일 존재를 보장하지 않음
       - 해결할 수 없는 임포트는 런타임에 오류 발생
       - 임포트를 명확히 제거하는 일반적 방법인 [타입 전용 임포트](https://www.typescriptlang.org/docs/handbook/modules/reference.html#type-only-imports-and-exports)는 현재 [const 열거형 값을 허용하지 않음](https://github.com/microsoft/TypeScript/issues/40344)
   - 함정을 피하는 두 가지 접근 방식
     - const 열거형을 전혀 사용하지 않음
       - 린터로 [const 열거형 금지](https://typescript-eslint.io/linting/troubleshooting#how-can-i-ban-specific-language-feature) 가능
-      - const 열거형의 모든 문제를 피하지만 프로젝트가 자체 열거형을 인라인하는 것을 방지
-      - 다른 프로젝트의 열거형 인라인과 달리, 프로젝트 자체 열거형 인라인은 문제없고 성능에도 영향
-    - [`preserveConstEnums`](https://www.typescriptlang.org/tsconfig#preserveConstEnums)로 const 열거형을 해제해 앰비언트 const 열거형을 게시하지 않음
-      - [TypeScript 프로젝트 자체](https://github.com/microsoft/TypeScript/pull/5422)가 내부적으로 취하는 접근 방식
-      - [`preserveConstEnums`](https://www.typescriptlang.org/tsconfig#preserveConstEnums)는 const 열거형에 대해 일반 열거형과 동일한 JavaScript를 방출
+      - const 열거형의 모든 문제를 피하지만 프로젝트의 자체 열거형도 인라인할 수 없음
+      - 다른 프로젝트의 열거형을 인라인하는 것과 달리, 자체 열거형 인라인은 문제가 없고 성능에도 영향을 줌
+    - [`preserveConstEnums`](https://www.typescriptlang.org/tsconfig#preserveConstEnums)로 const를 제거해 앰비언트 const 열거형을 게시하지 않음
+      - [TypeScript 프로젝트 자체](https://github.com/microsoft/TypeScript/pull/5422)가 내부적으로 사용하는 접근 방식
+      - [`preserveConstEnums`](https://www.typescriptlang.org/tsconfig#preserveConstEnums)는 const 열거형도 일반 열거형과 동일한 JavaScript로 출력
       - [빌드 단계](https://github.com/microsoft/TypeScript/blob/1a981d1df1810c868a66b3828497f049a944951c/Gulpfile.js#L144)에서 `.d.ts` 파일의 `const` 수정자를 안전하게 제거 가능
-      - 다운스트림 소비자는 프로젝트에서 열거형을 인라인하지 않아 함정을 피하지만, const 열거형을 완전히 금지하는 것과 달리 프로젝트는 여전히 자체 열거형을 인라인 가능
+      - 다운스트림 사용자는 이 프로젝트의 열거형을 인라인하지 않으므로 함정을 피하고, const 열거형을 완전히 금지할 때와 달리 프로젝트는 여전히 자체 열거형을 인라인 가능
 
 ### 앰비언트 열거형
 
@@ -1239,13 +1237,13 @@ declare enum Enum {
 }
 ```
 
-- 앰비언트, 비앰비언트 열거형의 중요한 차이
-  - 일반 열거형: 이니셜라이저가 없는 멤버는 앞의 멤버가 상수로 간주되면 상수로 간주
+- 앰비언트, 비앰비언트 열거형의 차이
+  - 일반 열거형: 앞의 멤버가 상수이면 이니셜라이저가 없는 멤버도 상수로 간주
   - 앰비언트(및 비const) 열거형 멤버: 이니셜라이저가 없으면 항상 계산된 것으로 간주
 
 ### 객체 vs 열거형
 
-- 현대 TypeScript에서는 `as const`가 있는 객체로 충분할 때 열거형이 필요하지 않을 수 있음
+- 현대 TypeScript에서는 `as const`를 붙인 객체로 충분해 열거형이 필요하지 않을 수 있음
 
 ```ts
 const enum EDirection {
@@ -1336,7 +1334,7 @@ let className = c[getClassNameSymbol](); // "C"
   - `symbol`의 하위 타입, `Symbol()` 또는 `Symbol.for()` 호출이나 명시적 타입 주석에서만 생성
   - `const` 선언과 `readonly static` 속성에만 허용
   - 특정 고유 심볼 참조 시 `typeof` 연산자 필요
-  - 고유 심볼에 대한 각 참조는 주어진 선언에 연결된 완전히 고유한 정체성을 의미
+  - 고유 심볼을 참조할 때마다 특정 선언에 연결된 완전히 고유한 정체성을 가리킴
 
 ```ts
 // 오류: unique symbol 타입의 변수 sym2는 const로 선언해야 한다.
@@ -1372,59 +1370,59 @@ if (sym2 === sym3) {
 
 #### `Symbol.asyncIterator`
 
-- for await..of 루프와 함께 사용 가능한 객체에 대한 비동기 이터레이터를 반환하는 메서드
+- for await..of 루프에서 사용할 수 있는, 객체의 비동기 이터레이터를 반환하는 메서드
 
 #### `Symbol.hasInstance`
 
-- 생성자 객체가 객체를 생성자의 인스턴스 중 하나로 인식하는지 여부를 결정하는 메서드
-- instanceof 연산자의 의미론에 의해 호출
+- 생성자 객체가 어떤 객체를 자신의 인스턴스로 인식하는지 결정하는 메서드
+- instanceof 연산자가 호출
 
 #### `Symbol.isConcatSpreadable`
 
-- Array.prototype.concat에 의해 객체가 배열 요소로 평탄화돼야 함을 나타내는 불리언 값
+- Array.prototype.concat이 객체를 배열 요소로 평탄화해야 하는지 나타내는 불리언 값
 
 #### `Symbol.iterator`
 
 - 객체의 기본 이터레이터를 반환하는 메서드
-- for-of 문의 의미론에 의해 호출
+- for-of 문이 호출
 
 #### `Symbol.match`
 
 - 정규 표현식을 문자열과 매치하는 정규 표현식 메서드
-- `String.prototype.match` 메서드에 의해 호출
+- `String.prototype.match` 메서드가 호출
 
 #### `Symbol.replace`
 
 - 문자열의 매치된 부분 문자열을 대체하는 정규 표현식 메서드
-- `String.prototype.replace` 메서드에 의해 호출
+- `String.prototype.replace` 메서드가 호출
 
 #### `Symbol.search`
 
 - 정규 표현식과 일치하는 문자열 내의 인덱스를 반환하는 정규 표현식 메서드
-- `String.prototype.search` 메서드에 의해 호출
+- `String.prototype.search` 메서드가 호출
 
 #### `Symbol.species`
 
-- 파생 객체를 생성하는 데 사용되는 생성자 함수인 함수 값 속성
+- 파생 객체를 생성할 때 사용하는 생성자 함수를 값으로 갖는 속성
 
 #### `Symbol.split`
 
 - 정규 표현식과 일치하는 인덱스에서 문자열을 분할하는 정규 표현식 메서드
-- `String.prototype.split` 메서드에 의해 호출
+- `String.prototype.split` 메서드가 호출
 
 #### `Symbol.toPrimitive`
 
 - 객체를 해당하는 원시 값으로 변환하는 메서드
-- `ToPrimitive` 추상 연산에 의해 호출
+- `ToPrimitive` 추상 연산이 호출
 
 #### `Symbol.toStringTag`
 
 - 객체의 기본 문자열 설명 생성에 사용되는 문자열 값
-- 내장 메서드 `Object.prototype.toString`에 의해 호출
+- 내장 메서드 `Object.prototype.toString`이 사용
 
 #### `Symbol.unscopables`
 
-- 자체 속성 이름이 연관된 객체의 'with' 환경 바인딩에서 제외되는 속성 이름인 객체
+- 연관된 객체의 'with' 환경 바인딩에서 제외할 속성 이름을 자체 속성 이름으로 갖는 객체
 
 ## 이터레이터와 제너레이터 (Iterators and Generators)
 
@@ -1432,13 +1430,13 @@ if (sym2 === sym3) {
 
 ### 이터러블
 
-- 객체가 [`Symbol.iterator`](https://www.typescriptlang.org/docs/handbook/symbols.html#symboliterator) 속성에 대한 구현이 있으면 이터러블로 간주
+- 객체에 [`Symbol.iterator`](https://www.typescriptlang.org/docs/handbook/symbols.html#symboliterator) 속성이 구현되어 있으면 이터러블로 간주
 - `Array`, `Map`, `Set`, `String`, `Int32Array`, `Uint32Array` 등 일부 내장 타입에는 이미 `Symbol.iterator` 속성이 구현되어 있음
 - 객체의 `Symbol.iterator` 함수는 반복할 값 목록을 반환하는 역할
 
 #### `Iterable` 인터페이스
 
-- `Iterable`: 이터러블인 위 나열 타입을 받고 싶을 때 사용할 수 있는 타입
+- `Iterable`: 위에 나열한 이터러블 타입을 받고 싶을 때 사용할 수 있는 타입
 
 ```ts
 function toArray<X>(xs: Iterable<X>): X[] {
@@ -1449,7 +1447,7 @@ function toArray<X>(xs: Iterable<X>): X[] {
 #### `for..of` 문
 
 - `for..of`: 이터러블 객체를 반복하며 객체의 `Symbol.iterator` 속성을 호출
-- 배열에 대한 간단한 `for..of` 루프
+- 배열을 반복하는 간단한 `for..of` 루프
 
 ```ts
 let someArray = [1, "string", false];
@@ -1478,8 +1476,8 @@ for (let i of list) {
 ```
 
 - 또 다른 구별
-  - `for..in`은 어떤 객체에서도 작동 → 객체의 속성을 검사하는 방법 역할
-  - `for..of`는 주로 이터러블 객체의 값에 관심 → `Map`, `Set` 같은 내장 객체는 저장된 값에 접근 가능하도록 `Symbol.iterator` 속성 구현
+  - `for..in`은 어떤 객체에서도 작동 → 객체의 속성을 검사하는 데 사용
+  - `for..of`는 주로 이터러블 객체의 값을 다룸 → `Map`, `Set` 같은 내장 객체는 저장된 값에 접근 가능하도록 `Symbol.iterator` 속성 구현
 
 ```ts
 let pets = new Set(["Cat", "Dog", "Hamster"]);
@@ -1499,8 +1497,8 @@ for (let pet of pets) {
 - ES5 대상
 
   - ES5 호환 엔진 대상 시 이터레이터는 `Array` 타입의 값에만 허용
-    - 비Array 값이 `Symbol.iterator` 속성을 구현하더라도 비Array 값에 `for..of` 루프 사용은 오류
-  - 컴파일러는 `for..of` 루프에 대해 간단한 `for` 루프 생성
+    - 비Array 값은 `Symbol.iterator` 속성을 구현하더라도 `for..of` 루프에 사용하면 오류
+  - 컴파일러는 `for..of` 루프를 간단한 `for` 루프로 변환
 
   ```ts
   let numbers = [1, 2, 3];
@@ -1521,4 +1519,4 @@ for (let pet of pets) {
 
 - ECMAScript 2015 이상 대상
 
-  - ECMAScript 2015 호환 엔진 대상 시 컴파일러는 엔진의 내장 이터레이터 구현을 대상으로 `for..of` 루프 생성
+  - ECMAScript 2015 호환 엔진 대상 시 컴파일러는 엔진의 내장 이터레이터 구현을 사용하는 `for..of` 루프 생성

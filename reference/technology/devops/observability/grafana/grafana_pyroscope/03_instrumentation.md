@@ -195,7 +195,7 @@ Pyroscope.configure do |config|
 end
 ```
 
-- 내부적으로 [rbspy](https://rbspy.github.io/)와 유사한 외부 프로세스 방식이 사용됨
+- 내부적으로 [rbspy](https://rbspy.github.io/)와 유사한 외부 프로세스 방식을 사용함
 
 <a id="net-계측"></a>
 

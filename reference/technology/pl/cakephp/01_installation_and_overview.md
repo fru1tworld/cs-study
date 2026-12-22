@@ -22,7 +22,7 @@
 
 > 원문: https://book.cakephp.org/2/en/installation.html
 
-- CakePHP 설치는 빠르고 간단함 → 최소 요건은 웹 서버와 CakePHP 사본뿐임
+- 설치에 필요한 최소 요건은 웹 서버와 CakePHP 사본뿐임
 - 문서는 주로 Apache 기준으로 설명함(가장 널리 쓰이므로)
   - lighttpd, Microsoft IIS 등 다양한 웹 서버에서도 구성 가능
 
@@ -355,8 +355,7 @@ if (!defined('CAKE_CORE_INCLUDE_PATH')) {
 ### Apache와 mod_rewrite (.htaccess)
 
 - CakePHP는 기본적으로 mod_rewrite와 함께 동작하도록 만들어졌고 대개 잘 동작함
-- 그래도 일부 사용자가 설정에 어려움을 겪으므로 시도해 볼 사항을 정리함
-- 먼저 `httpd.conf` 확인
+- 동작하지 않으면 먼저 `httpd.conf` 확인
   - 사용자/사이트별 httpd.conf가 아니라 시스템 httpd.conf를 수정하고 있는지 확인
   - 배포판과 Apache 버전에 따라 파일이 다를 수 있음 → https://wiki.apache.org/httpd/DistrosDefaultLayout 참고
 
@@ -403,7 +402,7 @@ LoadModule rewrite_module libexec/apache2/mod_rewrite.so
 
 #### 3. .htaccess 파일 확인
 
-- CakePHP 사본이 사이트의 다운로드 섹션이나 Git 저장소에서 온 것이고 올바르게 압축 해제되었는지 `.htaccess` 파일로 확인함
+- 사이트의 다운로드 섹션이나 Git 저장소에서 받은 CakePHP 사본인지, 압축이 올바르게 풀렸는지 `.htaccess` 파일로 확인함
 - CakePHP 루트 디렉터리 (document로 복사되어야 하며, 모든 요청을 CakePHP 앱으로 리다이렉트함)
 
 ```html
@@ -472,7 +471,7 @@ LoadModule rewrite_module libexec/apache2/mod_rewrite.so
 
 #### 4. (선택) 잘못된 asset 요청 차단
 
-- 운영 환경 개선을 위해 잘못된 asset 요청이 CakePHP에서 파싱되지 않도록 webroot `.htaccess`를 수정함
+- 운영 환경에서는 CakePHP가 잘못된 asset 요청을 파싱하지 않도록 webroot `.htaccess`를 수정하면 좋음
 
 ```html
 <IfModule mod_rewrite.c>
@@ -625,8 +624,7 @@ UrlToolkit {
   - 프로그래머가 웹 애플리케이션을 만들기 위한 기반 구조
   - 주요 목표: 유연성을 잃지 않으면서 구조적이고 빠르게 작업할 수 있게 하는 것
 - 웹 개발의 단조로운 반복을 덜어줌
-  - 시작에 필요한 도구를 모두 제공 → 개발자는 애플리케이션 고유 로직에 집중
-  - 새 프로젝트마다 바퀴를 다시 발명하는 대신 CakePHP를 가져와 바로 애플리케이션 로직 작성
+  - 시작에 필요한 도구를 모두 제공 → 새 프로젝트에서도 바로 애플리케이션 고유 로직 작성에 집중
 - 활발한 [개발 팀](https://github.com/cakephp?tab=members)과 커뮤니티 보유
   - 애플리케이션의 코어가 잘 테스트되어 있고 지속적으로 개선됨
 
@@ -660,7 +658,7 @@ UrlToolkit {
 ### Model 계층
 
 - 애플리케이션에서 비즈니스 로직을 구현하는 부분
-- 데이터를 조회하고, 애플리케이션에 의미 있는 개념으로 변환하는 책임을 짐
+- 데이터를 조회하고, 애플리케이션에 의미 있는 개념으로 변환함
   - 처리, 검증, 연관(association) 등 데이터 처리와 관련된 작업 포함
 - 언뜻 보면 Model 객체는 애플리케이션이 사용하는 데이터베이스와 상호작용하는 첫 번째 계층으로 볼 수 있음
   - 일반적으로는 애플리케이션을 구현하는 중심 개념을 나타냄
@@ -671,16 +669,15 @@ UrlToolkit {
 ### View 계층
 
 - 모델링된 데이터의 표현(presentation)을 렌더링함
-- Model 객체와 분리되어 있으며, 가진 정보를 사용해 애플리케이션에 필요한 프레젠테이션 인터페이스를 만드는 책임을 짐
+- Model 객체와 분리되어 있으며, 가진 정보를 사용해 애플리케이션에 필요한 프레젠테이션 인터페이스를 만듦
 - 예: Model 계층이 데이터 집합을 반환하면, view는 이를 담은 HTML 페이지나 다른 시스템이 소비할 XML 결과를 렌더링함
 - HTML이나 텍스트 표현에 한정되지 않음
   - 비디오, 음악, 문서 등 필요에 따라 다양한 형식을 전달할 수 있음
 
 ### Controller 계층
 
-- 사용자의 요청을 처리함
-- Model과 View 계층의 도움을 받아 응답을 렌더링하는 책임을 짐
-- 작업 완료에 필요한 모든 자원이 올바른 작업자에게 위임되도록 하는 관리자(manager)로 볼 수 있음
+- 사용자의 요청을 처리하고, Model과 View 계층의 도움을 받아 응답을 렌더링함
+- 작업에 필요한 모든 자원을 올바른 작업자에게 위임하는 관리자(manager)로 볼 수 있음
   - 클라이언트의 요청을 기다림
   - 인증(authentication) 또는 인가(authorization) 규칙에 따라 유효성 확인
   - 데이터 조회나 처리를 모델에 위임
@@ -700,7 +697,7 @@ UrlToolkit {
 
 ### 장점
 
-- MVC는 검증된(tried and true) 설계 패턴 → 애플리케이션을 유지보수 가능하고 모듈화되었으며 빠르게 개발되는 패키지로 만듦
+- MVC는 검증된(tried and true) 설계 패턴 → 애플리케이션을 유지보수하기 쉽게 모듈화하고 빠르게 개발할 수 있음
 - 작업을 model, view, controller로 분리하면 애플리케이션이 가벼워짐
   - 새 기능 추가가 쉽고, 기존 기능의 외형 변경도 간단함
 - 모듈화·분리된 설계 덕분에 개발자와 디자이너가 동시에 작업 가능
@@ -712,9 +709,9 @@ UrlToolkit {
 
 > 원문: https://book.cakephp.org/2/en/getting-started.html
 
-- CakePHP 프레임워크는 애플리케이션을 위한 견고한 기반을 제공함
-  - 사용자의 최초 요청부터 웹 페이지의 최종 렌더링까지 모든 측면을 처리할 수 있음
-  - MVC 원칙을 따르므로 애플리케이션 대부분의 측면을 쉽게 커스터마이즈·확장 가능
+- CakePHP 프레임워크는 애플리케이션의 기반을 제공함
+  - 사용자의 최초 요청부터 웹 페이지의 최종 렌더링까지 모든 과정을 처리할 수 있음
+  - MVC 원칙을 따르므로 애플리케이션의 대부분을 쉽게 커스터마이즈·확장 가능
 - 파일명부터 데이터베이스 테이블명까지 기본적인 조직 구조를 제공함 → 애플리케이션 전체가 일관되고 논리적으로 유지됨
   - 컨벤션을 따르면 무엇이 어디에, 어떻게 구성되어 있는지 항상 알 수 있음
 - CakePHP를 익히는 가장 좋은 방법은 직접 무언가를 만들어 보는 것 → 간단한 블로그 애플리케이션 제작 (아래 "블로그 튜토리얼" 참고)
@@ -788,7 +785,7 @@ UrlToolkit {
 
 - CakePHP에는 Controller, Model, View 클래스 외에도 MVC 개발을 더 빠르고 편하게 해주는 추가 클래스·객체가 있음
 - Component, Behavior, Helper
-  - 기본 MVC 클래스에 기능을 빠르게 추가할 수 있도록 확장성과 재사용성을 제공하는 클래스
+  - 기본 MVC 클래스에 기능을 빠르게 추가할 때 쓰는, 확장하고 재사용할 수 있는 클래스
 
 ### Application Extensions
 
@@ -821,7 +818,7 @@ UrlToolkit {
 ### Model 확장 ("Behaviors")
 
 - Behavior는 model 간 공통 기능을 추가하는 수단
-  - 예: 사용자 데이터를 트리 구조로 저장한다면 User 모델이 tree처럼 동작하도록(behaving like a tree) 지정 → 노드 삭제·추가·이동 기능을 공짜로 얻음
+  - 예: 사용자 데이터를 트리 구조로 저장한다면 User 모델이 tree처럼 동작하도록(behaving like a tree) 지정 → 노드 삭제·추가·이동 기능을 따로 구현하지 않아도 됨
 - Model은 DataSource라는 또 다른 클래스의 지원을 받음
   - DataSource는 모델이 서로 다른 종류의 데이터를 일관되게 다룰 수 있게 하는 추상화임
   - CakePHP 애플리케이션의 주 데이터 소스는 대개 데이터베이스지만, RSS 피드, CSV 파일, LDAP 엔트리, iCal 이벤트를 표현하는 DataSource를 추가로 작성할 수 있음
@@ -850,7 +847,6 @@ UrlToolkit {
 
 > 원문: https://book.cakephp.org/2/en/getting-started/a-typical-cakephp-request.html
 
-- 기본 요청을 완료하기 위해 객체들이 어떻게 협력하는지 설명함
 - 예: Ricardo가 CakePHP 애플리케이션 랜딩 페이지에서 "Buy A Custom Cake Now!" 링크를 클릭함
 - 그림 2: 전형적인 CakePHP 요청 (원문 이미지 `typical-cake-request.png`)
   - 검정 = 필수 요소, 회색 = 선택 요소, 파랑 = callback
@@ -884,9 +880,9 @@ UrlToolkit {
 
 - CakePHP는 설정보다 컨벤션(convention over configuration)을 중시함
   - 컨벤션을 익히는 데 시간이 들지만 장기적으로 시간을 절약함
-  - 컨벤션을 따르면 기능을 공짜로 얻고, 설정 파일 추적이라는 유지보수 부담에서 벗어남
-  - 시스템 개발이 균일해져 다른 개발자가 합류해 돕기 쉬움
-- 컨벤션은 수년간의 웹 개발 경험과 모범 사례에서 정제됨
+  - 컨벤션을 따르면 일부 기능은 따로 구현하지 않아도 되고, 설정 파일을 추적하며 유지보수할 부담도 없어짐
+  - 시스템 개발 방식이 균일해져 다른 개발자가 합류해 돕기 쉬움
+- 컨벤션은 수년간의 웹 개발 경험과 모범 사례를 바탕으로 다듬어짐
   - 대부분의 원칙은 쉽게 재정의(override)할 수 있음 → 레거시 시스템 작업 시 특히 유용함
 
 ### Controller 컨벤션
@@ -963,8 +959,7 @@ class NewsController extends AppController {
   - 알파벳 순서로 배치해야 함 → `zoos_apes`보다 `apes_zoos`가 맞음
 - 기본 키
   - 조인 테이블을 제외하고 CakePHP 모델이 다루는 모든 테이블은 각 행을 고유하게 식별하는 단일 기본 키가 필요함
-  - 단일 필드 기본 키가 없는 테이블을 모델링하려면 단일 필드 기본 키를 추가하는 것이 CakePHP의 컨벤션임
-  - 해당 테이블의 모델을 쓰려면 반드시 단일 필드 기본 키를 추가해야 함
+  - 단일 필드 기본 키가 없는 테이블의 모델을 쓰려면 CakePHP의 컨벤션에 따라 반드시 단일 필드 기본 키를 추가해야 함
   - 기본 키 이름이 `id`가 아니면 `Model.primaryKey` 속성을 설정해야 함
 - 복합 기본 키(composite primary key)는 지원하지 않음
   - 조인 테이블 데이터를 직접 조작하려면 [query](https://book.cakephp.org/2/en/models/retrieving-your-data.html#model-query)를 직접 호출하거나, 기본 키를 추가해 일반 모델로 다룸
@@ -998,7 +993,7 @@ CREATE TABLE posts_tags (
   - `http://example.com/people/` 요청 → `PeopleController`의 `index()` 호출
   - Person 모델이 자동으로 사용 가능하며 데이터베이스의 'people' 테이블과 자동 연결됨
   - 결과를 파일로 렌더링함
-- 이 관계들은 어차피 만들어야 하는 클래스와 파일을 만드는 것 외에 어떤 설정도 하지 않았음
+- 어차피 만들어야 하는 클래스와 파일만 만들면 되고, 이 관계를 위한 별도 설정은 필요 없음
 
 ## 블로그 튜토리얼 (요약)
 
@@ -1378,7 +1373,7 @@ Router::connect('/', array('controller' => 'posts', 'action' => 'index'));
 
 - 참고: CakePHP는 reverse routing도 사용함
   - 위 route가 정의된 상태에서 배열을 받는 함수에 `array('controller' => 'posts', 'action' => 'index')`를 넘기면 결과 URL은 '/'가 됨
-  - URL을 항상 배열로 지정하면 route가 URL의 목적지를 정의하고 링크가 같은 곳을 가리키도록 보장됨
+  - URL을 항상 배열로 지정하면 route가 정의한 목적지와 링크가 가리키는 곳이 항상 일치함
 
 ### 후속 학습 추천
 

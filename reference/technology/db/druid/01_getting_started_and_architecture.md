@@ -12,12 +12,10 @@
 
 > 원본: https://druid.apache.org/docs/latest/tutorials/cluster
 
-Druid가 어떤 분석에 적합한지 살펴본 뒤 로컬에서 샘플 데이터를 적재하고 조회한다. 이후 Docker와 단일 서버 실행 방법을 거쳐 여러 서버로 클러스터를 구성하는 방법을 다룬다.
-
 <a id="druid-소개"></a>
 ### Druid 소개
 
-Apache Druid는 대규모 데이터셋을 여러 기준으로 나누어 분석하는 슬라이스 앤 다이스(slice-and-dice)에 쓰는 실시간 분석 데이터베이스(real-time analytics database)다. 이벤트 지향(event-oriented) 데이터에 특히 강하며, 빠른 집계가 필요한 분석 애플리케이션의 UI나 고동시성(high-concurrency) API의 백엔드로 주로 사용한다.
+Apache Druid는 대규모 데이터셋을 여러 기준으로 나누어 분석하는 슬라이스 앤 다이스(slice-and-dice)에 쓰는 실시간 분석 데이터베이스(real-time analytics database)다. 이벤트 지향(event-oriented) 데이터에 특히 적합하며, 빠른 집계가 필요한 분석 애플리케이션의 UI나 고동시성(high-concurrency) API의 백엔드로 주로 사용한다.
 
 #### 주요 사용 분야
 
@@ -36,7 +34,7 @@ Apache Druid는 대규모 데이터셋을 여러 기준으로 나누어 분석�
 - 확장 가능한 분산 시스템: 수십~수백 대 규모의 클러스터로 배포하며, 초당 수백만 건의 인제스천(ingestion) 속도 처리 가능
 - 대규모 병렬 처리(MPP): 하나의 쿼리를 클러스터 전체에서 병렬로 처리함
 - 실시간, 배치 인제스천: 실시간(스트리밍) 또는 배치로 데이터를 적재함 → 적재한 즉시 쿼리 가능
-- 자가 치유, 자가 균형, 운영 편의성: 스케일 아웃/인 시 클러스터가 자동으로 재균형을 잡고, 서버 장애 시 자동으로 우회하며, 다운타임 없이 운영됨
+- 자가 치유, 자가 균형, 운영 편의성: 스케일 아웃/인을 하면 클러스터가 자동으로 재균형을 잡고, 서버에 장애가 나면 자동으로 우회해 다운타임 없이 운영 가능
 - 클라우드 네이티브 내결함성 아키텍처: 인제스천한 데이터의 사본을 딥 스토리지(deep storage, 클라우드 스토리지, HDFS, 공유 파일시스템)에 보관 → 모든 서버가 실패하더라도 딥 스토리지에서 복구 가능
 - 빠른 필터링을 위한 인덱스: Roaring 또는 CONCISE 압축 비트맵 인덱스로 여러 컬럼에 걸친 필터링과 검색을 빠르게 수행함
 - 시간 기반 파티셔닝: 데이터를 먼저 시간으로 파티셔닝하고, 추가로 다른 필드로도 파티셔닝 가능
@@ -50,7 +48,7 @@ Apache Druid는 대규모 데이터셋을 여러 기준으로 나누어 분석�
 - 삽입(insert) 비율이 높지만 갱신(update)은 드문 워크로드
 - 대부분의 쿼리가 집계와 리포팅("group by" 쿼리, 검색, 스캔)인 경우
 - 쿼리 지연 시간 목표가 100ms에서 수 초 사이인 경우
-- 데이터에 시간 요소가 있는 경우(Druid는 시간 축에 대한 최적화와 설계를 갖춤)
+- 데이터에 시간 요소가 있는 경우(Druid의 설계와 최적화는 시간 축을 고려함)
 - 테이블이 여러 개여도 쿼리는 하나의 큰 분산 테이블만 대상으로 하는 경우(작은 "lookup" 테이블과의 조인은 가능)
 - 카디널리티가 높은 컬럼(URL, 사용자 ID 등)에 대해 빠른 카운트와 랭킹이 필요한 경우
 - Kafka, HDFS, 플랫 파일, Amazon S3 같은 객체 스토리지에서 데이터를 로드하는 경우
@@ -65,7 +63,7 @@ Apache Druid는 대규모 데이터셋을 여러 기준으로 나누어 분석�
 
 ### 로컬 퀵스타트
 
-먼저 노트북 같은 단일 장비에서 Druid를 실행해 본다. 샘플 데이터를 인제스천하고 SQL로 조회하는 데까지 진행한다.
+노트북 같은 단일 장비에서 Druid를 실행하고, 샘플 데이터를 인제스천해 SQL로 조회하는 절차다.
 
 #### 사전 요구 사항
 
@@ -215,7 +213,7 @@ docker exec -ti <id> sh
 
 ### 단일 서버 배포
 
-- 한 대의 서버에 Druid 전체를 배포할 때는 `bin/start-druid` 스크립트를 사용하는 것이 표준 방식임
+- 서버 한 대에 Druid 전체를 배포할 때는 표준 방식인 `bin/start-druid` 스크립트를 사용함
 
 #### 자동 설정 (bin/start-druid)
 
@@ -277,7 +275,7 @@ docker exec -ti <id> sh
 - Data 서버
   - 실행 프로세스: Historical, Middle Manager
   - 역할: 실제 데이터 저장과 인제스천(indexing) 수행
-    - CPU, RAM, SSD의 이점을 크게 받음
+    - CPU, RAM, SSD를 늘릴수록 효과가 큼
 - Query 서버
   - 실행 프로세스: Broker, Router
   - 역할: Broker는 외부 클라이언트의 쿼리를 받아 클러스터에 분배하고, 선택적으로 인메모리 쿼리 캐시를 유지함
@@ -425,8 +423,6 @@ bin/start-cluster-query-server
 
 > 원본: https://druid.apache.org/docs/latest/design/zookeeper
 
-클러스터 구성을 이해하려면 서비스의 역할과 데이터가 저장되는 위치를 함께 봐야 한다. 여기서는 서비스 구성부터 세그먼트(segment) 파일 구조까지 살펴보고, 딥 스토리지(deep storage), 메타데이터 스토리지, ZooKeeper가 각각 무엇을 맡는지 설명한다.
-
 <a id="전체-아키텍처"></a>
 ### 전체 아키텍처
 
@@ -456,7 +452,7 @@ Apache Druid는 역할별로 서비스를 나눈 분산 아키텍처를 사용�
 
 #### 서비스 배치(colocation) 고려 사항
 
-- 세그먼트 수가 많은 클러스터에서는 Coordinator와 Overlord를 분리 배치해 리소스 경합을 줄이는 것이 유리할 수 있음
+- 세그먼트(segment) 수가 많은 클러스터에서는 Coordinator와 Overlord를 분리 배치해 리소스 경합을 줄이는 것이 유리할 수 있음
 - 인제스천 부하나 쿼리 부하가 큰 경우 Historical과 Middle Manager를 분리 배치해 CPU, 메모리 충돌 방지 가능
 
 #### 외부 의존성
@@ -476,7 +472,7 @@ Apache Druid는 역할별로 서비스를 나눈 분산 아키텍처를 사용�
 
 Druid는 관계형 데이터베이스의 테이블에 해당하는 데이터소스(datasource) 단위로 데이터를 저장한다. 데이터소스는 일 단위 청크처럼 시간을 기준으로 파티셔닝(partitioning)하며, 필요하면 다른 속성으로 한 번 더 나눈다.
 
-이렇게 나눈 각 시간 청크(time chunk) 안에는 하나 이상의 세그먼트가 들어간다. 세그먼트는 보통 수백만 행을 담는 단일 파일이며, 하나의 데이터소스가 가진 세그먼트 수는 몇 개에서 수백만 개까지 달라질 수 있다.
+각 시간 청크(time chunk) 안에는 하나 이상의 세그먼트가 들어간다. 세그먼트는 보통 수백만 행을 담는 단일 파일이며, 하나의 데이터소스가 가진 세그먼트 수는 몇 개에서 수백만 개까지 달라질 수 있다.
 
 각 세그먼트는 Middle Manager에서 가변(mutable), 미커밋(uncommitted) 상태로 생성된다. 빌드 과정에서는 다음 방식으로 데이터를 변환해 조회에 맞는 구조를 만든다.
 
@@ -557,12 +553,12 @@ clarity-cloud0_2018-05-21T16:00:00.000Z_2018-05-21T17:00:00.000Z_2018-05-21T15:5
 
 - 쿼리 일관성: Broker는 쿼리 시작 시점에 어떤 세그먼트 버전을 사용할지 결정함 → 하나의 쿼리에는 일관된 세그먼트 집합이 참여함
 
-- 원자적 교체(atomic replacement): 시간 청크 단위로 이전 버전에서 새 버전으로의 전환이 순간적으로 일어나며 성능에 영향을 주지 않음
-  - 이는 core set 개념에 기반함
+- 원자적 교체(atomic replacement): 시간 청크 단위로 이전 버전에서 새 버전으로 순간적으로 전환하며 성능에 영향을 주지 않음
+  - core set 개념에 기반함
   - 더 높은 버전의 새 세그먼트들이 모두 사용 가능해진 뒤에야 Broker가 전환하며, 시간 청크당 버전별로 core set은 하나만 존재함
 
 - deprecated 잠금 모드: `forceTimeChunkLock`을 false로 설정하면 기존 버전을 그대로 사용하는 원자적 업데이트 그룹(atomic update group) 방식이 활성화됨
-  - 같은 버전의 원자적 그룹을 여러 개 둘 수 있어 시간 청크 일부만 교체하거나 교체와 추가(append)를 동시에 수행 가능한 더 유연한 방식이지만, deprecated 상태임
+  - 같은 버전의 원자적 그룹을 여러 개 둘 수 있어, 시간 청크 일부만 교체하거나 교체와 추가(append)를 동시에 수행 가능
 
 - 장애 조치(failover): 복제본을 서빙하던 Historical 여러 대가 동시에 내려가 세그먼트가 사용 불가 상태가 되더라도 쿼리는 남은 세그먼트로 계속 수행됨
   - Druid는 백그라운드에서 사용 불가한 세그먼트를 다른 Historical에 자동으로 다시 로드함
@@ -598,7 +594,7 @@ clarity-cloud0_2018-05-21T16:00:00.000Z_2018-05-21T17:00:00.000Z_2018-05-21T15:5
 - 3\. 비트맵(bitmap): 컬럼의 고유 값마다 비트맵 하나를 만들어 어떤 행이 그 값을 담고 있는지 표시함
   - AND, OR 연산을 빠르게 적용 가능 → 필터링에 유리
 
-- "Page" 컬럼에 "Justin Bieber", "`Ke$ha`" 두 값이 있는 예시임
+- "Page" 컬럼에 "Justin Bieber", "`Ke$ha`" 두 값이 있는 예시:
 
 ```
 1: 사전
@@ -616,7 +612,7 @@ clarity-cloud0_2018-05-21T16:00:00.000Z_2018-05-21T17:00:00.000Z_2018-05-21T15:5
 ```
 
 - 비트맵의 크기는 데이터 크기 × 컬럼 카디널리티(cardinality)임
-  - 카디널리티가 높은 컬럼일수록 비트맵이 극도로 희소(sparse)해져 압축률이 매우 높아짐
+  - 카디널리티가 높은 컬럼일수록 비트맵이 극도로 희소(sparse)해져 압축률이 크게 높아짐
   - Druid는 이런 특성에 맞는 비트맵 압축 알고리즘(예: Roaring bitmap compression)을 사용함
 
 #### 다중 값(multi-value) 컬럼
@@ -671,8 +667,7 @@ foo_2015-01-01/2015-01-02_v2_2
 
 - 하나의 간격에 존재하는 여러 세그먼트는 블록(block)을 이룸
   - `shardSpec` 유형에 따라 다르지만, 대부분의 shard spec에서는 블록이 완성되어야(간격의 모든 세그먼트가 로드되어야) 해당 간격에 대한 쿼리가 완료됨
-  - 예외는 linear shard spec으로, 샤드가 전부 로드되지 않아도 쿼리가 완료될 수 있음
-  - 예컨대 linear shard spec을 쓰는 실시간 인제스천에서는 세그먼트가 일부만 로드된 상태에서도 쿼리가 정상 수행됨
+  - 예외는 linear shard spec으로, 이를 쓰는 실시간 인제스천처럼 샤드가 일부만 로드된 상태에서도 쿼리가 완료될 수 있음
 
 #### 세그먼트 구성 파일
 
@@ -762,13 +757,13 @@ druid.storage.storageDirectory=/tmp/druid/localStorage
 
 #### 딥 스토리지에서 직접 쿼리
 
-Druid는 주로 딥 스토리지에만 있는 세그먼트도 쿼리할 수 있다. Historical 프로세스에 로드된 세그먼트보다 쿼리 성능은 낮지만, Historical 프로세스의 수나 용량을 늘리지 않고 더 많은 데이터에 접근할 수 있어 전체 스토리지 비용을 줄인다. 따라서 이 방식을 선택할 때는 비용 절감과 쿼리 지연 시간을 함께 고려해야 한다. 자세한 내용은 Query from deep storage 문서를 참고한다.
+Druid는 주로 딥 스토리지에만 있는 세그먼트도 쿼리할 수 있다. Historical 프로세스에 로드된 세그먼트보다 쿼리 성능은 낮지만, Historical 프로세스의 수나 용량을 늘리지 않고 더 많은 데이터에 접근할 수 있어 전체 스토리지 비용을 줄인다. 자세한 내용은 Query from deep storage 문서를 참고한다.
 
 <a id="메타데이터-스토리지"></a>
 
 ### 메타데이터 스토리지
 
-메타데이터 스토리지는 세그먼트 파일의 저장소와 역할이 다르다. 세그먼트의 위치나 태스크 상태처럼 클러스터 운영에 필요한 메타데이터를 외부 데이터베이스에 보관한다.
+메타데이터 스토리지는 세그먼트의 위치나 태스크 상태처럼 클러스터 운영에 필요한 메타데이터를 보관하는 외부 데이터베이스다. 세그먼트 파일 자체는 저장하지 않는다.
 
 #### 지원 데이터베이스
 
@@ -812,8 +807,7 @@ druid.metadata.storage.connector.connectURI=jdbc:derby://localhost:1527//opt/var
 
 #### 설정 테이블
 
-- 런타임 설정 객체를 저장함
-  - 클러스터 전체 설정을 실행 중에 변경할 수 있도록 하기 위한 용도임
+- 클러스터 전체 설정을 실행 중에 변경할 수 있도록 런타임 설정 객체를 저장함
 
 #### 태스크 관련 테이블
 
@@ -915,8 +909,6 @@ ${druid.zk.paths.liveSegmentsPath}/${druid.host}/_segment_identifier_
 
 > 원본: https://druid.apache.org/docs/latest/design/router
 
-이제 데이터를 저장하고 조회하는 과정에서 각 서비스가 하는 일을 살펴본다. 서버 유형별 배치를 먼저 짚고, 서비스별 실행 방법과 설정으로 이어간다.
-
 <a id="서비스와-서버-유형-개요"></a>
 ### 서비스와 서버 유형 개요
 
@@ -935,7 +927,7 @@ ${druid.zk.paths.liveSegmentsPath}/${druid.host}/_segment_identifier_
 
 #### 서버 유형
 
-- Druid 서비스는 목적에 따라 세 가지 서버 유형에 나누어 배치하는 방식을 권장함
+- Druid 서비스는 목적에 따라 세 가지 서버 유형에 나누어 배치할 것을 권장함
 
 - Master 서버: 데이터 인제스천과 가용성 관리
 
@@ -1020,7 +1012,7 @@ druid.coordinator.<SOME_GROUP_NAME>.period
 
 #### 연결과 설정
 
-- Coordinator는 클러스터 정보를 위해 ZooKeeper에 연결하고, 세그먼트 메타데이터와 로드 규칙(rule)을 위해 메타데이터 데이터베이스에 연결함
+- Coordinator는 클러스터 정보를 얻으려고 ZooKeeper에, 세그먼트 메타데이터와 로드 규칙(rule)을 얻으려고 메타데이터 데이터베이스에 연결함
   - 상세 설정은 [Coordinator configuration](https://druid.apache.org/docs/latest/configuration/#coordinator)과 [Rule Configuration](https://druid.apache.org/docs/latest/operations/rule-configuration) 참고
 
 #### FAQ 요점
@@ -1028,7 +1020,7 @@ druid.coordinator.<SOME_GROUP_NAME>.period
 - 클라이언트는 Coordinator에 직접 접속하지 않음
 - Historical과 Broker 서비스는 Coordinator의 존재를 인지하지 않음
 - 서비스 시작 순서는 중요하지 않음
-  - Coordinator가 없으면 토폴로지 변경(세그먼트 로드, 삭제, 재배치)만 일어나지 않을 뿐임
+  - Coordinator가 없으면 토폴로지 변경(세그먼트 로드, 삭제, 재배치)만 일어나지 않음
 
 <a id="overlord"></a>
 
@@ -1136,12 +1128,12 @@ org.apache.druid.cli.Main server middleManager
 ### Peon
 
 - Peon은 Middle Manager가 생성하는 태스크 실행 엔진임
-  - 각 Peon은 별도 JVM으로 실행되며 단일 태스크 하나의 실행을 담당함
+  - 각 Peon은 별도 JVM으로 실행되며 태스크 하나를 담당함
   - Peon은 항상 자신을 생성한 Middle Manager와 같은 호스트에서 동작함
 
 #### 실행
 
-- Peon은 보통 Middle Manager가 생성하므로 단독으로 실행하는 일은 드물지만, 필요하다면 다음 명령으로 실행 가능함
+- Peon은 보통 Middle Manager가 생성하며, 단독으로 실행하려면 다음 명령을 사용함
 
 ```
 org.apache.druid.cli.Main internal peon <task_file> <status_file>

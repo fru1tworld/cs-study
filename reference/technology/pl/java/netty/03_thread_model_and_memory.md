@@ -15,7 +15,7 @@
 - UGLY: downstream 이벤트의 부수효과로 트리거되는 upstream 이벤트가 호출자(caller) 스레드에서 트리거됨
 - UGLY: 로컬 전송(local transport)은 항상 호출자 스레드를 사용해 이벤트를 트리거함
 - BAD: `channelOpen`이 `ChannelFactory.newChannel()`을 호출한 스레드에서 트리거되며, 그 스레드는 I/O 스레드가 아님
-  - 다만 이렇게 하지 않으면 `channelOpen`에서 채널을 닫아 동시 활성 채널 수를 제한하는 것이 불가능함 → I/O 스레드에서 처리하면 그만큼 비효율적이기 때문
+  - 다만 이렇게 하지 않으면 `channelOpen`에서 채널을 닫아 동시 활성 채널 수를 제한할 수 없음 → I/O 스레드에서 처리하면 그만큼 비효율적이기 때문
 - BAD: 클라이언트 측 채널은 두 개의 I/O 스레드가 실행 → 하나는 연결 시도 수행, 다른 하나는 실제 I/O 수행
 
 - 해결할 작업 항목:
@@ -23,20 +23,23 @@
 - 클라이언트 측 boss, 서버 측 boss, NioWorker를 모든 I/O 연산을 수행할 수 있는 범용 I/O 스레드로 통합 → 그러면:
   - 연결 시도를 한 스레드가 그대로 read/write를 계속 수행 가능해짐 → 클라이언트 측 채널 문제 해결
   - Netty가 열린 서버 포트 수만큼 스레드를 만드는 문제도 해결됨
-  - NioWorker 풀을 더 쉽게 공유 가능, 채널-워커 매핑에 더 큰 유연성 확보 가능
+  - NioWorker 풀을 더 쉽게 공유하고, 채널-워커 매핑도 더 유연하게 할 수 있음
   - 모든 전송(socket, datagram, SCTP, ...)이 상속할 수 있는 추상 I/O 스레드 클래스를 만들 수 있는지도 검토 필요 → 현재 socket, datagram, SCTP 사이에 중복 과다
-- 호출자 스레드가 I/O 스레드가 아니면, Netty는 이후 I/O 스레드에서 upstream 이벤트를 트리거함 → 이 변경과 함께 `ChannelPipeline`과 `ChannelHandlerContext`에 `sendUpstreamLater()` 메서드를 추가해 사용자가 자신만의 upstream 이벤트를 이후 I/O 스레드에서 트리거할 수 있도록 허용
-  - 다만 현재 스레드가 I/O 스레드가 아닐 때만 `sendUpstreamLater()`를 사용하도록 강제할 수는 없음 → `OMATPE`나 `MATPE`가 이를 방해하기 때문 → `sendUpstream()`과 `sendUpstreamLater()` 중 무엇을 호출할지는 사용자가 직접 판단 필요
+- 호출자 스레드가 I/O 스레드가 아니면, Netty는 이후 I/O 스레드에서 upstream 이벤트를 트리거함
+  - 이 변경과 함께 `ChannelPipeline`과 `ChannelHandlerContext`에 `sendUpstreamLater()` 메서드를 추가해, 사용자도 자신만의 upstream 이벤트를 이후 I/O 스레드에서 트리거할 수 있게 함
+  - 다만 `OMATPE`나 `MATPE`가 방해하므로, 현재 스레드가 I/O 스레드가 아닐 때만 `sendUpstreamLater()`를 사용하도록 강제할 수는 없음 → `sendUpstream()`과 `sendUpstreamLater()` 중 무엇을 호출할지는 사용자가 직접 판단 필요
 - `ChannelFactory.newChannel()`은 즉시 이벤트를 트리거하면 안 됨 → 채널을 호출자에게 반환하기 전에 I/O 스레드가 해당 채널의 등록을 완료했음을 알려줄 때까지 대기 필요
 - 로컬 전송 재작성 필요
 
 - 질문:
 
-- 이 모든 변경을 v3에서 후방 호환을 유지하며 적용할 수 있는지, 아니면 v4에서 처리하는 편이 더 쉬운지가 관건 → 핸들러에서 모든 I/O를 수행하고 `ChannelFuture`를 적극 활용하는 완전 비동기 사용자 애플리케이션은 현재의 결함 있는 스레드 모델에 영향을 받지 않음 → 사용자는 어떻게든 이 문제를 우회 가능 → 두 브랜치에 동일한 변경을 가하기보다 v4로 옮겨가는 편이 나을 수 있음
+- 이 모든 변경을 v3에서 후방 호환을 유지하며 적용할 수 있는지, 아니면 v4에서 처리하는 편이 더 쉬운지?
+  - 핸들러에서 모든 I/O를 수행하고 `ChannelFuture`를 적극 활용하는 완전 비동기 사용자 애플리케이션은 현재의 결함 있는 스레드 모델에 영향을 받지 않음
+  - 사용자가 어떻게든 이 문제를 우회할 수 있으므로, 두 브랜치에 동일한 변경을 가하기보다 v4로 옮겨가는 편이 나을 수 있음
 
 - 답변:
 
-- v3에 backport하기에 작업 범위가 너무 크면 그냥 앞으로 나아가고 v3는 그대로 두는 편이 나음 → 사용자에게 가장 자주 문제가 될 `Channel.close()` race를 제거할 수 있는 더 간단한 v3 우회책을 찾을 수 있을지도 모름 (normanmaurer)
+- v3에 backport하기에 작업 범위가 너무 크면 v3는 그대로 두고 앞으로 나아가는 편이 나음. 사용자에게 가장 자주 문제가 될 `Channel.close()` race를 제거할 수 있는 더 간단한 v3 우회책을 찾을 수 있을지도 모름 (normanmaurer)
 
 ## Thread Affinity (스레드 친화도)
 
@@ -67,7 +70,9 @@ EventLoopGroup workerGroup = new NioEventLoopGroup(workerThreads, threadFactory)
 ServerBootstrap serverBootstrap = new ServerBootstrap().group(acceptorGroup, workerGroup);
 ```
 
-- 가능한 가장 낮은 지연을 달성하려면 대상 CPU를 OS 스케줄러로부터 격리(isolate)하는 것을 고려 필요 → 대상 CPU를 격리하면 OS 스케줄러가 그 CPU에 다른 사용자 공간 프로세스를 스케줄링하지 못하게 됨 → `isolcpus` 커널 부트 파라미터로 가능 (즉, `grub.conf`에 `isolcpus=<cpu-list>` 추가).
+- 지연을 최대한 낮추려면 대상 CPU를 OS 스케줄러로부터 격리(isolate)하는 것도 고려
+  - 격리하면 OS 스케줄러가 그 CPU에 다른 사용자 공간 프로세스를 스케줄링하지 못함
+  - `isolcpus` 커널 부트 파라미터로 가능 (즉, `grub.conf`에 `isolcpus=<cpu-list>` 추가).
 
 - 자세한 내용은 프로젝트의 [GitHub](https://github.com/OpenHFT/Java-Thread-Affinity) 참고
 
@@ -77,10 +82,9 @@ ServerBootstrap serverBootstrap = new ServerBootstrap().group(acceptorGroup, wor
 
 > 원본: https://netty.io/wiki/reference-counted-objects.html
 
-Netty 4부터 일부 객체의 라이프사이클은 참조 카운트(reference count)로 관리한다. 객체가 더 이상 사용되지 않는 즉시 객체나 객체가 보유한 공유 자원을 풀 또는 할당자로 반환하기 위해서다. 가비지 컬렉션과 reference queue는 도달 불가 시점에 대한 효율적인 실시간 보장을 제공하지 못하므로, 참조 카운트는 직접 관리하는 불편을 감수하고 반환 시점을 제어하는 대안이다.
+Netty 4부터 일부 객체의 라이프사이클은 참조 카운트(reference count)로 관리한다. 객체가 더 이상 사용되지 않는 즉시 객체나 객체가 보유한 공유 자원을 풀 또는 할당자로 반환하기 위해서다. 가비지 컬렉션과 reference queue는 객체가 도달 불가능해지는 시점에 대해 효율적인 실시간 보장을 제공하지 못한다. 참조 카운트는 직접 관리하는 불편을 감수하고 반환 시점을 제어하는 대안이다.
 
-- [`ByteBuf`](http://netty.io/4.0/api/index.html?io/netty/buffer/ByteBuf.html)는 할당/해제 성능을 개선하기 위해 참조 카운트를 활용하는 가장 대표적인 타입
-  - 이 페이지에서는 `ByteBuf`를 예로 들어 Netty의 참조 카운트가 어떻게 동작하는지 설명
+- [`ByteBuf`](http://netty.io/4.0/api/index.html?io/netty/buffer/ByteBuf.html)는 할당/해제 성능을 개선하기 위해 참조 카운트를 활용하는 가장 대표적인 타입이며, 아래 설명도 `ByteBuf`를 예로 듦
 
 ### 참조 카운트의 기초
 
@@ -117,7 +121,7 @@ try {
 
 #### 참조 카운트 증가시키기
 
-- 참조 카운트는 아직 소멸되지 않은 한 `retain()` 연산으로도 증가 가능
+- 객체가 아직 소멸되지 않았다면 `retain()` 연산으로 참조 카운트를 증가시킬 수 있음
 
 ```java
 ByteBuf buf = ctx.alloc().directBuffer();
@@ -133,7 +137,7 @@ assert buf.refCnt() == 1;
 
 #### 누가 객체를 소멸시키는가?
 
-- 일반 원칙: 참조 카운트 객체를 마지막으로 접근한 쪽이 그 객체의 소멸도 책임짐
+- 일반 원칙: 참조 카운트 객체에 마지막으로 접근한 쪽이 그 객체의 소멸도 책임짐
   - 구체적으로:
 
 - [송신 측] 컴포넌트가 참조 카운트 객체를 [수신 측] 컴포넌트에 전달해야 한다면, 송신 측은 보통 직접 소멸시킬 필요 없이 그 결정을 수신 측에 위임
@@ -232,7 +236,7 @@ public void process(ByteBuf buf) {
 
 #### `ByteBufHolder` 인터페이스
 
-- 때때로 `ByteBuf`는 [`DatagramPacket`](http://netty.io/4.0/api/index.html?io/netty/channel/socket/DatagramPacket.html), [`HttpContent`](http://netty.io/4.0/api/index.html?io/netty/handler/codec/http/HttpContent.html), [`WebSocketframe`](http://netty.io/4.0/api/index.html?io/netty/handler/codec/http/websocketx/WebSocketFrame.html) 같은 버퍼 홀더에 담겨 있기도 함
+- `ByteBuf`는 [`DatagramPacket`](http://netty.io/4.0/api/index.html?io/netty/channel/socket/DatagramPacket.html), [`HttpContent`](http://netty.io/4.0/api/index.html?io/netty/handler/codec/http/HttpContent.html), [`WebSocketframe`](http://netty.io/4.0/api/index.html?io/netty/handler/codec/http/websocketx/WebSocketFrame.html) 같은 버퍼 홀더에 담겨 있기도 함
   - 이 타입들은 [`ByteBufHolder`](http://netty.io/4.0/api/index.html?io/netty/buffer/ByteBufHolder.html)라는 공통 인터페이스를 상속
 
 - 버퍼 홀더는 파생 버퍼와 마찬가지로 자신이 담고 있는 버퍼의 참조 카운트를 공유함
@@ -254,7 +258,7 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 }
 ```
 
-- 앞서 '누가 객체를 소멸시키는가?'에서 설명했듯, 핸들러가 버퍼(또는 참조 카운트 객체)를 다음 핸들러에 넘길 때는 직접 release할 필요 없음
+- '누가 객체를 소멸시키는가?'의 원칙대로, 핸들러가 버퍼(또는 참조 카운트 객체)를 다음 핸들러에 넘길 때는 직접 release할 필요 없음
 
 ```java
 public void channelRead(ChannelHandlerContext ctx, Object msg) {
@@ -297,11 +301,11 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 }
 ```
 
-- 또는 받은 모든 메시지에 대해 `ReferenceCountUtil.release(msg)`를 호출해주는 `SimpleChannelHandler` 상속도 고려 가능
+- 또는 받은 모든 메시지에 대해 `ReferenceCountUtil.release(msg)`를 호출하는 `SimpleChannelHandler`를 상속할 수도 있음
 
 #### Outbound 메시지
 
-- Inbound 메시지와 달리, outbound 메시지는 애플리케이션이 직접 만들고, 회선에 써낸 뒤 release하는 것은 Netty의 책임
+- Inbound 메시지와 달리, outbound 메시지는 애플리케이션이 직접 만들고, Netty가 회선에 써낸 뒤 release할 책임을 짐
   - 다만 쓰기 요청을 가로채는 핸들러는 중간에 만들어진 객체들을 적절히 release해야 함(예: 인코더).
 
 ```java
@@ -333,10 +337,10 @@ public void write(ChannelHandlerContext ctx, Object message, ChannelPromise prom
 ### 버퍼 누수 트러블슈팅
 
 - 참조 카운트의 단점은 객체를 누수시키기 쉽다는 것
-  - JVM은 Netty의 참조 카운트를 인식하지 못하기 때문에, 참조 카운트가 0이 아니더라도 객체가 도달 불가능해지면 자동으로 가비지 컬렉트해버림
-  - 한 번 가비지 컬렉트된 객체는 되살릴 수 없어 자신이 왔던 풀로도 반환되지 못함 → 결과적으로 메모리 누수 발생
+  - JVM은 Netty의 참조 카운트를 인식하지 못하기 때문에, 참조 카운트가 0이 아니더라도 객체가 도달 불가능해지면 자동으로 가비지 컬렉트함
+  - 한 번 가비지 컬렉트된 객체는 되살릴 수 없어 원래 속한 풀로 반환되지 못하고 메모리 누수 발생
 
-- 다행히 누수 추적이 어렵긴 해도 Netty는 기본적으로 약 1%의 버퍼 할당을 샘플링해 애플리케이션의 누수 여부를 검사함
+- 누수는 추적하기 어렵지만, Netty는 기본적으로 약 1%의 버퍼 할당을 샘플링해 애플리케이션의 누수 여부를 검사함
   - 누수가 있는 경우 다음과 같은 로그 메시지 확인 가능
 
 > `LEAK: ByteBuf.release() was not called before it's garbage-collected. Enable advanced leak reporting to find out where the leak occurred. To enable advanced leak reporting, specify the JVM option '-Dio.netty.leakDetectionLevel=advanced' or call ResourceLeakDetector.setLevel()`
@@ -374,8 +378,8 @@ Created at:
 	...
 ```
 
-- Netty 5 이상을 사용하면, 누수된 버퍼를 마지막으로 처리한 핸들러를 찾는 데 도움을 주는 추가 정보가 제공됨
-  - 다음 예제는 누수된 버퍼가 `EchoServerHandler#0`이라는 핸들러에 의해 처리된 뒤 가비지 컬렉트되었음을 보여줌
+- Netty 5 이상은 누수된 버퍼를 마지막으로 처리한 핸들러를 찾는 데 도움이 되는 추가 정보를 제공함
+  - 다음 예제에서는 `EchoServerHandler#0`이라는 핸들러가 처리한 뒤 누수된 버퍼가 가비지 컬렉트됨
   - 즉, `EchoServerHandler#0`이 버퍼를 release하지 않았을 가능성이 높음
 
 ```
@@ -422,7 +426,7 @@ Created at:
 - `SIMPLE`: 1%의 버퍼에 대해 누수 여부만 알려줌
   - 기본값
 - `ADVANCED`: 1%의 버퍼에 대해 누수된 버퍼가 어디서 접근되었는지도 알려줌
-- `PARANOID`: `ADVANCED`와 동일하되 모든 단일 버퍼에 대해 동작
+- `PARANOID`: `ADVANCED`와 동일하되 모든 버퍼에 대해 동작
   - 자동화된 테스트 단계에서 유용 → 빌드 출력에 '`LEAK: `'가 포함되어 있으면 빌드를 실패시키는 식으로 사용 가능
 
 - 누수 검출 레벨은 JVM 옵션 `-Dio.netty.leakDetection.level`로 지정
@@ -435,7 +439,7 @@ java -Dio.netty.leakDetection.level=advanced ...
 
 #### 누수를 피하기 위한 모범 사례
 
-- 단위 테스트와 통합 테스트를 `PARANOID` 누수 검출 레벨로, 그리고 `SIMPLE` 레벨로 실행
+- 단위 테스트와 통합 테스트를 `PARANOID`와 `SIMPLE` 누수 검출 레벨로 각각 실행
 - 클러스터 전체로 롤아웃하기 전에 `SIMPLE` 레벨로 충분히 오랫동안 카나리(canary)를 돌려 누수 여부 확인
 - 누수가 있으면 `ADVANCED` 레벨로 다시 카나리를 돌려 누수 발생 위치에 대한 힌트 확보
 - 누수가 있는 애플리케이션은 클러스터 전체에 배포 금지
@@ -475,7 +479,7 @@ public void testSomething() throws Exception {
   - chunk는 일반적으로 더 작고 더 많으며, magazine이라는 그룹에 모임 → magazine은 size class당 하나씩 magazine group으로 조직 → 그룹은 멀티스레드 경쟁(contention)에 반응해 커짐
   - Netty 4.2의 기본값
 
-- 각 할당자에는 장단점이 있어, 어떤 애플리케이션에는 더 적합하고 어떤 애플리케이션에는 덜 적합함
+- 할당자마다 장단점이 있어 애플리케이션에 따라 적합한 할당자가 다름
 
 - Netty가 기본으로 사용할 할당자는 `io.netty.allocator.type` 시스템 프로퍼티로 제어하며, 위에 나온 `name` 중 하나로 설정
 
@@ -483,10 +487,9 @@ public void testSomething() throws Exception {
 
 `pooled`와 `adaptive` 할당자는 버퍼나 chunk를 할당하거나 해제할 때 Java FlightRecorder 이벤트를 발생시킬 수 있다. 다만 성능 오버헤드가 상당해 기본적으로 비활성화되어 있으므로, 수집하려면 기록에 사용할 FlightRecorder 프로파일에서 명시적으로 활성화해야 한다.
 
-- Netty 팀은 오직 Netty 할당자 이벤트만 포함하고 다른 모든 것은 비활성화하는 FlightRecorder 프로파일을 함께 마련해 둠
+- Netty 팀은 Netty 할당자 이벤트만 기록하고 나머지는 모두 비활성화하는 FlightRecorder 프로파일을 제공함
   - 이 프로파일은 다음 위치에서 다운로드 가능: https://github.com/netty/netty/blob/4.2/microbench/src/main/resources/Netty%20Allocator%20Events.jfc
-
-- 이 프로파일을 사용하면 결과 기록에 개인 정보나 지적 재산이 포함되지 않아 결과를 공개적으로 공유 가능하다는 장점도 있음
+  - 결과 기록에 개인 정보나 지적 재산이 포함되지 않아 공개적으로 공유할 수 있음
 
 - 프로파일을 Netty 애플리케이션이 실행 중인 시스템에 다운로드한 뒤, 다음 명령으로 할당 프로파일 확보 가능:
 

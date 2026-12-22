@@ -35,8 +35,6 @@ Artery는 높은 처리량과 낮은 지연을 목표로 Akka 원격 통신 계�
 - 성능 향상을 위한 ByteBuffer 기반 직렬화(serialization)
 - Akka 메이저(major) 버전 간 프로토콜 안정성(protocol stability)
 
-- 이러한 설계 목표 덕분에 Artery는 대용량 메시지 트래픽과 지연 민감 워크로드 모두에서 우수한 성능 발휘
-
 <a id="3-전송-방식transport-선택"></a>
 
 ### 3. 전송 방식(Transport) 선택
@@ -91,7 +89,7 @@ akka {
 }
 ```
 
-- 원격 통신을 활성화하기 위한 네 가지 핵심 설정 요소:
+- 원격 통신을 활성화하는 데 필요한 네 가지 설정:
 
 - 1\. 액터 프로바이더(actor provider)를 로컬(local)에서 변경
 - 2\. Artery를 원격 통신 구현체(remoting implementation)로 활성화
@@ -142,7 +140,7 @@ ConfigFactory.parseString("akka.remote.artery.canonical.hostname=\"1.2.3.4\"")
 
 #### ActorSelection을 통한 조회(Lookup)
 
-- 원격 액터 참조(remote actor reference)를 획득하기 위한 문서화된 패턴은 다음과 같은 경로 형식 사용
+- 원격 액터 참조(remote actor reference)는 다음 경로 형식으로 조회
 
 ```
 akka://<actor system>@<hostname>:<port>/<actor path>
@@ -184,7 +182,7 @@ selection.tell("Pretty awesome feature", getSelf());
 
 #### ByteBuffer 기반 직렬화
 
-- Artery는 고처리량 메시징(high-throughput messaging)에서의 성능 향상을 위해 `ByteBufferSerializer` 도입
+- Artery는 고처리량 메시징(high-throughput messaging)의 성능을 높이기 위해 `ByteBufferSerializer` 도입
 
 - Scala:
 
@@ -212,7 +210,7 @@ interface ByteBufferSerializer {
 
 #### Phi 누적 장애 감지기(Phi Accrual Failure Detector)
 
-- 시스템은 "Phi 누적 장애 감지기(The Phi Accrual Failure Detector)" 알고리즘을 구현하며, phi 값 계산 방식:
+- "Phi 누적 장애 감지기(The Phi Accrual Failure Detector)" 알고리즘으로 구현하며, phi 값은 다음과 같이 계산:
 
 ```
 phi = -log10(1 - F(timeSinceLastHeartbeat))
@@ -220,8 +218,8 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 - 여기서 F는 누적 분포 함수(cumulative distribution function).
 
-- `akka.remote.watch-failure-detector.threshold` (기본값: 10) 설정은 장애 감지의 민감도(sensitivity) 결정
-- `acceptable-heartbeat-pause` 파라미터는 가비지 컬렉션(garbage collection) 일시 정지나 일시적인 네트워크 장애 수용(accommodate)
+- `akka.remote.watch-failure-detector.threshold` (기본값: 10) 설정이 장애 감지의 민감도(sensitivity) 결정
+- `acceptable-heartbeat-pause`는 가비지 컬렉션(garbage collection) 일시 정지나 일시적인 네트워크 장애를 허용(accommodate)하기 위한 파라미터
 
 #### 격리(Quarantine) 메커니즘
 
@@ -257,9 +255,9 @@ akka.remote.artery {
 }
 ```
 
-- 레인 선택은 수신자(recipient) ActorRef의 일관된 해싱(consistent hashing)을 사용하여, 수신자별 메시지 순서(per-receiver message ordering) 보존
+- 레인은 수신자(recipient) ActorRef의 일관된 해싱(consistent hashing)으로 선택하므로 수신자별 메시지 순서(per-receiver message ordering) 보존
 
-- 문서 언급: "가장 낮은 지연(lowest latency)은 `inbound-lanes=1`과 `outbound-lanes=1`로 달성 가능"(lowest latency can be achieved with `inbound-lanes=1` and `outbound-lanes=1`). 여러 레인을 사용하면 비동기 경계(async boundaries)가 도입되기 때문 → 처리량(throughput)을 위해서는 레인을 늘리고, 최저 지연을 위해서는 레인을 1로 설정
+- 문서 언급: "가장 낮은 지연(lowest latency)은 `inbound-lanes=1`과 `outbound-lanes=1`로 달성 가능"(lowest latency can be achieved with `inbound-lanes=1` and `outbound-lanes=1`). 여러 레인을 사용하면 비동기 경계(async boundaries)가 생기기 때문이며, 처리량(throughput)이 우선이면 레인을 늘림
 
 #### 대용량 메시지 처리(Large Message Handling)
 
@@ -279,7 +277,7 @@ akka.remote.artery.large-message-destinations = [
 - `*`: 한 단계(single level) 매칭
 - `**`: 여러 단계(multiple levels) 매칭
 
-- 와일드카드가 없는 정확한 매칭(non-wildcard match)이 더 높은 우선순위 보유
+- 와일드카드가 없는 정확한 매칭(non-wildcard match)이 우선
 
 - 대용량 메시지 로깅(logging)을 활성화하려면 다음과 같이 설정
 
@@ -291,7 +289,7 @@ akka.remote.artery {
 
 #### Aeron 미디어 드라이버(Media Driver) 설정
 
-- 멀티 JVM 환경에서는, 외부 공유 미디어 드라이버(external shared media driver)를 사용하여 리소스 경합(resource contention) 감소 가능
+- 멀티 JVM 환경에서는 외부 공유 미디어 드라이버(external shared media driver)로 리소스 경합(resource contention)을 줄일 수 있음
 
 ```hocon
 akka.remote.artery.advanced.aeron {
@@ -332,7 +330,7 @@ akka.actor.deployment {
 
 #### 그룹(Group) 기반 원격 라우팅
 
-- 그룹 기반 원격 라우팅은 원격 노드에 이미 존재하는(pre-existing) 액터 필요
+- 라우팅 대상 액터가 원격 노드에 이미 존재해야(pre-existing) 함
 
 ```hocon
 akka.actor.deployment {
@@ -461,7 +459,7 @@ akka.java-flight-recorder.enabled = false
   }
   ```
 
-  - 중요한 실천 사항: 자격 증명(credentials)을 설정 파일에 하드코딩(hardcoding)하지 말고, 비밀번호에 대해 환경 변수 치환(environment variable substitution) 사용
+  - 자격 증명(credentials)을 설정 파일에 하드코딩(hardcoding)하지 말고, 비밀번호는 환경 변수 치환(environment variable substitution)으로 지정
 
 - 권장 암호화 방식(Cipher Suites)
 
@@ -522,7 +520,7 @@ akka.java-flight-recorder.enabled = false
   - 2\. CA 발급자(CA issuer): 자주 회전되는 서비스 인증서 발급
   - 3\. 서비스 인증서(Service certificates): 예시에서는 24시간마다 회전
 
-  - 이 접근 방식은 전환 기간(transition period) 동안 노드 간에 동일한 인증서를 요구하지 않고도 인증서 회전(rotate) 가능
+  - 전환 기간(transition period) 동안 노드들의 인증서가 서로 달라도 인증서 회전(rotate) 가능
 
 - Kubernetes 리소스
 
@@ -648,9 +646,9 @@ akka.remote.artery.untrusted-mode = on
 - 한계(Limitations)
 
   - 신뢰할 수 없는 모드만으로는 완전한 보호 불가
-    - 문서는 Java 직렬화는 여전히 활성화 금지를 강조하며, 신뢰할 수 없는 모드를 네트워크 보안 및/또는 상호 인증 TLS와 함께 사용할 것을 권장
+    - 문서는 이 모드에서도 Java 직렬화를 활성화하지 말 것을 강조하며, 네트워크 보안 및/또는 상호 인증 TLS와 함께 사용하도록 권장
 
-  - 모범 사례는 잘 정의된 진입점 액터 집합으로 시스템을 설계하고, 해당 진입점 액터들이 요청을 검증한 뒤 로컬 참조를 사용해 워커 시스템으로 전달하도록 구성하는 것
+  - 모범 사례는 진입점 액터 집합을 명확히 정해 두고, 이 액터들이 요청을 검증한 뒤 로컬 참조로 워커 시스템에 전달하도록 구성하는 것
 
 #### 추가 보안 권장사항
 
@@ -727,10 +725,9 @@ akka {
 }
 ```
 
-- 핵심 사항:
 - 트레이트(trait)/인터페이스(interface) 이름이나 추상 기반 클래스(abstract base class) 지정
 - 바인딩이 모호한 경우 가장 구체적인(most specific) 클래스 선택
-- Scala 객체(object) 안에 정의된 메시지 클래스는 완전한 정규화 이름(FQN)에서는 `Wrapper.Message` 대신 `Wrapper$Message` 형식 사용 필요
+- Scala 객체(object) 안에 정의된 메시지 클래스의 완전한 정규화 이름(FQN)은 `Wrapper.Message`가 아닌 `Wrapper$Message` 형식으로 지정
 
 #### 식별자 설정(Identifier Configuration)
 
@@ -889,7 +886,7 @@ class MyOwnSerializer2 extends SerializerWithStringManifest {
 }
 ```
 
-- 모범 사례: 알 수 없는 매니페스트에 대해 `IllegalArgumentException`이나 `NotSerializableException`을 던지도록 구현하면, 혼합 버전이 공존하는 롤링 업데이트 상황에서도 안전하게 동작
+- 모범 사례: 알 수 없는 매니페스트에 `IllegalArgumentException`이나 `NotSerializableException`을 던지도록 구현하면, 여러 버전이 공존하는 롤링 업데이트 중에도 안전하게 동작
 
 <a id="21-actorref-직렬화"></a>
 
@@ -920,7 +917,7 @@ class PingSerializer(system: ExtendedActorSystem)
 }
 ```
 
-- `ActorRefResolver`는 액터 참조를 직렬화 형식의 문자열로 변환(`toSerializationFormat`)하거나, 문자열로부터 액터 참조를 복원(`resolveActorRef`)하는 데 사용
+- `toSerializationFormat`은 액터 참조를 직렬화 형식의 문자열로 변환하고, `resolveActorRef`는 문자열에서 액터 참조를 복원
 
 <a id="22-java-직렬화-비활성화"></a>
 
@@ -935,7 +932,7 @@ akka.actor.warn-about-java-serializer-usage = off
 ```
 
 - 경고: 프로덕션(production) 사용은 강력히 권장하지 않음
-  - 혼합 Scala 버전(mixed Scala versions)은 Java 직렬화와 함께 사용하기에 안전하지 않음
+  - 여러 Scala 버전을 섞어 쓰는 환경(mixed Scala versions)에서는 Java 직렬화가 안전하지 않음
 
 <a id="23-직렬화-검증verification"></a>
 
@@ -960,7 +957,7 @@ akka {
 
 ### 24. Jackson을 이용한 직렬화
 
-- Akka의 Jackson 직렬화기는 JSON 또는 CBOR(바이너리) 형식을 사용하여 메시지와 이벤트 직렬화 가능
+- Akka의 Jackson 직렬화기는 메시지와 이벤트를 JSON 또는 CBOR(바이너리) 형식으로 직렬화
 
 #### 의존성 설정
 
@@ -1011,7 +1008,7 @@ class MyMessage implements JsonSerializable {
 }
 ```
 
-- 대안으로, 바이너리 CBOR 형식을 위해 `CborSerializable`을 구현하거나, 그에 상응하는 설정 바인딩을 가진 커스텀 마커 인터페이스 생성 가능
+- 바이너리 CBOR 형식을 쓰려면 `CborSerializable`을 구현하며, 커스텀 마커 인터페이스를 만들고 그에 맞는 바인딩을 설정하는 방법도 가능
 
 #### 형식 선택(Format Selection)
 
@@ -1020,7 +1017,7 @@ class MyMessage implements JsonSerializable {
 - `jackson-json`: 텍스트 기반 JSON 형식
   - 사람이 읽을 수 있으나(human-readable) 장황함(verbose)
 - `jackson-cbor`: 바이너리 CBOR 형식
-  - 더 압축적(compact)이고 더 나은 성능 제공
+  - 크기가 더 작고(compact) 성능이 더 좋음
 
 #### 다형적 타입 처리(Polymorphic Type Handling)
 
@@ -1065,7 +1062,7 @@ public final class Lion implements Animal {
 }
 ```
 
-> 중요한 보안 주의: `@JsonTypeInfo(use = Id.CLASS)`나 `ObjectMapper.enableDefaultTyping()` 사용 금지. 이들은 직렬화 가젯 공격(serialization gadget attacks)에 대한 취약점을 만듦. 명시적인 서브타입 선언(`@JsonSubTypes`)이 안전하지 않은 역직렬화 방지.
+> 보안 주의: `@JsonTypeInfo(use = Id.CLASS)`나 `ObjectMapper.enableDefaultTyping()` 사용 금지. 직렬화 가젯 공격(serialization gadget attacks)에 취약해짐. 명시적인 서브타입 선언(`@JsonSubTypes`)이 안전하지 않은 역직렬화 방지.
 
 #### Scala 열거형(Enumeration) 지원
 
@@ -1150,7 +1147,7 @@ akka.serialization.jackson.serialization-features {
 }
 ```
 
-- 외부 호환성이 필요하지 않을 때 더 나은 성능을 위해 타임스탬프(timestamp) 형식 활성화 가능
+- 외부 호환성이 필요 없으면 타임스탬프(timestamp) 형식을 활성화해 성능을 높일 수 있음
 
 ```hocon
 akka.serialization.jackson.serialization-features {
@@ -1243,9 +1240,9 @@ akka.serialization.jackson {
 
 #### 보안 고려사항(Security Considerations)
 
-- 직렬화기가 구현하는 여러 안전장치(safeguards):
+- 직렬화기가 구현하는 안전장치(safeguards):
 
-- `java.lang.Object`, `java.io.Serializable`, `java.lang.Comparable` 같은 개방형 타입(open-ended types)에 Jackson 직렬화기를 바인딩하는 것은 허용 안 됨
+- `java.lang.Object`, `java.io.Serializable`, `java.lang.Comparable` 같은 개방형 타입(open-ended types)에는 Jackson 직렬화기 바인딩 불가
 - 알려진 직렬화 가젯 클래스(serialization gadget classes)에 대한 Jackson의 거부 목록(deny list) 적용
 - 명시적인 `@JsonSubTypes` 선언이 임의 클래스(arbitrary classes)의 로딩 방지
 
@@ -1261,7 +1258,7 @@ final case class MyMessage(
 ) extends JsonSerializable
 ```
 
-- 이는 직렬화기 ID, 매니페스트, base64로 인코딩된 페이로드를 임베드(embed).
+- 직렬화기 ID, 매니페스트, base64로 인코딩한 페이로드가 함께 임베드(embed)됨
 
 #### 기본 Jackson 모듈(Default Jackson Modules)
 
@@ -1277,11 +1274,11 @@ akka.serialization.jackson.jackson-modules += "com.fasterxml.jackson.datatype.js
 akka.serialization.jackson.jackson-modules += "com.fasterxml.jackson.module.scala.DefaultScalaModule"
 ```
 
-- `-parameters` 컴파일러 플래그로 Java 파라미터 이름(parameter names)을 활성화하면 애노테이션 요구사항 감소 가능
+- `-parameters` 컴파일러 플래그로 Java 파라미터 이름(parameter names)을 활성화하면 필요한 애노테이션을 줄일 수 있음
 
 #### 바인딩 없이 역직렬화 허용하기
 
-- 직렬화 바인딩에서 클래스를 제거하면서도 역직렬화 능력은 보존
+- 직렬화 바인딩에서 제거한 클래스도 계속 역직렬화할 수 있도록 허용
 
 ```hocon
 akka.serialization.jackson.allowed-class-prefix = [
@@ -1320,11 +1317,11 @@ case class ItemAdded(
 ) extends JsonSerializable
 ```
 
-- 직렬화된 데이터에서 누락된 경우, 선택적 필드는 자동으로 `None`/`Optional.empty` 수신
+- 직렬화된 데이터에 선택적 필드가 없으면 값은 자동으로 `None`/`Optional.empty`가 됨
 
 #### 필수 필드 추가(Adding Mandatory Fields)
 
-- 필수 신규 필드의 경우, `JacksonMigration` 클래스 생성 필요
+- 필수 필드를 새로 추가하려면 `JacksonMigration` 클래스 작성 필요
 
 - Scala 마이그레이션:
 
@@ -1491,14 +1488,14 @@ class ItemAddedMigration extends JacksonMigration {
 
   - 아티팩트: com.typesafe.akka / akka-multi-node-testkit
   - 라이선스: BUSL-1.1
-  - 상태: Lightbend가 지원하는 정식 지원(Supported)
+  - 상태: Lightbend가 정식 지원(Supported)
   - JDK 지원: Eclipse Temurin 11, 17, 21
   - Scala 버전: 2.13.17, 3.3.7
   - JPMS 모듈: akka.remote.testkit
 
 #### 핵심 개념
 
-- 멀티노드 테스트(Multi-node testing)는 별도의 JVM에서 실행되는 여러 액터 시스템에 걸쳐 테스트를 조율(coordinate). 이 툴킷은 세 가지 주요 구성 요소로 구성
+- 멀티노드 테스트(Multi-node testing)는 별도의 JVM에서 실행되는 여러 액터 시스템에 걸쳐 테스트를 조율(coordinate)하며, 툴킷의 주요 구성 요소는 세 가지
 
 - 1\. 테스트 컨덕터(Test Conductor): 노드를 오케스트레이션(orchestrate)
 - 2\. MultiNodeSpec: 편의 추상화(convenience abstractions) 제공
@@ -1673,8 +1670,6 @@ SbtMultiJvm은 `multinode.*` 속성을 자동으로 생성하므로 단일 머�
 
 #### 명심해야 할 사항(Things to Keep in Mind)
 
-- 안정적인 멀티노드 테스트를 위한 핵심 지침:
-
 - 노드 0 보호: 첫 번째 노드(node 0)는 테스트 실행을 제어하므로 종료(shut down) 금지
 - 장애 주입(Failure Injection): `blackhole`, `passThrough`, `throttle`을 사용하려면 MultiNodeConfig에서 `testTransport(on = true)`로 장애 주입기(failure injector)/스로틀러(throttler) 어댑터 활성화 필요
 - 장애 주입 위치: 스로틀링과 장애 주입은 오직 노드 0에서만 실행
@@ -1685,8 +1680,7 @@ SbtMultiJvm은 `multinode.*` 속성을 자동으로 생성하므로 단일 머�
 
 #### 설정 참조(Configuration Reference)
 
-- 추가적인 멀티노드 테스트 모듈 속성은 레퍼런스 설정 문서(reference configuration documentation, 섹션: akka-multi-node-testkit)에 존재
-  - 고급 동작 커스터마이징(advanced behavioral customization)을 위해 이 설정들 참고
+- 고급 동작 커스터마이징(advanced behavioral customization)에 필요한 나머지 멀티노드 테스트 모듈 속성은 레퍼런스 설정 문서(reference configuration documentation, 섹션: akka-multi-node-testkit) 참고
 
 <a id="참고-자료"></a>
 

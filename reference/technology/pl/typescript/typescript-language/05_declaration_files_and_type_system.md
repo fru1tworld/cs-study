@@ -6,7 +6,7 @@
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/2/type-declarations.html
 
-지금까지는 JavaScript 런타임의 내장 함수로 TypeScript의 기본 개념을 설명했다. 실제 애플리케이션에서는 여러 외부 라이브러리도 사용한다. 이 라이브러리들의 타입 정보가 있으면 직접 작성하지 않은 코드에도 TypeScript의 타입 검사와 개발 도구 지원을 활용할 수 있다. 먼저 이 타입 정보가 어디서 오는지 살펴보자.
+지금까지는 JavaScript 런타임의 내장 함수로 TypeScript의 기본 개념을 설명했다. 실제 애플리케이션에서는 여러 외부 라이브러리도 사용한다. 이 라이브러리들의 타입 정보가 있으면 직접 작성하지 않은 코드에도 TypeScript의 타입 검사와 개발 도구 지원을 활용할 수 있다.
 
 ### 타입 선언은 어떻게 생겼나요?
 
@@ -22,19 +22,19 @@ const j = Math.mix(7, 8);
 
 ### `.d.ts` 파일
 
-- TypeScript에는 두 가지 주요 종류의 파일이 있음
+- TypeScript 파일은 크게 두 종류
   - `.ts` 파일: 타입과 실행 가능한 코드를 포함하는 구현 파일 → `.js` 출력을 생성 → 일반적으로 코드를 작성하는 곳
-  - `.d.ts` 파일: 오직 타입 정보만 포함하는 선언 파일 → `.js` 출력을 생성하지 않음 → 타입 검사에만 사용
+  - `.d.ts` 파일: 타입 정보만 포함하는 선언 파일 → `.js` 출력을 생성하지 않음 → 타입 검사에만 사용
 - 자체 선언 파일을 작성하는 방법은 뒤에서 설명
 
 ### 내장 타입 정의
 
-- TypeScript는 JavaScript 런타임에서 사용 가능한 모든 표준화된 내장 API에 대한 선언 파일을 포함
+- TypeScript는 JavaScript 런타임에서 사용 가능한 모든 표준화된 내장 API의 선언 파일을 포함
   - `string`이나 `function`과 같은 내장 타입의 메서드와 속성
   - `Math`와 `Object`와 같은 최상위 이름 및 관련 타입
-  - 기본적으로 브라우저 내부에서 실행할 때 사용 가능한 것들에 대한 타입도 포함 (예: `window`, `document`) → 통칭 DOM API
+  - 브라우저에서 실행할 때 사용 가능한 `window`, `document` 등의 타입도 기본으로 포함 → 통칭 DOM API
 - TypeScript는 이러한 선언 파일을 `lib.[something].d.ts` 패턴으로 명명
-  - 해당 이름을 가진 파일로 이동하면 → 사용자 코드가 아니라 플랫폼의 일부 내장 부분을 다루고 있다는 것을 알 수 있음
+  - 이런 이름의 파일로 이동했다면 → 사용자 코드가 아니라 플랫폼에 내장된 부분을 보고 있는 것
 
 #### `target` 설정
 
@@ -51,14 +51,14 @@ const j = Math.mix(7, 8);
 
 #### 번들된 타입
 
-- 사용 중인 라이브러리가 npm 패키지로 게시된 경우 → 이미 배포의 일부로 타입 선언 파일을 포함하고 있을 수 있음
-  - 프로젝트 문서를 읽거나, 패키지를 가져와서 TypeScript가 자동으로 타입을 해결할 수 있는지 확인
-- 패키지에 타입 정의를 번들하려는 패키지 작성자는 [타입 정의 번들하기](https://www.typescriptlang.org/docs/handbook/declaration-files/publishing.html#including-declarations-in-your-npm-package) 가이드 참고
+- 사용 중인 라이브러리가 npm 패키지로 게시된 경우 → 배포물에 이미 타입 선언 파일이 포함되어 있을 수 있음
+  - 프로젝트 문서를 읽거나, 패키지를 가져와서 TypeScript가 자동으로 타입을 찾는지 확인
+- 패키지에 타입 정의를 번들하려는 작성자는 [타입 정의 번들하기](https://www.typescriptlang.org/docs/handbook/declaration-files/publishing.html#including-declarations-in-your-npm-package) 가이드 참고
 
 #### DefinitelyTyped / `@types`
 
-- [DefinitelyTyped 저장소](https://github.com/DefinitelyTyped/DefinitelyTyped/): 수천 개의 라이브러리에 대한 선언 파일을 저장하는 중앙 저장소
-  - 일반적으로 사용되는 대부분의 라이브러리는 DefinitelyTyped에서 선언 파일 제공
+- [DefinitelyTyped 저장소](https://github.com/DefinitelyTyped/DefinitelyTyped/): 라이브러리 수천 개의 선언 파일을 모아 둔 중앙 저장소
+  - 널리 사용되는 라이브러리는 대부분 DefinitelyTyped에서 선언 파일 제공
 - DefinitelyTyped의 정의는 npm의 `@types` 범위 아래에 자동으로 게시됨
   - 타입 패키지 이름 = 항상 기본 패키지 자체의 이름과 동일
   - 예: `react` npm 패키지를 설치했다면 다음을 실행하여 해당 타입 설치 가능
@@ -67,13 +67,13 @@ const j = Math.mix(7, 8);
 npm install --save-dev @types/react
 ```
 
-- TypeScript는 `node_modules/@types` 아래의 타입 정의를 자동으로 탐색 → 프로그램에서 이러한 타입을 사용 가능하게 하는 데 다른 단계 불필요
+- TypeScript는 `node_modules/@types` 아래의 타입 정의를 자동으로 탐색 → 설치 외에 다른 단계 불필요
 
 #### 자체 정의
 
-- 드문 경우로 라이브러리가 자체 타입을 번들하지 않았고 DefinitelyTyped에도 정의가 없는 경우 → 선언 파일을 직접 작성 가능
+- 드물지만 라이브러리가 자체 타입을 번들하지 않았고 DefinitelyTyped에도 정의가 없는 경우 → 선언 파일을 직접 작성 가능
   - 가이드는 부록 [선언 파일 작성하기](https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html) 참조
-- 선언 파일을 작성하지 않고 특정 모듈에 대한 경고를 끄고 싶다면 → 프로젝트의 `.d.ts` 파일에 빈 선언을 넣어 모듈을 타입 `any`로 빠르게 선언 가능
+- 선언 파일을 작성하지 않고 특정 모듈의 경고를 끄고 싶다면 → 프로젝트의 `.d.ts` 파일에 빈 선언을 넣어 모듈을 타입 `any`로 빠르게 선언 가능
   - 예: `some-untyped-module`이라는 모듈을 정의 없이 사용하고 싶다면 다음을 작성
 
 ```ts
@@ -87,32 +87,32 @@ declare module "some-untyped-module";
 - 선언 파일 섹션: 고품질의 TypeScript 선언 파일(Declaration File)을 작성하는 방법을 안내
   - 시작 전제조건: TypeScript 언어에 대한 기본적인 친숙함
 - 아직 읽지 않았다면 [TypeScript 핸드북](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)을 읽고 기본 개념, 특히 타입과 모듈에 익숙해질 것
-- .d.ts 파일이 어떻게 작동하는지 배우는 가장 일반적인 경우는 타입이 없는 npm 패키지에 타입을 추가하려는 경우 → [모듈 .d.ts](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-d-ts.html)로 바로 이동 가능
+- .d.ts 파일의 작동 방식을 배우는 가장 흔한 이유는 타입이 없는 npm 패키지에 타입을 추가하기 위해서임 → 이 경우 [모듈 .d.ts](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-d-ts.html)로 바로 이동 가능
 
 - 선언 파일 섹션은 다음 섹션들로 구성됨
 
 ### [선언 참조](https://www.typescriptlang.org/docs/handbook/declaration-files/by-example.html)
 
-- 기저 라이브러리의 예제만을 가이드로 삼아 선언 파일을 작성해야 하는 상황이 흔함
-- [선언 참조](https://www.typescriptlang.org/docs/handbook/declaration-files/by-example.html) 섹션: 많은 일반적인 API 패턴과 각각에 대한 선언 작성법을 제시
-  - 대상: TypeScript의 모든 언어 구조에 아직 익숙하지 않을 수 있는 TypeScript 초보자
+- 대상 라이브러리의 예제만 참고해 선언 파일을 작성해야 하는 상황이 흔함
+- [선언 참조](https://www.typescriptlang.org/docs/handbook/declaration-files/by-example.html) 섹션: 여러 일반적인 API 패턴과 각 패턴의 선언 작성법을 제시
+  - 대상: TypeScript의 모든 언어 구조에 아직 익숙하지 않을 수 있는 초보자
 
 ### [라이브러리 구조](https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html)
 
-- [라이브러리 구조](https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html) 가이드: 일반적인 라이브러리 형식을 이해하고 각 형식에 대한 적절한 선언 파일을 작성하는 방법을 안내
+- [라이브러리 구조](https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html) 가이드: 일반적인 라이브러리 형식을 이해하고 형식별로 적절한 선언 파일을 작성하는 방법을 안내
   - 기존 파일을 편집하는 경우에는 읽을 필요 없음
-  - 새 선언 파일을 작성하는 작성자는 라이브러리 형식이 선언 파일 작성에 어떤 영향을 미치는지 이해하기 위해 읽는 것을 강력히 권장
-- 템플릿 섹션에서 새 파일 작성 시 유용한 시작점이 되는 여러 선언 파일 확인 가능 → 구조를 이미 안다면 사이드바의 d.ts 템플릿 섹션 참조
+  - 새 선언 파일을 작성한다면 라이브러리 형식이 선언 파일 작성에 미치는 영향을 이해하기 위해 읽는 것을 강력히 권장
+- 템플릿 섹션에서 새 파일을 작성할 때 출발점으로 쓸 수 있는 여러 선언 파일 확인 가능 → 구조를 이미 안다면 사이드바의 d.ts 템플릿 섹션 참조
 
 ### [해야 할 것과 하지 말아야 할 것](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html)
 
-- 선언 파일의 많은 일반적인 실수는 쉽게 피할 수 있음
+- 선언 파일에서 흔히 하는 실수 중 상당수는 쉽게 피할 수 있음
 - [해야 할 것과 하지 말아야 할 것](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html) 섹션: 일반적인 오류를 식별하고 감지, 수정 방법을 설명
   - 일반적인 실수를 피하기 위해 모든 사람이 읽어야 함
 
 ### [심층 분석](https://www.typescriptlang.org/docs/handbook/declaration-files/deep-dive.html)
 
-- 선언 파일이 작동하는 기저 메커니즘에 관심 있는 숙련된 작성자를 위한 섹션
+- 선언 파일이 내부적으로 작동하는 방식에 관심 있는 숙련된 작성자를 위한 섹션
 - [심층 분석](https://www.typescriptlang.org/docs/handbook/declaration-files/deep-dive.html): 선언 작성의 고급 개념을 설명하고 이를 활용해 더 깔끔하고 직관적인 선언 파일을 만드는 방법을 제시
 
 ### [npm에 배포하기](https://www.typescriptlang.org/docs/handbook/declaration-files/publishing.html)
@@ -379,17 +379,16 @@ declare function greet(greeting: string): void;
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/declaration-files/library-structures.html
 
-- 선언 파일을 구조화하는 방법은 라이브러리가 어떻게 소비되는지에 따라 달라짐
-  - JavaScript에서 소비를 위해 라이브러리를 제공하는 방법이 다양 → 그에 맞게 선언 파일을 작성해야 함
+- 선언 파일의 구조는 라이브러리를 사용하는 방식에 따라 달라짐
+  - JavaScript에서 라이브러리를 제공하는 방법이 다양 → 그에 맞게 선언 파일을 작성해야 함
 - 이 가이드는 일반적인 라이브러리 패턴을 식별하는 방법과 해당 패턴에 대응하는 선언 파일 작성법을 다룸
-- 주요 라이브러리 구조화 패턴의 각 유형에는 [템플릿](https://www.typescriptlang.org/docs/handbook/declaration-files/templates.html) 섹션에 해당하는 파일이 있음 → 이 템플릿으로 시작하면 더 빠르게 진행 가능
+- 주요 라이브러리 구조 패턴마다 [템플릿](https://www.typescriptlang.org/docs/handbook/declaration-files/templates.html) 섹션에 해당 파일이 있음 → 이 템플릿으로 시작하면 더 빠르게 진행 가능
 
 ### 라이브러리 종류 식별하기
 
-- 먼저 TypeScript 선언 파일이 나타낼 수 있는 라이브러리의 종류를 검토
-  - 각 종류의 라이브러리가 어떻게 사용되고 어떻게 작성되는지 간략히 제시, 실제 세계 예시 라이브러리 나열
+- TypeScript 선언 파일이 나타낼 수 있는 라이브러리의 종류별로 사용법과 작성 방식, 실제 라이브러리 예시를 간략히 제시
 - 라이브러리의 구조를 식별하는 것이 선언 파일 작성의 첫 번째 단계
-  - 사용법과 코드를 기반으로 구조를 식별하는 방법에 대한 힌트 제공
+  - 사용법과 코드를 각각 기준으로 구조를 식별하는 힌트 제공
   - 라이브러리의 문서와 구성에 따라 둘 중 하나가 더 쉬울 수 있음 → 더 편한 쪽을 사용 권장
 
 #### 무엇을 찾아야 하나요?
@@ -405,8 +404,8 @@ declare function greet(greeting: string): void;
 - 거의 모든 최신 Node.js 라이브러리는 모듈 계열에 속함
   - 이러한 유형의 라이브러리는 모듈 로더가 있는 JS 환경에서만 작동
   - 예: `express`는 Node.js에서만 작동하며 CommonJS `require` 함수로 로드해야 함
-- ECMAScript 2015(ES2015, ECMAScript 6, ES6으로도 알려짐), CommonJS, RequireJS는 모듈을 가져오는 것에 대해 유사한 개념을 가짐
-  - JavaScript CommonJS(Node.js)에서는 예를 들어 다음과 같이 작성
+- ECMAScript 2015(ES2015, ECMAScript 6, ES6으로도 알려짐), CommonJS, RequireJS는 모듈을 가져오는 개념이 유사
+  - 예: JavaScript CommonJS(Node.js)에서는 다음과 같이 작성
 
 ```js
 var fs = require("fs");
@@ -418,7 +417,7 @@ var fs = require("fs");
 import * as fs from "fs";
 ```
 
-- 일반적으로 모듈 라이브러리의 문서에서 다음 중 하나의 줄을 확인 가능
+- 모듈 라이브러리의 문서에는 일반적으로 다음 중 하나가 나옴
 
 ```js
 var someLib = require("someLib");
@@ -432,16 +431,16 @@ define(..., ['someLib'], function(someLib) {
 });
 ```
 
-- 전역 모듈과 마찬가지로 [UMD](#umd) 모듈의 문서에서도 이러한 예제를 볼 수 있음 → 코드나 문서를 확인 필요
+- 전역 모듈과 마찬가지로 [UMD](#umd) 모듈의 문서에서도 이러한 예제를 볼 수 있음 → 코드나 문서 확인 필요
 
 - 코드에서 모듈 라이브러리 식별하기
 
   - 모듈 라이브러리는 일반적으로 다음 중 적어도 일부를 포함
-    - `require` 또는 `define`에 대한 무조건적 호출
+    - `require` 또는 `define`을 조건 없이 호출
     - `import * as a from 'b';` 또는 `export c;`와 같은 선언
-    - `exports` 또는 `module.exports`에 대한 할당
-  - 드물게 다음을 가짐
-    - `window` 또는 `global`의 속성에 대한 할당
+    - `exports` 또는 `module.exports`에 할당
+  - 드물게 다음을 포함
+    - `window` 또는 `global`의 속성에 할당
 
 - 모듈을 위한 템플릿
 
@@ -455,7 +454,7 @@ define(..., ['someLib'], function(someLib) {
   const y = x(42);
   ```
 
-  - 모듈이 `new`를 사용하여 생성될 수 있는 경우 [`module-class.d.ts`](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-class-d-ts.html) 템플릿 사용
+  - 모듈을 `new`로 생성할 수 있는 경우 [`module-class.d.ts`](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-class-d-ts.html) 템플릿 사용
 
   ```js
   const x = require("bar");
@@ -463,7 +462,7 @@ define(..., ['someLib'], function(someLib) {
   const y = new x("hello");
   ```
 
-  - 가져올 때 다른 모듈에 변경을 가하는 모듈이 있는 경우 [`module-plugin.d.ts`](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-plugin-d-ts.html) 템플릿 사용
+  - 가져올 때 다른 모듈을 변경하는 모듈인 경우 [`module-plugin.d.ts`](https://www.typescriptlang.org/docs/handbook/declaration-files/templates/module-plugin-d-ts.html) 템플릿 사용
 
   ```js
   const jest = require("jest");
@@ -473,8 +472,8 @@ define(..., ['someLib'], function(someLib) {
 #### 전역 라이브러리
 
 - 전역 라이브러리: 전역 스코프에서 접근할 수 있는 라이브러리 (어떤 형태의 `import`도 사용하지 않음)
-  - 많은 라이브러리가 단순히 사용할 수 있도록 하나 이상의 전역 변수를 노출
-  - 예: [jQuery](https://jquery.com/)를 사용하는 경우 `$` 변수를 단순히 참조하여 사용 가능
+  - 많은 라이브러리가 하나 이상의 전역 변수를 노출
+  - 예: [jQuery](https://jquery.com/)는 `$` 변수를 참조하기만 하면 사용 가능
 
 ```ts
 $(() => {
@@ -482,7 +481,7 @@ $(() => {
 });
 ```
 
-- 일반적으로 전역 라이브러리의 문서에서 HTML script 태그에서 라이브러리를 사용하는 방법에 대한 안내를 확인 가능
+- 전역 라이브러리의 문서에는 일반적으로 HTML script 태그로 라이브러리를 사용하는 방법이 나옴
 
 ```html
 <script src="http://a.great.cdn.for/someLib.js"></script>
@@ -522,18 +521,18 @@ $(() => {
 
   - 전역 라이브러리의 코드를 볼 때 일반적으로 다음을 확인 가능
     - 최상위 `var` 문 또는 `function` 선언
-    - `window.someName`에 대한 하나 이상의 할당
-    - `document`나 `window`와 같은 DOM 프리미티브가 존재한다고 가정
+    - `window.someName`에 하나 이상 할당
+    - `document`나 `window`와 같은 DOM 프리미티브가 존재한다고 가정하는 코드
   - 다음은 볼 수 없음
     - `require`나 `define`과 같은 모듈 로더의 확인 또는 사용
     - `var fs = require("fs");` 형태의 CommonJS/Node.js 스타일 가져오기
-    - `define(...)`에 대한 호출
+    - `define(...)` 호출
     - 라이브러리를 `require`하거나 import하는 방법을 설명하는 문서
 
 - 전역 라이브러리 예시
 
-  - 전역 라이브러리를 UMD 라이브러리로 전환하는 것이 일반적으로 쉬움 → 전역 스타일로 작성된 인기 있는 라이브러리는 거의 없음
-  - 다만 작고 DOM이 필요하거나(또는 종속성이 없는) 라이브러리는 여전히 전역일 수 있음
+  - 전역 라이브러리는 대개 UMD 라이브러리로 쉽게 전환 가능 → 인기 있는 라이브러리 중 전역 스타일로 작성된 것은 거의 없음
+  - 다만 작으면서 DOM이 필요한(또는 종속성이 없는) 라이브러리는 여전히 전역일 수 있음
 
 - 전역 라이브러리 템플릿
 
@@ -544,7 +543,7 @@ $(() => {
 
 #### UMD
 
-- UMD 모듈: 모듈로 사용하거나(import를 통해) 전역으로 사용할 수 있는 모듈 (모듈 로더가 없는 환경에서 실행될 때)
+- UMD 모듈: import로 가져와 모듈로 사용하거나, 모듈 로더가 없는 환경에서는 전역으로 사용할 수 있는 모듈
   - [Moment.js](https://momentjs.com/)와 같은 많은 인기 있는 라이브러리가 이 방식으로 작성
   - 예: Node.js에서 또는 RequireJS를 사용할 때 다음과 같이 작성
 
@@ -575,8 +574,8 @@ console.log(moment.format());
   }(this, function (b) {
   ```
 
-  - 라이브러리 코드에서, 특히 파일 상단에서 `typeof define`, `typeof window`, `typeof module`에 대한 테스트를 발견하면 → 거의 항상 UMD 라이브러리
-  - UMD 라이브러리의 문서는 종종 `require`를 보여주는 "Node.js에서 사용하기" 예제와 `<script>` 태그를 사용하는 "브라우저에서 사용하기" 예제를 함께 제시
+  - 라이브러리 코드에서, 특히 파일 상단에서 `typeof define`, `typeof window`, `typeof module`을 검사한다면 → 거의 항상 UMD 라이브러리
+  - UMD 라이브러리의 문서는 흔히 `require`를 보여주는 "Node.js에서 사용하기" 예제와 `<script>` 태그를 사용하는 "브라우저에서 사용하기" 예제를 함께 제시
 
 - UMD 라이브러리 예시
 
@@ -588,8 +587,7 @@ console.log(moment.format());
 
 ### 종속성 사용하기
 
-- 라이브러리가 가질 수 있는 여러 종류의 종속성이 있음
-  - 이 섹션에서는 선언 파일에서 이들을 가져오는 방법을 설명
+- 선언 파일에서 종속성을 가져오는 방법은 라이브러리가 종속된 대상의 종류에 따라 다름
 
 #### 전역 라이브러리에 대한 종속성
 
@@ -654,11 +652,11 @@ declare namespace cats {
 interface CatsKittySettings {}
 ```
 
-- 이 지침은 선언 파일 사용자를 깨뜨리지 않고 라이브러리를 UMD로 전환할 수 있도록 보장
+- 이 지침을 따르면 선언 파일 사용자의 코드를 깨뜨리지 않고 라이브러리를 UMD로 전환 가능
 
 #### 모듈 호출 시그니처에 대한 ES6의 영향
 
-- Express와 같은 많은 인기 있는 라이브러리는 가져올 때 호출 가능한 함수로 자신을 노출
+- Express 등 인기 있는 라이브러리 다수는 가져온 값을 함수로 바로 호출할 수 있게 제공
   - 예: 일반적인 Express 사용법
 
 ```ts
@@ -666,8 +664,8 @@ import exp = require("express");
 var app = exp();
 ```
 
-- ES6 호환 모듈 로더에서 최상위 객체(여기서는 `exp`로 가져온)는 속성만 가질 수 있음 → 최상위 모듈 객체는 절대로 호출 가능하지 않음
-- 가장 일반적인 해결책: 호출 가능/생성 가능 객체에 대해 `default` 내보내기를 정의
+- ES6 호환 모듈 로더에서 최상위 객체(여기서는 `exp`로 가져온 객체)는 속성만 가질 수 있음 → 최상위 모듈 객체는 절대로 호출할 수 없음
+- 가장 일반적인 해결책: 호출 가능/생성 가능 객체를 `default` 내보내기로 정의
   - 모듈 로더는 일반적으로 이 상황을 자동으로 감지하고 최상위 객체를 `default` 내보내기로 대체
   - tsconfig.json에 [`"esModuleInterop": true`](https://www.typescriptlang.org/tsconfig/#esModuleInterop)가 있으면 TypeScript가 이를 처리
 
@@ -680,7 +678,7 @@ var app = exp();
 #### `Number`, `String`, `Boolean`, `Symbol`, `Object`
 
 - 하지 말 것: `Number`, `String`, `Boolean`, `Symbol`, `Object` 타입을 절대 사용하지 않음
-  - 이 타입들은 JavaScript 코드에서 거의 적절하게 사용되지 않는 비원시 박스 객체를 나타냄
+  - 이 타입들은 JavaScript 코드에서 제대로 쓰이는 일이 거의 없는 비원시 박스 객체를 나타냄
 
 ```ts
 /* 잘못됨 */
@@ -704,10 +702,10 @@ function reverse(s: string): string;
 #### any
 
 - 하지 말 것: JavaScript 프로젝트를 TypeScript로 마이그레이션하는 과정이 아니라면 `any`를 타입으로 사용하지 않음
-  - 컴파일러는 효과적으로 `any`를 "이것에 대한 타입 검사를 꺼주세요"로 취급 → 변수의 모든 사용에 `@ts-ignore` 주석을 넣는 것과 비슷
+  - 컴파일러는 사실상 `any`를 "이것의 타입 검사를 꺼주세요"로 취급 → 변수를 사용하는 모든 곳에 `@ts-ignore` 주석을 넣는 것과 비슷
   - JavaScript 프로젝트를 TypeScript로 처음 마이그레이션할 때 아직 마이그레이션하지 않은 것들의 타입을 `any`로 설정하면 유용
-  - 하지만 전체 TypeScript 프로젝트에서는 이를 사용하는 프로그램의 모든 부분에 대해 타입 검사를 비활성화하는 것과 같음
-- 어떤 타입을 받아야 하는지 모르거나 상호작용 없이 그냥 통과시킬 것이라 무엇이든 받고 싶은 경우 → [`unknown`](https://www.typescriptlang.org/play/#example/unknown-and-never) 사용
+  - 하지만 전체가 TypeScript인 프로젝트에서는 `any`를 사용하는 모든 부분의 타입 검사를 끄는 것과 같음
+- 어떤 타입을 받아야 하는지 모르거나, 값을 다루지 않고 그대로 전달하기만 해서 무엇이든 받고 싶은 경우 → [`unknown`](https://www.typescriptlang.org/play/#example/unknown-and-never) 사용
 
 ### 콜백 타입
 
@@ -731,7 +729,7 @@ function fn(x: () => void) {
 }
 ```
 
-- 이유: `void`를 사용하는 것이 더 안전 → 확인되지 않은 방식으로 `x`의 반환 값을 실수로 사용하는 것을 방지
+- 이유: `void`가 더 안전 → `x`의 반환 값을 검사 없이 실수로 사용하는 것을 방지
 
 ```ts
 function fn(x: () => void) {
@@ -785,8 +783,8 @@ declare function beforeAll(
 ): void;
 ```
 
-- 이유: 콜백이 매개변수를 무시하는 것은 항상 합법적 → 더 짧은 오버로드가 불필요
-  - 더 짧은 콜백을 먼저 제공하면 첫 번째 오버로드와 일치하기 때문에 잘못 타입이 지정된 함수가 전달될 수 있음
+- 이유: 콜백은 언제나 매개변수를 무시할 수 있음 → 더 짧은 오버로드가 불필요
+  - 더 짧은 콜백을 먼저 제공하면 타입이 잘못 지정된 함수도 첫 번째 오버로드와 일치해 전달될 수 있음
 
 ### 함수 오버로드
 
@@ -840,10 +838,10 @@ interface Example {
 }
 ```
 
-- 이 축소는 모든 오버로드가 동일한 반환 타입을 가질 때만 적용
-- 이유: 두 가지가 있음
-  - TypeScript는 대상의 어떤 시그니처가 소스의 인수로 호출될 수 있는지 확인하여 시그니처 호환성을 해결 → 추가 인수는 허용됨
-    - 예: 이 코드는 시그니처가 선택적 매개변수를 사용하여 올바르게 작성된 경우에만 버그를 노출
+- 모든 오버로드의 반환 타입이 같을 때만 이렇게 합칠 수 있음
+- 이유는 두 가지
+  - TypeScript는 대상의 시그니처 중 소스의 인수로 호출할 수 있는 것이 있는지 확인해 시그니처 호환성을 판단 → 추가 인수는 허용됨
+    - 예: 이 코드의 버그는 시그니처를 선택적 매개변수로 올바르게 작성한 경우에만 드러남
 
 ```ts
 function fn(x: (a: string, b: number, c: number) => void) {}
@@ -887,8 +885,8 @@ interface Moment {
 }
 ```
 
-- 여기서 `b`를 선택적으로 만들지 않았음에 유의 → 시그니처의 반환 타입이 다르기 때문
-- 이유: 값을 함수에 "통과"시키는 사람들에게 중요
+- 여기서 `b`를 선택적으로 만들지 않은 것은 시그니처의 반환 타입이 다르기 때문
+- 이유: 받은 값을 이 함수에 그대로 "통과"시키는 코드에 필요
 
 ```ts
 function fn(x: string): Moment;
@@ -906,18 +904,18 @@ function fn(x: number | string) {
 
 ### 선언 파일 이론: 심층 분석
 
-- 원하는 정확한 API 형태를 제공하도록 모듈을 구조화하는 것은 까다로울 수 있음
-  - 예: `new`를 사용하거나 사용하지 않고 호출하여 다른 타입을 생성할 수 있는 모듈, 계층 구조로 노출되는 다양한 명명된 타입, 모듈 객체의 일부 속성 등
-- 이 가이드를 읽으면 친숙한 API 표면을 노출하는 복잡한 선언 파일을 작성할 수 있는 도구 확보 가능
+- 원하는 API 형태를 정확히 제공하도록 모듈을 구조화하는 것은 까다로울 수 있음
+  - 예: `new`를 붙여 호출할 때와 그냥 호출할 때 다른 타입을 생성하고, 여러 명명된 타입을 계층 구조로 노출하며, 모듈 객체에 속성도 있는 모듈
+- 이 가이드는 사용하기 편한 API를 노출하는 복잡한 선언 파일의 작성법을 설명
   - 옵션이 더 다양한 모듈(또는 UMD) 라이브러리에 초점
 
 ### 핵심 개념
 
-- TypeScript가 어떻게 작동하는지에 대한 핵심 개념 이해 → 어떤 형태의 선언도 만드는 방법을 완전히 이해 가능
+- 아래의 핵심 개념을 이해하면 어떤 형태의 선언이든 만들 수 있음
 
 #### 타입
 
-- 타입은 다음으로 도입됨
+- 타입을 만드는 선언
   - 타입 별칭 선언 (`type sn = number | string;`)
   - 인터페이스 선언 (`interface I { x: number[]; }`)
   - 클래스 선언 (`class C { }`)
@@ -971,8 +969,8 @@ let x: foo.SomeType = foo.SomeVar.a;
 console.log(x.count);
 ```
 
-- 이것은 충분히 잘 작동하지만, `SomeType`과 `SomeVar`가 매우 밀접하게 관련되어 같은 이름을 갖고 싶을 수 있음
-  - 조합을 사용하여 이 두 개의 다른 객체(값과 타입)를 같은 이름 `Bar`로 표현 가능
+- 이 코드도 잘 작동하지만, `SomeType`과 `SomeVar`가 밀접하게 관련되어 있어 같은 이름을 붙이고 싶을 수 있음
+  - 조합을 사용하면 서로 다른 두 객체(값과 타입)를 같은 이름 `Bar`로 표현 가능
 
 ```ts
 export var Bar: { a: Bar };
@@ -981,7 +979,7 @@ export interface Bar {
 }
 ```
 
-- 이것은 소비 코드에서 구조 분해를 위한 매우 좋은 기회를 제공
+- 사용하는 쪽에서는 구조 분해로 가져오기 좋음
 
 ```ts
 import { Bar } from "./foo";
@@ -993,14 +991,14 @@ console.log(x.count);
 
 ### 고급 조합
 
-- 일부 종류의 선언은 여러 선언에 걸쳐 조합될 수 있음
-  - 예: `class C { }`와 `interface C { }`가 공존 가능 → 둘 다 `C` 타입에 속성을 기여
-- 충돌을 만들지 않는 한 합법적
-  - 일반적인 경험 법칙: 값이 `namespace`로 선언되지 않는 한 같은 이름의 다른 값과 항상 충돌, 타입 별칭 선언(`type s = string`)으로 선언된 경우 타입이 충돌, 네임스페이스는 절대 충돌하지 않음
+- 일부 종류의 선언은 여러 선언에 걸쳐 조합 가능
+  - 예: `class C { }`와 `interface C { }`가 공존 가능 → 둘 다 `C` 타입에 속성을 추가
+- 충돌을 만들지 않는 한 허용됨
+  - 일반적인 경험 법칙: 값은 `namespace`로 선언되지 않는 한 같은 이름의 다른 값과 항상 충돌, 타입은 타입 별칭(`type s = string`)으로 선언된 경우 충돌, 네임스페이스는 절대 충돌하지 않음
 
 #### `interface`를 사용한 추가
 
-- 다른 `interface` 선언으로 `interface`에 추가 멤버를 추가 가능
+- 다른 `interface` 선언으로 `interface`에 멤버를 추가 가능
 
 ```ts
 interface Foo {
@@ -1058,9 +1056,9 @@ let y: C.D; // OK
 ```
 
 - 위 예제에서는 `namespace` 선언을 작성할 때까지 네임스페이스 `C`가 없었음
-  - 네임스페이스로서의 `C` 의미는 클래스에 의해 생성된 `C`의 값 또는 타입 의미와 충돌하지 않음
+  - 네임스페이스 `C`는 클래스가 만든 값 `C`나 타입 `C`와 충돌하지 않음
 - `namespace` 선언을 사용하여 다양한 병합을 수행 가능
-  - 특별히 현실적인 예제는 아니지만 다양한 동작을 보여줌
+  - 아래 예제는 그다지 현실적이지 않지만 여러 병합 동작을 보여줌
 
 ```ts
 namespace X {
@@ -1096,8 +1094,7 @@ type X = string;
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/declaration-files/publishing.html
 
-- 이 가이드의 단계에 따라 선언 파일을 작성했으니 이제 npm에 배포할 차례
-- 선언 파일을 npm에 배포하는 두 가지 주요 방법
+- 작성한 선언 파일을 npm에 배포하는 두 가지 주요 방법
   - 1\. npm 패키지와 함께 번들링
   - 2\. npm의 [@types 조직](https://www.npmjs.com/~types)에 배포
 - 타입이 소스 코드에서 생성되는 경우 → 소스 코드와 함께 타입을 배포
@@ -1107,8 +1104,8 @@ type X = string;
 
 ### npm 패키지에 선언 포함하기
 
-- 패키지에 메인 `.js` 파일이 있는 경우 → `package.json` 파일에도 메인 선언 파일을 표시 필요
-  - `types` 속성을 설정하여 번들된 선언 파일을 가리킴
+- 패키지에 메인 `.js` 파일이 있는 경우 → `package.json` 파일에 메인 선언 파일도 표시해야 함
+  - `types` 속성이 번들된 선언 파일을 가리키도록 설정
 
 ```json
 {
@@ -1124,8 +1121,8 @@ type X = string;
 
 ### 의존성
 
-- 모든 의존성은 npm에 의해 관리됨
-  - 의존하는 모든 선언 패키지가 `package.json`의 `"dependencies"` 섹션에 적절하게 표시되어 있는지 확인 필요
+- 모든 의존성은 npm이 관리
+  - 의존하는 모든 선언 패키지가 `package.json`의 `"dependencies"` 섹션에 제대로 표시되어 있는지 확인 필요
 - 예: Browserify와 TypeScript를 사용하는 패키지를 작성했다고 가정
 
 ```json
@@ -1170,13 +1167,13 @@ type X = string;
 #### 의존 선언 패키징
 
 - 타입 정의가 다른 패키지에 의존하는 경우
-  - 자신의 것과 결합 금지, 각각을 자체 파일에 유지
+  - 자신의 타입 정의와 합치지 말고 각각 별도 파일로 유지
   - 패키지에 선언을 복사하는 것도 금지
-  - 선언 파일을 패키지하지 않는 경우 npm 타입 선언 패키지에 의존 필요
+  - 의존하는 패키지가 선언 파일을 포함하지 않는다면 npm 타입 선언 패키지에 의존해야 함
 
 ### `typesVersions`를 사용한 버전 선택
 
-- TypeScript가 읽어야 할 파일을 파악하기 위해 `package.json` 파일을 열 때 먼저 `typesVersions` 필드를 확인
+- TypeScript는 읽을 파일을 찾으려고 `package.json`을 열 때 `typesVersions` 필드를 먼저 확인
 
 - 폴더 리디렉션 (`*` 사용)
 
@@ -1193,17 +1190,17 @@ type X = string;
   }
   ```
 
-  - 이 `package.json`은 TypeScript에게 먼저 현재 TypeScript 버전을 확인하라고 지시
-    - 3.1 이상이면 TypeScript는 패키지에 대해 가져온 경로를 파악하고 패키지의 `ts3.1` 폴더에서 읽음
-  - `{ "*": ["ts3.1/*"] }`의 의미: [경로 매핑](https://www.typescriptlang.org/tsconfig#paths)에 익숙하다면 정확히 그렇게 작동
-  - 위의 예제에서 `"package-name"`에서 가져오는 경우, TypeScript 3.1에서 실행할 때 `[...]/node_modules/package-name/ts3.1/index.d.ts`(및 다른 관련 경로)에서 해결 시도
+  - 이 `package.json`을 읽은 TypeScript는 먼저 현재 TypeScript 버전을 확인
+    - 3.1 이상이면 패키지를 기준으로 가져온 경로를 파악하고 패키지의 `ts3.1` 폴더에서 읽음
+  - `{ "*": ["ts3.1/*"] }`는 [경로 매핑](https://www.typescriptlang.org/tsconfig#paths)과 똑같이 작동
+  - 위의 예제에서 `"package-name"`을 가져오면 TypeScript 3.1은 `[...]/node_modules/package-name/ts3.1/index.d.ts`(및 다른 관련 경로)를 탐색
     - `package-name/foo`에서 가져오면 `[...]/node_modules/package-name/ts3.1/foo.d.ts` 및 `[...]/node_modules/package-name/ts3.1/foo/index.d.ts`를 탐색
-  - TypeScript 3.1에서 실행하지 않는다면 → `typesVersions`의 필드 중 일치하는 것이 없으면 TypeScript는 `types` 필드로 폴백
+  - `typesVersions`의 필드 중 현재 버전과 일치하는 것이 없으면 TypeScript는 `types` 필드로 폴백
     - 여기서 TypeScript 3.0 이하는 `[...]/node_modules/package-name/index.d.ts`로 리디렉션됨
 
 - 파일 리디렉션
 
-  - 한 번에 하나의 파일에 대해서만 해결을 변경하려면 → 정확한 파일 이름을 전달하여 TypeScript에게 파일을 다르게 해결하도록 지시
+  - 한 번에 파일 하나의 해석 경로만 바꾸려면 → 정확한 파일 이름을 지정
 
   ```json
   {
@@ -1218,17 +1215,17 @@ type X = string;
 
   - TypeScript 4.0 이상에서 `"package-name"`의 import는 `./index.d.ts`로 해결되고, 3.9 이하에서는 `"./index.v3.d.ts`로 해결됨
   - 리디렉션은 패키지의 외부 API에만 영향을 미침
-    - 프로젝트 내의 import 해결은 `typesVersions`의 영향을 받지 않음
-    - 예: 이전 예제에서 `import * as foo from "./index"`를 포함하는 `d.ts` 파일은 여전히 `index.d.ts`에 매핑되고 `index.v3.d.ts`가 아님
-    - 반면 `import * as foo from "package-name"`를 가져오는 다른 패키지는 `index.v3.d.ts`를 가져옴
+    - 프로젝트 내의 import 해석은 `typesVersions`의 영향을 받지 않음
+    - 예: 이전 예제에서 `import * as foo from "./index"`를 포함하는 `d.ts` 파일은 `index.v3.d.ts`가 아니라 여전히 `index.d.ts`에 매핑됨
+    - 반면 다른 패키지에서 `import * as foo from "package-name"`를 사용하면 `index.v3.d.ts`를 가져옴
 
 ### 일치 동작
 
-- TypeScript가 컴파일러와 언어의 버전이 일치하는지 결정하는 방법: Node의 [semver 범위](https://github.com/npm/node-semver#ranges) 사용
+- TypeScript는 컴파일러와 언어의 버전이 일치하는지를 Node의 [semver 범위](https://github.com/npm/node-semver#ranges)로 판단
 
 ### 다중 필드
 
-- `typesVersions`는 여러 필드를 지원 가능
+- `typesVersions`에는 필드를 여러 개 지정 가능
   - 각 필드 이름은 일치시킬 범위로 지정
 
 ```json
@@ -1297,7 +1294,7 @@ _.padStart("Hello TypeScript!", 20, " ");
 
 ### 검색
 
-- 대부분의 경우 타입 선언 패키지는 항상 `npm`의 패키지 이름과 동일한 이름을 가지되 `@types/` 접두사가 붙음
+- 대부분의 경우 타입 선언 패키지의 이름은 `npm`의 패키지 이름에 `@types/` 접두사를 붙인 것
   - 필요한 경우 [Yarn 패키지 검색](https://yarnpkg.com/)을 사용하여 원하는 라이브러리의 패키지를 찾을 수 있음
 
 > 참고: 찾고 있는 선언 파일이 없는 경우, 언제든지 하나를 기여하고 다음에 찾는 개발자를 도울 수 있습니다. 자세한 내용은 DefinitelyTyped [기여 가이드라인 페이지](https://definitelytyped.org/guides/contributing.html)를 참조하세요.
@@ -1308,7 +1305,7 @@ _.padStart("Hello TypeScript!", 20, " ");
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/type-inference.html
 
-- TypeScript에서 명시적인 타입 주석이 없을 때 타입 정보를 제공하기 위해 타입 추론이 사용되는 곳이 여러 존재
+- TypeScript는 명시적인 타입 주석이 없는 여러 위치에서 타입 추론으로 타입 정보를 제공
   - 예: 다음 코드에서
 
 ```ts
@@ -1318,12 +1315,11 @@ let x = 3;
 
 - `x` 변수의 타입은 `number`로 추론됨
   - 이러한 종류의 추론은 변수와 멤버를 초기화하고, 매개변수 기본값을 설정하고, 함수 반환 타입을 결정할 때 발생
-- 대부분의 경우 타입 추론은 간단함
-  - 다음 섹션에서는 타입이 추론되는 방식의 일부 뉘앙스를 다룸
+- 대부분의 경우 타입 추론은 간단하며, 다음 섹션에서는 주의할 만한 세부 동작을 다룸
 
 ### 최적 공통 타입
 
-- 여러 표현식에서 타입 추론이 이루어질 때 → 해당 표현식의 타입을 사용하여 "최적 공통 타입"을 계산
+- 여러 표현식에서 타입을 추론할 때 → 해당 표현식들의 타입으로 "최적 공통 타입"을 계산
 
 ```ts
 let x = [0, 1, null];
@@ -1331,9 +1327,9 @@ let x = [0, 1, null];
 ```
 
 - 위 예제에서 `x`의 타입을 추론하려면 각 배열 요소의 타입을 고려해야 함
-  - 배열 타입에 대해 두 가지 선택이 주어짐: `number`와 `null`
+  - 배열 타입의 후보는 `number`와 `null` 두 가지
   - 최적 공통 타입 알고리즘은 각 후보 타입을 고려하고 다른 모든 후보와 호환되는 타입을 선택
-- 최적 공통 타입은 제공된 후보 타입에서 선택해야 하므로, 타입이 공통 구조를 공유하지만 모든 후보 타입의 슈퍼 타입인 타입이 없는 경우가 있음
+- 최적 공통 타입은 제공된 후보 타입에서만 선택하므로, 후보들이 공통 구조를 공유해도 그중에 모든 후보의 슈퍼 타입이 없는 경우가 있음
 
 ```ts
 // 컴파일러 설정: strict: false
@@ -1369,12 +1365,12 @@ let zoo: Animal[] = [new Rhino(), new Elephant(), new Snake()];
 // 타입: zoo: Animal[]
 ```
 
-- 최적 공통 타입을 찾을 수 없으면 결과 추론은 유니온 배열 타입 `(Rhino | Elephant | Snake)[]`
+- 최적 공통 타입을 찾을 수 없으면 유니온 배열 타입 `(Rhino | Elephant | Snake)[]`로 추론
 
 ### 컨텍스트적 타이핑
 
-- 타입 추론은 TypeScript의 일부 경우에 "반대 방향"으로도 작동 → "컨텍스트적 타이핑"
-  - 표현식의 타입이 해당 위치에 의해 암시될 때 발생
+- TypeScript의 타입 추론은 일부 경우에 "반대 방향"으로도 작동 → "컨텍스트적 타이핑"
+  - 표현식이 놓인 위치에서 그 타입을 알 수 있을 때 발생
 
 ```ts
 // 오류: mouseEvent에 kangaroo 속성이 없다.
@@ -1402,7 +1398,7 @@ interface GlobalEventHandlers {
 }
 ```
 
-- TypeScript는 다른 컨텍스트에서도 타입을 추론할 만큼 정교함
+- TypeScript는 다른 컨텍스트에서도 타입을 추론
 
 ```ts
 // 오류: uiEvent에 button 속성이 없다.
@@ -1411,7 +1407,7 @@ window.onscroll = function (uiEvent) {
 };
 ```
 
-- 위의 함수가 `Window.onscroll`에 할당되고 있다는 사실을 기반으로, TypeScript는 `uiEvent`가 이전 예제의 [MouseEvent](https://developer.mozilla.org/docs/Web/API/MouseEvent)가 아닌 [UIEvent](https://developer.mozilla.org/docs/Web/API/UIEvent)임을 인지
+- 위의 함수가 `Window.onscroll`에 할당되므로 TypeScript는 `uiEvent`가 이전 예제의 [MouseEvent](https://developer.mozilla.org/docs/Web/API/MouseEvent)가 아닌 [UIEvent](https://developer.mozilla.org/docs/Web/API/UIEvent)임을 인지
   - `UIEvent` 객체에는 `button` 속성이 없으므로 TypeScript가 오류를 발생
 - 이 함수가 컨텍스트적으로 타입이 지정된 위치에 없었다면, 함수의 인수는 암시적으로 `any` 타입을 가지며 오류 미발생 ([`noImplicitAny`](https://www.typescriptlang.org/tsconfig#noImplicitAny) 옵션을 사용하지 않는 한)
 
@@ -1452,15 +1448,15 @@ function createZoo(): Animal[] {
 }
 ```
 
-- 이 예제에서 최적 공통 타입은 네 가지 후보 집합을 가짐: `Animal`, `Rhino`, `Elephant`, `Snake`
-  - 이 중에서 `Animal`이 최적 공통 타입 알고리즘에 의해 선택됨
+- 이 예제에서 최적 공통 타입의 후보는 네 가지: `Animal`, `Rhino`, `Elephant`, `Snake`
+  - 최적 공통 타입 알고리즘은 이 중 `Animal`을 선택
 
 ## 타입 호환성 (Type Compatibility)
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/type-compatibility.html
 
-- TypeScript의 타입 호환성은 구조적 서브타이핑을 기반
-  - 구조적 타이핑: 멤버만을 기반으로 타입을 관련짓는 방법 (명목적 타이핑과 대조)
+- TypeScript의 타입 호환성은 구조적 서브타이핑에 기반
+  - 구조적 타이핑: 멤버만 보고 타입 사이의 관계를 정하는 방법 (명목적 타이핑과 대조)
 
 ```ts
 interface Pet {
@@ -1476,19 +1472,19 @@ let pet: Pet;
 pet = new Dog();
 ```
 
-- C#이나 Java와 같은 명목적 타입 언어에서는, `Dog` 클래스가 `Pet` 인터페이스의 구현자로 명시적으로 자신을 설명하지 않기 때문에 동등한 코드가 오류가 됨
-- TypeScript의 구조적 타입 시스템은 JavaScript 코드가 일반적으로 작성되는 방식을 기반으로 설계됨
-  - JavaScript가 함수 표현식과 객체 리터럴과 같은 익명 객체를 널리 사용 → JavaScript 라이브러리에서 발견되는 관계 종류를 명목적 타입 시스템 대신 구조적 타입 시스템으로 표현하는 것이 훨씬 더 자연스러움
+- C#이나 Java와 같은 명목적 타입 언어에서는 `Dog` 클래스가 `Pet` 인터페이스를 구현한다고 명시하지 않았기 때문에 같은 코드가 오류가 됨
+- TypeScript의 구조적 타입 시스템은 JavaScript 코드를 일반적으로 작성하는 방식에 맞춰 설계됨
+  - JavaScript는 함수 표현식과 객체 리터럴과 같은 익명 객체를 널리 사용 → JavaScript 라이브러리에서 나타나는 관계는 명목적 타입 시스템보다 구조적 타입 시스템으로 표현하는 것이 훨씬 더 자연스러움
 
 ### 건전성에 대한 참고
 
-- TypeScript의 타입 시스템은 컴파일 시간에 안전하다고 알 수 없는 특정 연산을 허용
-  - 타입 시스템이 이러한 특성을 가지면 "건전"하지 않다고 표현
-- TypeScript가 건전하지 않은 동작을 허용하는 곳은 신중하게 고려됨 → 이 문서 전체에서 이러한 일이 발생하는 곳과 그 동기 부여 시나리오를 설명
+- TypeScript의 타입 시스템은 컴파일 시간에 안전한지 알 수 없는 특정 연산을 허용
+  - 이러한 특성이 있는 타입 시스템을 "건전"하지 않다고 표현
+- TypeScript가 건전하지 않은 동작을 허용하는 곳은 신중하게 정한 것 → 이 문서 전체에서 그런 곳과 허용하는 이유가 된 시나리오를 설명
 
 ### 시작하기
 
-- TypeScript의 구조적 타입 시스템의 기본 규칙: `y`가 최소한 `x`와 같은 멤버가 있으면 `x`가 `y`와 호환
+- TypeScript의 구조적 타입 시스템의 기본 규칙: `y`에 최소한 `x`와 같은 멤버가 있으면 `x`가 `y`와 호환
   - 예: `name` 속성을 가진 `Pet`이라는 인터페이스가 있는 다음 코드
 
 ```ts
@@ -1502,9 +1498,9 @@ let dog = { name: "Lassie", owner: "Rudd Weatherwax" };
 pet = dog;
 ```
 
-- `dog`가 `pet`에 할당될 수 있는지 확인하기 위해 컴파일러는 `pet`의 각 속성을 확인하여 `dog`에서 해당하는 호환 가능한 속성을 찾음
-  - 이 경우 `dog`는 문자열인 `name`이라는 멤버가 있어야 함 → 있으므로 할당이 허용됨
-- 함수 호출 인수를 확인할 때도 동일한 할당 규칙이 사용됨
+- 컴파일러는 `dog`를 `pet`에 할당할 수 있는지 확인하기 위해 `pet`의 각 속성과 호환되는 속성을 `dog`에서 찾음
+  - 이 경우 `dog`에 문자열 멤버 `name`이 있어야 함 → 있으므로 할당을 허용
+- 함수 호출 인수를 확인할 때도 동일한 할당 규칙을 사용
 
 ```ts
 interface Pet {
@@ -1519,8 +1515,8 @@ function greet(pet: Pet) {
 greet(dog); // OK
 ```
 
-- `dog`에 추가 `owner` 속성이 있지만 이것이 오류를 생성하지 않음에 유의
-  - 호환성을 확인할 때는 대상 타입(`Pet`의 경우)의 멤버만 고려 → 이 비교 프로세스는 각 멤버와 하위 멤버의 타입을 탐색하며 재귀적으로 진행
+- `dog`에 추가 `owner` 속성이 있어도 오류가 아님
+  - 호환성을 확인할 때는 대상 타입(이 경우 `Pet`)의 멤버만 고려 → 각 멤버와 하위 멤버의 타입을 탐색하며 재귀적으로 비교
 - 그러나 객체 리터럴은 [알려진 속성만 지정할 수 있음](https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks)
   - 예: `dog`의 타입이 명시적으로 `Pet`으로 지정되었기 때문에 다음 코드는 유효하지 않음
 
@@ -1530,8 +1526,8 @@ let dog: Pet = { name: "Lassie", owner: "Rudd Weatherwax" }; // 오류
 
 ### 두 함수 비교
 
-- 원시 타입과 객체 타입을 비교하는 것은 비교적 간단하지만, 어떤 종류의 함수가 호환 가능한 것으로 간주되어야 하는지는 조금 더 복잡
-- 매개변수 목록만 다른 두 함수의 기본 예제부터 시작
+- 원시 타입과 객체 타입은 비교적 간단하게 비교할 수 있지만, 어떤 함수를 호환 가능한 것으로 볼지는 조금 더 복잡
+- 매개변수 목록만 다른 두 함수의 기본 예제
 
 ```ts
 let x = (a: number) => 0;
@@ -1542,14 +1538,13 @@ x = y; // 오류
 ```
 
 - `x`가 `y`에 할당 가능한지 확인하기 위해 먼저 매개변수 목록을 확인
-  - `x`의 각 매개변수는 호환 가능한 타입의 해당 매개변수가 `y`에 있어야 함
-  - 매개변수의 이름은 고려되지 않으며 타입만 고려됨
-  - 이 경우 `x`의 모든 매개변수에 해당하는 호환 가능한 매개변수가 `y`에 있으므로 할당이 허용됨
-- 두 번째 할당은 `y`에 `x`에 없는 필수 두 번째 매개변수가 있으므로 오류 → 할당이 허용되지 않음
+  - `x`의 매개변수마다 호환되는 타입의 매개변수가 `y`에 있어야 함
+  - 매개변수의 이름은 고려하지 않고 타입만 고려
+  - 이 경우 `x`의 모든 매개변수에 해당하는 호환 가능한 매개변수가 `y`에 있으므로 할당을 허용
+- 두 번째 할당은 `x`에 없는 필수 두 번째 매개변수가 `y`에 있으므로 오류
 - 예제 `y = x`처럼 매개변수를 '버리는' 것이 허용되는 이유
-  - JavaScript에서 추가 함수 매개변수를 무시하는 것이 실제로 매우 일반적이기 때문
-  - 예: `Array#forEach`는 콜백 함수에 배열 요소, 인덱스, 포함하는 배열의 세 가지 매개변수를 제공
-  - 그럼에도 첫 번째 매개변수만 사용하는 콜백을 제공하는 것은 매우 유용함
+  - JavaScript에서는 추가 함수 매개변수를 무시하는 일이 매우 흔하기 때문
+  - 예: `Array#forEach`는 콜백 함수에 배열 요소, 인덱스, 포함하는 배열의 세 가지 매개변수를 제공하지만, 첫 번째 매개변수만 사용하는 콜백도 매우 유용함
 
 ```ts
 let items = [1, 2, 3];
@@ -1561,7 +1556,7 @@ items.forEach((item, index, array) => console.log(item));
 items.forEach((item) => console.log(item));
 ```
 
-- 이제 반환 타입만 다른 두 함수를 사용하여 반환 타입 처리 방식을 확인
+- 반환 타입만 다른 두 함수의 예제
 
 ```ts
 let x = () => ({ name: "Alice" });
@@ -1571,12 +1566,12 @@ x = y; // OK
 y = x; // 오류, x()에 location 속성가 없습니다
 ```
 
-- 타입 시스템은 소스 함수의 반환 타입이 대상 타입의 반환 타입의 하위 타입이어야 함을 강제
+- 소스 함수의 반환 타입은 대상 타입이 반환하는 타입의 하위 타입이어야 함
 
 #### 함수 매개변수 이변성
 
 - 함수 매개변수의 타입을 비교할 때, 소스 매개변수가 대상 매개변수에 할당 가능하거나 그 반대인 경우 할당이 성공
-  - 이것은 건전하지 않음: 호출자가 더 특수화된 타입을 취하는 함수가 주어지지만 덜 특수화된 타입으로 함수를 호출할 수 있기 때문
+  - 이것은 건전하지 않음: 호출자가 더 특수화된 타입을 받는 함수를 넘겨받고도 덜 특수화된 타입으로 호출할 수 있기 때문
   - 실제로 이러한 종류의 오류는 드물며, 이를 허용하면 많은 일반적인 JavaScript 패턴이 가능해짐
 
 ```ts
@@ -1614,16 +1609,16 @@ listenEvent(EventType.Mouse, ((e: MyMouseEvent) =>
 listenEvent(EventType.Mouse, (e: number) => console.log(e));
 ```
 
-- 컴파일러 플래그 [`strictFunctionTypes`](https://www.typescriptlang.org/tsconfig#strictFunctionTypes)를 통해 이런 일이 발생할 때 TypeScript가 오류를 발생시키도록 설정 가능
+- 컴파일러 플래그 [`strictFunctionTypes`](https://www.typescriptlang.org/tsconfig#strictFunctionTypes)를 켜면 이런 경우 TypeScript가 오류를 발생시킴
 
 #### 선택적 매개변수와 나머지 매개변수
 
 - 호환성을 위해 함수를 비교할 때, 선택적 매개변수와 필수 매개변수는 상호 교환 가능
   - 소스 타입의 추가 선택적 매개변수는 오류가 아니며, 소스 타입에 해당 매개변수가 없는 대상 타입의 선택적 매개변수도 오류가 아님
-- 함수에 나머지 매개변수가 있으면 마치 무한한 일련의 선택적 매개변수인 것처럼 처리
-- 이것은 타입 시스템 관점에서 건전하지 않지만, 런타임 관점에서 선택적 매개변수의 아이디어는 일반적으로 잘 적용되지 않음
-  - 이유: 해당 위치에 `undefined`를 전달하는 것이 대부분의 함수에서 동등하기 때문
-- 동기 부여 예제: 콜백을 받고 프로그래머에게는 예측 가능하지만 타입 시스템에는 알려지지 않은 일부 인수로 호출하는 함수의 일반적인 패턴
+- 함수에 나머지 매개변수가 있으면 선택적 매개변수가 무한히 이어지는 것처럼 처리
+- 이것은 타입 시스템 관점에서 건전하지 않지만, 런타임 관점에서 선택적 매개변수라는 개념은 일반적으로 엄격히 적용되지 않음
+  - 이유: 대부분의 함수에서는 해당 위치에 `undefined`를 전달하는 것과 같기 때문
+- 이를 허용하는 이유를 보여주는 예: 콜백을 받아, 프로그래머는 예측할 수 있지만 타입 시스템은 알 수 없는 개수의 인수로 호출하는 흔한 패턴
 
 ```ts
 function invokeLater(args: any[], callback: (...args: any[]) => void) {
@@ -1640,7 +1635,7 @@ invokeLater([1, 2], (x?, y?) => console.log(x + ", " + y));
 #### 오버로드가 있는 함수
 
 - 함수에 오버로드가 있으면, 대상 타입의 각 오버로드는 소스 타입의 호환 가능한 시그니처와 매치돼야 함
-  - 이것은 소스 함수가 대상 함수와 동일한 모든 경우에 호출될 수 있음을 보장
+  - 이로써 대상 함수를 호출할 수 있는 모든 경우에 소스 함수도 호출할 수 있음을 보장
 
 ### 열거형
 
@@ -1664,8 +1659,8 @@ status = Color.Green; // 오류
 
 ### 클래스
 
-- 클래스는 한 가지 예외를 제외하고 객체 리터럴 타입 및 인터페이스와 유사하게 작동: 정적 타입과 인스턴스 타입이 모두 있음
-  - 클래스 타입의 두 객체를 비교할 때 인스턴스의 멤버만 비교됨 → 정적 멤버와 생성자는 호환성에 영향을 미치지 않음
+- 클래스는 객체 리터럴 타입 및 인터페이스와 유사하게 작동하지만, 정적 타입과 인스턴스 타입이 모두 있다는 점이 다름
+  - 클래스 타입의 두 객체를 비교할 때 인스턴스의 멤버만 비교 → 정적 멤버와 생성자는 호환성에 영향을 미치지 않음
 
 ```ts
 class Animal {
@@ -1688,13 +1683,13 @@ s = a; // OK
 #### 클래스의 private 및 protected 멤버
 
 - 클래스의 private 및 protected 멤버는 호환성에 영향을 미침
-  - 클래스의 인스턴스가 호환성을 확인할 때, 대상 타입에 private 멤버가 포함된 경우 → 소스 타입에도 동일한 클래스에서 유래한 private 멤버가 포함돼야 함
+  - 클래스 인스턴스의 호환성을 확인할 때, 대상 타입에 private 멤버가 있는 경우 → 소스 타입에도 동일한 클래스에서 유래한 private 멤버가 있어야 함
   - protected 멤버가 있는 인스턴스에도 동일하게 적용
-- 이것은 클래스가 슈퍼 클래스와 할당 호환되게 하지만, 그렇지 않으면 동일한 형태를 가진 다른 상속 계층의 클래스와는 호환되지 않음
+- 따라서 클래스는 슈퍼 클래스와 할당 호환되지만, 상속 계층이 다른 클래스와는 형태가 같더라도 호환되지 않음
 
 ### 제네릭
 
-- TypeScript는 구조적 타입 시스템이므로, 타입 매개변수는 멤버 타입의 일부로 소비될 때만 결과 타입에 영향을 미침
+- TypeScript는 구조적 타입 시스템이므로, 타입 매개변수는 멤버 타입의 일부로 사용될 때만 결과 타입에 영향을 미침
 
 ```ts
 interface Empty<T> {}
@@ -1704,8 +1699,8 @@ let y: Empty<string>;
 x = y; // OK, y가 x의 구조와 일치하기 때문
 ```
 
-- 위에서 `x`와 `y`는 구조가 타입 인수를 차별화하는 방식으로 사용하지 않기 때문에 호환됨
-- `Empty<T>`에 멤버를 추가하여 이 예제를 변경하면 작동 방식이 드러남
+- 위에서 `x`와 `y`는 타입 인수에 따라 구조가 달라지지 않기 때문에 호환됨
+- `Empty<T>`에 `T`를 사용하는 멤버를 추가하면 결과가 달라짐
 
 ```ts
 interface NotEmpty<T> {
@@ -1717,9 +1712,8 @@ let y: NotEmpty<string>;
 x = y; // 오류, x와 y가 호환되지 않기 때문
 ```
 
-- 이 방식으로 타입 인수가 지정된 제네릭 타입은 비제네릭 타입처럼 동작
-- 타입 인수가 지정되지 않은 제네릭 타입의 경우, 지정되지 않은 모든 타입 인수 대신 `any`를 지정하여 호환성을 확인
-  - 그런 다음 결과 타입이 비제네릭 경우와 마찬가지로 호환성을 확인
+- 이처럼 타입 인수가 지정된 제네릭 타입은 비제네릭 타입처럼 동작
+- 타입 인수가 지정되지 않은 제네릭 타입은, 지정되지 않은 모든 타입 인수 자리에 `any`를 넣은 뒤 그 결과 타입을 비제네릭 타입과 같은 방식으로 비교하여 호환성을 확인
 
 ```ts
 let identity = function <T>(x: T): T {
@@ -1737,11 +1731,11 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 
 #### 서브타입 vs 할당
 
-- 지금까지 "호환"을 사용했는데, 이것은 언어 명세에 정의된 용어가 아님
+- 지금까지 사용한 "호환"은 언어 명세에 정의된 용어가 아님
 - TypeScript에는 두 종류의 호환성이 있음: 서브타입과 할당
-  - 이들은 `any`와의 상호 할당, 그리고 같은 숫자 값을 가진 `enum` 간의 할당을 허용하는 규칙만큼만 서브타입 호환성을 확장한다는 점에서 다름
-- 언어의 다른 위치에서는 상황에 따라 두 호환성 메커니즘 중 하나를 사용
-  - 실용적인 목적으로, 타입 호환성은 `implements` 및 `extends` 절의 경우에도 할당 호환성에 의해 지시됨
+  - 할당 호환성은 서브타입 호환성에 `any`와의 상호 할당, 그리고 같은 숫자 값을 가진 `enum`과의 할당을 허용하는 규칙만 더한 것
+- 언어의 위치와 상황에 따라 두 호환성 메커니즘 중 하나를 사용
+  - 실질적으로 타입 호환성은 `implements` 및 `extends` 절에서도 할당 호환성을 따름
 
 ### `any`, `unknown`, `object`, `void`, `undefined`, `null`, `never` 할당 가능성
 
@@ -1760,15 +1754,14 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/utility-types.html
 
-- TypeScript는 일반적인 타입 변환을 용이하게 하기 위한 여러 유틸리티 타입을 제공
-  - 이러한 유틸리티들은 전역적으로 사용 가능
+- TypeScript는 일반적인 타입 변환을 돕는 유틸리티 타입을 전역으로 제공
 
 ### `Awaited<Type>`
 
 > 릴리스: [4.5](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-5.html#the-awaited-type-and-promise-improvements)
 
 - `async` 함수의 `await`나 `Promise`의 `.then()` 메서드와 같은 연산을 모델링하기 위한 타입
-  - `Promise`를 재귀적으로 언래핑하는 방식을 다룸
+  - 특히 `Promise`를 재귀적으로 언래핑하는 동작을 표현
 
 - 예제
 
@@ -1840,7 +1833,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 > 릴리스: [2.1](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-1.html#partial-readonly-record-and-pick)
 
 - `Type`의 모든 속성을 `readonly`로 설정한 타입을 생성
-  - 생성된 타입의 속성을 재할당할 수 없음을 의미
+  - 생성된 타입의 속성은 재할당할 수 없음
 
 - 예제
 
@@ -2027,7 +2020,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 > 릴리스: [3.1](https://github.com/microsoft/TypeScript/pull/26243)
 
 - 함수 타입 `Type`의 매개변수에 사용된 타입들로 튜플 타입을 생성
-- 오버로드된 함수의 경우 이것은 마지막 시그니처의 매개변수가 됨
+- 오버로드된 함수에서는 마지막 시그니처의 매개변수를 사용
   - [조건부 타입 내에서 추론하기](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html#inferring-within-conditional-types) 참조
 
 - 예제
@@ -2058,8 +2051,8 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 
 > 릴리스: [3.1](https://github.com/microsoft/TypeScript/pull/26243)
 
-- 생성자 함수 타입의 타입들로 튜플 또는 배열 타입을 생성
-  - 모든 매개변수 타입을 가진 튜플 타입을 생성 (또는 `Type`이 함수가 아닌 경우 `never` 타입)
+- 생성자 함수 타입의 매개변수 타입으로 튜플 또는 배열 타입을 생성
+  - 결과는 모든 매개변수 타입을 가진 튜플 타입 (`Type`이 함수가 아닌 경우 `never` 타입)
 
 - 예제
 
@@ -2089,7 +2082,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 > 릴리스: [2.8](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-8.html#predefined-conditional-types)
 
 - 함수 `Type`의 반환 타입으로 구성된 타입을 생성
-- 오버로드된 함수의 경우 이것은 마지막 시그니처의 반환 타입이 됨
+- 오버로드된 함수에서는 마지막 시그니처의 반환 타입을 사용
   - [조건부 타입 내에서 추론하기](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html#inferring-within-conditional-types) 참조
 
 - 예제
@@ -2171,7 +2164,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 
 > 릴리스: [3.3](https://github.com/microsoft/TypeScript/pull/28920)
 
-- 함수 타입에 대한 [this](https://www.typescriptlang.org/docs/handbook/functions.html#this-parameters) 매개변수의 타입을 추출
+- 함수 타입의 [this](https://www.typescriptlang.org/docs/handbook/functions.html#this-parameters) 매개변수 타입을 추출
   - 함수 타입에 `this` 매개변수가 없는 경우 [unknown](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-0.html#new-unknown-top-type)을 반환
 
 - 예제
@@ -2191,7 +2184,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 > 릴리스: [3.3](https://github.com/microsoft/TypeScript/pull/28920)
 
 - `Type`에서 [`this`](https://www.typescriptlang.org/docs/handbook/functions.html#this-parameters) 매개변수를 제거
-  - `Type`에 명시적으로 선언된 `this` 매개변수가 없는 경우, 결과는 단순히 `Type`
+  - `Type`에 명시적으로 선언된 `this` 매개변수가 없는 경우, 결과는 `Type` 그대로
   - 그렇지 않으면 `Type`에서 `this` 매개변수가 없는 새로운 함수 타입이 생성됨
   - 제네릭은 지워지고 마지막 오버로드 시그니처만 새로운 함수 타입으로 전파됨
 
@@ -2245,10 +2238,10 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
   obj.moveBy(5, 5);
   ```
 
-  - 위의 예제에서 `makeObject`에 대한 인수의 `methods` 객체는 `ThisType<D & M>`을 포함하는 컨텍스트적 타입을 가짐
+  - 위의 예제에서 `makeObject`에 넘긴 인수의 `methods` 객체는 `ThisType<D & M>`을 포함하는 컨텍스트적 타입을 가짐
     - 따라서 `methods` 객체 내의 메서드에서 [this](https://www.typescriptlang.org/docs/handbook/functions.html#this)의 타입은 `{ x: number, y: number } & { moveBy(dx: number, dy: number): void }`
-    - `methods` 속성의 타입이 동시에 추론 대상이자 메서드 내의 `this` 타입의 소스임에 유의
-  - `ThisType<T>` 마커 인터페이스는 단순히 `lib.d.ts`에 선언된 빈 인터페이스
+    - `methods` 속성의 타입은 추론 대상인 동시에 메서드 내 `this` 타입의 소스
+  - `ThisType<T>` 마커 인터페이스는 `lib.d.ts`에 선언된 빈 인터페이스
     - 객체 리터럴의 컨텍스트적 타입에서 인식되는 것 외에, 이 인터페이스는 다른 빈 인터페이스처럼 동작
 
 ### 내장 문자열 조작 타입
@@ -2261,7 +2254,7 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 
 #### `Uncapitalize<StringType>`
 
-- 템플릿 문자열 리터럴을 둘러싼 문자열 조작을 돕기 위해, TypeScript는 타입 시스템 내에서 문자열 조작에 사용할 수 있는 타입 집합을 포함
+- TypeScript는 템플릿 문자열 리터럴과 관련된 문자열 조작을 돕기 위해, 타입 시스템 안에서 문자열을 조작하는 타입 집합을 포함
   - 이러한 타입은 [템플릿 리터럴 타입](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html#uppercasestringtype) 문서에서 확인 가능
 
 ## 선언 병합 (Declaration Merging)
@@ -2271,19 +2264,19 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
 ### 소개
 
 - TypeScript의 독특한 개념 중 일부는 타입 수준에서 JavaScript 객체의 형태를 설명
-  - 특히 고유한 예: '선언 병합' 개념
-  - 이 개념을 이해하면 기존 JavaScript로 작업할 때 이점을 얻을 수 있고, 더 고급 추상화 개념으로의 문도 열림
+  - 그중 TypeScript에 특히 고유한 것이 '선언 병합'
+  - 이 개념을 이해하면 기존 JavaScript로 작업할 때 도움이 되고, 더 고급 추상화 개념도 활용 가능
 - "선언 병합"은 컴파일러가 동일한 이름으로 선언된 두 개의 별도 선언을 단일 정의로 병합한다는 의미
-  - 이 병합된 정의는 원래 두 선언의 기능이 모두 있음
-  - 병합할 수 있는 선언의 수에는 제한이 없음 (두 선언에만 국한되지 않음)
+  - 병합된 정의에는 원래 두 선언의 기능이 모두 있음
+  - 병합할 수 있는 선언의 수에는 제한이 없음
 
 ### 기본 개념
 
 - TypeScript에서 선언은 네임스페이스, 타입, 값의 세 그룹 중 하나 이상에 엔티티를 생성
   - 네임스페이스 생성 선언: 점 표기법을 사용하여 접근하는 이름을 포함하는 네임스페이스를 생성
-  - 타입 생성 선언: 선언된 형태로 표시되고 주어진 이름에 바인딩된 타입을 생성
+  - 타입 생성 선언: 선언한 형태를 가지며 주어진 이름에 바인딩된 타입을 생성
   - 값 생성 선언: 출력 JavaScript에서 볼 수 있는 값을 생성
-- 각 선언 타입이 만드는 것(네임스페이스/타입/값 여부)은 다음과 같음
+- 선언 종류별로 만드는 것은 다음과 같음
   - Namespace: 네임스페이스 생성, 값 생성
   - Class: 타입 생성, 값 생성
   - Enum: 타입 생성, 값 생성
@@ -2291,12 +2284,12 @@ identity = reverse; // OK, (x: any) => any가 (y: any) => any와 일치하기 �
   - Type Alias: 타입 생성
   - Function: 값 생성
   - Variable: 값 생성
-- 각 선언으로 무엇이 생성되는지 이해하면 선언 병합 시 무엇이 병합되는지 이해하는 데 도움이 됨
+- 각 선언이 무엇을 만드는지 알면 선언 병합 시 무엇이 병합되는지 이해하기 쉬움
 
 ### 인터페이스 병합
 
 - 가장 단순하고 아마도 가장 일반적인 선언 병합 유형은 인터페이스 병합
-  - 가장 기본적인 수준에서 병합은 기계적으로 두 선언의 멤버를 동일한 이름의 단일 인터페이스로 결합
+  - 기본적으로 두 선언의 멤버를 동일한 이름의 단일 인터페이스로 기계적으로 결합
 
 ```ts
 interface Box {
@@ -2313,8 +2306,8 @@ let box: Box = { height: 5, width: 6, scale: 10 };
 
 - 인터페이스의 비함수 멤버는 고유해야 함
   - 고유하지 않은 경우 동일한 타입이어야 함
-  - 인터페이스가 동일한 이름의 비함수 멤버를 선언하지만 다른 타입인 경우 컴파일러가 오류를 발생
-- 함수 멤버의 경우 동일한 이름의 각 함수 멤버는 동일한 함수의 오버로드를 설명하는 것으로 처리
+  - 두 인터페이스가 이름은 같고 타입은 다른 비함수 멤버를 선언하면 컴파일러가 오류를 발생
+- 이름이 같은 함수 멤버는 동일한 함수의 오버로드로 처리
   - 인터페이스 `A`가 나중의 인터페이스 `A`와 병합되는 경우, 두 번째 인터페이스가 첫 번째 인터페이스보다 더 높은 우선순위를 가짐
 
 ```ts
@@ -2343,9 +2336,9 @@ interface Cloner {
 }
 ```
 
-- 각 그룹의 요소가 동일한 순서를 유지하지만, 그룹 자체는 나중의 오버로드 세트가 먼저 정렬되어 병합
+- 각 그룹 안의 순서는 유지되지만, 그룹끼리는 나중에 선언한 오버로드 세트가 앞에 옴
 - 이 규칙의 한 가지 예외는 특수화된 시그니처
-  - 시그니처에 단일 문자열 리터럴 타입(문자열 리터럴의 유니온이 아닌 경우)인 매개변수가 있으면 병합된 오버로드 목록의 맨 위로 버블링됨
+  - 시그니처에 단일 문자열 리터럴 타입(문자열 리터럴의 유니온은 제외)인 매개변수가 있으면 병합된 오버로드 목록의 맨 위로 올라감
 - 예: 다음 인터페이스들이 함께 병합됨
 
 ```ts
@@ -2377,10 +2370,10 @@ interface Document {
 ### 네임스페이스 병합
 
 - 인터페이스와 마찬가지로 동일한 이름의 네임스페이스도 멤버를 병합
-  - 네임스페이스는 네임스페이스와 값을 모두 생성하므로 둘 다 어떻게 병합되는지 이해 필요
-- 네임스페이스를 병합하려면, 각 네임스페이스에서 선언된 내보낸 인터페이스의 타입 정의가 자체적으로 병합되어 병합된 인터페이스 정의가 내부에 있는 단일 네임스페이스를 형성
-- 네임스페이스 값을 병합하려면, 각 선언 사이트에서 주어진 이름의 네임스페이스가 이미 존재하는 경우, 기존 네임스페이스를 가져와서 두 번째 네임스페이스의 내보낸 멤버를 첫 번째에 추가하여 확장
-- 예: 이 예제에서 `Animals`의 선언 병합
+  - 네임스페이스 선언은 네임스페이스와 값을 모두 생성하므로 둘 다 어떻게 병합되는지 이해 필요
+- 네임스페이스 병합: 각 네임스페이스에서 내보낸 인터페이스의 타입 정의끼리 병합 → 병합된 인터페이스 정의를 담은 단일 네임스페이스를 형성
+- 네임스페이스 값 병합: 각 선언 위치에서 같은 이름의 네임스페이스가 이미 존재하면, 두 번째 네임스페이스의 내보낸 멤버를 기존의 첫 번째 네임스페이스에 추가하여 확장
+- 예: `Animals`의 선언 병합
 
 ```ts
 namespace Animals {
@@ -2395,7 +2388,7 @@ namespace Animals {
 }
 ```
 
-- 은 다음과 같음
+- 위 선언은 다음과 같음
 
 ```ts
 namespace Animals {
@@ -2426,19 +2419,16 @@ namespace Animal {
 }
 ```
 
-- `haveMuscles`가 내보내지지 않았기 때문에, 동일한 병합되지 않은 네임스페이스를 공유하는 `animalsHaveMuscles` 함수만 이 심볼을 볼 수 있음
-  - `doAnimalsHaveMuscles` 함수는 병합된 `Animal` 네임스페이스의 일부이지만 이 내보내지 않은 멤버를 볼 수 없음
-
 ### 네임스페이스와 클래스, 함수, 열거형 병합
 
-- 네임스페이스는 다른 유형의 선언과도 병합할 수 있을 만큼 유연함
+- 네임스페이스는 다른 유형의 선언과도 병합 가능
   - 그렇게 하려면 네임스페이스 선언이 병합할 선언 뒤에 와야 함
   - 결과 선언은 두 선언 타입의 속성을 모두 가짐
 - TypeScript는 이 기능을 사용하여 JavaScript와 다른 프로그래밍 언어의 일부 패턴을 모델링
 
 #### 네임스페이스와 클래스 병합
 
-- 이것은 사용자에게 내부 클래스를 설명하는 방법을 제공
+- 네임스페이스와 클래스를 병합하면 내부 클래스를 표현 가능
 
 ```ts
 class Album {
@@ -2452,9 +2442,9 @@ namespace Album {
 - 병합된 멤버의 가시성 규칙은 [네임스페이스 병합](https://www.typescriptlang.org/docs/handbook/declaration-merging.html#merging-namespaces) 섹션에 설명된 것과 동일
   - 병합된 클래스가 볼 수 있도록 `AlbumLabel` 클래스를 내보내야 함
   - 최종 결과는 다른 클래스 내부에서 관리되는 클래스
-  - 네임스페이스를 사용하여 기존 클래스에 더 많은 정적 멤버를 추가할 수도 있음
-- 내부 클래스 패턴 외에도, 함수를 만든 다음 함수에 속성을 추가하여 함수를 더 확장하는 JavaScript 관행이 있음
-  - TypeScript는 선언 병합을 사용하여 이와 같은 정의를 타입 안전한 방식으로 구축
+  - 네임스페이스를 사용하여 기존 클래스에 정적 멤버를 추가할 수도 있음
+- 내부 클래스 패턴 외에도, 함수를 만든 다음 속성을 추가하여 확장하는 JavaScript 관행이 있음
+  - TypeScript는 선언 병합으로 이와 같은 정의를 타입 안전하게 작성
 
 ```ts
 function buildLabel(name: string): string {
@@ -2469,7 +2459,7 @@ namespace buildLabel {
 console.log(buildLabel("Sam Smith"));
 ```
 
-- 마찬가지로 네임스페이스는 열거형을 정적 멤버로 확장하는 데 사용 가능
+- 마찬가지로 네임스페이스로 열거형에 정적 멤버를 추가 가능
 
 ```ts
 enum Color {
@@ -2516,8 +2506,8 @@ Observable.prototype.map = function (f) {
 };
 ```
 
-- 이것은 TypeScript에서도 잘 작동하지만, 컴파일러는 `Observable.prototype.map`에 대해 알지 못함
-  - 모듈 확장을 사용하여 컴파일러에게 이에 대해 알릴 수 있음
+- 이 코드는 TypeScript에서도 잘 작동하지만, 컴파일러는 `Observable.prototype.map`의 존재를 알지 못함
+  - 모듈 확장을 사용하면 컴파일러에 이를 알릴 수 있음
 
 ```ts
 // observable.ts
@@ -2547,7 +2537,7 @@ o.map((x) => x.toFixed());
   - 자세한 내용은 [모듈](https://www.typescriptlang.org/docs/handbook/modules.html) 참조
 - 확장의 선언은 원본 파일에서 선언된 것처럼 병합됨
 - 다만 두 가지 제한 사항이 있음
-  - 1\. 확장에서 새 최상위 선언을 선언할 수 없음 (기존 선언에 대한 패치만 가능)
+  - 1\. 확장에서 새 최상위 선언을 추가할 수 없음 (기존 선언의 패치만 가능)
   - 2\. 기본 내보내기도 확장할 수 없음
     - 내보낸 이름을 사용해 확장해야 하므로 명명된 내보내기만 가능하다. `default`는 예약어여서 사용할 수 없다. 자세한 내용은 [#14080](https://github.com/Microsoft/TypeScript/issues/14080)을 참조한다.
 
@@ -2580,34 +2570,34 @@ Array.prototype.toObservable = function () {
 
 - 삼중 슬래시 지시어는 단일 XML 태그를 포함하는 한 줄 주석
   - 주석의 내용은 컴파일러 지시어로 사용됨
-- 삼중 슬래시 지시어는 포함하는 파일의 맨 위에서만 유효
+- 삼중 슬래시 지시어는 해당 파일의 맨 위에서만 유효
   - 다른 삼중 슬래시 지시어를 포함한 한 줄 또는 여러 줄 주석만 앞에 올 수 있음
   - 문이나 선언 뒤에 나오면 일반적인 한 줄 주석으로 처리되며 특별한 의미를 갖지 않음
-- TypeScript 5.5부터, 컴파일러는 참조 지시어를 생성하지 않으며, 해당 지시어가 [`preserve="true"`](#preservetrue)로 표시되지 않는 한 수동으로 작성된 삼중 슬래시 지시어를 출력 파일에 방출하지 않음
+- TypeScript 5.5부터, 컴파일러는 참조 지시어를 생성하지 않으며, 해당 지시어가 [`preserve="true"`](#preservetrue)로 표시되지 않는 한 직접 작성한 삼중 슬래시 지시어도 출력 파일에 내보내지 않음
 
 ### `/// <reference path="..." />`
 
 - `/// <reference path="..." />` 지시어가 이 그룹에서 가장 일반적
   - 파일 간의 종속성 선언 역할
-- 삼중 슬래시 참조는 컴파일러에게 컴파일 프로세스에 추가 파일을 포함하도록 지시
-- [`out`](https://www.typescriptlang.org/tsconfig#out) 또는 [`outFile`](https://www.typescriptlang.org/tsconfig#outFile)을 사용할 때 출력을 정렬하는 방법 역할도 수행
-  - 파일은 전처리 단계 후 입력과 동일한 순서로 출력 파일 위치에 방출됨
+- 삼중 슬래시 참조는 컴파일 과정에 추가 파일을 포함하도록 컴파일러에 지시
+- [`out`](https://www.typescriptlang.org/tsconfig#out) 또는 [`outFile`](https://www.typescriptlang.org/tsconfig#outFile)을 사용할 때는 출력 순서를 정하는 역할도 수행
+  - 파일은 전처리 단계 후 입력과 동일한 순서로 출력 파일 위치에 출력됨
 
 #### 입력 파일 전처리
 
-- 컴파일러는 모든 삼중 슬래시 참조 지시어를 해석하기 위해 입력 파일에 대한 전처리 단계를 수행
-  - 이 과정에서 추가 파일이 컴파일에 추가됨
-- 프로세스는 루트 파일 집합으로 시작
-  - 이들은 커맨드 라인이나 `tsconfig.json` 파일의 [`files`](https://www.typescriptlang.org/tsconfig#files) 목록에 지정된 파일 이름
-  - 이러한 루트 파일은 지정된 순서와 동일한 순서로 전처리됨
-  - 파일이 목록에 추가되기 전에, 파일의 모든 삼중 슬래시 참조가 처리되고 해당 대상이 포함됨
-  - 삼중 슬래시 참조는 파일에서 보이는 순서대로 깊이 우선 방식으로 해석됨
-- 삼중 슬래시 참조 경로는 상대 경로가 사용된 경우 포함하는 파일을 기준으로 해석됨
+- 컴파일러는 모든 삼중 슬래시 참조 지시어를 해석하기 위해 입력 파일을 전처리
+  - 이 과정에서 추가 파일이 컴파일에 포함됨
+- 전처리는 루트 파일 집합으로 시작
+  - 루트 파일은 커맨드 라인이나 `tsconfig.json` 파일의 [`files`](https://www.typescriptlang.org/tsconfig#files) 목록에 지정된 파일 이름
+  - 이러한 루트 파일은 지정된 순서대로 전처리됨
+  - 파일을 목록에 추가하기 전에, 파일의 모든 삼중 슬래시 참조를 처리하고 해당 대상을 포함
+  - 삼중 슬래시 참조는 파일에 나온 순서대로 깊이 우선 방식으로 해석됨
+- 삼중 슬래시 참조에 상대 경로를 사용하면 참조가 들어 있는 파일을 기준으로 해석됨
 
 #### 오류
 
 - 존재하지 않는 파일을 참조하면 오류
-- 파일이 자체에 대한 삼중 슬래시 참조를 갖는 것은 오류
+- 파일이 삼중 슬래시 참조로 자기 자신을 참조하면 오류
 
 #### `--noResolve` 사용하기
 
@@ -2616,9 +2606,9 @@ Array.prototype.toObservable = function () {
 
 ### `/// <reference types="..." />`
 
-- 종속성 선언 역할을 하는 `/// <reference path="..." />` 지시어와 마찬가지로, `/// <reference types="..." />` 지시어는 패키지에 대한 종속성을 선언
-- 이러한 패키지 이름을 해석하는 프로세스는 `import` 문에서 모듈 이름을 해석하는 프로세스와 유사
-  - 삼중 슬래시 참조 타입 지시어를 선언 패키지에 대한 `import`로 생각하면 이해가 쉬움
+- 종속성 선언 역할을 하는 `/// <reference path="..." />` 지시어와 마찬가지로, `/// <reference types="..." />` 지시어는 패키지 종속성을 선언
+- 이러한 패키지 이름을 해석하는 과정은 `import` 문에서 모듈 이름을 해석하는 과정과 유사
+  - 삼중 슬래시 참조 타입 지시어를 선언 패키지의 `import`로 생각하면 이해하기 쉬움
 - 예: 선언 파일에 `/// <reference types="node" />`를 포함하면 이 파일이 `@types/node/index.d.ts`에 선언된 이름을 사용함을 선언
   - 따라서 이 패키지는 선언 파일과 함께 컴파일에 포함돼야 함
 - `.ts` 파일에서 `@types` 패키지에 대한 종속성을 선언하려면, 커맨드 라인이나 `tsconfig.json`에서 [`types`](https://www.typescriptlang.org/tsconfig#types)를 대신 사용
@@ -2628,7 +2618,7 @@ Array.prototype.toObservable = function () {
 
 - 이 지시어를 사용하면 파일이 기존 내장 lib 파일을 명시적으로 포함할 수 있음
 - 내장 lib 파일은 tsconfig.json의 [`lib`](https://www.typescriptlang.org/tsconfig#lib) 컴파일러 옵션과 동일한 방식으로 참조됨 (예: `lib="lib.es2015.d.ts"`가 아닌 `lib="es2015"` 사용)
-- DOM API나 `Symbol` 또는 `Iterable`과 같은 내장 JS 런타임 생성자와 같은 내장 타입에 의존하는 선언 파일 작성자의 경우 삼중 슬래시 참조 lib 지시어가 권장됨
+- DOM API나 내장 JS 런타임 생성자(`Symbol`, `Iterable` 등) 같은 내장 타입에 의존하는 선언 파일을 작성할 때는 삼중 슬래시 참조 lib 지시어를 권장
   - 이전에는 이러한 .d.ts 파일이 해당 타입의 순방향/중복 선언을 추가해야 했음
 - 예: 컴파일의 파일 중 하나에 `/// <reference lib="es2017.string" />`을 추가하는 것은 `--lib es2017.string`으로 컴파일하는 것과 동일
 
@@ -2642,14 +2632,14 @@ Array.prototype.toObservable = function () {
 
 - 이 지시어는 파일을 기본 라이브러리로 표시
   - `lib.d.ts` 및 다양한 변형의 맨 위에서 이 주석을 확인 가능
-- 이 지시어는 컴파일러에게 기본 라이브러리(즉, `lib.d.ts`)를 컴파일에 포함하지 않도록 지시
-  - 커맨드 라인에서 [`noLib`](https://www.typescriptlang.org/tsconfig#noLib)를 전달하는 것과 영향이 유사
+- 이 지시어는 기본 라이브러리(즉, `lib.d.ts`)를 컴파일에 포함하지 않도록 컴파일러에 지시
+  - 커맨드 라인에서 [`noLib`](https://www.typescriptlang.org/tsconfig#noLib)를 전달하는 것과 효과가 유사
 - [`skipDefaultLibCheck`](https://www.typescriptlang.org/tsconfig#skipDefaultLibCheck)를 전달할 때, 컴파일러는 `/// <reference no-default-lib="true"/>`가 있는 파일의 검사만 건너뜀
 
 ### `/// <amd-module />`
 
 - 기본적으로 AMD 모듈은 익명으로 생성됨
-  - 이로 인해 번들러(예: `r.js`)와 같은 다른 도구를 사용하여 결과 모듈을 처리할 때 문제가 발생할 수 있음
+  - 이로 인해 번들러(예: `r.js`) 등 다른 도구로 결과 모듈을 처리할 때 문제가 발생할 수 있음
 - `amd-module` 지시어를 사용하면 컴파일러에 선택적 모듈 이름을 전달 가능
 
 - amdModule.ts
@@ -2659,7 +2649,7 @@ Array.prototype.toObservable = function () {
   export class C {}
   ```
 
-  - AMD `define`을 호출하는 일부로 모듈에 `NamedModule` 이름이 할당됨
+  - AMD `define`을 호출할 때 모듈에 `NamedModule` 이름이 할당됨
 
 - amdModule.js
 
@@ -2677,9 +2667,8 @@ Array.prototype.toObservable = function () {
 
 > **참고**: 이 지시어는 사용되지 않습니다. 대신 `import "moduleName";` 문을 사용하세요.
 
-- `/// <amd-dependency path="x" />`는 결과 모듈의 require 호출에 주입되어야 하는 비TS 모듈 종속성에 대해 컴파일러에 알림
-- `amd-dependency` 지시어는 선택적 `name` 속성도 가질 수 있음
-  - 이를 통해 amd-dependency에 대한 선택적 이름을 전달 가능
+- `/// <amd-dependency path="x" />`는 결과 모듈의 require 호출에 주입해야 하는 비TS 모듈 종속성을 컴파일러에 알림
+- `amd-dependency` 지시어의 선택적 `name` 속성으로 amd-dependency의 이름도 전달 가능
 
 ```ts
 /// <amd-dependency path="legacy/moduleA" name="moduleA"/>

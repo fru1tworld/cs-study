@@ -180,14 +180,14 @@ http_requests_total{user_id="u-12346"} 1
 http_requests_total{route="/orders/:id", status="200"} 1234
 ```
 
-- Trace/Log는 카디널리티에 덜 민감 (이벤트마다 한 번만 기록), Metric은 시계열 수 = 라벨 조합 수
+- Trace/Log는 이벤트마다 한 번만 기록하므로 카디널리티에 덜 민감
 
 <a id="context--시그널을-묶어주는-끈"></a>
 
 ## Context: 시그널을 연결하는 정보
 
 - Context = 현재 실행 흐름에 묶인 값들의 컨테이너
-  - 핵심은 두 가지:
+  - 주로 담는 정보는 두 가지:
 
 ### 1. SpanContext
 
@@ -217,7 +217,7 @@ Baggage 헤더로 전파되며, 모든 다운스트림 서비스에서 읽을 �
 
 ## 시그널 간 상관관계
 
-- OpenTelemetry의 강점은 세 시그널이 자연스럽게 연결된다는 점
+- 세 시그널은 trace_id, Exemplar, Resource를 통해 서로 연결됨
 
 ### Trace ↔ Log
 
@@ -260,7 +260,7 @@ http_server_duration_seconds_bucket{le="0.5"} 1234
 - 소스: eBPF (Pyroscope, Parca), 언어 SDK (async-profiler 연동)
 - 백엔드: Grafana Pyroscope, Polar Signals
 
-- "어디서 시간을 썼는가"를 함수 단위로 깊이 보여줌 → continuous profiling이 OTLP 생태계로 통합되는 단계
+- "어디서 시간을 썼는가"를 함수 단위로 보여줌 → continuous profiling이 OTLP 생태계로 통합되는 단계
 
 ## 참고 자료
 

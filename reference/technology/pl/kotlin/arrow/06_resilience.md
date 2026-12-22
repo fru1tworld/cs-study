@@ -18,21 +18,19 @@
 
 > 원문: [resilience](https://arrow-kt.io/learn/resilience/)
 
-마이크로서비스를 다룰 때, 서비스 간 통신으로 인해 시스템 실패가 발생할 수 있습니다. 복원력(Resilience)이란 이러한 이벤트가 발생했을 때 시스템이 체계적으로 대응할 수 있는 능력을 의미합니다.
+마이크로서비스에서는 서비스 간 통신 때문에 시스템 실패가 발생할 수 있습니다. 복원력(Resilience)은 이런 실패가 발생했을 때 시스템이 체계적으로 대응하는 능력입니다.
 
 실패에 어떻게 대응할지는 서비스마다 다르므로 Arrow는 대응 전략을 조합할 수 있는 도구를 제공합니다. 필요한 재시도 정책이나 요청 차단, 보상 작업을 선택해 애플리케이션에 맞게 구성합니다.
 
 ### 주요 복원력 메커니즘
 
-Arrow는 세 가지 핵심 복원력 메커니즘을 제공합니다:
-
-- 재시도와 반복 (Retry and Repeat): `Schedule`을 활용하여 연산을 재시도하거나 반복
+- 재시도와 반복 (Retry and Repeat): `Schedule`로 연산을 재시도하거나 반복
 - 서킷 브레이커 (Circuit Breaker): 다른 서비스가 과부하되는 것을 방지
 - 사가 (Saga): 분산 시스템에서 트랜잭션 동작 구현
 
 ### 라이브러리
 
-모든 복원력 도구는 `arrow-resilience` 라이브러리에서 찾을 수 있습니다.
+모든 복원력 도구는 `arrow-resilience` 라이브러리에 있습니다.
 
 ```kotlin
 // build.gradle.kts
@@ -52,14 +50,12 @@ dependencies {
 
 > 원문: [resilience/retry-and-repeat](https://arrow-kt.io/learn/resilience/retry-and-repeat/)
 
-`Schedule`은 재시도(retry)와 반복(repeat) 작업을 처리하기 위한 Arrow의 핵심 API입니다. 이 프레임워크를 통해 실패한 액션을 자동으로 재시도하거나 성공한 액션을 지정된 조건에 따라 반복하는 정책을 정의할 수 있습니다.
+`Schedule`은 재시도(retry)와 반복(repeat)을 처리하는 Arrow의 API입니다. 실패한 액션을 자동으로 재시도하거나, 성공한 액션을 지정한 조건에 따라 반복하는 정책을 정의할 수 있습니다.
 
 ### 핵심 개념
 
-두 가지 주요 작업이 있습니다:
-
-- `retry`: 액션을 한 번 실행한 후, 실패 시 스케줄링 정책에 따라 재시도합니다.
-- `repeat`: 액션을 성공적으로 반복 실행하며, 정책이 중단을 결정할 때까지 계속됩니다.
+- `retry`: 액션을 한 번 실행한 후, 실패하면 스케줄링 정책에 따라 재시도합니다.
+- `repeat`: 액션이 성공하는 동안 정책이 중단을 결정할 때까지 반복 실행합니다.
 
 ### 정책 구성
 
@@ -94,11 +90,11 @@ fun <A> complexPolicy(): Schedule<A, List<A>> =
     .zipRight(Schedule.identity<A>().collect())
 ```
 
-이 정책은:
+이 정책은 다음과 같이 동작합니다:
 
-1. 10밀리초부터 시작하여 지수적으로 증가하되 60초를 넘지 않음
+1. 지연이 10밀리초부터 지수적으로 증가하되 60초를 넘지 않음
 2. 이후 60초 간격으로 최대 100번 추가 시도
-3. 무작위 지터를 적용하여 동시 재시도 충돌 방지
+3. 무작위 지터를 적용해 재시도가 동시에 몰리는 것을 방지
 4. 모든 중간 결과를 수집
 
 ### 액션 반복하기
@@ -127,16 +123,16 @@ policy.retry<IllegalArgumentException, _> {
 
 ### 결과 수집하기
 
-반복 중 생성된 값을 처리하는 여러 방법이 있습니다:
+반복 중 생성된 값은 다음 정책으로 처리합니다.
 
 #### 모든 결과 버리기
-`Schedule.unit`을 사용하여 모든 결과를 버립니다.
+`Schedule.unit`을 사용합니다.
 
 #### 최종 결과만 유지
-`Schedule.identity`를 사용하여 마지막 결과만 유지합니다.
+`Schedule.identity`를 사용합니다.
 
 #### 모든 중간 값 보존
-`Schedule.collect`를 사용하여 모든 중간 값을 수집합니다.
+`Schedule.collect`를 사용합니다.
 
 왼쪽 또는 오른쪽 정책 출력 유지:
 ```kotlin
@@ -185,7 +181,7 @@ suspend fun example(): Unit {
 
 ### 조건부 실행
 
-`doWhile`과 `doUntil` 정책을 사용하여 액션의 출력에 따라 조건부로 반복할 수 있습니다.
+`doWhile`과 `doUntil` 정책을 사용하면 액션의 출력에 따라 반복 여부를 정할 수 있습니다.
 
 조건이 충족되는 동안 반복:
 ```kotlin
@@ -211,8 +207,6 @@ suspend fun example(): Unit {
 
 ### 세 가지 상태
 
-서킷 브레이커는 세 가지 상태로 작동합니다:
-
 ```
     ┌─────────┐     실패 임계값 초과     ┌─────────┐
     │  Closed │ ────────────────────> │  Open   │
@@ -234,7 +228,7 @@ suspend fun example(): Unit {
 
 #### 1. Closed (정상 작동)
 
-초기 상태로, 요청이 정상적으로 처리됩니다.
+초기 상태이며 요청을 정상적으로 처리합니다.
 
 - 예외가 발생하면 실패 카운터가 증가합니다.
 - 성공하면 카운터가 0으로 리셋됩니다.
@@ -249,14 +243,14 @@ suspend fun example(): Unit {
 
 #### 3. Half-Open (테스트)
 
-단일 테스트 요청만 허용됩니다.
+테스트 요청 하나만 허용합니다.
 
 - 성공: Closed 상태로 복귀합니다.
 - 실패: Open 상태로 복귀하며, 타임아웃이 지수 백오프 팩터만큼 증가합니다.
 
 ### 열림 전략 (Opening Strategies)
 
-서킷을 열 시기를 결정하는 두 가지 전략이 있습니다:
+서킷을 언제 열지는 다음 두 전략 중 하나로 정합니다.
 
 #### Count (카운트 기반)
 
@@ -268,7 +262,7 @@ OpeningStrategy.Count(maxFailures = 5)
 
 #### Sliding Window (슬라이딩 윈도우)
 
-특정 시간 창 내의 실패 횟수를 계산합니다. 해당 기간 동안 임계값을 초과하면 서킷이 열립니다.
+특정 시간 창 안의 실패 횟수를 셉니다. 이 횟수가 임계값을 초과하면 서킷이 열립니다.
 
 ```kotlin
 OpeningStrategy.SlidingWindow(
@@ -355,7 +349,7 @@ suspend fun main(): Unit {
 ### 보호 메서드
 
 - `protectOrThrow`: Open 상태일 때 `ExecutionRejected` 예외를 던짐
-- `protectEither`: `Either<ExecutionRejected, A>`를 반환하여 안전한 처리 가능
+- `protectEither`: `Either<ExecutionRejected, A>`를 반환해 거부를 값으로 처리 가능
 
 ### 중요 사항
 
@@ -379,13 +373,13 @@ suspend fun service2() = CircuitBreaker(...).protectOrThrow { /* ... */ }
 
 > 원문: [resilience/saga](https://arrow-kt.io/learn/resilience/saga/)
 
-사가 패턴은 분산 시스템에서 여러 작업이 성공하거나 함께 실패해야 하는 트랜잭션 동작을 구현합니다. 각 작업마다 보상 작업(compensating action)을 정의하여 실패 시 이전 상태로 롤백합니다.
+사가 패턴은 분산 시스템에서 여러 작업이 모두 성공하거나 모두 실패해야 하는 트랜잭션 동작을 구현합니다. 작업마다 보상 작업(compensating action)을 정의해 두고, 실패하면 이를 실행해 이전 상태로 롤백합니다.
 
 ### 핵심 개념
 
 - Saga 함수: 보상 작업을 함께 선언할 수 있는 스코프를 생성합니다.
 - transact 호출: 실제 작업을 실행합니다.
-- 보상 작업: 작업 실패 시 변경사항을 취소하는 역 작업입니다.
+- 보상 작업: 작업이 실패했을 때 변경 사항을 되돌리는 작업입니다.
 
 ### 기본 구조
 
@@ -473,7 +467,7 @@ suspend fun example() {
 
 ### Raise 패턴과 통합
 
-Arrow의 Raise 패턴과 함께 사용하여 타입 안전한 에러 처리를 할 수 있습니다:
+Arrow의 Raise 패턴과 함께 사용하면 에러를 타입 안전하게 처리할 수 있습니다:
 
 ```kotlin
 val PROBLEM = "문제 발생!"
@@ -582,7 +576,7 @@ suspend fun main() {
 
 ## 복구 정책과 보상 작업 결합하기
 
-각 도구는 독립적으로 사용할 수 있으며, 아래처럼 하나의 호출 흐름에 조합할 수도 있습니다. `resilientCall`로 재시도와 서킷 브레이커를 연결하고, Saga의 정방향 작업과 보상 작업에 같은 호출 정책을 적용합니다.
+각 도구는 독립적으로 사용할 수도 있고, 하나의 호출 흐름에 조합할 수도 있습니다. 아래에서는 `resilientCall`로 재시도와 서킷 브레이커를 연결하고, Saga의 정방향 작업과 보상 작업에 같은 호출 정책을 적용합니다.
 
 ```kotlin
 // 세 가지 도구의 조합 예시

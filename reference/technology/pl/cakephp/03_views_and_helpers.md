@@ -6,8 +6,8 @@
 
 ### 개요
 
-- View는 MVC의 **V**에 해당함. 요청에 필요한 출력을 생성하는 책임을 가짐
-- 출력 형태는 보통 HTML, XML, JSON이지만 파일 스트리밍, 다운로드용 PDF 생성도 View 레이어의 책임임
+- View는 MVC의 **V**에 해당함. 요청에 필요한 출력을 생성함
+- 출력 형태는 보통 HTML, XML, JSON이지만 파일 스트리밍, 다운로드용 PDF 생성도 View 레이어가 맡음
 - 기본 제공 View 클래스
   - XML/JSON 웹서비스: [JSON and XML views](#json-and-xml-views)
   - 보호된 파일이나 동적으로 생성한 파일 제공: `CakeResponse::file()` (Request & Response 문서 참고)
@@ -530,7 +530,7 @@ $this->theme = 'AnotherExample';
 
 - 테마 뷰 파일 위치: `/app/View/Themed/` 아래 테마 이름 폴더
   - 예: `/app/View/Themed/AnotherExample`
-  - CakePHP는 테마 이름을 CamelCase로 기대함
+  - 테마 이름은 CamelCase로 써야 함
 - `/app/View/Themed/Example/` 내부 폴더 구조는 `/app/View/`와 동일함
   - Posts 컨트롤러 edit 액션 뷰: `/app/View/Themed/Example/Posts/edit.ctp`
   - 레이아웃: `/app/View/Themed/Example/Layouts/`
@@ -620,7 +620,7 @@ class PostsController extends AppController {
 }
 ```
 
-- 배열로 정의하면 `XmlView` 사용 시 최상위 `<response>` 요소가 자동으로 추가되는 이점이 있음
+- 배열로 정의하면 `XmlView` 사용 시 최상위 `<response>` 요소가 자동으로 추가됨
 - 문자열 값과 XmlView를 함께 쓸 때는 뷰 변수가 단일 최상위 요소를 가져야 함. 그렇지 않으면 Xml 생성 실패
 
 ### Using a data view with view files
@@ -799,11 +799,11 @@ echo $this->Html->css('styles');
 $mediaHelper = $this->Helpers->load('Media', $mediaSettings);
 ```
 
-- HelperCollection은 collection이며 CakePHP 다른 곳에서 쓰는 collection API를 지원함
+- HelperCollection도 CakePHP의 다른 collection과 같은 collection API를 지원함
 
 ### Callback methods
 
-- 헬퍼는 뷰 렌더링 과정을 확장하는 여러 콜백을 가짐. [Helper API](#helper-api)와 Collections 문서 참고
+- 헬퍼는 뷰 렌더링 과정을 확장하는 여러 콜백을 제공함. [Helper API](#helper-api)와 Collections 문서 참고
 
 ### Creating Helpers
 
@@ -903,7 +903,7 @@ class AppHelper extends Helper {
 ### 개요
 
 - `FormHelper(View $view, array $settings = array())`
-- 폼 생성의 대부분을 담당함. 유효성 검사, 값 재채움(re-population), 레이아웃을 간소화하는 방향으로 폼을 빠르게 만듦
+- 폼 생성의 대부분을 담당함. 폼을 빠르게 만들고 유효성 검사, 값 재채움(re-population), 레이아웃 작업을 간소화함
 - 컨벤션으로 거의 모든 것을 자동 처리하거나, 특정 메서드로 필요한 부분만 생성할 수 있음
 
 ### Creating Forms
@@ -1808,7 +1808,7 @@ echo $this->Form->input(
 
 ### Working with SecurityComponent
 
-- `SecurityComponent`를 컨트롤러에 포함하는 것만으로 CSRF, 폼 변조 방지 기능을 얻음
+- `SecurityComponent`를 컨트롤러에 포함하기만 하면 CSRF, 폼 변조 방지 기능이 적용됨
 - 이때 반드시 `FormHelper::end()`로 폼을 닫아야 특수 `_Token` input이 생성됨
 - `unlockField($name)`: 필드를 `SecurityComponent` 필드 해싱에서 제외함. JavaScript로 필드를 조작할 수 있게 됨. `$name`은 input의 엔티티 이름
 
@@ -1835,7 +1835,7 @@ $this->Form->unlockField('User.id');
 ### 개요
 
 - `HtmlHelper(View $view, array $settings = array())`
-- HTML 관련 작업을 쉽고 빠르게, 변경에 강하게 만드는 헬퍼. 도메인 루트 기준 위치가 바뀌어도 유연하게 대응함
+- HTML 관련 작업을 쉽고 빠르게 처리하는 헬퍼. 도메인 루트 기준으로 애플리케이션 위치가 바뀌어도 유연하게 대응함
 - 많은 메서드가 `$options` 파라미터로 추가 속성을 받음
 
 - 참고: 모든 뷰에서 기본으로 사용 가능함. 없다는 에러가 나면 보통 컨트롤러에서 수동 설정한 `$helpers`에 이름이 빠진 것임
@@ -2780,7 +2780,7 @@ $formattedText = $this->Text->autoParagraph($myText);
 - `highlight(string $haystack, string $needle, array $options = array())`
 - `stripLinks($text)`
 - `truncate(string $text, int $length=100, array $options)`: `$length` 초과 시 자르고 `ellipsis` 접미사 추가
-  - `exact`가 false면 초과 지점 이후 첫 공백에서 자름. `html`이 true면 HTML 태그를 존중함
+  - `exact`가 false면 초과 지점 이후 첫 공백에서 자름. `html`이 true면 HTML 태그를 자르지 않음
   - 2.3에서 `ending` 옵션이 `ellipsis`로 대체됨
 
 ```php
@@ -2825,7 +2825,7 @@ echo $this->Time->format(
 // and August 23rd, 2011 09:53 AM GMT+10
 ```
 
-- 대부분 메서드가 `$timezone` 파라미터를 가짐. 유효한 시간대 식별자 문자열 또는 `DateTimeZone` 인스턴스
+- 대부분 메서드가 `$timezone` 파라미터를 받음. 유효한 시간대 식별자 문자열 또는 `DateTimeZone` 인스턴스
 - 주요 메서드 (상세는 CakeTime 유틸리티 문서)
   - 포맷: `format()`, `i18nFormat()`, `nice()`, `niceShort()`, `timeAgoInWords()`, `toAtom()`, `toRSS()`, `toUnix()`, `toServer()`, `toQuarter()`, `gmt()`, `convert()`, `convertSpecifiers()`, `dayAsSql()`, `daysAsSql()`, `fromString()`, `serverOffset()`, `timezone()`, `listTimezones()`
   - 검사: `isToday()`, `isThisWeek()`, `isThisMonth()`, `isThisYear()`, `wasYesterday()`, `isTomorrow()`, `isFuture()`(2.4), `isPast()`(2.4), `wasWithinLast()`

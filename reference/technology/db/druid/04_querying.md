@@ -16,7 +16,7 @@
 
 > 원본: https://druid.apache.org/docs/latest/api-reference/sql-api
 
-먼저 SQL 문법과 타입, 함수를 살펴보고, 작성한 SQL이 어떤 네이티브 쿼리로 변환되는지와 API로 실행하는 방법을 다룬다.
+- Druid SQL의 문법과 데이터 타입, 함수, 메타데이터 테이블, 네이티브 쿼리로의 변환, SQL API를 정리함
 
 <a id="druid-sql-개요"></a>
 ### Druid SQL 개요
@@ -227,7 +227,8 @@ WHERE stringDim IN ('1', '2', '3')
 
 #### UNION ALL
 
-- 최상위 UNION ALL은 쿼리의 가장 바깥에서 사용함(서브쿼리나 FROM 절에서는 불가). 각 쿼리를 순차 실행하고 결과를 이어 붙이며, 결과 전체에 GROUP BY, ORDER BY 등의 연산을 적용할 수 없음
+- 최상위 UNION ALL은 쿼리의 가장 바깥에서 사용함(서브쿼리나 FROM 절에서는 불가)
+  - 각 쿼리를 순차 실행하고 결과를 이어 붙이며, 결과 전체에 GROUP BY, ORDER BY 등의 연산을 적용할 수 없음
 
 ```sql
 SELECT COUNT(*) FROM tbl WHERE my_column = 'value1'
@@ -910,7 +911,8 @@ SQL에서 지원하지 않는 기능은 다음과 같다.
 - DDL, DML 문
 - 시스템 테이블에 대한 Druid 전용 함수
 
-- 네이티브에는 있지만 SQL에서 사용할 수 없는 기능은 inline 데이터소스, 공간(spatial) 필터가 있으며, 다중값 디멘션은 부분적으로만 지원되고 알려진 비일관성이 있음
+- 네이티브 기능 가운데 inline 데이터소스와 공간(spatial) 필터는 SQL에서 사용할 수 없음
+  - 다중값 디멘션은 부분적으로만 지원하며, 일관되지 않은 동작이 알려져 있음
 
 <a id="sql-api"></a>
 
@@ -1295,7 +1297,6 @@ TopN에서 다중 값(multi-value) 디멘션으로 그룹핑하면, 매칭된 �
 TopN은 각 세그먼트의 로컬 결과를 일부만 모아 전역 순위를 정하는 근사 알고리즘이다. 기본적으로 세그먼트마다 상위 `max(1000, threshold)`개를 반환해 병합하며, `minTopNThreshold` 컨텍스트로 이 한도를 쿼리별로 조정할 수 있다.
 
 - 디멘션의 고유 값이 1000개 이하이면 순위와 집계 값 모두 정확함
-  - 정확도 문제는 고유 값이 1000개를 초과할 때만 발생함
 - 상위권 분포가 고른 경우에 잘 맞음
   - 어떤 값이 시간별로는 겨우 상위 1000위 안에 들지만 전체적으로는 상위 500위라면, 순위가 부정확하거나 집계가 불완전할 수 있음
 - 고유 값이 1000개를 넘는 디멘션에서 정확한 순위와 정확한 집계가 필요하면 groupBy 쿼리를 실행하고 결과를 직접 정렬해야 함
@@ -1635,8 +1636,9 @@ TopN은 각 세그먼트의 로컬 결과를 일부만 모아 전역 순위를 �
 
 #### 시간 정렬
 
-- Scan 쿼리는 타임스탬프 기준 정렬을 지원하지만 제약이 있음
-  - 시간 정렬을 사용하면 세그먼트 ID가 null로 표시되며, 결과 limit이 `druid.query.scan.maxRowsQueuedForOrdering`보다 작거나, 스캔하는 모든 세그먼트의 파티션 수가 `druid.query.scan.maxSegmentPartitionsOrderedInMemory`보다 적어야 함
+- Scan 쿼리는 타임스탬프 기준 정렬을 지원하지만 다음 제약이 있음
+  - 시간 정렬을 사용하면 세그먼트 ID가 null로 표시됨
+  - 결과 limit이 `druid.query.scan.maxRowsQueuedForOrdering`보다 작거나, 스캔하는 모든 세그먼트의 파티션 수가 `druid.query.scan.maxSegmentPartitionsOrderedInMemory`보다 적어야 함
 
 - 시간 정렬에는 두 가지 전략을 사용함
 
@@ -1972,7 +1974,7 @@ TopN은 각 세그먼트의 로컬 결과를 일부만 모아 전역 순위를 �
 { "type": "count", "name": "count" }
 ```
 
-이 `count`가 세는 대상은 저장된 Druid 행이다. 인제스천할 때 롤업으로 여러 이벤트를 합쳤다면 원본 이벤트 수와 결과가 다를 수 있다.
+인제스천할 때 롤업으로 여러 이벤트를 한 행으로 합쳤다면 `count` 결과가 원본 이벤트 수와 다를 수 있다.
 
 #### sum 계열
 

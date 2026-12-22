@@ -7,7 +7,7 @@
 <a id="1-zio-스트림-소개introduction-to-zio-streams"></a>
 ### 1. ZIO 스트림 소개(Introduction to ZIO Streams)
 
-ZIO 스트림(ZIO Streams)은 데이터 소스(data source)에서 읽고 목적지(destination)에 쓰는 작업을 추상화(abstract)한 고수준 API다. 입출력의 세부 구현을 직접 다루는 부담을 줄여 비즈니스 로직(business logic)에 집중할 수 있다.
+ZIO 스트림(ZIO Streams)은 데이터 소스(data source)에서 읽고 목적지(destination)에 쓰는 작업을 추상화(abstract)한 고수준 API다. 입출력의 세부 구현을 직접 다루지 않고 비즈니스 로직(business logic)을 작성할 수 있다.
 
 #### 스트림이 나타나는 곳(Use Cases)
 
@@ -17,7 +17,7 @@ ZIO 스트림(ZIO Streams)은 데이터 소스(data source)에서 읽고 목적�
 - 소켓(Sockets): 소켓 통신을 입력 바이트 스트림에서 출력 스트림으로의 변환으로 모델링
 - 이벤트 소싱(Event-Sourcing): Kafka나 AMQP 같은 시스템의 이벤트를 처리하는 애플리케이션의 기반
 - UI 애플리케이션(UI Applications): 사용자 상호작용을 이벤트 스트림으로 표현
-- HTTP 서버(HTTP Servers): 서버를 요청 스트림을 응답 스트림으로 변환하는 함수로 간주
+- HTTP 서버(HTTP Servers): 요청 스트림을 응답 스트림으로 변환하는 함수로 서버를 간주
 
 #### 동기(Motivation): 배치 처리 vs. 스트리밍
 
@@ -97,9 +97,9 @@ ZIO 스트리밍은 값을 생산하는 `ZStream`, 소비하는 `ZSink`, 변환�
 #### ZStream (소스 / 생산자)
 
 - 값을 생산(produce)하는 소스 역할을 함
-- `ZIO[R, E, A]`와 유사하지만, 단 하나가 아니라 0개 이상의 요소를 생산함
+- `ZIO[R, E, A]`와 유사하지만, 하나가 아닌 0개 이상의 요소를 생산함
 - "비어 있지 않은(non-empty) `ZStream`이라는 것은 존재하지 않습니다. 모든 `ZStream`은 비어 있으며, 임의 개수의 `A`를 생산할 수 있습니다."
-- 극도로 게으르며(lazy), 소비하지 않고서는 비어 있는지조차 확인 불가
+- 지연 평가되므로(lazy), 소비하지 않고서는 비어 있는지조차 확인 불가
 
 #### ZSink (수용기 / 소비자)
 
@@ -120,11 +120,11 @@ ZIO 스트리밍은 값을 생산하는 `ZStream`, 소비하는 `ZSink`, 변환�
 
 ### 3. 스트림은 기본적으로 청크 단위(Streams Are Chunked by Default)
 
-ZIO 스트림의 API는 개별 요소를 다루는 형태지만, 내부적으로는 청크(chunk) 단위로 동작한다. 스트림을 평가할 때도 단일 항목이 아니라 여러 요소를 담은 청크를 당겨온다.
+ZIO 스트림의 API는 개별 요소를 다루는 형태지만, 내부적으로는 청크(chunk) 단위로 동작하므로 스트림을 평가할 때도 여러 요소를 담은 청크를 당겨온다.
 
 - 근거: "이는 효율성과 성능 문제 때문입니다. 프로그래밍 세계의 모든 I/O 연산은 배치(batch) 단위로 동작합니다." 파일 디스크립터 읽기/쓰기, 소켓 연산, HTTP 서버, JDBC 드라이버 모두 성능을 위해 여러 요소를 한 번에 처리함
 
-"Chunk는 ZIO의 불변(immutable) 배열 기반 컬렉션"으로, 스트림을 위해 설계되었다가 범용 컬렉션으로도 쓰이게 됐다. "프리미티브(primitive)를 박싱하지 않은(unboxed) 상태로 유지하려 한다"는 특성이 파일과 소켓 처리, 인코딩과 디코딩, 트랜스듀서 연산의 효율에 기여한다.
+"Chunk는 ZIO의 불변(immutable) 배열 기반 컬렉션"으로, 스트림을 위해 설계되었다가 범용 컬렉션으로도 쓰이게 됐다. "프리미티브(primitive)를 박싱하지 않은(unboxed) 상태로 유지하려 한다"는 특성 덕분에 파일과 소켓 처리, 인코딩과 디코딩, 트랜스듀서 연산이 효율적이다.
 
 - 청크 관련 연산자(`mapChunks`, `grouped`, `rechunk`, `flattenChunks`)는 [연산 섹션](#7-zstream-연산zstream-operations)에서 다룸
 
@@ -436,7 +436,7 @@ for {
 
 ### 6. 리소스 안전 스트림(Resourceful Streams)
 
-- 대부분의 `ZStream` 생성자에는 스코프 리소스(scoped resource)를 스트림으로 들어올리는 특수 변형(예: `ZStream.fromReaderScoped`)이 있으며, 이들은 리소스 안전(resource-safe) 스트림을 만듦
+- 대부분의 `ZStream` 생성자에는 스코프 리소스(scoped resource)를 스트림으로 바꾸는 특수 변형(예: `ZStream.fromReaderScoped`)이 있으며, 이 변형들은 리소스 안전(resource-safe) 스트림을 만듦
 
 #### 6.1 획득-해제(Acquire Release)
 
@@ -887,7 +887,7 @@ val stream: ZIO[Any, IOException, Unit] = ZIO.scoped {
 
 #### 7.19 분배(Distribution)
 
-- `distributedWith`는 broadcast보다 강력하며, `decide` 함수를 사용해 요소를 다운스트림 큐들에 분배함
+- `distributedWith`는 broadcast와 달리 `decide` 함수를 사용해 요소를 다운스트림 큐들에 분배함
 
 ```scala
 abstract class ZStream[-R, +E, +O] {
@@ -1020,7 +1020,7 @@ ZIO 스트림에서는 소비자가 필요할 때 요소를 당겨오는 풀 기
 #### 리소스 안전(Resource Safety)
 
 - ZIO 스트림은 타임아웃, 인터럽트, 에러가 발생해도 리소스를 누수하지 않음
-  - `Scope` 기반 자원 관리(`acquireReleaseWith`, `*Scoped` 생성자, `finalizer`, `ensuring`)를 통해 모든 종료 경로에서 종료 처리(finalizer)가 실행되도록 보장함
+  - `Scope` 기반 자원 관리(`acquireReleaseWith`, `*Scoped` 생성자, `finalizer`, `ensuring`)가 모든 종료 경로에서 종료 처리(finalizer)의 실행을 보장함
 
 <a id="9-스트림-소비하기consuming-streams"></a>
 
@@ -1049,7 +1049,7 @@ val s2: ZIO[Any, Nothing, Int] = ZStream.iterate(1)(_ + 1).runFoldWhile(0)(_ <= 
 - `runFoldWhile(z)(cont)(op)`: 술어가 참인 동안 폴드
 - `foreach(f)`: 각 요소를 콜백 `O => ZIO[R1, E1, Any]`에 전달
 
-- 이 외에도 ZIO API에는 `runCollect`(모든 요소를 Chunk로 수집), `runDrain`, `runForeach`, `runCount`, `runHead`, `runLast`, `runSum`, `toIterator` 등 다양한 소비 연산자가 있음(`runCollect`는 SubscriptionRef 예제에서 사용됨).
+- 이 외의 소비 연산자로 `runCollect`(모든 요소를 Chunk로 수집), `runDrain`, `runForeach`, `runCount`, `runHead`, `runLast`, `runSum`, `toIterator` 등이 있음(`runCollect`는 SubscriptionRef 예제에서 사용됨).
 
 <a id="10-에러-처리error-handling"></a>
 
@@ -1101,7 +1101,7 @@ val stream = s1.catchAllCause(_ => s2)
 
 #### 10.3 일부 에러로부터 복구(Recovery from Some Errors)
 
-- `catchSome`은 특정 실패로부터(에러에 대한 부분 함수), `catchSomeCause`는 특정 원인으로부터(`Cause`에 대한 부분 함수) 복구함
+- `catchSome`은 에러에 대한 부분 함수를 받아 특정 실패에서 복구하고, `catchSomeCause`는 `Cause`에 대한 부분 함수를 받아 특정 원인에서 복구함
 
 ```scala
 val s1 = ZStream(1, 2, 3) ++ ZStream.fail("Oh! Error!") ++ ZStream(4, 5)
@@ -1152,7 +1152,7 @@ val numbers = ZStream(1, 2, 3) ++
 
 #### 10.6 Either와의 변환(From/To Either)
 
-- `ZStream.absolve`: `Either` 값들의 스트림을 에러 채널로 들어올림(레거시 `Either` 반환 API 적응에 유용).
+- `ZStream.absolve`: `Either` 값 스트림의 에러를 에러 채널로 옮김(`Either`를 반환하는 레거시 API를 연결할 때 유용).
 - `ZStream#either`: 에러를 값 채널의 `Either`로 노출(에러 채널은 `Nothing`이 됨).
 - `ZStream#rightOrFail`: `Either` 스트림을 right 값 스트림으로 변환하고, 첫 `Left`에서 지정 에러로 실패
 
@@ -1206,7 +1206,7 @@ import zio.stream._
 val stream = ZStream(1, 2, 3, 4, 5).schedule(Schedule.spaced(1.second))
 ```
 
-- 이 외에도 ZIO에는 `repeat`, `throttleShape`, `throttleEnforce`, `Schedule.fixed` 등 스케줄/스로틀 관련 연산자가 있으며, 위 예제들에서 `Schedule.spaced`, `Schedule.fixed`, `Schedule.exponential`, `Schedule.duration(...).jittered` 등이 함께 사용됨
+- 이 외의 스케줄/스로틀 관련 연산자로 `repeat`, `throttleShape`, `throttleEnforce`, `Schedule.fixed` 등이 있으며, 위 예제들에서 `Schedule.spaced`, `Schedule.fixed`, `Schedule.exponential`, `Schedule.duration(...).jittered` 등이 함께 사용됨
 
 <a id="12-zsink-소비자와-집계zsink-consumer-and-aggregation"></a>
 
@@ -1214,7 +1214,7 @@ val stream = ZStream(1, 2, 3, 4, 5).schedule(Schedule.spaced(1.second))
 
 #### 12.1 정의(Definition)
 
-`ZSink[R, E, I, L, Z]`는 스트림이 생산한 요소를 소비한다. 0개 이상의 `I`를 받아 `Z` 결과와 `L` 타입의 잔여물(leftover)을 만들며, 처리 중 `E` 오류로 실패할 수 있다. 이를 함수로 생각하면 입력은 소비할 요소, 출력은 처리 결과와 남은 요소에 해당한다.
+`ZSink[R, E, I, L, Z]`는 스트림이 생산한 요소를 소비한다. 0개 이상의 `I`를 받아 `Z` 결과와 `L` 타입의 잔여물(leftover)을 만들며, 처리 중 `E` 오류로 실패할 수 있다.
 
 - 타입 파라미터:
 
@@ -1376,7 +1376,7 @@ import java.nio.file.{Path, Paths}
   // Chunk(1,2,2),Chunk(4),Chunk(2,1,1,1,0),Chunk(2,1,2)
   ```
 
-  > **주의(caution)**: `ZSink.foldWeighted`는 가중치가 `max`보다 큰 단일 요소를 분해(decompose)할 수 없습니다. 개별 비용이 `max`보다 큰 요소는 파이프라인이 `max`를 넘어서게 만듭니다. 이런 요소를 분해하려면 `ZSink.foldWeightedDecompose`를 사용합니다.
+  > **주의(caution)**: `ZSink.foldWeighted`는 가중치가 `max`보다 큰 단일 요소를 분해(decompose)할 수 없습니다. 개별 비용이 `max`보다 큰 요소가 있으면 파이프라인이 `max`를 넘어서게 됩니다. 이런 요소를 분해하려면 `ZSink.foldWeightedDecompose`를 사용합니다.
 
   ```scala
   object ZSink {
@@ -1455,7 +1455,7 @@ import java.nio.file.{Path, Paths}
 
 - filterInput (필터링)
 
-  - 싱크는 입력 요소를 필터링하는 `filterInput`을 제공함
+  - `filterInput`은 싱크의 입력 요소를 필터링함
 
   ```scala
   ZStream(1, -2, 0, 1, 3, -3, 4, 2, 0, 1, -3, 1, 1, 6)
@@ -1533,7 +1533,7 @@ type ZPipeline[Env, Err, In, Out] = ZStream[Env, Err, In] => ZStream[Env, Err, O
 - `In`: 입력 스트림 요소 타입
 - `Out`: 출력 스트림 요소 타입
 
-- 핵심 개념: "파이프라인은 스트림 변환을 소스 스트림 자체로부터 분리합니다. 그 결과 값 수준에서 스트림 변환을 추상화할 수 있게 되어, 재사용 가능한 변환 파이프라인을 만들고, 저장하고, 전달하며, 다양한 스트림에 적용할 수 있습니다." 파이프라인이 하는 모든 일은 스트림에 직접 할 수도 있지만, 파이프라인은 변환 로직을 합성 가능한 값으로 추상화, 재사용할 수 있게 함
+- 핵심 개념: "파이프라인은 스트림 변환을 소스 스트림 자체로부터 분리합니다. 그 결과 값 수준에서 스트림 변환을 추상화할 수 있게 되어, 재사용 가능한 변환 파이프라인을 만들고, 저장하고, 전달하며, 다양한 스트림에 적용할 수 있습니다." 파이프라인이 하는 모든 일은 스트림에 직접 할 수도 있지만, 파이프라인을 쓰면 변환 로직을 합성 가능한 값으로 다룰 수 있음
 
 #### 13.2 생성(Creation)
 
@@ -1734,7 +1734,7 @@ type ZPipeline[Env, Err, In, Out] = ZStream[Env, Err, In] => ZStream[Env, Err, O
 
 - 합성(Composing)
 
-  - 파이프라인은 다른 파이프라인과 `>>>`로 합성되어 새 파이프라인을 만듦
+  - 파이프라인끼리 `>>>`로 합성해 새 파이프라인을 만듦
 
   ```scala
   val lines: ZStream[Any, Throwable, String] =
@@ -1743,8 +1743,8 @@ type ZPipeline[Env, Err, In, Out] = ZStream[Env, Err, In] => ZStream[Env, Err, O
       .via(ZPipeline.utf8Decode >>> ZPipeline.splitLines)
   ```
 
-  - 파이프라인은 `.via(pipeline)`로 스트림에 부착됨
-    - 또한 파이프라인은 `>>>`로 싱크와 합성되어 결합된 싱크를 만들고, 스트림도 `>>>`로 싱크와 합성됨
+  - 파이프라인은 `.via(pipeline)`로 스트림에 붙임
+    - 파이프라인과 싱크를 `>>>`로 합성하면 결합된 싱크가 되고, 스트림도 `>>>`로 싱크와 합성할 수 있음
 
   ```scala
   import java.nio.charset.CharacterCodingException
@@ -1816,7 +1816,7 @@ for {
 ZChannel[-Env, -InErr, -InElem, -InDone, +OutErr, +OutElem, +OutDone]
 ```
 
-- 이는 환경을 요구하고, 실패할 수 있는 입력 요소를 읽으며, 역시 실패할 수 있는 출력 요소를 쓰는 양방향 통신 기본 요소(bidirectional communication primitive)를 나타냄
+- 환경을 요구하고, 실패할 수 있는 입력 요소를 읽으며, 역시 실패할 수 있는 출력 요소를 쓰는 양방향 통신 기본 요소(bidirectional communication primitive)임
 
 - ZChannel은 세 가지 스트리밍 타입의 바탕 구현임
 
@@ -1833,7 +1833,7 @@ case class ZPipeline[-R, +E, -In, +Out](
   val channel: ZChannel[R, ZNothing, Chunk[In], Any, E, Chunk[Out], Any])
 ```
 
-- ZChannel은 강력한 저수준 제어를 제공하지만, 대부분의 사용자는 채널을 직접 다루기보다 위의 고수준 추상화를 사용함
+- ZChannel로 저수준 제어를 할 수 있지만, 대부분의 사용자는 채널을 직접 다루기보다 위의 고수준 추상화를 사용함
 
 > **버전 참고**: 본 문서는 현대 ZIO 2.x API(`ZStream.fromZIO`, `acquireReleaseWith`, `Scope` 기반 자원 관리, `mapZIOPar`)를 기준으로 합니다. 구버전(ZIO 1.x) 문서/튜토리얼에서는 `fromEffect`, `bracket`, `Managed`, `mapMPar` 같은 이름을 쓸 수 있습니다.
 

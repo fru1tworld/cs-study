@@ -42,7 +42,7 @@ const Dog = z.object({
 Dog.parse({ name: "Yeller" }); // ✅
 ```
 
-반대로 입력에 스키마가 선언하지 않은 키(이하 알 수 없는 키)가 들어 있으면 어떻게 될까. `z.object()`는 기본적으로 이런 키를 에러 없이 파싱 결과에서 *제거*(strip)한다.
+반대로 입력에 스키마가 선언하지 않은 키(이하 알 수 없는 키)가 들어 있으면, `z.object()`는 기본적으로 이런 키를 에러 없이 파싱 결과에서 *제거*(strip)한다.
 
 ```ts
 Dog.parse({ name: "Yeller", extraKey: true });
@@ -194,7 +194,7 @@ z.object({ a: z.string() }).safeExtend({ a: z.number() });
 //                                       ^  ❌ ZodNumber는 할당할 수 없다
 ```
 
-`.safeExtend()`가 필요한 경우가 하나 더 있다. 스키마에는 `.refine()`으로 사용자 정의 검사를 붙일 수 있는데, 이를 [정제(refinement)](04_refinements_transforms_codecs.md#정제-refinements)라고 한다. 일반 `.extend()`는 정제가 붙은 스키마에 쓰면 에러를 던지므로, 이런 스키마를 확장할 때는 `.safeExtend()`를 쓴다. 이때 확장된 스키마는 원래 스키마의 정제를 그대로 물려받는다.
+스키마에는 `.refine()`으로 사용자 정의 검사를 붙일 수 있는데, 이를 [정제(refinement)](04_refinements_transforms_codecs.md#정제-refinements)라고 한다. 일반 `.extend()`는 정제가 붙은 스키마에 쓰면 에러를 던지므로, 이런 스키마를 확장할 때도 `.safeExtend()`를 쓴다. 이때 확장된 스키마는 원래 스키마의 정제를 그대로 물려받는다.
 
 ```ts
 const Base = z.object({
@@ -640,7 +640,7 @@ const MyResult = z.discriminatedUnion("status", [
 
 ### 판별 유니언 중첩 (Nesting discriminated unions)
 
-고급 사용 사례에서는 판별 유니언을 중첩할 수 있다. Zod는 각 단계의 판별자를 활용하는 최적의 파싱 전략을 스스로 찾는다.
+판별 유니언은 중첩할 수 있다. 이때 Zod는 각 단계의 판별자를 활용하는 최적의 파싱 전략을 스스로 찾는다.
 
 ```ts
 const BaseError = { status: z.literal("failed"), message: z.string() };
@@ -965,7 +965,7 @@ blobSchema.parse(new URL("https://example.com")); // ✅
 blobSchema.parse(new URL("http://example.com")); // ❌
 ```
 
-`z.property()` API는 어떤 데이터 타입에도 쓸 수 있지만, `z.instanceof()`와 함께 쓸 때 가장 유용하다. 예를 들어 문자열의 `length` 속성도 이렇게 검사할 수 있다.
+`z.property()` API는 `z.instanceof()`와 함께 쓸 때 가장 유용하지만, 어떤 데이터 타입에도 쓸 수 있다. 예를 들어 문자열의 `length` 속성도 이렇게 검사할 수 있다.
 
 ```ts
 const blobSchema = z.string().check(

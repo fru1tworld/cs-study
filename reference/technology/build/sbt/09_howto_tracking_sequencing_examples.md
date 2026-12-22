@@ -29,7 +29,7 @@ val linkLibrary = taskKey[Path]("Links objects into a shared library.")
 ### 2. fileInputs와 자동 생성되는 allInputFiles
 
 - 태스크가 의존하는 입력 파일은 `fileInputs` 키로 지정
-  - 타입은 `Seq[Glob]` → 여러 디렉터리, 여러 파일 종류를 함께 지정할 수 있도록 시퀀스로 받음
+  - 타입은 `Seq[Glob]`. 여러 디렉터리, 여러 파일 종류를 함께 지정할 수 있도록 시퀀스로 받음
 - `fileInputs`를 특정 스코프에 설정하면 sbt가 그 스코프에 `allInputFiles`라는 태스크를 자동 생성
   - 이 태스크는 `fileInputs`의 Glob 패턴에 매칭되는 모든 파일을 `Seq[Path]`로 반환
   - 편의상 `foo.inputFiles`라고 쓰면 `(foo / allInputFiles).value`로 해석되는 확장 메서드도 제공
@@ -62,7 +62,7 @@ buildObjects := {
 
 ### 3. inputFileChanges로 증분 빌드 구현하기
 
-변경된 소스만 컴파일하려면 `fileInputs`에 더해 `inputFileChanges` API를 사용한다. 이 API로 마지막으로 성공한 실행 이후 어떤 소스가 바뀌었는지 조회해 증분 빌드를 구현할 수 있다.
+변경된 소스만 컴파일하려면 `fileInputs`에 더해 `inputFileChanges` API로 마지막으로 성공한 실행 이후 어떤 소스가 바뀌었는지 조회한다.
 
 ```scala
 import scala.sys.process._
@@ -117,10 +117,10 @@ foo.inputFileChanges match {
 }
 ```
 
-- 입력 변경 리포트는 출력에 대해서는 아무것도 알려주지 않음
+- 입력 변경 리포트에는 출력 정보가 없음
   - 그래서 위 `buildObjects` 구현은 출력 디렉터리를 직접 조회해서 어떤 객체 파일이 이미 존재하는지 확인
-  - 이 예제는 입력과 출력이 1:1로 매핑되지만 항상 그런 것은 아님 → 예를 들어 헤더 파일을 `fileInputs`에 포함시키면, 헤더 파일 자체는 컴파일 대상이 아니지만 변경 시 하나 이상의 `*.c` 소스를 재컴파일하도록 트리거하는 역할만 할 수도 있음
-- `buildObjects.inputFileChanges`를 호출하면 `buildObjects / fileInputs`가 연속 빌드에서 자동으로 감시 대상이 된다는 점도 기억해 둘 만함
+  - 이 예제는 입력과 출력이 1:1로 매핑되지만 항상 그런 것은 아님. 예를 들어 `fileInputs`에 포함한 헤더 파일은 컴파일 대상이 아니면서, 변경 시 하나 이상의 `*.c` 소스를 재컴파일하도록 트리거하는 역할만 할 수도 있음
+- `buildObjects.inputFileChanges`를 호출하면 `buildObjects / fileInputs`가 연속 빌드에서 자동으로 감시 대상이 됨
 
 <a id="4-fileoutputs와-alloutputfiles"></a>
 
@@ -148,7 +148,7 @@ linkLibrary := {
 }
 ```
 
-- 링크 작업은 증분으로 나눌 수 없는 작업이라 로직이 더 단순
+- 링크는 증분으로 나눌 수 없어 로직이 더 단순
   - `buildObjects`의 출력 중 하나라도 바뀌었거나 라이브러리 파일 자체가 없으면 다시 링크, 그렇지 않으면 건너뜀
 - 출력 패턴이 미리 알려진 경우에는 `fileOutputs` 키로 직접 지정 가능
   - 외부 도구가 입력과 출력의 매핑 관계를 알려주지 않는 블랙박스일 때 특히 유용
@@ -189,21 +189,20 @@ buildObjects / fileInputExcludeFilter :=
 buildObjects / fileInputExcludeFilter ~= { ef => ef || "*test*" }
 ```
 
-- 대부분의 경우 `fileInputIncludeFilter`까지 손댈 필요는 없음 → 경로 이름 필터링은 `fileInputs` 자체에서 이미 처리됨
-- 출력 필터도 일반적으로는 건드릴 필요 없음
+- 경로 이름 필터링은 `fileInputs` 자체에서 이미 처리되므로, 대부분의 경우 `fileInputIncludeFilter`는 바꿀 필요 없음
+- 출력 필터도 일반적으로는 바꿀 필요 없음
 
 <a id="6-출력-정리clean와-filestamp"></a>
 
 ### 6. 출력 정리(clean)와 FileStamp
 
 - sbt는 `allOutputFiles`가 생성되는 태스크 `foo`에 대해 `foo / clean`도 함께 자동 생성
-  - `foo / clean`을 실행하면 `foo`가 이전에 생성한 모든 파일이 삭제됨, `foo` 자체를 재평가하지는 않음
+  - `foo / clean`을 실행하면 `foo`를 재평가하지 않고, `foo`가 이전에 생성한 모든 파일을 삭제함
   - 예: `buildObjects / clean`은 이전 `buildObjects` 실행이 만든 객체 파일들을 지움
-  - 이 clean 태스크는 전이적이지 않음 → `linkLibrary / clean`을 호출하면 공유 라이브러리는 지워지지만 `buildObjects`가 만든 객체 파일은 지워지지 않음
+  - 이 clean 태스크는 전이적이지 않으므로, `linkLibrary / clean`을 호출하면 공유 라이브러리는 지워지지만 `buildObjects`가 만든 객체 파일은 지워지지 않음
 - sbt가 추적하는 각 입력/출력 파일에는 `FileStamp`가 연결됨
   - FileStamp는 파일의 마지막 수정 시각이거나 해시값일 수 있음
-  - 기본값은 입력은 해시, 출력은 마지막 수정 시각
-  - 이 기본 동작은 `inputFileStamper`/`outputFileStamper` 설정으로 변경 가능
+  - 기본적으로 입력에는 해시, 출력에는 마지막 수정 시각을 사용하며, `inputFileStamper`/`outputFileStamper` 설정으로 변경 가능
 
 ```scala
 val generateSources = taskKey[Seq[Path]]("Generates source files from json schema.")
@@ -216,10 +215,10 @@ generateSources / outputFileStamper := FileStamper.Hash
 ### 7. 연속 빌드와의 연동, 부분 파이프라인 오류 처리
 
 - `~bar` 형태의 연속 빌드에서, `bar` 안에서 다른 태스크 `foo`의 `foo.inputFiles`나 `foo.inputFileChanges`를 호출하면 `foo / fileInputs`에 지정된 모든 Glob이 자동으로 감시 대상이 됨
-  - 이 감시는 전이적으로 적용 → `~linkLibrary`를 실행하면 `linkLibrary`가 의존하는 `buildObjects`의 `*.c` 소스 파일까지 함께 감시됨
-- 입력 파일은 해시가 바뀌어야만 재빌드 트리거
+  - 이 감시는 전이적으로 적용되므로, `~linkLibrary`를 실행하면 `linkLibrary`가 의존하는 `buildObjects`의 `*.c` 소스 파일까지 함께 감시됨
+- 입력 파일은 해시가 바뀌어야만 재빌드를 트리거
 
-- 이 동작은 다음 설정으로 무조건 트리거하도록 변경 가능
+- 다음 설정을 켜면 해시와 관계없이 무조건 트리거
 
 ```scala
 Global / watchForceTriggerOnAnyChange := true
@@ -228,16 +227,16 @@ Global / watchForceTriggerOnAnyChange := true
 - 출력 파일의 변경(`foo.outputFiles`나 `foo.outputFileChanges`로 조회하는 값)은 재빌드를 트리거하지 않음
 - 파일 스탬프는 태스크 단위로 추적되며, 해당 증분 태스크 자신이 성공했을 때만 갱신됨
   - 위 예제에서는 `linkLibrary`가 성공했을 때만 `buildObjects` 출력의 마지막 수정 시각이 갱신되어 저장됨
-  - 즉 `linkLibrary`를 호출하지 않고 `buildObjects`만 여러 번 실행해도 되고, 다음에 `linkLibrary`가 실행되면 그동안 누적된 `buildObjects` 출력 변경 사항을 한 번에 인식
-  - 반대로 `linkLibrary`가 실패하면 `buildObjects` 출력에 대한 스탬프 갱신도 건너뜀 → 어떤 파일까지 성공적으로 처리됐는지 일반적으로 알 수 없기 때문
+  - 따라서 `linkLibrary`를 호출하지 않고 `buildObjects`만 여러 번 실행해도, 다음에 `linkLibrary`가 실행되면 그동안 누적된 `buildObjects` 출력 변경 사항을 한 번에 인식
+  - `linkLibrary`가 실패하면 `buildObjects` 출력에 대한 스탬프 갱신도 건너뜀. 어떤 파일까지 성공적으로 처리됐는지 일반적으로 알 수 없기 때문
 
 <a id="8-메모리-부족-문제-해결"></a>
 
 ### 8. 메모리 부족 문제 해결
 
-- sbt는 서브프로젝트 개수와 활성화된 플러그인 수에 따라 메모리를 많이 요구할 수 있음 → 메모리 부족으로 크래시가 나거나 성능이 크게 떨어지기도 함
+- sbt는 서브프로젝트 개수와 활성화된 플러그인 수에 따라 메모리를 많이 요구할 수 있으며, 메모리가 부족하면 크래시가 나거나 성능이 크게 떨어지기도 함
 - 기본 JVM 힙 크기는 1GB
-- 메모리 발자국이 큰 프로젝트라면 힙 크기를 늘려서 sbt를 시작해야 할 수 있음
+- 메모리를 많이 쓰는 프로젝트라면 힙 크기를 늘려서 sbt를 시작해야 할 수 있음
 
 - 힙을 2GB로 늘리려면 다음처럼 실행
 
@@ -252,7 +251,7 @@ sbt -J-Xmx2G
 -J-Xmx2G
 ```
 
-sbt를 대화형 모드나 서버 모드(`sbt --client` 또는 `sbtn`으로 시작한 경우)로 실행할 때는 각 태스크가 사용한 자원을 반드시 정리해야 한다. 자원을 남겨두면 같은 sbt 프로세스에서 태스크를 반복 실행할 때 메모리 사용량이 계속 늘어날 수 있다. 예를 들어 `run`이 Akka `ActorSystem`을 시작했다면, `run`이 끝나기 전에 해당 `ActorSystem`을 shutdown해야 호출할 때마다 메모리 사용량이 누적되는 일을 막을 수 있다.
+sbt를 대화형 모드나 서버 모드(`sbt --client` 또는 `sbtn`으로 시작한 경우)로 실행할 때는 각 태스크가 사용한 자원을 반드시 정리해야 한다. 자원을 남겨두면 같은 sbt 프로세스에서 태스크를 반복 실행할 때 메모리 사용량이 계속 늘어날 수 있다. 예를 들어 `run`이 Akka `ActorSystem`을 시작했다면, `run`이 끝나기 전에 해당 `ActorSystem`을 shutdown해야 한다.
 
 <a id="9-메모리-누수-진단"></a>
 
@@ -269,9 +268,9 @@ sbt를 대화형 모드나 서버 모드(`sbt --client` 또는 `sbtn`으로 시�
    ```
 - 3\. 생성된 `leak.hprof` 파일을 VisualVM에서 열기
 
-- 어떤 클래스가 메모리를 가장 많이 차지하는지 한눈에 보일 때도 있지만, 그렇지 않으면 "Compute Retained Sizes" 버튼 클릭 필요
-- 힙이 크면 이 계산에 시간이 걸릴 수 있지만, 메모리를 가장 많이 차지하는 클래스를 정확히 짚어낼 수 있음
-- 이 과정을 통해 누수가 발생한 스레드나 정리되지 않은 캐시의 위치를 찾아내는 데 도움됨
+- 어떤 클래스가 메모리를 가장 많이 차지하는지 바로 보이지 않으면 "Compute Retained Sizes" 버튼 클릭
+- 힙이 크면 이 계산에 시간이 걸릴 수 있지만, 메모리를 가장 많이 차지하는 클래스를 정확히 찾을 수 있음
+- 이 결과는 누수가 발생한 스레드나 정리되지 않은 캐시의 위치를 찾는 데 도움이 됨
 
 <a id="10-커스텀-의존성-구성이란"></a>
 
@@ -293,9 +292,9 @@ sbt를 대화형 모드나 서버 모드(`sbt --client` 또는 `sbtn`으로 시�
 
 - 커스텀 구성의 단점:
 
-- 사용자가 스코프 개념의 복잡도에 혼란을 겪음 → 서브프로젝트와 태스크 개념에는 익숙해도, 여기에 구성 스코프까지 얽히면 이해하기 어려워짐
-- sbt 자체의 지원이 제한적 → 어떤 구성이 다른 구성을 `extend`한다고 선언할 수는 있지만, 설정(setting)의 상속은 이루어지지 않음 → 필요한 설정과 태스크를 전부 직접 채워 넣어야 함
-- 이 때문에 sbt에 새 기능이 추가되어도 커스텀 구성까지 그 기능을 지원하지 못할 가능성이 큼, 서드파티 플러그인도 마찬가지로 커스텀 구성을 잘 지원하지 않는 경우가 많음
+- 사용자가 스코프 개념을 혼란스러워함. 서브프로젝트와 태스크 개념에 익숙해도 구성 스코프까지 더해지면 이해하기 어려워짐
+- sbt 자체의 지원이 제한적. 어떤 구성이 다른 구성을 `extend`한다고 선언할 수는 있지만 설정(setting)은 상속되지 않으므로, 필요한 설정과 태스크를 전부 직접 채워 넣어야 함
+- 이 때문에 sbt에 새 기능이 추가되어도 커스텀 구성은 지원하지 못할 가능성이 큼. 서드파티 플러그인도 커스텀 구성을 잘 지원하지 않는 경우가 많음
 
 <a id="12-기본-커스텀-구성-예제"></a>
 
@@ -339,9 +338,9 @@ lazy val root = (project in file("."))
 
 ### 13. 샌드박스 구성 패턴
 
-- 구성을 활용하는 또 다른 유용한 기법: 사용자 프로젝트에 부가적인 의존성 그래프를 하나 더 추가해서 Coursier가 별도의 jar를 내려받게 하고 그 jar를 태스크가 실행하도록 만드는 것, 이를 샌드박스 구성이라 부름
+- 샌드박스 구성: 사용자 프로젝트에 의존성 그래프를 하나 더 추가해서 Coursier가 별도의 jar를 내려받게 하고, 태스크가 그 jar를 실행하게 하는 기법
   - Scala 2.13 CLI 버전의 scalafmt를 프로젝트 안에서 실행하는 용도로 활용 가능
-  - sbt 1.4.x 기준으로는 샌드박스 구성이 사용자 서브프로젝트와 동일한 Scala 버전을 써야 한다는 제약 존재
+  - sbt 1.4.x 기준으로 샌드박스 구성은 사용자 서브프로젝트와 동일한 Scala 버전을 써야 함
 
 ```scala
 // project/ScalafmtPlugin.scala
@@ -398,15 +397,14 @@ sbt:custom-configs> scalafmt
 [success] Total time: 6 s, completed Feb 8, 2021 12:01:40 AM
 ```
 
-- 테스트 전용 구성을 추가하는 방법은 별도로 [Testing 문서의 Additional test configurations](https://www.scala-sbt.org/1.x/docs/Testing.html#additional-test-configurations) 절에서 다룸
+- 테스트 전용 구성을 추가하는 방법은 [Testing 문서의 Additional test configurations](https://www.scala-sbt.org/1.x/docs/Testing.html#additional-test-configurations) 절 참고
 
 <a id="14-커스텀-태스크-키-정의하기"></a>
 
 ### 14. 커스텀 태스크 키 정의하기
 
-- 새 태스크를 만드는 첫 단계는 `taskKey[T]("설명")`로 태스크 키를 선언하는 것
+- 새 태스크는 `taskKey[T]("설명")`로 키를 선언한 뒤 `:=`로 실제 구현을 대입해 만듦
   - 타입 파라미터 `T`는 이 태스크가 반환할 값의 타입, 문자열 인자는 `inspect`, 도움말 등에 표시되는 설명
-  - 이렇게 선언한 키에 `:=`로 실제 구현을 대입하면 태스크 완성
 
 - 예를 들어 3개의 서브프로젝트(`core`, `tools`, `client`)로 이루어진 멀티 프로젝트 빌드에서, `core`와 `tools`의 테스트만 실행하고 `client`는 건너뛰는 커스텀 태스크 `myTestTask`는 다음처럼 정의
 
@@ -423,14 +421,14 @@ myTestTask := {
 }
 ```
 
-- 여기서 눈여겨볼 점:
+- 구성 요소:
 
 - `taskKey[Unit](...)`: 반환값이 없는 태스크는 `Unit`으로 선언, 값을 반환하는 태스크라면 `taskKey[String]`, `taskKey[Seq[Path]]`처럼 실제 타입 지정
-- `(core / Test / test).value`: 다른 서브프로젝트의 특정 구성 스코프에 있는 태스크를 `프로젝트 / 구성 / 태스크` 형태로 참조하고, `.value`로 그 결과값을 꺼내 씀 → 이 문법 덕분에 `myTestTask`는 `core`와 `client`는 그대로 둔 채 원하는 서브프로젝트만 골라 테스트 실행 가능
-- `:=`로 대입되는 블록 자체가 `Def.task`에 해당하는 태스크 본문 → 그 안에서 다른 태스크의 `.value`를 호출하면 sbt가 자동으로 태스크 그래프의 의존 관계를 구성
+- `(core / Test / test).value`: 다른 서브프로젝트의 특정 구성 스코프에 있는 태스크를 `프로젝트 / 구성 / 태스크` 형태로 참조하고, `.value`로 그 결과값을 꺼내 씀. 이 문법으로 `myTestTask`는 `core`와 `client`는 그대로 둔 채 원하는 서브프로젝트만 골라 테스트 실행 가능
+- `:=`로 대입되는 블록 자체가 `Def.task`에 해당하는 태스크 본문. 그 안에서 다른 태스크의 `.value`를 호출하면 sbt가 자동으로 태스크 그래프의 의존 관계를 구성
 
-- 이렇게 정의한 `myTestTask`는 이후 sbt 셸에서 `myTestTask`라고 입력하는 것만으로 실행 가능, 필요하다면 build.sbt의 다른 설정에서도 하나의 태스크 키로 참조 가능
-- 값이 아니라 빌드 시점에 고정되는 설정을 정의하고 싶을 때는 같은 방식으로 `settingKey[T]`를, 커맨드라인 인자를 받는 태스크가 필요할 때는 `inputKey[T]` 사용
+- 이렇게 정의한 태스크는 sbt 셸에서 `myTestTask`를 입력해 실행하며, build.sbt의 다른 설정에서도 태스크 키로 참조 가능
+- 빌드 시점에 고정되는 설정을 정의할 때는 같은 방식으로 `settingKey[T]`를, 커맨드라인 인자를 받는 태스크가 필요할 때는 `inputKey[T]`를 사용
 
 ## 태스크 실행 순서 제어하기
 
@@ -463,15 +461,13 @@ def foo(): Unit = {
 - 병렬화: 서로 의존 관계가 없는 태스크는 가능한 경우 병렬로 실행
 - 중복 제거: `Compile / compile` 같은 태스크는 한 커맨드 실행당 한 번만 평가되고 재사용
 
-- 문제는 이 모델이 "A를 실행한 다음 B를 실행하라" 같은 명령형 순서 제어와는 결이 다르다는 점
-- 순서를 강제로 지정해야 하는 경우 sbt는 다음과 같은 도구를 제공하며, 이는 사실상 병렬화, 중복 제거라는 기본 이점을 일부 포기하고 명시적 순서를 얻는 트레이드오프
+- 이 모델에서는 "A를 실행한 다음 B를 실행하라" 같은 명령형 순서 제어를 바로 표현하기 어려움
+- 순서를 강제로 지정해야 하는 경우 sbt가 제공하는 다음 도구를 사용. 대신 병렬화, 중복 제거라는 기본 이점은 일부 포기하게 됨
   - `Def.sequential`: 여러 태스크를 순서대로, 앞선 태스크가 실패하면 중단하며 실행
   - `Def.taskDyn`: 태스크 실행 도중 값을 보고 다음에 실행할 태스크를 동적으로 결정
   - input task 뒤에 코드 잇기: `.evaluated`를 이용해 input task 실행 후 부수효과 코드 실행
   - `Def.inputTaskDyn`: input task의 파싱 결과에 따라 동적으로 다음 태스크를 결정
   - 커맨드(`Command`): 태스크 그래프 밖에서 상태(`State`)를 직접 조작하며 순차 실행
-
-- 이어지는 절에서 각각을 다룸
 
 <a id="2-defsequential로-순차-실행하기"></a>
 
@@ -497,20 +493,18 @@ lazy val root = (project in file("."))
 
 - 특징:
 
-- 순서 보장: 나열한 순서 그대로 실행됨
-- 실패 시 중단: 앞 태스크가 실패하면 뒤 태스크는 실행되지 않음 → 일반적인 태스크 그래프에서는 여러 업스트림이 병렬로 평가되고 실패 처리 방식도 다르지만, `Def.sequential`은 명시적으로 "차례로, 실패하면 멈춘다"는 의미를 부여
+- 순서 보장: 나열한 순서 그대로 실행됨. 일반적인 태스크 그래프에서는 여러 업스트림이 병렬로 평가됨
 - `.value` 필요: `Def.sequential(...)`은 그 자체로 `Initialize[Task[A]]`이므로 최종적으로 `.value`를 호출해 결과를 꺼내야 함
 - `Compile / scalastyle` 같은 input task는 `.toTask("")`로 인자 없이 태스크화한 뒤에 시퀀스에 넣음
 
-- `Def.sequential`은 "순서만" 강제할 뿐, 태스크 실행 도중 얻은 값을 보고 다음에 실행할 태스크를 바꾸지는 못함 → 그런 동적 분기가 필요하면 3장의 `Def.taskDyn` 사용
+- `Def.sequential`은 태스크 실행 도중 얻은 값을 보고 다음에 실행할 태스크를 바꾸지는 못함. 그런 동적 분기가 필요하면 3장의 `Def.taskDyn` 사용
 
 <a id="3-deftaskdyn으로-동적-태스크-만들기"></a>
 
 ### 3. Def.taskDyn으로 동적 태스크 만들기
 
-- `Def.taskDyn`은 `Def.sequential`에서 한 단계 더 나아간 도구
-  - `Def.task`는 순수한 값 `A`를 반환하는 반면, `Def.taskDyn`은 `sbt.Def.Initialize[sbt.Task[A]]`, 즉 "또 다른 태스크"를 반환
-  - 이 덕분에 태스크 엔진이 그 반환된 태스크를 이어서 평가 가능 → 실행 중간에 얻은 값을 바탕으로 다음에 무엇을 실행할지 동적으로 결정 가능
+- `Def.taskDyn`은 실행 중간에 얻은 값을 바탕으로 다음에 무엇을 실행할지 동적으로 결정 가능
+  - `Def.task`는 순수한 값 `A`를 반환하는 반면, `Def.taskDyn`은 `sbt.Def.Initialize[sbt.Task[A]]`, 즉 "또 다른 태스크"를 반환하고 태스크 엔진이 그 태스크를 이어서 평가함
 
 ```scala
 lazy val compilecheck = taskKey[sbt.inc.Analysis]("compile and then scalastyle")
@@ -529,7 +523,7 @@ lazy val root = (project in file("."))
 
 바깥쪽 `Def.taskDyn` 블록은 `(Compile / compile).value`로 컴파일을 먼저 실행하고, 결과 `c`를 안쪽 `Def.task` 클로저에 전달한다. 안쪽 블록은 `scalastyle`을 실행한 뒤 이 컴파일 결과 `c`를 최종값으로 반환한다.
 
-- 기존 키를 그대로 재정의하는 것도 가능 → `Compile / compile`과 같은 반환 타입(`Analysis`)을 갖는 동적 태스크라면 아예 `Compile / compile` 자체를 다시 바인딩 가능
+- `Compile / compile`과 같은 반환 타입(`Analysis`)을 갖는 동적 태스크라면 기존 키인 `Compile / compile` 자체를 재정의하는 것도 가능
 
 ```scala
 Compile / compile := (Def.taskDyn {
@@ -541,7 +535,7 @@ Compile / compile := (Def.taskDyn {
 }).value
 ```
 
-- 이렇게 하면 쉘에서 그냥 `compile`만 입력해도 내부적으로 `scalastyle` 검사까지 자동으로 딸려 실행됨
+- 이렇게 하면 쉘에서 `compile`만 입력해도 `scalastyle` 검사까지 함께 실행됨
 
 - `Def.sequential`과 `Def.taskDyn`의 차이:
 
@@ -554,8 +548,7 @@ Compile / compile := (Def.taskDyn {
 
 ### 4. input task 실행 이후 작업 이어붙이기
 
-- `Compile / run`처럼 인자를 받는 input task를 실행한 다음, 예를 들어 브라우저를 여는 것과 같은 후속 작업을 붙이고 싶은 경우 존재
-  - 이때 핵심은 input task 참조에 `.evaluated`를 붙여 그 결과를 먼저 평가시키고, 그 뒤에 이어지는 코드를 부수효과로 실행하는 것
+- `Compile / run`처럼 인자를 받는 input task를 실행한 다음 브라우저를 여는 것과 같은 후속 작업을 붙이려면, input task 참조에 `.evaluated`를 붙여 먼저 평가하고 그 뒤에 이어지는 코드를 부수효과로 실행
 
 - 예제 애플리케이션(`src/main/scala/Greeting.scala`):
 
@@ -599,8 +592,8 @@ lazy val root = (project in file("."))
 - 2\. 애플리케이션 실행 결과: `hello List(foo)`
 - 3\. 후속 부수효과: `open browser!`
 
-- 여기서 `.evaluated`는 "이 input task를 지금 실행하고 그 결과값을 받아온다"는 의미 → 이 구문이 있어야 뒤따르는 코드가 실행 이후 시점에 동작한다는 것이 보장됨
-- 다만 이 방식은 인자를 그대로 전달만 할 뿐, 파싱한 인자값 자체를 바탕으로 실행할 태스크를 바꾸지는 못함 → 인자에 따라 동적으로 분기해야 한다면 5장의 `Def.inputTaskDyn` 필요
+- `.evaluated`는 input task를 실행하고 그 결과값을 받아오므로, 뒤따르는 코드가 실행 이후에 동작하는 것이 보장됨
+- 다만 이 방식은 인자를 그대로 전달만 하고, 파싱한 인자값을 바탕으로 실행할 태스크를 바꾸지는 못함. 인자에 따라 동적으로 분기해야 한다면 5장의 `Def.inputTaskDyn` 필요
 
 <a id="5-definputtaskdyn으로-dynamic-input-task-만들기"></a>
 
@@ -663,7 +656,7 @@ lazy val root = (project in file("."))
   )
 ```
 
-- `Compile / actualRun`의 구현은 sbt 내부 `Defaults.scala`에서 그대로 가져온 것으로, `Compile / run`을 재정의하면서도 실제 실행 로직과의 순환을 끊는 역할
+- `Compile / actualRun`의 구현은 sbt 내부 `Defaults.scala`에서 그대로 가져온 것
 
 - 주의할 점:
 
@@ -674,7 +667,8 @@ lazy val root = (project in file("."))
 
 ### 6. 커맨드로 시퀀싱하기
 
-- 태스크 그래프의 캐싱, 병렬화보다 부수효과와 순서 자체가 더 중요한 경우, 예를 들어 릴리스 절차처럼 사람이 콘솔에 명령어를 하나씩 입력하는 것을 그대로 흉내 내고 싶은 경우에는 태스크 대신 커맨드(`Command`)를 쓰는 편이 적합
+- 태스크 그래프의 캐싱, 병렬화보다 부수효과와 순서 자체가 더 중요하면 태스크 대신 커맨드(`Command`)를 쓰는 편이 적합
+  - 예: 릴리스 절차처럼 사람이 콘솔에 명령어를 하나씩 입력하는 것을 그대로 흉내 내고 싶은 경우
 
 ```scala
 commands += Command.command("releaseNightly") { state =>
@@ -691,12 +685,12 @@ commands += Command.command("releaseNightly") { state =>
 
 - 커맨드 시퀀싱의 특징:
 
-- 동작 방식: 태스크처럼 의존성 그래프와 캐싱을 관리하는 게 아니라, 사용자가 콘솔에 직접 입력하는 순서를 그대로 재현
+- 동작 방식: 의존성 그래프와 캐싱을 관리하지 않고, 사용자가 콘솔에 직접 입력하는 순서를 그대로 재현
 - 파라미터: `state: State`를 받아 다음에 실행할 커맨드 목록이 반영된 새 `State`를 반환
 - 체이닝: `::` 연산자로 커맨드 문자열들을 이어 붙임
 - 반환값: 마지막에 갱신된 `state`를 반환해 세션이 계속 이어지도록 함
 
-- 이 패턴은 sbt 자신의 릴리스 절차에서도 쓰이는 방식이며, 태스크 단위의 세밀한 값 조합보다는 "이 순서대로 여러 명령을 그대로 실행하고 싶다"는 상황에 적합
+- sbt 자신의 릴리스 절차에서도 이 패턴을 사용
 
 
 ## sbt 빌드 예제 모음
@@ -955,7 +949,8 @@ lazy val root = (project in file("."))
 
 ### 2. .sbt 빌드 + .scala 파일 예제
 
-- `.sbt` 파일만으로 빌드가 비대해지면, 가장 먼저 저장소(resolver)와 의존성 선언을 `project/*.scala` 파일로 분리하는 것이 일반적인 다음 단계
+- `.sbt` 파일이 커지면 보통 저장소(resolver)와 의존성 선언을 가장 먼저 `project/*.scala` 파일로 분리
+
 `project/` 아래의 `.scala` 파일은 sbt가 빌드 자체를 컴파일할 때 함께 컴파일한다. 따라서 분리한 객체를 `build.sbt`에서 `import`해 그대로 참조할 수 있다.
 
 #### 2.1 저장소 분리: project/Resolvers.scala
@@ -1009,7 +1004,7 @@ object Dependencies {
 
 #### 2.3 자동 플러그인: project/ShellPromptPlugin.scala
 
-- 커스텀 태스크나 커맨드를 구현하고 싶을 때는 원오프(one-off) `AutoPlugin`으로 빌드를 정리 가능
+- 커스텀 태스크나 커맨드를 구현할 때 원오프(one-off) `AutoPlugin`으로 빌드를 정리 가능
 - 아래 예제는 현재 프로젝트 이름과 git 브랜치를 셸 프롬프트에 표시
 
 ```scala
@@ -1195,21 +1190,21 @@ lazy val utils = (project in file("utils"))
   )
 ```
 
-이 설정에서 `overrideConfigs(...)`는 기본 구성 집합을 커스텀 구성으로 교체한다. `defaultConfiguration := Some(Common)`은 구성을 따로 명시하지 않은 의존성을 `Common`에 배정하고, `Common / classpathConfiguration`은 `Common`이 참조할 클래스패스를 지정한다. 이렇게 구성하면 여러 유틸리티 jar를 따로 만들지 않고 하나의 모듈에서 필요한 기능 조합을 제공할 수 있다.
+이 설정에서 `overrideConfigs(...)`는 기본 구성 집합을 커스텀 구성으로 교체한다. `defaultConfiguration := Some(Common)`은 구성을 따로 명시하지 않은 의존성을 `Common`에 배정하고, `Common / classpathConfiguration`은 `Common`이 참조할 클래스패스를 지정한다.
 
 <a id="4-고급-커맨드-예제"></a>
 
 ### 4. 고급 커맨드 예제
 
-- 이 예제는 sbt 설정 시스템의 확장성을 보여주는 고급 사례로, 빌드에 선언된 모든 의존성을 어디서 정의됐는지와 무관하게 일괄 수정하는 커맨드를 구현
-- `Project`가 아니라 빌드 전체에서 만들어진 최종 `Seq[Setting[_]]`을 직접 조작한다는 점이 특징
+- 이 예제는 빌드에 선언된 모든 의존성을 어디서 정의됐는지와 무관하게 일괄 수정하는 커맨드를 구현
+- `Project`가 아니라 빌드 전체에서 만들어진 최종 `Seq[Setting[_]]`을 직접 조작
 
 #### 4.1 동작 방식
 
 - `canonicalize` 커맨드를 실행하면 변경 사항 적용
-- `reload`를 하거나 `set`으로 설정을 다시 지정하면 변경 사항이 되돌아감, 다시 적용하려면 `canonicalize` 재실행 필요
-- 이 예제는 선언된 모든 ScalaCheck 의존성을 버전 1.8로 강제 변환하는 것을 보여줌, 같은 방식으로 다른 의존성, 저장소, `scalacOptions` 등을 변환하거나 설정을 추가/삭제하는 것도 가능
-- `Project`의 설정에 대해서만 직접 적용할 수도 있지만, 그렇게 하면 플러그인이나 `build.sbt`에서 자동으로 추가된 설정은 빠지게 됨 → 이 예제는 외부 빌드를 포함한 모든 빌드, 모든 프로젝트의 모든 설정에 무조건 적용하는 방법을 보여줌
+- `reload`를 하거나 `set`으로 설정을 다시 지정하면 변경 사항이 되돌아가므로, 다시 적용하려면 `canonicalize` 재실행 필요
+- 이 예제는 선언된 모든 ScalaCheck 의존성을 버전 1.8로 강제 변환함. 같은 방식으로 다른 의존성, 저장소, `scalacOptions` 등을 변환하거나 설정을 추가/삭제하는 것도 가능
+- `Project`의 설정에 대해서만 직접 적용할 수도 있지만, 그렇게 하면 플러그인이나 `build.sbt`에서 자동으로 추가된 설정은 빠짐. 그래서 이 예제는 외부 빌드를 포함한 모든 빌드, 모든 프로젝트의 모든 설정에 무조건 적용
 
 #### 4.2 구현
 

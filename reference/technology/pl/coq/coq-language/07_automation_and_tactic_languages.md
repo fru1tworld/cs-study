@@ -52,7 +52,7 @@ Qed.
 - `Hint Unfold`: definition unfolding 등록
 - `Hint Extern`: goal pattern에 custom tactic 연결
 
-`core` database는 전역 기본 탐색에 사용된다. domain의 경계를 유지하려면 별도 이름의 database를 만들고, locality attribute로 hint가 전파되는 범위를 제어한다. 등록한 hint는 `Remove Hints`로 제거할 수 있으며, priority는 숫자가 낮을수록 먼저 시도된다는 점에 유의한다.
+`core` database는 전역 기본 탐색에 사용된다. domain의 경계를 유지하려면 별도 이름의 database를 만들고, locality attribute로 hint가 전파되는 범위를 제어한다. 등록한 hint는 `Remove Hints`로 제거할 수 있으며, priority 숫자가 낮은 hint를 먼저 시도한다.
 
 ## 논리 solver
 

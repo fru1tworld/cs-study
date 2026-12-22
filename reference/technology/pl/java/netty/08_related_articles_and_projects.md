@@ -196,7 +196,7 @@
 - [Apache Spark](http://spark.apache.org): "빅데이터" 애플리케이션에 흔히 쓰이는 빠르고 범용적인 클러스터 컴퓨팅 프레임워크
 - [Apache Tajo](http://tajo.apache.org): 분산, 내결함성, 저지연, 고처리량 SQL 엔진
   - 대규모 데이터셋의 ETL과 ad-hoc 쿼리 처리를 제공
-- [Arquillian](http://www.jboss.org/arquillian.html): JVM을 위한 혁신적인 in-container 테스트 플랫폼
+- [Arquillian](http://www.jboss.org/arquillian.html): JVM용 in-container 테스트 플랫폼
 - [Async HTTP Client](https://github.com/AsyncHttpClient/async-http-client): HTTP 요청을 실행하고 응답을 비동기로 처리할 수 있는 사용하기 쉬운 라이브러리
 - [Atomix](http://atomix.io/atomix/): Raft 합의 알고리즘 기반의 내결함성 분산 시스템 조정용 이벤트 기반 프레임워크
 - [BungeeCord](http://www.spigotmc.org/threads/392/): 여러 Minecraft 서버를 클라우드/허브 시스템으로 결합하는 사실상 표준 프록시 솔루션
@@ -215,14 +215,14 @@
 - [Holmes](http://ccheneau.github.com/Holmes/): 호환 기기로 영상, 음악, 사진, 팟캐스트(RSS)를 재생하기 위한 DLNA/UPnP 프로토콜을 구현한 자바 애플리케이션
 - [HornetQ](http://www.jboss.org/hornetq): 다중 프로토콜을 지원하고 임베드 가능한 고성능 클러스터 비동기 메시징 시스템
 - [http-client](https://github.com/brunodecarvalho/http-client): 고성능, 고처리량 지향 HTTP 클라이언트 라이브러리
-- [Infinispan](http://www.jboss.org/infinispan): 매우 확장 가능하고 고가용성을 갖춘 데이터 그리드 플랫폼
+- [Infinispan](http://www.jboss.org/infinispan): 확장성이 높고 고가용성을 갖춘 데이터 그리드 플랫폼
 - [jaC64](http://code.google.com/p/jac64-op/): 멀티플레이어 지원 C64 에뮬레이터
 - [Jagornet DHCP](https://github.com/jagornet/dhcp): Netty 기반 자바로 작성된 표준 준수 오픈소스 DHCPv4/DHCPv6 서버
 - [jasync-sql](https://github.com/jasync-sql/jasync-sql): Kotlin으로 작성된 Netty 기반 비동기 MySQL/PostgreSQL 드라이버
 - [JBossWS](http://www.jboss.org/jbossws): JAX-WS와 호환되며 다양한 기능을 제공하는 웹 서비스 스택
 - [Jetserver](https://github.com/menacher/java-game-server): JBoss Netty와 Jetlang 기반의 고속 멀티플레이어 자바 게임 서버
   - TCP, UDP 전송과 Flash AMF3 프로토콜을 지원
-- [JXTA](http://jxta.kenai.com): 휴대폰, 무선 PDA에서 PC, 서버까지 네트워크상의 어떤 연결된 기기든 P2P 방식으로 통신, 협업할 수 있게 하는 오픈 프로토콜 집합
+- [JXTA](http://jxta.kenai.com): 휴대폰, 무선 PDA에서 PC, 서버까지 네트워크에 연결된 모든 기기가 P2P 방식으로 통신, 협업할 수 있게 하는 오픈 프로토콜 집합
 - [Ldap4j](https://github.com/adaptiverecognition/ldap4j): Netty를 전송으로 사용할 수 있고 Netty 코덱으로도 사용할 수 있는 LDAP 클라이언트
 - [Ldaptive](https://www.ldaptive.org): 네트워크 전송에 Netty를 사용하는 단순 고성능 LDAP 클라이언트
 - [Lettuce](https://lettuce.io): 논블로킹 Reactive 애플리케이션 개발에 적합한 확장 가능한 Redis 클라이언트
@@ -230,7 +230,7 @@
 - [MessagePack](http://msgpack.org): 여러 언어 사이에 구조화된 객체를 교환할 수 있게 해주는 바이너리 기반 효율적 객체 직렬화 라이브러리
 - [Micronaut](https://micronaut.io/): 모듈러, 테스트 가능한 마이크로서비스/서버리스 애플리케이션을 만드는 모던 JVM 기반 풀스택 프레임워크
 - [Mobicents Media Server](http://www.mobicents.org): 전화 통화나 VoIP 연결과 연관된 오디오, 비디오 스트림을 처리하는 미디어 게이트웨이 서버
-- [Mobicents SIP Servlets](http://www.mobicents.org/products_sip_servlets.html): 오픈소스 인증된 SIP Servlet 구현
+- [Mobicents SIP Servlets](http://www.mobicents.org/products_sip_servlets.html): 인증된 오픈소스 SIP Servlet 구현
 - [Mock Server](http://mock-server.com/): Netty를 사용해 HTTP/HTTPS 인터페이스를 가진 시스템을 모킹하는 모킹, 프록싱 프레임워크
 - [Moquette MQTT broker](http://code.google.com/p/moquette-mqtt): Netty를 프로토콜 코덱으로 사용하는 단순한 MQTT 브로커
 - [Naggati](https://github.com/twitter/naggati2): Scala로 작성된 Netty용 프로토콜 빌더 (DEPRECATED).
@@ -259,7 +259,7 @@
   - 모든 종류의 미디어 파일을 트랜스코딩, 스트리밍
 - [Protobuf-RPC-Pro](https://github.com/pjklauser/protobuf-rpc-pro): Google Protocol Buffer RPC 서비스의 자바 구현
 - [Pushy](http://relayrides.github.io/pushy/): APNs(iOS/OS X) 푸시 알림을 보내는 자바 라이브러리
-- [Ratpack](http://www.ratpack.io/): 고성능 웹 애플리케이션을 만들기 위한 단순하고 강력한 툴킷
+- [Ratpack](http://www.ratpack.io/): 고성능 웹 애플리케이션을 만들기 위한 단순한 툴킷
 - [Redisson](https://github.com/mrniko/redisson): Redis 서버 위에 분산, 확장 가능한 자바 자료구조(Set, SortedSet, Map, ConcurrentMap, List, Queue, Deque, Lock, AtomicLong, CountDownLatch, Pub/Sub, HyperLogLog)를 제공
 - [RESTExpress](https://github.com/RestExpress/RestExpress): 자바로 독립 실행형 REST 서비스를 구축하기 위한 경량 마이크로 프레임워크
   - JSON, XML 직렬화와 ISO 8601 날짜 형식을 기본 지원

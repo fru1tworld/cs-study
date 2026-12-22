@@ -17,7 +17,7 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
 #### 호환성
 
-- 특정 `cqlsh` 버전은 공식적으로 그에 대응하는 Cassandra 릴리스(release)와만 동작하도록 보장됨
+- 각 `cqlsh` 버전은 대응하는 Cassandra 릴리스(release)와의 동작만 공식적으로 보장함
   - 다른 버전과도 비공식적으로(unofficially) 동작할 수는 있음
 
 <a id="선택적-의존성optional-dependencies"></a>
@@ -28,7 +28,7 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
 - pytz: Python 3.9 이상에서는 `cqlshrc` 설정 또는 `TZ` 환경 변수(environment variable)로 타임존(timezone) 표시를 활성화함
   - Python 3.8 이하에서는 `pytz`를 직접 설치해야 함
-- cython: 핵심 Python 모듈을 컴파일(compile)하여 `COPY` 작업의 성능을 향상시킴
+- cython: 핵심 Python 모듈을 컴파일(compile)하여 `COPY` 작업의 성능을 높임
 
 <a id="설정-파일configuration-files"></a>
 
@@ -195,13 +195,13 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
   - 옵션:
 
-  - `MAXREQUESTS`: 동시에 가져올 수 있는 최대 토큰 범위(token range) 페치(fetch) 수임(기본값: 6).
-  - `PAGESIZE`: 페이지당 행 수임(기본값: 1000).
-  - `PAGETIMEOUT`: 페이지 타임아웃임(기본값: 1000개 항목당 10초).
-  - `BEGINTOKEN, ENDTOKEN`: 토큰 범위임(기본값: 전체 링(full ring)).
-  - `MAXOUTPUTSIZE`: 최대 출력 줄 수임
-    - `-1`은 무제한(기본값)임
-  - `ENCODING`: 문자 인코딩임(기본값: utf8).
+  - `MAXREQUESTS`: 동시에 페치(fetch)할 수 있는 토큰 범위(token range)의 최대 개수(기본값: 6)
+  - `PAGESIZE`: 페이지당 행 수(기본값: 1000)
+  - `PAGETIMEOUT`: 페이지 타임아웃(기본값: 1000개 항목당 10초)
+  - `BEGINTOKEN, ENDTOKEN`: 토큰 범위(기본값: 전체 링(full ring))
+  - `MAXOUTPUTSIZE`: 최대 출력 줄 수
+    - `-1`은 무제한(기본값)
+  - `ENCODING`: 문자 인코딩(기본값: utf8)
 
   - 특수 파일 값: `STDOUT`을 지정하면 표준 출력(standard output)으로 출력함
 
@@ -213,16 +213,16 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
   - 옵션:
 
-  - `INGESTRATE`: 초당 처리되는 최대 행 수임(기본값: 100000).
-  - `MAXROWS`: 가져올 최대 행 수임(`-1`은 무제한, 기본값).
-  - `SKIPROWS`: 건너뛸 처음 행 수임(기본값: 0).
-  - `SKIPCOLS`: 무시할 컬럼들을 쉼표(comma)로 구분하여 지정함
-  - `MAXPARSEERRORS`: 최대 파싱 오류(parsing error) 수임(`-1`은 무제한, 기본값).
-  - `MAXINSERTERRORS`: 최대 삽입 오류(insert error) 수임(`-1`은 무제한, 기본값: 1000).
-  - `ERRFILE`: 오류 파일 위치임(기본값: `import_<ks>_<table>.err`).
-  - `MAXBATCHSIZE`: 배치(batch)당 행 수임(기본값: 20).
-  - `MINBATCHSIZE`: 배치당 최소 행 수임(기본값: 10).
-  - `CHUNKSIZE`: 워커 프로세스(worker process)당 행 수임(기본값: 5000).
+  - `INGESTRATE`: 초당 처리하는 최대 행 수(기본값: 100000)
+  - `MAXROWS`: 가져올 최대 행 수(`-1`은 무제한, 기본값)
+  - `SKIPROWS`: 처음에 건너뛸 행 수(기본값: 0)
+  - `SKIPCOLS`: 무시할 컬럼 목록(쉼표(comma)로 구분)
+  - `MAXPARSEERRORS`: 최대 파싱 오류(parsing error) 수(`-1`은 무제한, 기본값)
+  - `MAXINSERTERRORS`: 최대 삽입 오류(insert error) 수(`-1`은 무제한, 기본값: 1000)
+  - `ERRFILE`: 오류 파일 위치(기본값: `import_<ks>_<table>.err`)
+  - `MAXBATCHSIZE`: 배치(batch)당 행 수(기본값: 20)
+  - `MINBATCHSIZE`: 배치당 최소 행 수(기본값: 10)
+  - `CHUNKSIZE`: 워커 프로세스(worker process)당 행 수(기본값: 5000)
 
   - 특수 파일 값: `STDIN`을 지정하면 표준 입력(standard input)에서 읽어 들임
 
@@ -230,15 +230,15 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
   - 다음 옵션은 `COPY TO`와 `COPY FROM` 양쪽 모두에서 사용할 수 있음
 
-  - `NULLVAL`: 널(null) 자리 표시자(placeholder)임(기본값: `"null"`).
-  - `HEADER`: 컬럼 이름을 포함하거나 검사함(기본값: false).
-  - `DECIMALSEP`: 소수점 구분자(decimal separator)임(기본값: `"."`).
-  - `THOUSANDSSEP`: 천 단위 구분자(thousands separator)임(기본값: 빈 문자열).
-  - `BOOLSTYLE`: 불리언(boolean) 형식임(기본값: `"True,False"`).
-  - `NUMPROCESSES`: 자식 워커 프로세스(child worker process) 수임(기본값: 16, 최대값: `num_cores-1`).
-  - `MAXATTEMPTS`: 실패한 작업의 최대 재시도(retry) 횟수임(기본값: 5).
-  - `REPORTFREQUENCY`: 상태 업데이트 간격(초 단위)임(기본값: 0.25).
-  - `RATEFILE`: 선택적 속도 통계(rate statistics) 출력 파일임
+  - `NULLVAL`: 널(null) 자리 표시자(placeholder)(기본값: `"null"`)
+  - `HEADER`: 컬럼 이름을 포함하거나 검사함(기본값: false)
+  - `DECIMALSEP`: 소수점 구분자(decimal separator)(기본값: `"."`)
+  - `THOUSANDSSEP`: 천 단위 구분자(thousands separator)(기본값: 빈 문자열)
+  - `BOOLSTYLE`: 불리언(boolean) 형식(기본값: `"True,False"`)
+  - `NUMPROCESSES`: 자식 워커 프로세스(child worker process) 수(기본값: 16, 최대값: `num_cores-1`)
+  - `MAXATTEMPTS`: 실패한 작업의 최대 재시도(retry) 횟수(기본값: 5)
+  - `REPORTFREQUENCY`: 상태 업데이트 간격(초 단위, 기본값: 0.25)
+  - `RATEFILE`: 속도 통계(rate statistics)를 출력할 파일(선택 사항)
 
 <a id="따옴표-이스케이프escaping-quotes"></a>
 
@@ -254,7 +254,7 @@ CQL(Cassandra Query Language)을 명령줄에서 실행하려면 Cassandra 패�
 
 ### nodetool
 
-`cqlsh`로 쿼리와 스키마를 다룬다면, `nodetool`로는 Cassandra 노드의 상태를 확인하고 관리 작업을 수행한다. `nodetool`은 JMX(Java Management Extensions)를 통해 노드와 통신하는 명령줄 유틸리티다.
+`nodetool`은 Cassandra 노드의 상태를 확인하고 관리 작업을 수행하는 명령줄 유틸리티다. JMX(Java Management Extensions)를 통해 노드와 통신한다.
 
 <a id="사용법usage와-시놉시스synopsis"></a>
 
@@ -273,20 +273,19 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
 
 - 다음 JMX 공통 옵션은 모든 `nodetool` 명령에서 사용할 수 있음
 
-- `-h <host>, --host <host>`: 노드의 호스트 이름(hostname) 또는 IP 주소임
-- `-p <port>, --port <port>`: 원격 JMX 에이전트(remote jmx agent) 포트 번호임
+- `-h <host>, --host <host>`: 노드의 호스트 이름(hostname) 또는 IP 주소
+- `-p <port>, --port <port>`: 원격 JMX 에이전트(remote jmx agent) 포트 번호
 - `-pp, --print-port`: 4.0 모드로 동작하여 포트 번호로 호스트를 구분(disambiguate)함
-- `-pw <password>, --password <password>`: 원격 JMX 에이전트 비밀번호임
-- `-pwf <passwordFilePath>, --password-file <passwordFilePath>`: JMX 비밀번호 파일(password file) 경로임
-- `-u <username>, --username <username>`: 원격 JMX 에이전트 사용자 이름임
-- `--`: 명령줄 옵션과 인자(argument) 목록을 분리하는 데 사용함(인자가 명령줄 옵션으로 오인될 수 있을 때 유용함).
+- `-pw <password>, --password <password>`: 원격 JMX 에이전트 비밀번호
+- `-pwf <passwordFilePath>, --password-file <passwordFilePath>`: JMX 비밀번호 파일(password file) 경로
+- `-u <username>, --username <username>`: 원격 JMX 에이전트 사용자 이름
+- `--`: 명령줄 옵션과 인자(argument) 목록을 분리함(인자가 명령줄 옵션으로 오인될 수 있을 때 유용함)
 
 <a id="전체-서브커맨드-목록"></a>
 
 #### 전체 서브커맨드 목록
 
-- `nodetool`은 매우 많은 서브커맨드를 제공함
-  - 기능별로 분류한 전체 목록은 다음과 같음
+- 기능별로 분류한 전체 서브커맨드는 다음과 같음
 
 - 노드 관리(Node Management): `assassinate`, `bootstrap`, `decommission`, `join`, `move`, `removenode`
 - 클러스터 정보(Cluster Information): `describecluster`, `describering`, `gossipinfo`, `ring`, `status`
@@ -370,7 +369,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
     - `-full, --full`: 전체 리페어(full repair)를 수행함
     - `-hosts, --in-hosts`: 특정 호스트(host)를 리페어함
     - `-iuk, --ignore-unreplicated-keyspaces`: 복제되지 않은 키스페이스(unreplicated keyspace)를 무시함
-    - `-j, --job-threads`: 동시 리페어 작업 스레드(repair job thread) 수임(기본값: 1, 최대: 4).
+    - `-j, --job-threads`: 동시 리페어 작업 스레드(repair job thread) 수(기본값: 1, 최대: 4)
     - `-local, --in-local-dc`: 동일 데이터센터 내 노드에 대해서만 리페어함
     - `-os, --optimise-streams`: 스트림(stream) 수를 줄임(실험적(experimental) 기능).
     - `-paxos-only, --paxos-only`: 테이블 데이터가 아닌 Paxos 작업만 리페어함
@@ -416,7 +415,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
     nodetool [...common...] cleanup [(-j <jobs> | --jobs <jobs>)] [--] [<keyspace> <tables>...]
     ```
   - 옵션:
-    - `-j, --jobs`: 동시에 정리할 SSTable 수임
+    - `-j, --jobs`: 동시에 정리할 SSTable 수
       - `0`으로 설정하면 사용 가능한 모든 컴팩션 스레드를 사용함
     - `[<keyspace> <tables>...]`: 키스페이스와 하나 이상의 테이블임
 
@@ -443,7 +442,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
 
 - decommission
 
-  - 목적: 현재 연결 중인 노드를 디커미션(decommission)함(클러스터에서 우아하게 제거).
+  - 목적: 현재 연결 중인 노드를 디커미션(decommission)함(클러스터에서 정상 절차로 제거)
   - 시놉시스:
 
     ```
@@ -583,18 +582,18 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
         [(-s | --skip-corrupted)] [--] [<keyspace> <tables>...]
     ```
   - 옵션:
-    - `-j, --jobs`: 동시에 스크럽할 SSTable 수임
+    - `-j, --jobs`: 동시에 스크럽할 SSTable 수
       - `0`으로 설정하면 사용 가능한 모든 컴팩션 스레드를 사용함
     - `-n, --no-validate`: 컬럼 검증기(column validator)를 사용해 컬럼을 검증하지 않음
     - `-ns, --no-snapshot`: `disableSnapshot`이 false이면 스크럽 대상 CF(Column Family)를 먼저 스냅샷함(기본값 false).
     - `-r, --reinsert-overflowed-ttl`: CASSANDRA-14092의 영향으로 만료 날짜(expiration date)가 오버플로(overflow)된 행을, 지원되는 최대 만료 날짜인 `2038-01-19T03:14:06+00:00`으로 다시 작성(rewrite)함
-      - 해당 행들은 영향받은 행의 컴팩션 중 생성되었을 수 있는 잠재적 툼스톤(tombstone)을 덮어쓰거나 대체하기 위해, 원래 타임스탬프에 1밀리초(millisecond)를 더한 값으로 다시 작성됨
+      - 이때 타임스탬프는 원래 값에 1밀리초(millisecond)를 더함. 영향받은 행을 컴팩션하는 동안 생성되었을 수 있는 툼스톤(tombstone)을 덮어쓰거나 대체하기 위함임
     - `-s, --skip-corrupted`: 카운터 테이블(counter table)을 스크럽할 때에도 손상된 파티션(corrupted partition)을 건너뜀(기본값 false).
     - `[<keyspace> <tables>...]`: 키스페이스와 하나 이상의 테이블임
 
 - upgradesstables
 
-  - 목적: 현재 버전이 아닌 SSTable(요청된 테이블의)을 다시 작성하여 현재 버전으로 업그레이드함
+  - 목적: 요청한 테이블의 SSTable 중 현재 버전이 아닌 것을 다시 작성하여 현재 버전으로 업그레이드함
   - 시놉시스:
 
     ```
@@ -605,9 +604,9 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
     ```
   - 옵션:
     - `-a, --include-all-sstables`: 이미 현재 버전인 SSTable을 포함하여 모든 SSTable을 대상으로 함
-    - `-j, --jobs`: 동시에 업그레이드할 SSTable 수임
+    - `-j, --jobs`: 동시에 업그레이드할 SSTable 수
       - `0`으로 설정하면 사용 가능한 모든 컴팩션 스레드를 사용함
-    - `-t, --max-timestamp`: 이 max-timestamp보다 이전(오래된)에 생성된 SSTable만 컴팩션함(즉, 로컬 생성 시각이 지정한 타임스탬프보다 오래된 것).
+    - `-t, --max-timestamp`: 로컬 생성 시각이 지정한 타임스탬프보다 오래된 SSTable만 컴팩션함
     - `[<keyspace> <tables>...]`: 키스페이스와 하나 이상의 테이블임
 
 - verify
@@ -628,7 +627,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
     - `-e, --extended-verify`: SSTable 체크섬 확인을 넘어 각 셀(cell) 데이터까지 검증함
     - `-f, --force`: verify 도구의 비활성화를 무시함(주의 사항은 CASSANDRA-9947 참조).
     - `-q, --quick`: 빠른 검사를 수행함
-      - 체크섬 검증을 위해 모든 데이터를 읽는 것을 피함
+      - 체크섬을 검증하려고 모든 데이터를 읽지는 않음
     - `-r, --rsc`: 손상된 SSTable의 리페어 상태(repair status)를 변경(mutate)함
     - `-t, --check-tokens`: SSTable의 모든 토큰이 이 노드 소유인지 검증함
     - `[<keyspace> <tables>...]`: 키스페이스와 하나 이상의 테이블임
@@ -726,7 +725,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
 
 ### SSTable 도구
 
-- SSTable 도구는 디스크에 저장된 SSTable 파일을 직접 다루기 위한 오프라인(offline) 유틸리티 모음임
+- SSTable 도구는 디스크에 저장된 SSTable 파일을 직접 다루는 오프라인(offline) 유틸리티 모음임
 
 > 중요: 이 도구들을 실행하기 전에 반드시 Cassandra를 중지(stop)해야 하며, 그렇지 않으면 예기치 않은 결과(unexpected result)가 발생함. (단, `sstablepartitions`는 Cassandra가 실행 중이지 않아도 됨.)
 
@@ -772,31 +771,31 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
 - 옵션:
   - `-d, --nodes <initial hosts>`: 필수
     - 링 정보를 얻기 위한 초기 호스트(initial host)들을 쉼표로 구분함
-  - `-u, --username <username>`: Cassandra 인증 사용자 이름임
-  - `-pw, --password <password>`: Cassandra 인증 비밀번호임
-  - `-p, --port <native transport port>`: 네이티브 연결 포트임(기본값: 9042).
-  - `-sp, --storage-port <storage port>`: 노드 간(internode) 통신 포트임(기본값: 7000).
-  - `-ssp, --ssl-storage-port <ssl storage port>`: TLS 노드 간 통신 포트임(기본값: 7001).
+  - `-u, --username <username>`: Cassandra 인증 사용자 이름
+  - `-pw, --password <password>`: Cassandra 인증 비밀번호
+  - `-p, --port <native transport port>`: 네이티브 연결 포트(기본값: 9042)
+  - `-sp, --storage-port <storage port>`: 노드 간(internode) 통신 포트(기본값: 7000)
+  - `-ssp, --ssl-storage-port <ssl storage port>`: TLS 노드 간 통신 포트(기본값: 7001)
   - `--no-progress`: 진행 상황(progress) 표시를 억제함
-  - `-t, --throttle <throttle>`: (사용 중단(Deprecated)) Mbit 단위 스로틀 속도임(기본값: 무제한).
-  - `--throttle-mib <throttle-mib>`: MiB/s 단위 스로틀 속도임(기본값: 무제한).
-  - `-idct, --inter-dc-throttle <inter-dc-throttle>`: (사용 중단) Mbit 단위 데이터센터 간(inter-datacenter) 스로틀임(기본값: 무제한).
-  - `--inter-dc-throttle-mib <inter-dc-throttle-mib>`: MiB/s 단위 데이터센터 간 스로틀임(기본값: 무제한).
-  - `--entire-sstable-throttle-mib <throttle-mib>`: MiB/s 단위 전체 SSTable(entire SSTable) 스로틀임(기본값: 무제한).
-  - `--entire-sstable-inter-dc-throttle-mib <inter-dc-throttle-mib>`: MiB/s 단위 전체 SSTable 데이터센터 간 스로틀임(기본값: 무제한).
-  - `-cph, --connections-per-host <connectionsPerHost>`: 호스트당 동시 연결(concurrent connection) 수임
-  - `-i, --ignore <NODES>`: 스트리밍에서 제외할 노드 목록(쉼표 구분)임
-  - `-alg, --ssl-alg <ALGORITHM>`: 클라이언트 SSL 알고리즘임(기본값: SunX509).
-  - `-ciphers, --ssl-ciphers <CIPHER-SUITES>`: SSL 암호화 스위트(cipher suite) 목록(쉼표 구분)임
-  - `-ks, --keystore <KEYSTORE>`: 클라이언트 SSL 키스토어(keystore) 전체 경로임
-  - `-kspw, --keystore-password <KEYSTORE-PASSWORD>`: 키스토어 비밀번호임
-  - `-st, --store-type <STORE-TYPE>`: 스토어 타입(store type)임
-  - `-ts, --truststore <TRUSTSTORE>`: 클라이언트 SSL 트러스트스토어(truststore) 전체 경로임
-  - `-tspw, --truststore-password <TRUSTSTORE-PASSWORD>`: 트러스트스토어 비밀번호임
-  - `-prtcl, --ssl-protocol <PROTOCOL>`: SSL 연결 프로토콜임(기본값: TLS).
-  - `-ap, --auth-provider <auth provider>`: 사용자 정의 `AuthProvider` 클래스명임
-  - `-f, --conf-path <path to config file>`: 스트리밍 및 암호화 옵션을 위한 `cassandra.yaml` 파일 경로임(`stream_throughput_outbound`, `server_encryption_options`, `client_encryption_options`만 읽으며, CLI 옵션이 YAML 값을 덮어씀).
-  - `-v, --verbose`: 상세 출력임
+  - `-t, --throttle <throttle>`: (사용 중단(Deprecated)) Mbit 단위 스로틀 속도(기본값: 무제한)
+  - `--throttle-mib <throttle-mib>`: MiB/s 단위 스로틀 속도(기본값: 무제한)
+  - `-idct, --inter-dc-throttle <inter-dc-throttle>`: (사용 중단) Mbit 단위 데이터센터 간(inter-datacenter) 스로틀(기본값: 무제한)
+  - `--inter-dc-throttle-mib <inter-dc-throttle-mib>`: MiB/s 단위 데이터센터 간 스로틀(기본값: 무제한)
+  - `--entire-sstable-throttle-mib <throttle-mib>`: MiB/s 단위 전체 SSTable(entire SSTable) 스로틀(기본값: 무제한)
+  - `--entire-sstable-inter-dc-throttle-mib <inter-dc-throttle-mib>`: MiB/s 단위 전체 SSTable 데이터센터 간 스로틀(기본값: 무제한)
+  - `-cph, --connections-per-host <connectionsPerHost>`: 호스트당 동시 연결(concurrent connection) 수
+  - `-i, --ignore <NODES>`: 스트리밍에서 제외할 노드 목록(쉼표 구분)
+  - `-alg, --ssl-alg <ALGORITHM>`: 클라이언트 SSL 알고리즘(기본값: SunX509)
+  - `-ciphers, --ssl-ciphers <CIPHER-SUITES>`: SSL 암호화 스위트(cipher suite) 목록(쉼표 구분)
+  - `-ks, --keystore <KEYSTORE>`: 클라이언트 SSL 키스토어(keystore) 전체 경로
+  - `-kspw, --keystore-password <KEYSTORE-PASSWORD>`: 키스토어 비밀번호
+  - `-st, --store-type <STORE-TYPE>`: 스토어 타입(store type)
+  - `-ts, --truststore <TRUSTSTORE>`: 클라이언트 SSL 트러스트스토어(truststore) 전체 경로
+  - `-tspw, --truststore-password <TRUSTSTORE-PASSWORD>`: 트러스트스토어 비밀번호
+  - `-prtcl, --ssl-protocol <PROTOCOL>`: SSL 연결 프로토콜(기본값: TLS)
+  - `-ap, --auth-provider <auth provider>`: 사용자 정의 `AuthProvider` 클래스명
+  - `-f, --conf-path <path to config file>`: 스트리밍 및 암호화 옵션을 읽을 `cassandra.yaml` 파일 경로(`stream_throughput_outbound`, `server_encryption_options`, `client_encryption_options`만 읽으며, CLI 옵션이 YAML 값을 덮어씀)
+  - `-v, --verbose`: 상세 출력
   - `-h, --help`: 도움말 메시지를 표시함
 - 예시: 스냅샷 SSTable 적재, SSL 클러스터 설정, 진행 상황 억제, 상세 로깅, 스로틀링, 호스트당 다중 연결을 통한 속도 향상 등
 
@@ -953,15 +952,15 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
   sstablelevelreset --really-reset <keyspace> <table>
   ```
 - 옵션:
-  - `--really-reset`: (필수) 침습적(intrusive)인 명령이 실수로 실행되지 않도록 보장하는 필수 플래그임
+  - `--really-reset`: 영향이 큰(intrusive) 명령이 실수로 실행되지 않게 하는 필수 플래그임
 - 출력 메시지 예시: `"Changing level from 1 to 0 on ..."`; `"Skipped ... since it is already on level 0"`; `"ColumnFamily not found: keyspace/evenlog"`; `"Found no sstables, did you give the correct keyspace/table?"`
 
 <a id="sstableofflinerelevel"></a>
 
 #### sstableofflinerelevel
 
-- 기능: `LeveledCompactionStrategy`를 사용할 때, 최근 부트스트랩된 노드에서 SSTable이 L0에 묶여 컴팩션이 따라잡지 못하는 경우가 있음
-  - 이 도구는 SSTable을 마지막 토큰(last token) 기준으로 정렬하고 위에서 아래로(top-down) 레벨을 재구성하여 겹침(overlap) 없이 가능한 한 가장 높은 레벨로 끌어올림
+- 기능: `LeveledCompactionStrategy`를 사용할 때, 최근 부트스트랩된 노드에서 SSTable이 L0에 묶여 컴팩션이 따라잡지 못하는 경우에 사용함
+  - SSTable을 마지막 토큰(last token) 기준으로 정렬하고 위에서 아래로(top-down) 레벨을 재구성하여 겹침(overlap) 없이 가능한 한 가장 높은 레벨로 끌어올림
   - 먼저 Cassandra를 중지해야 함(스크립트가 이를 확인하지는 않음). 잘못된 키스페이스/테이블을 지정하면 `IllegalArgumentException`을 발생시킴
 - 사용법:
 
@@ -1004,16 +1003,16 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
   sstablepartitions <options> <sstable files or directories>
   ```
 - 옵션:
-  - `-t, --min-size <arg>`: 파티션 크기 임계값(바이트 또는 단위 표기, 예: 10KiB, 20MiB, 30GiB)임
-  - `-w, --min-rows <arg>`: 파티션 행 수 임계값임
-  - `-c, --min-cells <arg>`: 파티션 셀 수 임계값임
-  - `-o, --min-tombstones <arg>`: 파티션 툼스톤 수 임계값임
-  - `-k, --key <arg>`: 전체를 스캔하는 대신 포함할 특정 파티션 키임
-  - `-x, --exclude-key <arg>`: 제외할 파티션 키임
+  - `-t, --min-size <arg>`: 파티션 크기 임계값(바이트 또는 단위 표기, 예: 10KiB, 20MiB, 30GiB)
+  - `-w, --min-rows <arg>`: 파티션 행 수 임계값
+  - `-c, --min-cells <arg>`: 파티션 셀 수 임계값
+  - `-o, --min-tombstones <arg>`: 파티션 툼스톤 수 임계값
+  - `-k, --key <arg>`: 전체를 스캔하는 대신 포함할 특정 파티션 키
+  - `-x, --exclude-key <arg>`: 제외할 파티션 키
   - `-r, --recursive`: SSTable을 재귀적(recursive)으로 스캔함
   - `-b, --backups`: 디렉터리 스캔 시 백업(backup) 데이터를 포함함
   - `-s, --snapshots`: 디렉터리 스캔 시 스냅샷을 포함함
-  - `-u, --current-timestamp <arg>`: TTL 만료 계산을 위한 에폭(epoch) 이후 초 단위 타임스탬프임
+  - `-u, --current-timestamp <arg>`: TTL 만료 계산에 쓰는 에폭(epoch) 이후 초 단위 타임스탬프
   - `-y, --partitions-only`: 행/셀/툼스톤 세부 정보를 제외하고 간단한 파티션 정보만 표시함
   - `-m, --csv`: CSV 기계 판독 형식으로 출력함
 - 예시: 단일 SSTable; 여러 SSTable이 있는 디렉터리; 크기 기준 필터(100MiB 이상); 툼스톤 수 기준 필터(1000개 이상); 결합 필터를 사용한 CSV 출력
@@ -1026,7 +1025,7 @@ nodetool [(-pwf <passwordFilePath> | --password-file <passwordFilePath>)]
 
 #### 개요
 
-클러스터가 어떤 부하를 감당하는지 알아보려면 `cassandra-stress`로 벤치마크와 부하 테스트를 수행한다. 임의의 CQL 테이블과 쿼리를 실행할 수 있어 자신의 데이터 모델을 직접 측정할 수 있다. 특히 User 모드는 사용자가 정의한 스키마를 검증하는 데 초점을 둔다.
+`cassandra-stress`는 클러스터의 벤치마크와 부하 테스트를 수행하는 도구다. 임의의 CQL 테이블과 쿼리를 실행할 수 있어 자신의 데이터 모델을 직접 측정할 수 있다. 특히 User 모드는 사용자가 정의한 스키마를 검증하는 데 초점을 둔다.
 
 - `cassandra-stress`로 할 수 있는 일:
 
@@ -1092,9 +1091,9 @@ cassandra-stress help <command|option>
 
 #### User 모드와 YAML 프로파일
 
-User 모드에서는 실제 애플리케이션의 스키마와 쿼리로 부하를 만들 수 있다. 이 방식으로 테스트하면 애플리케이션이 확장될 때 데이터 모델이 어떻게 동작하는지 확인할 수 있다. 테스트에 사용할 스키마와 데이터 분포, 쿼리는 YAML 프로파일(profile)에 정의한다.
+User 모드에서는 실제 애플리케이션의 스키마와 쿼리로 부하를 만들어, 애플리케이션이 확장될 때 데이터 모델이 어떻게 동작하는지 확인할 수 있다. 테스트에 사용할 스키마와 데이터 분포, 쿼리는 YAML 프로파일(profile)에 정의한다.
 
-- YAML 설정 파일은 다음을 정의함:
+- YAML 프로파일의 구성:
 
 ```yaml
 specname: [식별자(identifier)]
@@ -1131,7 +1130,7 @@ cassandra-stress user profile=./example.yaml duration=1m "ops(insert=1,latest_ev
 
 #### 고급 기능(Advanced Features)
 
-- 문서에서는 경량 트랜잭션(lightweight transaction) 지원, 다중 YAML 프로파일(multiple YAML profiles), 전송 옵션을 통한 SSL 설정, 테스트 실행 간 성능 시각화를 위한 그래프 생성 등을 지원한다고 설명함
+- 경량 트랜잭션(lightweight transaction), 다중 YAML 프로파일(multiple YAML profiles), 전송 옵션을 통한 SSL 설정, 테스트 실행 간 성능을 시각화하는 그래프 생성 등을 지원함
 
 <a id="참고-자료"></a>
 
@@ -1149,17 +1148,17 @@ cassandra-stress user profile=./example.yaml duration=1m "ops(insert=1,latest_ev
 
 ### 개요
 
-Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비정상적으로 동작하는지 찾는다. 조사할 노드를 정한 뒤 로그와 인트로스펙션 도구로 프로세스 내부 상태를 살펴보면 원인을 좁힐 수 있다. 다른 분산 Java 프로그램을 디버깅할 때와 같은 접근이다.
+Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비정상적으로 동작하는지 찾는다. 조사할 노드를 정한 뒤 로그와 인트로스펙션 도구로 프로세스 내부 상태를 확인하면 원인을 좁힐 수 있다. 다른 분산 Java 프로그램을 디버깅할 때와 같은 접근이다.
 
 - 이 문서의 예제들은 대부분 Linux/Unix 시스템을 기준으로 작성되었음
   - 다른 플랫폼에서는 그에 상응하는 도구가 필요할 수 있음
 
 - 트러블슈팅은 다음 네 가지 주제로 구성됨
 
-- 1\. 문제 노드 찾기 (Finding nodes): 클러스터 안에서 어떤 머신이 문제를 겪고 있는지 위치를 파악함
-- 2\. 로그 읽기 (Reading logs): 진단(diagnostic) 정보를 얻기 위해 Cassandra 로그 파일을 이해하고 해석함
-- 3\. nodetool 활용 (Using nodetool): Cassandra의 명령줄(command-line) 관리 유틸리티를 사용하여 클러스터를 분석함
-- 4\. 외부 도구 활용 (Using tools): 외부 도구를 사용하여 클러스터 동작을 더 깊이 조사하고 분석함
+- 1\. 문제 노드 찾기 (Finding nodes): 클러스터 안에서 문제를 겪고 있는 머신을 찾음
+- 2\. 로그 읽기 (Reading logs): Cassandra 로그 파일에서 진단(diagnostic) 정보를 얻음
+- 3\. nodetool 활용 (Using nodetool): Cassandra의 명령줄(command-line) 관리 유틸리티로 클러스터를 분석함
+- 4\. 외부 도구 활용 (Using tools): 외부 도구로 클러스터 동작을 더 깊이 분석함
 
 <a id="문제-노드-찾기-find-the-misbehaving-nodes"></a>
 
@@ -1173,11 +1172,10 @@ Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비�
 
 #### 클라이언트 로그와 에러 (Client Logs and Errors)
 
-클라이언트에 남은 예외는 쿼리 검증 단계에서 거부됐는지, 필요한 복제본이 부족했는지, 응답을 기다리다 시간이 지났는지 구분하는 단서다. 자주 등장하는 예외부터 살펴보면 다음과 같다.
+클라이언트에 남은 예외는 쿼리 검증 단계에서 거부됐는지, 필요한 복제본이 부족했는지, 응답을 기다리다 시간이 지났는지 구분하는 단서다. 자주 등장하는 예외는 다음과 같다.
 
 - `SyntaxError` (및 기타 `QueryValidationException`): 클라이언트가 잘못된 형식의 요청을 보냈음을 의미함
-  - 서버 문제인 경우는 드물고, 대개 쿼리 자체에 문제가 있음
-  - 이 에러가 보이면 거의 항상 클라이언트 측 쿼리를 확인해야 함
+  - 서버 문제인 경우는 드물고 대개 쿼리 자체에 문제가 있으므로, 거의 항상 클라이언트 측 쿼리부터 확인해야 함
 
 - `UnavailableException`: Cassandra 코디네이터 노드가 사용 가능한 복제본이 충분하지 않다고 판단하여 쿼리를 거부했음을 의미함
   - 일관성 수준을 만족시킬 만큼 충분한 복제본이 살아 있지 않다는 뜻이며, 여러 노드가 다운되어 있을 가능성을 시사함
@@ -1186,15 +1184,13 @@ Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비�
   - 클라이언트의 타임아웃 설정이 지나치게 짧게 잡혀 있을 때 자주 발생함
 
 - `ReadTimeoutException` / `WriteTimeoutException`: 클라이언트가 별도로 더 짧은 타임아웃을 지정하지 않은 상태에서 `cassandra.yaml`에 지정된 값에 따라 코디네이터 타임아웃이 발생한 경우임
-  - 대개 심각한 서버 측 문제를 나타내므로, 클라이언트 측 타임아웃보다 훨씬 심각한 신호로 해석해야 함
-
-`SyntaxError`라면 클라이언트 쿼리부터 확인하면 된다. 반면 `ReadTimeoutException`이나 `WriteTimeoutException`이라면 특정 노드나 클러스터 전반의 상태를 살펴봐야 한다. 이 구분을 먼저 해야 조사할 범위를 좁힐 수 있다.
+  - 대개 심각한 서버 측 문제를 나타내며, 클라이언트 측 타임아웃보다 훨씬 심각한 신호이므로 특정 노드나 클러스터 전반의 상태를 확인해야 함
 
 <a id="메트릭-metrics"></a>
 
 #### 메트릭 (Metrics)
 
-- 클라이언트 로그로 문제의 대략적인 위치를 파악했다면, 다음으로는 메트릭을 분석하여 어떤 노드가 문제를 일으키는지 더 구체적으로 좁혀나감
+- 클라이언트 로그로 문제의 대략적인 위치를 파악한 뒤, 메트릭을 분석하여 문제를 일으키는 노드를 좁혀 나감
 
 - 에러: 드롭된 메시지 (Errors / Dropped Messages)
 
@@ -1209,7 +1205,7 @@ Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비�
 
   - 2\. 코디네이터 지연과 복제본 지연이 일부 노드에서 동시에 상승하는 경우: 특정 토큰 범위를 담당하는 복제본들이 느려졌음을 의미함
 
-  - 3\. 코디네이터 지연과 로컬 지연이 다수의 노드에서 모두 높은 경우: 클러스터 전반의 용량 부족이거나 새로운 쿼리 패턴이 도입된 경우가 원인인 경우가 많음
+  - 3\. 코디네이터 지연과 로컬 지연이 다수의 노드에서 모두 높은 경우: 클러스터 전반의 용량 부족이나 새로 도입된 쿼리 패턴이 원인일 때가 많음
 
 - 쿼리 비율 / 배치 증폭 (Query Rates / Batch Amplification)
 
@@ -1246,13 +1242,13 @@ Cassandra에 문제가 생기면 먼저 클러스터에서 어느 머신이 비�
 $ grep 'WARN\|ERROR' system.log | tail
 ```
 
-- `system.log`는 시작 시 발생하는 이벤트, 예외, 그리고 운영 중 발생하는 주요 사건들을 기록하므로, 트러블슈팅의 출발점으로 가장 먼저 살펴봐야 할 로그임
+- 트러블슈팅할 때 가장 먼저 확인해야 할 로그임
 
 <a id="debuglog"></a>
 
 #### debug.log
 
-- `debug.log`는 트러블슈팅에 유용한 추가 디버깅 정보를 담고 있으며, 특히 다음 내용에 대한 상세한 정보를 제공함
+- `debug.log`는 트러블슈팅에 유용한 추가 디버깅 정보를 담고 있으며, 특히 다음 내용을 자세히 기록함
 
 - 컴팩션(compaction) 활동 및 SSTable 정보
 - 멤테이블 플러시(memtable flush) 연산과 그것이 커밋로그(commitlog)에 미치는 영향
@@ -1285,7 +1281,7 @@ $ grep "Enqueuing flush" debug.log | cut -f 10 -d ' ' | sort | uniq -c
   - 이 로그를 분석하면 JVM 튜닝에 필요한 정보를 얻을 수 있음
   - GC 일시 정지는 Cassandra의 테일 레이턴시를 일으키는 주요 원인 중 하나임
 
-- `gc.log`의 출력 예시는 다음과 같이 일시 정지 메트릭을 보여줌
+- 일시 정지 메트릭의 출력 예시는 다음과 같음
 
 ```
 2018-08-29T00:19:39.522+0000: 3022663.591: Total time for which
@@ -1301,9 +1297,9 @@ threads took: 0.0008189 seconds
 $ grep stopped gc.log.0.current | cut -f 11 -d ' ' | sort -n | tail
 ```
 
-- 이처럼 일시 정지 시간을 추출하여 정렬하면 수 초에 달하는 JVM 일시 정지를 식별할 수 있음
-  - 이러한 장시간 일시 정지는 디스크 지연 문제로 인해 세이프포인트 진입이 지연되면서 발생하는 경우가 많음
-  - 일시 정지 시간의 분포를 히스토그램 형태로 분석하면 평균, 분산, 그리고 밀리초 단위 구간별 분포를 통해 문제가 되는 패턴을 식별할 수 있음
+- 이 방법으로 수 초에 달하는 JVM 일시 정지를 식별할 수 있음
+  - 이러한 장시간 일시 정지는 디스크 지연으로 세이프포인트 진입이 늦어져 발생하는 경우가 많음
+  - 일시 정지 시간을 히스토그램으로 분석하면 평균, 분산, 밀리초 단위 구간별 분포에서 문제가 되는 패턴을 식별할 수 있음
 
 <a id="로깅-레벨-변경하기"></a>
 
@@ -1465,12 +1461,12 @@ READ_REPAIR                  0               N/A               N/A              
 
 - 스레드풀(상단 표)의 각 열 의미:
 
-- Active: 현재 실행 중인 작업 수임
-- Pending: 실행 대기 중인 작업 수임
+- Active: 현재 실행 중인 작업 수
+- Pending: 실행 대기 중인 작업 수
   - 지속적으로 높다면 해당 스테이지가 처리 한계를 초과하는 부하를 받고 있는 것임
-- Completed: 노드 시작 이후 완료된 작업의 누적 수임
-- Blocked: 현재 차단된 작업 수임
-- All time blocked: 노드 시작 이후 차단된 작업의 누적 수임
+- Completed: 노드 시작 이후 완료된 작업의 누적 수
+- Blocked: 현재 차단된 작업 수
+- All time blocked: 노드 시작 이후 차단된 작업의 누적 수
   - 값이 크면 해당 스테이지가 한계에 도달했음을 나타냄
 
 - 주요 스테이지로는 `ReadStage`(읽기), `MutationStage`(쓰기), `CompactionExecutor`(컴팩션), `GossipStage`(가십 프로토콜), `Native-Transport-Requests`(CQL 네이티브 프로토콜 요청) 등이 있음
@@ -1543,7 +1539,7 @@ Keyspace: system_auth
 
 #### JVM 도구
 
-- Cassandra는 JVM 위에서 동작하므로 JVM 레벨의 진단 도구가 매우 중요함
+- Cassandra는 JVM 위에서 동작하므로 JVM 레벨의 진단 도구가 중요함
 
 - jstat (가비지 컬렉션 상태)
 
@@ -1578,12 +1574,12 @@ Keyspace: system_auth
 
 #### OS 도구
 
-- OS 레벨 도구는 머신 전체의 자원 사용 현황을 파악하는 데 사용됨
+- OS 레벨 도구로 머신 전체의 자원 사용 현황을 파악함
 
 - top / htop
 
-  - `top`(또는 `htop`)은 시스템 부하(load), CPU 사용률(사용자/시스템/io-wait 구분), 메모리 사용량을 평가하는 데 사용됨
-    - 부하 평균(load average)이 CPU 코어 수보다 크다면 Cassandra에서 100밀리초 미만의 양호한 지연 성능을 기대하기 어려움
+  - `top`(또는 `htop`)은 시스템 부하(load), CPU 사용률(사용자/시스템/io-wait 구분), 메모리 사용량을 보여줌
+    - 부하 평균(load average)이 CPU 코어 수보다 크다면 Cassandra에서 100밀리초 미만의 지연을 기대하기 어려움
     - CPU 사용률에서 io-wait 비중이 높다면 디스크가 병목임을 시사함
 
 - iostat
@@ -1593,8 +1589,6 @@ Keyspace: system_auth
     - `await` 값이 높다면 디스크 I/O가 병목이 되고 있는 것임
 
 - 네트워크 도구
-
-  - 네트워크 관련 진단에는 다음 도구들이 사용됨
 
   - `ping` / `traceroute` / `mtr`: 노드 간 지연과 경로를 평가함
     - `mtr`은 지속적인 경로 추적과 패킷 손실 통계를 함께 제공함
@@ -1616,7 +1610,7 @@ Keyspace: system_auth
 
 - vmtouch
 
-  - `vmtouch`는 데이터 파일 중 얼마나 많은 비율이 OS 페이지 캐시에 상주하고 있는지 확인함
+  - `vmtouch`는 데이터 파일이 OS 페이지 캐시에 상주하는 비율을 확인함
 
   ```
   ./vmtouch /var/lib/cassandra/data/
@@ -1627,7 +1621,7 @@ Keyspace: system_auth
 - CPU 플레임그래프 (CPU Flamegraphs)
 
   - `perf`를 프레임 포인터가 활성화된 상태로 사용하면 Cassandra 코드 경로 전반의 CPU 사용 패턴을 플레임그래프로 시각화할 수 있음
-    - 어떤 메서드/코드 경로가 CPU 시간을 가장 많이 소비하는지 한눈에 파악할 수 있음
+    - CPU 시간을 가장 많이 소비하는 메서드/코드 경로를 찾는 데 사용함
 
 <a id="패킷-캡처-packet-capture"></a>
 
@@ -1649,7 +1643,7 @@ sudo tcpdump -U -s0 -i <INTERFACE> -w cassandra.pcap -n "tcp port 9042"
 - `-n`: 호스트명/포트명을 이름으로 해석하지 않고 숫자로 표시함
 - `"tcp port 9042"`: CQL 네이티브 프로토콜 포트의 TCP 트래픽만 필터링함
 
-- 이렇게 저장한 `.pcap` 파일을 Wireshark로 열어 클라이언트와 코디네이터 간에 오간 실제 쿼리와 응답을 분석하면, 쿼리 패턴이나 비정상적인 트래픽을 정밀하게 조사할 수 있음
+- 저장한 `.pcap` 파일을 Wireshark로 열면 클라이언트와 코디네이터 간에 오간 실제 쿼리와 응답에서 쿼리 패턴이나 비정상적인 트래픽을 조사할 수 있음
 
 ### 참고 자료
 

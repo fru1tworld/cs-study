@@ -260,9 +260,9 @@
 
 ### 세그먼트 푸시 모드
 
-- 일괄 푸시(Bulk Pushing): perfect rollup: 태스크 완료 시점에 모든 세그먼트를 한꺼번에 푸시
+- 일괄 푸시(Bulk Pushing, perfect rollup): 태스크 완료 시점에 모든 세그먼트를 한꺼번에 푸시
   - `forceGuaranteedRollup: true`로 활성화하며, `appendToExisting`과 함께 사용 불가
-- 점진적 푸시(Incremental Pushing): best-effort rollup: 누적 행 수가 `maxTotalRows`를 초과하면 인제스천 도중에 세그먼트를 푸시 → 이후 인제스천 계속 진행
+- 점진적 푸시(Incremental Pushing, best-effort rollup): 누적 행 수가 `maxTotalRows`를 초과하면 인제스천 도중에 세그먼트를 푸시 → 이후 인제스천 계속 진행
 
 <a id="병렬성-설정과-용량-계획"></a>
 
@@ -299,7 +299,7 @@
 - `__file_bucket`: 스토리지 버킷/컨테이너 이름
 - `__file_path`: 파일 경로
 
-- 인제스천 태스크는 Druid 프로세스를 실행하는 운영 체제 계정으로 동작한다는 점에 유의 필요
+- 인제스천 태스크는 Druid 프로세스를 실행하는 운영 체제 계정으로 동작함
 
 #### S3 입력 소스
 
@@ -809,7 +809,7 @@
 - 1\. SQL 기반 인제스천 (SQL-based ingestion)
 - 2\. 네이티브 배치 인제스천 (native batch ingestion)
 
-- 인제스천과 무관한 Hadoop 생태계 익스텐션, 예를 들어 딥 스토리지(deep storage)용 `druid-hdfs-storage` 등은 계속 지원됨
+- 딥 스토리지(deep storage)용 `druid-hdfs-storage`처럼 인제스천과 무관한 Hadoop 생태계 익스텐션은 계속 지원됨
 
 - Firehose 기반 인제스천 역시 Druid 26.0에서 제거되었으며, 기존 firehose 설정은 입력 소스 기반 인제스천으로 마이그레이션 필요
 
@@ -960,7 +960,8 @@ FROM <table>
 - 내보내기 형식은 CSV만 지원
 - `PARTITIONED BY`, `CLUSTERED BY`는 지원하지 않음
 
-- 내보내기 시 Druid는 `_symlink_format_manifest` 하위 디렉터리에 메타데이터 파일을 만들며, `_symlink_format_manifest/manifest` 디렉터리의 manifest 파일이 symlink manifest 형식으로 내보낸 파일들의 절대 경로를 나열함
+- 내보내기 시 Druid는 `_symlink_format_manifest` 하위 디렉터리에 메타데이터 파일을 만듦
+  - `_symlink_format_manifest/manifest` 디렉터리의 manifest 파일에는 내보낸 파일들의 절대 경로를 symlink manifest 형식으로 나열함
 
 <a id="insert-문"></a>
 
@@ -1039,7 +1040,7 @@ CLUSTERED BY <column list>
 ### 롤업(Rollup)
 
 - 롤업은 인제스천 시점에 데이터를 미리 집계함
-  - 세 가지가 필요함
+  - 다음 세 가지를 모두 갖춰야 함
 
 - 1\. `GROUP BY`를 사용
   - GROUP BY 컬럼은 디멘션이 되고, 집계 함수는 메트릭이 됨
@@ -1346,7 +1347,7 @@ CLUSTERED BY user
 
 > 원본: https://druid.apache.org/docs/latest/data-management/automatic-compaction
 
-- Druid에서 기존 데이터를 업데이트, 삭제하고, 스키마를 변경하고, 컴팩션(compaction)으로 세그먼트(segment)를 최적화하는 방법을 설명함
+- Druid에서 기존 데이터를 업데이트하거나 삭제하는 방법, 스키마 변경, 컴팩션(compaction)을 통한 세그먼트(segment) 최적화를 설명함
 
 ### 개요
 
@@ -1354,7 +1355,7 @@ Druid는 데이터를 시간 청크(time chunk) 단위로 나누어 불변(immut
 
 - 업데이트(Update): 기존 데이터를 새 데이터로 교체
 - 삭제(Deletion): 더 이상 필요 없는 데이터를 제거
-- 스키마 변경(Schema changes): 신규, 기존 데이터의 스키마를 조정
+- 스키마 변경(Schema changes): 신규 데이터나 기존 데이터의 스키마를 조정
 - 컴팩션(Compaction): 기존 데이터를 재색인하여 저장 공간과 쿼리 성능을 최적화
   - 수동 컴팩션과 자동 컴팩션이 있음
 
@@ -1461,8 +1462,7 @@ Druid는 데이터를 시간 청크(time chunk) 단위로 나누어 불변(immut
 - `maxUsedStatusLastUpdatedTime`: 이 시각 이전에 unused로 표시된 세그먼트만 삭제 대상으로 삼음
   - 기본값: null (기준 없음)
 
-- 경고: `kill` 태스크는 대상 세그먼트에 관한 모든 정보를 메타데이터 스토리지와 딥 스토리지에서 영구 제거함
-  - 이 작업은 되돌릴 수 없음
+- 경고: `kill` 태스크는 대상 세그먼트에 관한 모든 정보를 메타데이터 스토리지와 딥 스토리지에서 영구 제거하며, 되돌릴 수 없음
 
 #### Coordinator duty로 자동 kill
 
@@ -1522,9 +1522,9 @@ Druid는 데이터를 시간 청크(time chunk) 단위로 나누어 불변(immut
 
 - 자동 컴팩션(권장): Coordinator가 segment search policy로 컴팩션이 필요한 세그먼트를 주기적으로 식별
   - 최신 데이터부터 오래된 데이터 순으로 처리
-- 수동 컴팩션: 자동 컴팩션이 사용 가능한 태스크 슬롯 한계에 부딪히는 경우, 특정 시간 범위를 강제로 컴팩션하거나 시간순이 아닌 순서로 컴팩션해야 하는 경우에 사용
+- 수동 컴팩션: 태스크 슬롯이 부족해 자동 컴팩션이 한계에 부딪히거나, 특정 시간 범위를 강제로 또는 시간순이 아닌 순서로 컴팩션해야 하는 경우에 사용
   - 수동 컴팩션 태스크의 상세 스펙은 공식 문서의 manual compaction 페이지 참고
-- 캐스케이딩 재색인(cascading reindexing): 데이터 수명(age)에 따라 서로 다른 설정을 적용해야 하는 복잡한 수명주기 관리에는 캐스케이딩 재색인 사용
+- 캐스케이딩 재색인(cascading reindexing): 데이터 수명(age)에 따라 서로 다른 설정을 적용해야 하는 복잡한 수명주기 관리에 사용
   - granularity 축소나 행 삭제까지 포함하는 고급 시나리오가 여기에 해당
 
 #### segment granularity 처리

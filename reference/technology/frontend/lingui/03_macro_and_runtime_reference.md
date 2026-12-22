@@ -363,7 +363,7 @@ function MyComponent() {
 
 #### 모듈 최상위에서 코어 매크로 금지
 
-`t` 매크로는 문자열을 돌려주므로 모듈 최상위에서 할당하면 로케일이 바뀌어도 반응하지 않는다. 함수 안에서 호출하면 실행될 때마다 다시 번역된다. ESLint 규칙 `t-call-in-function`이 이 실수를 잡고, 더 좋은 방법은 지연 번역 패턴이다.
+`t` 매크로는 문자열을 돌려주므로 모듈 최상위에서 할당하면 로케일이 바뀌어도 반응하지 않는다. 함수 안에서 호출하면 실행될 때마다 다시 번역된다. ESLint 규칙 `t-call-in-function`이 이 실수를 잡는다. 더 좋은 방법은 지연 번역 패턴이다.
 
 ```jsx
 import { t } from "@lingui/core/macro";
@@ -427,7 +427,7 @@ const translation = i18n.t("Hello World");
 | `i18n.activate(locale[, locales])` | 로케일과 대체 로케일을 활성화함. 이후 `i18n.t`는 그 로케일로 번역함 |
 | `i18n.setMessagesCompiler(compiler)` | 컴파일하지 않은 카탈로그를 런타임에 쓰도록 메시지 컴파일러를 등록함 |
 
-카탈로그를 직접 작성하지 않는다. 실제 앱에서는 `compile` 명령이나 Vite 플러그인, webpack 로더, Metro 트랜스포머가 만든 카탈로그를 로드한다. `"My name is {name}"` 같은 문자열 메시지를 포맷하는 것은 메시지를 즉석에서 파싱하는 개발 환경에서만 동작하고, 프로덕션에서는 반드시 컴파일해야 한다. 프로덕션에서 런타임 컴파일이 필요하면 컴파일러를 등록한다.
+실제 앱에서는 카탈로그를 직접 작성하지 않고, `compile` 명령이나 Vite 플러그인, webpack 로더, Metro 트랜스포머가 만든 카탈로그를 로드한다. `"My name is {name}"` 같은 문자열 메시지는 메시지를 즉석에서 파싱하는 개발 환경에서만 포맷되므로, 프로덕션에서는 반드시 컴파일해야 한다. 프로덕션에서 런타임 컴파일이 필요하면 컴파일러를 등록한다.
 
 ```ts
 import { compileMessage } from "@lingui/message-utils/compileMessage";
@@ -437,7 +437,7 @@ i18n.setMessagesCompiler(compileMessage);
 
 ### 번역
 
-`i18n.t(messageId[, values[, options]])`가 메시지를 번역하고 포맷하는 핵심 메서드다. `i18n._`이 정식 메서드이고 `i18n.t`는 그 별칭이다.
+`i18n.t(messageId[, values[, options]])`는 메시지를 번역하고 포맷한다. `i18n._`이 정식 메서드이고 `i18n.t`는 그 별칭이다.
 
 - `messageId`: 카탈로그의 메시지를 식별하는 ID
 - `values`: 메시지에 들어갈 변수
@@ -697,7 +697,7 @@ const CurrentLocale = () => {
 
 ### 런타임 Trans
 
-매크로를 쓰는 편이 훨씬 편하지만, 저수준 `Trans` 컴포넌트를 직접 쓸 수도 있다. 이때 `id`가 번역할 메시지를 식별한다.
+매크로가 훨씬 편하지만, 저수준 `Trans` 컴포넌트를 직접 쓸 수도 있다. 이때 `id`가 번역할 메시지를 식별한다.
 
 | prop | 설명 |
 | --- | --- |
@@ -871,7 +871,7 @@ const { t } = useLingui();
 템플릿 변환은 서버 빌드에도 적용되고(Vue SSR 컴파일러가 사용자 노드 변환을 유지함), `Trans`는 `renderToString`으로 렌더링한 뒤 불일치 없이 하이드레이션된다. SSR 앱에는 두 규칙이 적용된다.
 
 - 동시 요청끼리 로케일이 새지 않도록 `@lingui/core`의 공유 싱글턴 대신 요청마다 `setupI18n()`으로 인스턴스를 만듦
-- 서버에서는 렌더링 전에, 클라이언트에서는 마운트 전에 로케일을 활성화함. `I18nProvider`는 로케일이 활성화될 때까지 아무것도 렌더링하지 않아 하이드레이션 불일치가 생김
+- 서버에서는 렌더링 전에, 클라이언트에서는 마운트 전에 로케일을 활성화함. 그러지 않으면 로케일이 활성화될 때까지 `I18nProvider`가 아무것도 렌더링하지 않아 하이드레이션 불일치가 생김
 
 `render`, `component`, `defaultComponent`가 없으면 `Trans`는 프래그먼트를 렌더링하고, 서버 HTML에 `<!--[-->`, `<!--]-->` 마커가 생긴다. 다른 텍스트 옆의 번역을 하이드레이션하려면 Vue에 이 마커가 필요하다.
 

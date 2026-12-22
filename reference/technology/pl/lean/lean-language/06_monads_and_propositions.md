@@ -8,7 +8,7 @@
 
 > 원문: https://lean-lang.org/doc/reference/latest/Basic-Propositions/
 
-이 글에서는 effect abstraction과 `do` notation을 살펴본 뒤, 기본 논리 proposition과 proof를 다룬다.
+- effect abstraction과 `do` notation, 기본 논리 proposition과 proof 정리
 
 ## functor
 
@@ -183,7 +183,7 @@ example : ∃ n : Nat, n + 1 = 3 := by
 - `Decidable p`
   - proposition `p` 또는 `¬p`를 계산해 선택할 수 있다는 data
 - `if h : p then ... else ...`와 `decide`가 instance 사용
-- many basic propositions have synthesized `Decidable` instance
+- 많은 기본 proposition의 `Decidable` instance는 자동으로 합성됨
 - `classical`은 비구성적 decidability를 local로 제공할 수 있음
 - proof computation을 기대하면 constructive instance 사용 필요
 

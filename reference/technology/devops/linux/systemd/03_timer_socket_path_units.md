@@ -470,11 +470,13 @@ ListenNetlink=audit 1
 
 #### Accept=no (기본, 권장)
 
-- 소켓 fd 자체를 서비스에 넘김 → 서비스는 단일 인스턴스로 실행되며, 직접 `accept(2)`를 호출해 연결 처리 → nginx, sshd처럼 자체 멀티플렉싱이 가능한 데몬에 적합
+- 소켓 fd 자체를 서비스에 넘김 → 서비스는 단일 인스턴스로 실행되며, 직접 `accept(2)`를 호출해 연결 처리
+  - nginx, sshd처럼 자체 멀티플렉싱이 가능한 데몬에 적합
 
 #### Accept=yes
 
-- 연결마다 서비스를 새 인스턴스로 fork → 서비스는 stdin/stdout이 클라이언트와 연결된 단순한 프로그램이면 충분 → 옛 `inetd` 스타일로, 간단한 echo 서버나 ftp 같은 용도에 적합
+- 연결마다 서비스를 새 인스턴스로 fork → 서비스는 stdin/stdout이 클라이언트와 연결된 단순한 프로그램이면 충분
+  - 옛 `inetd` 스타일로, 간단한 echo 서버나 ftp 같은 용도에 적합
 
 ```ini
 [Socket]

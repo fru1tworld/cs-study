@@ -354,7 +354,7 @@ alloy tools prometheus.remote_write \
 
 #### 향후 추가될 도구
 
-- Alloy는 빠르게 발전 중 → `alloy tools --help`로 최신 도구 확인 필요
+- 도구가 추가될 수 있으므로 `alloy tools --help`로 최신 목록 확인 필요
 
 <a id="공통-옵션"></a>
 
@@ -481,7 +481,7 @@ alloy run --server.http.listen-addr=0.0.0.0:12345 config.alloy
 
 #### 인증
 
-Alloy HTTP 서버는 기본적으로 인증을 제공하지 않는다. 운영 환경에서 엔드포인트에 접근하는 사용자를 제한하려면 리버스 프록시를 앞에 둔다. 아래 보안 절에서는 Nginx로 인증을 적용하는 예를 다룬다.
+Alloy HTTP 서버는 기본적으로 인증을 제공하지 않는다. 운영 환경에서 엔드포인트에 접근하는 사용자를 제한하려면 리버스 프록시를 앞에 둔다. Nginx로 인증을 적용하는 예는 아래 보안 절에 있다.
 
 <a id="헬스상태"></a>
 

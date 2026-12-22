@@ -81,7 +81,7 @@ println(hypot(3.0, 4.0))  // 5.0
 ### 절댓값과 부호
 
 - `abs`: `Double`, `Float`, `Int`, `Long`을 모두 지원하는 최상위 함수
-- `absoluteValue`: 같은 역할을 하는 확장 프로퍼티, 둘 중 코드 스타일에 맞는 쪽을 쓰면 됨
+- `absoluteValue`: 같은 역할을 하는 확장 프로퍼티, 코드 스타일에 맞는 쪽을 선택
 
 ```kotlin
 println(abs(-5))            // 5
@@ -96,8 +96,6 @@ println(0.sign)        // 0
 ```
 
 ### 반올림 함수
-
-- 용도에 따라 네 가지 반올림 방식으로 나뉨
 
 - `round(x)`: 가장 가까운 정수로, 정확히 중간값이면 짝수 쪽으로 반올림(round half to even)
 - `ceil(x)`: 양의 무한대 방향으로 올림
@@ -131,15 +129,13 @@ println(max(3.0, 7.0))  // 7.0
 
 ### 부동소수점 정밀 조작
 
-- 부동소수점 표현의 미묘한 차이를 다뤄야 할 때 쓰는 함수들
-
 - `nextUp`, `nextDown`, `nextTowards`, `ulp`: `Double`이면 공통(Common) 코드에서도 그대로 쓸 수 있음, `Float` 버전만 플랫폼에 따라 지원 범위가 다름
 - `IEEErem`: 예외적으로 `Double`/`Float` 모두 JVM과 Native에서만 제공됨
 
-- `IEEErem(divisor)`: IEEE 754 표준의 나머지 연산, `%` 연산자와 반올림 방식이 다름(JVM/Native 전용)
+- `IEEErem(divisor)`: IEEE 754 표준의 나머지 연산, `%` 연산자와 반올림 방식이 다름
 - `nextUp()` / `nextDown()`: 표현 가능한 다음 큰 값 / 작은 값 반환
 - `nextTowards(to)`: 지정한 값 방향으로 한 걸음 이동한 표현 가능한 값 반환
-- `ulp`: unit in the last place, 해당 값 바로 다음 표현 가능한 값과의 차이
+- `ulp`: unit in the last place, 해당 값과 바로 다음 표현 가능한 값의 차이
 
 ```kotlin
 println(1.0.nextUp())    // 1.0보다 아주 조금 큰 표현 가능한 값
@@ -257,7 +253,7 @@ println(elapsed2) // ≈ 103ms
 
 ### TimeSource와 TimeMark
 
-- `measureTime` 같은 편의 함수만으로 부족할 때, 즉 코드 블록으로 감싸기 어려운 두 시점 사이의 간격을 재고 싶을 때는 `TimeSource`를 직접 다룸
+- 코드 블록으로 감싸기 어려워 `measureTime` 같은 편의 함수를 쓸 수 없는 두 시점 사이의 간격은 `TimeSource`로 직접 측정
   - `TimeSource.markNow()`로 현재 시점을 찍은 `TimeMark`를 얻고, 두 마크를 빼면 그 사이의 `Duration`이 나옴
 
 ```kotlin
@@ -294,7 +290,7 @@ if (deadline.hasPassedNow()) {
 
 #### 기본 TimeSource
 
-- `TimeSource.Monotonic`은 플랫폼마다 실제로는 다음을 사용
+- `TimeSource.Monotonic`은 플랫폼별로 다음을 사용
 
 - JVM: `System.nanoTime()`
 - JS(Node): `process.hrtime()`, JS(브라우저): `performance.now()`
@@ -404,7 +400,7 @@ fun java.time.Instant.toKotlinInstant(): Instant
 - `kotlin.random` 패키지: 플랫폼에 종속되지 않는 난수 생성 API 제공
 
 - JVM에서는 `Random.Default`가 스레드마다 하나씩 만들어지는 `java.util.Random` 인스턴스에 실제 연산을 위임
-- 공통 코드(Kotlin Multiplatform)에서도 동일한 API로 난수를 뽑을 수 있다는 점이 핵심
+- 공통 코드(Kotlin Multiplatform)에서도 동일한 API로 난수를 뽑을 수 있음
 - Kotlin 1.3부터 표준 라이브러리에 포함됨
 
 - 중심에는 추상 클래스 `Random`이 있고, 정수 범위나 부호 없는 타입에 대한 난수 생성은 대부분 확장 함수로 별도 제공됨
@@ -468,7 +464,7 @@ object Default : Random, Serializable
 ```
 
 - 별도의 인스턴스를 만들지 않고 바로 쓸 수 있는 전역 난수 생성기
-  - 시드를 고정하지 않았기 때문에 실행할 때마다 다른 결과가 나오며, 대부분의 일반적인 용도에는 이것만으로 충분함
+  - 시드를 고정하지 않아 실행할 때마다 결과가 다르며, 일반적인 용도에는 대부분 이것으로 충분함
 
 ```kotlin
 val n = Random.nextInt(100)  // Random.Default에 대한 정적 호출처럼 사용 가능
@@ -534,7 +530,7 @@ fun Random.nextUBytes(size: Int): UByteArray
 
 ### JVM 상호운용
 
-- JVM 타깃에서는 Kotlin `Random`과 Java `java.util.Random` 사이를 오가는 변환 함수 제공 → 기존에 `java.util.Random`을 요구하는 라이브러리(API)와 Kotlin 코드를 함께 쓸 때 유용
+- JVM 타깃에서는 Kotlin `Random`과 Java `java.util.Random`을 서로 변환하는 함수 제공 → `java.util.Random`을 요구하는 라이브러리(API)와 Kotlin 코드를 함께 쓸 때 유용
 
 ```kotlin
 fun Random.asJavaRandom(): java.util.Random
@@ -584,7 +580,7 @@ if (line == null) {
 #### 여러 줄을 한 번에 모으기
 
 - `generateSequence`와 조합하면 EOF까지의 모든 줄을 하나의 시퀀스(또는 문자열)로 모을 수 있음
-  - 함수 참조 `::readlnOrNull`을 넘겨서, `null`이 나오는 순간 시퀀스가 자연스럽게 끝나도록 만드는 방식
+  - 함수 참조 `::readlnOrNull`을 넘기면 `null`이 나오는 순간 시퀀스가 끝남
 
 ```kotlin
 val allLines = generateSequence(::readlnOrNull).joinToString("\n")
@@ -612,7 +608,7 @@ val age = maybeAge ?: run {
 }
 ```
 
-- 이렇게 `toIntOrNull()`과 엘비스 연산자(`?:`)를 함께 쓰면 예외 처리 없이도 잘못된 입력일 때 쓸 기본값을 깔끔하게 지정할 수 있음
+- `toIntOrNull()`과 엘비스 연산자(`?:`)를 함께 쓰면 예외 처리 없이 잘못된 입력에 대한 기본값을 지정할 수 있음
 
 ### 한 줄에 여러 값 파싱하기
 
@@ -636,7 +632,7 @@ val tokens = readln().trim().split(Regex("\\s+"))
 
 ### 실전 패턴: 줄 수를 모른 채 끝까지 읽기
 
-- 경쟁 프로그래밍이나 파이프 입력 처리처럼 몇 줄이 들어올지 모르는 상황에서는 `readlnOrNull()`을 루프 조건으로 사용하는 패턴이 유용
+- 경쟁 프로그래밍이나 파이프 입력 처리처럼 몇 줄이 들어올지 모르는 상황에서는 `readlnOrNull()`을 루프 조건으로 사용
 
 ```kotlin
 while (true) {
@@ -648,7 +644,7 @@ while (true) {
 
 ### 참고
 
-- JVM 환경에서 더 세밀한 입력 제어(토큰 단위 파싱, 버퍼링 등)가 필요하면 `java.util.Scanner`나 `System.\`in\`.bufferedReader()`도 대안이 될 수 있음
+- JVM 환경에서 더 세밀한 입력 제어(토큰 단위 파싱, 버퍼링 등)가 필요하면 `java.util.Scanner`나 `System.\`in\`.bufferedReader()`도 사용 가능
 - 표준 출력에는 `print()`, `println()` 사용, 서식이 필요하면 문자열 템플릿(`"$name"`, `"${expr}"`)을 활용
 
 ## 파일 입출력 확장 함수 (kotlin.io)
@@ -671,8 +667,8 @@ while (true) {
 ### 왜 확장 함수로 제공하는가
 
 - Java에서는 파일 하나를 문자열로 읽으려면 `FileReader` → `BufferedReader` → 한 줄씩 읽어 `StringBuilder`에 누적 → `close()`까지 직접 작성해야 함
-  - Kotlin은 이 과정을 `File.readText()` 한 줄로 압축함
-  - 대신 그만큼 "작은 파일에서만 안전", "자동으로 닫아준다" 같은 전제가 숨어 있으므로, 함수마다 이 전제를 알고 써야 함
+  - Kotlin은 이 과정을 `File.readText()` 한 줄로 처리함
+  - 대신 "작은 파일에서만 안전", "자동으로 닫아준다" 같은 전제가 드러나지 않으므로, 함수마다 이를 확인하고 써야 함
 
 ```kotlin
 // Java 스타일 없이 바로 문자열 획득

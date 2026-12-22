@@ -4,7 +4,7 @@
 
 ## 1. 개요
 
-CDP `Input` 도메인은 마우스, 키보드, 터치 이벤트를 프로그래밍 방식으로 생성해 페이지에 전달한다. JavaScript로 `element.click()`을 호출하는 것과 가장 크게 다른 점은, 이 도메인으로 발생시킨 이벤트가 브라우저 렌더링 프로세스 수준에서 생성되어 `isTrusted: true` 속성을 가진 신뢰된(trusted) 이벤트로 처리된다는 것이다.
+CDP `Input` 도메인은 마우스, 키보드, 터치 이벤트를 프로그래밍 방식으로 생성해 페이지에 전달한다. JavaScript로 `element.click()`을 호출할 때와 달리, 이 도메인으로 발생시킨 이벤트는 브라우저 렌더링 프로세스 수준에서 생성되어 `isTrusted: true` 속성을 가진 신뢰된(trusted) 이벤트로 처리된다.
 
 ## 2. 핵심 메서드
 
@@ -67,7 +67,7 @@ await client.send("Input.dispatchKeyEvent", {
 CDP Input.dispatch*Event()   →  isTrusted: true   →  실제 사용자 입력과 동일하게 처리
 ```
 
-브라우저 자동화 도구(Puppeteer, Playwright)가 페이지 JS로 이벤트를 합성하지 않고 CDP `Input` 도메인을 사용하는 근본적인 이유가 이 차이에 있다. 관련 내용은 [trusted-input-implementations.md](../automation-internals/08_trusted-input-implementations.md)에서 자세히 다룬다.
+브라우저 자동화 도구(Puppeteer, Playwright)는 주로 이 차이 때문에 페이지 JS로 이벤트를 합성하지 않고 CDP `Input` 도메인을 사용한다. 관련 내용은 [trusted-input-implementations.md](../automation-internals/08_trusted-input-implementations.md)에서 자세히 다룬다.
 
 ## 6. User Activation과의 관계
 

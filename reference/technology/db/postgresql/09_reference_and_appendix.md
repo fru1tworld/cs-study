@@ -7,13 +7,13 @@
 <a id="1-개요"></a>
 ### 1. 개요
 
-PostgreSQL은 핵심 데이터베이스 기능을 보완하는 모듈을 `contrib` 디렉토리에 제공한다. 필요한 기능에 맞춰 이 모듈들을 선택적으로 설치할 수 있다.
+PostgreSQL은 핵심 데이터베이스 기능을 보완하는 모듈을 `contrib` 디렉토리에 제공한다.
 
 #### 1.1 특징
 
 - 선택적 설치: 필요한 모듈만 설치하여 시스템 오버헤드 최소화
 - 신뢰된 확장(Trusted Extensions): 일부 모듈은 슈퍼유저가 아닌 일반 사용자도 설치 가능
-- 표준 SQL 인터페이스: `CREATE EXTENSION` 명령으로 간편하게 설치
+- 표준 SQL 인터페이스: `CREATE EXTENSION` 명령으로 설치
 
 #### 1.2 신뢰된 확장 목록
 
@@ -557,11 +557,11 @@ ORDER BY total_spent DESC;
 ### 6. pg_trgm
 
 - `pg_trgm` 모듈은 삼중문자(Trigram) 매칭을 기반으로 텍스트 유사도를 측정하는 함수와 연산자를 제공함
-  - 유사 문자열 검색과 LIKE/정규식 검색의 인덱스 지원이 핵심 기능임
+  - 유사 문자열 검색과 LIKE/정규식 검색에 인덱스를 쓸 수 있게 함
 
 #### 6.1 삼중문자(Trigram) 개념
 
-삼중문자는 문자열에서 연속된 3개 문자를 묶은 그룹이다. 두 문자열이 얼마나 비슷한지는 이 그룹을 얼마나 공유하는지로 측정한다. 아래 예제에서는 `show_trgm()`으로 각 문자열에서 추출한 삼중문자를 확인한다.
+삼중문자는 문자열에서 연속된 3개 문자를 묶은 그룹이며, 두 문자열이 공유하는 삼중문자가 많을수록 유사도가 높다. 문자열에서 추출된 삼중문자는 `show_trgm()`으로 확인할 수 있다.
 
 ```sql
 -- 삼중문자 확인
@@ -1031,7 +1031,7 @@ UPDATE user_attributes SET attrs['email'] = 'john@example.com' WHERE id = 1;
 ### 8. ltree
 
 - `ltree` 모듈은 계층적 트리 구조 데이터를 표현하는 데이터 타입을 구현함
-  - 조직도, 카테고리 트리, 파일 시스템 경로 등을 효율적으로 저장하고 검색 가능함
+  - 조직도, 카테고리 트리, 파일 시스템 경로 등을 저장하고 검색하는 데 사용함
 
 #### 8.1 설치
 
@@ -2385,7 +2385,7 @@ SET auto_explain.log_analyze = on;
 
 #### 2.5 CREATE VIEW - 뷰 생성
 
-`CREATE VIEW`는 쿼리에 대한 뷰를 정의한다. 뷰의 결과를 물리적으로 구체화하는 것은 아니므로, 뷰가 참조될 때마다 정의된 쿼리가 실행된다.
+`CREATE VIEW`는 쿼리에 대한 뷰를 정의한다. 뷰의 결과는 물리적으로 구체화되지 않으며, 뷰를 참조할 때마다 정의된 쿼리가 실행된다.
 
 - 기본 구문
 
@@ -2408,7 +2408,7 @@ SET auto_explain.log_analyze = on;
 
 - 업데이트 가능한 뷰의 조건
 
-  - 뷰가 자동으로 업데이트 가능하려면 다음 모든 조건을 만족 필요함:
+  - 뷰가 자동으로 업데이트 가능하려면 다음 조건을 모두 만족해야 함:
 
   - FROM 목록에 정확히 하나의 항목 (테이블 또는 업데이트 가능한 뷰)
   - 최상위 수준에서 WITH, DISTINCT, GROUP BY, HAVING, LIMIT, OFFSET 없음
@@ -3413,7 +3413,7 @@ SHOW ALL
 <a id="1-클라이언트-애플리케이션-개요"></a>
 ### 1. 클라이언트 애플리케이션 개요
 
-PostgreSQL은 데이터베이스 관리, 백업과 복원, 성능 테스트에 사용할 클라이언트 애플리케이션을 제공한다. 이 도구들은 서버가 설치된 호스트뿐 아니라 다른 호스트에서도 실행할 수 있다. 작업에 맞는 도구를 고른 뒤 연결 옵션으로 대상 서버와 데이터베이스를 지정하면 된다.
+PostgreSQL은 데이터베이스 관리, 백업과 복원, 성능 테스트에 사용할 클라이언트 애플리케이션을 제공한다. 이 도구들은 서버가 설치된 호스트뿐 아니라 다른 호스트에서도 실행할 수 있다.
 
 #### 1.1 클라이언트 애플리케이션 목록
 
@@ -3469,7 +3469,7 @@ export PGPASSFILE=~/.pgpass
 
 ### 2. psql - 대화형 터미널
 
-- psql은 PostgreSQL의 터미널 기반 프론트엔드로, SQL 쿼리를 대화형으로 입력하고 실행 결과를 확인 가능함
+- psql은 PostgreSQL의 터미널 기반 프론트엔드로, SQL 쿼리를 대화형으로 입력하고 실행 결과를 확인할 수 있음
 
 #### 2.1 기본 구문 (Syntax)
 
@@ -3534,7 +3534,7 @@ psql -l
 
 #### 2.5 메타 명령 (Meta-Commands)
 
-- psql에서 백슬래시(`\`)로 시작하는 메타 명령을 사용하여 다양한 작업을 수행 가능함:
+- psql에서는 SQL 외에 백슬래시(`\`)로 시작하는 메타 명령을 사용할 수 있음:
 
 - 2.5.1 정보 조회 명령
 
@@ -3827,7 +3827,7 @@ pg_restore -d newdb mydb_backup.tar
 
 #### 3.10 중요 참고사항
 
-- 보안: 일반 텍스트 덤프는 임의의 슈퍼유저 코드를 실행 가능함
+- 보안: 일반 텍스트 덤프는 임의의 슈퍼유저 코드를 실행할 수 있음
   - 신뢰할 수 없는 소스의 덤프는 복원 전에 검사할 것
 - 프로덕션 백업: 정기 프로덕션 백업에는 pg_basebackup 또는 WAL 아카이빙을 권장함
 - 전역 객체: 역할, 테이블스페이스 등 클러스터 전체 객체는 pg_dumpall을 사용할 것
@@ -3836,7 +3836,7 @@ pg_restore -d newdb mydb_backup.tar
 
 ### 4. pg_restore - 데이터베이스 복원
 
-pg_dump가 만든 커스텀, 디렉토리, tar 형식의 아카이브는 pg_restore로 복원한다. 전체를 복원할 수도 있고, 필요한 스키마나 테이블을 골라 복원할 수도 있다. SQL 스크립트로 덤프했다면 앞의 예제처럼 psql을 사용한다.
+pg_dump가 만든 커스텀, 디렉토리, tar 형식의 아카이브는 pg_restore로 복원한다. SQL 스크립트로 덤프했다면 앞의 예제처럼 psql을 사용한다.
 
 #### 4.1 기본 구문 (Syntax)
 
@@ -4313,8 +4313,8 @@ createuser [connection-option...] [option...] [username]
 
 #### 9.2 요구사항
 
-- 슈퍼유저 또는 `CREATEROLE` 권한이 있는 사용자만 새 사용자를 생성 가능함
-- `SUPERUSER`, `REPLICATION`, `BYPASSRLS` 권한을 가진 사용자를 생성하려면 슈퍼유저로 연결 필요함
+- 슈퍼유저 또는 `CREATEROLE` 권한이 있는 사용자만 새 사용자를 생성할 수 있음
+- `SUPERUSER`, `REPLICATION`, `BYPASSRLS` 권한을 가진 사용자를 생성하려면 슈퍼유저로 연결해야 함
 
 #### 9.3 주요 옵션
 
@@ -4395,7 +4395,7 @@ dropuser [connection-option...] [option...] [username]
 
 #### 10.2 권한 요구사항
 
-- 슈퍼유저는 모든 역할을 삭제 가능함
+- 슈퍼유저는 모든 역할을 삭제할 수 있음
 - 슈퍼유저가 아닌 역할은 `CREATEROLE` 권한 또는 대상 역할에 대한 `ADMIN OPTION`을 가진 사용자만 삭제 가능함
 
 #### 10.3 주요 옵션
@@ -4434,8 +4434,8 @@ DROP ROLE IF EXISTS joe;
 
 #### 10.6 주의사항
 
-- 객체를 소유한 사용자는 먼저 객체의 소유권을 변경하거나 객체를 삭제해야 삭제 가능함
-- 권한이 부여된 사용자는 먼저 권한을 취소 필요함
+- 객체를 소유한 사용자는 먼저 객체의 소유권을 변경하거나 객체를 삭제해야 삭제할 수 있음
+- 권한이 부여된 사용자는 먼저 권한을 취소해야 함
 
 ```sql
 -- 소유권 변경
@@ -5601,7 +5601,7 @@ pg_rewind [option...] {-D | --target-pgdata} directory {--source-pgdata=director
 
 #### 사용자 권한 설정
 
-- 슈퍼유저 대신 필요한 권한만 가진 역할을 생성해 사용 가능함:
+- 슈퍼유저 대신 필요한 권한만 가진 역할을 생성해 사용할 수 있음:
 
 ```sql
 CREATE USER rewind_user LOGIN;
@@ -5684,7 +5684,7 @@ pg_ctl -D /var/lib/postgresql/old_primary start
 
 ### 개요
 
-PostgreSQL은 관리, 모니터링, 백업, 복제 작업을 SQL에서 수행할 수 있도록 시스템 함수를 제공한다. 아래에서는 작업별로 함수의 권한, 반환값, 사용 조건을 살펴본다.
+PostgreSQL은 관리, 모니터링, 백업, 복제 작업을 SQL에서 수행할 수 있도록 시스템 함수를 제공한다.
 
 ## 1. 서버 신호 함수 (Server Signaling Functions)
 
@@ -5847,7 +5847,7 @@ pg_backup_stop([wait_for_archive boolean]) → record
 - `labelfile`: 백업 레이블 파일 내용
 - `spcmapfile`: 테이블스페이스 맵 파일 내용
 
-- 중요: 반환된 파일 내용은 반드시 백업 영역에 기록 필요함
+- 중요: 반환된 파일 내용은 반드시 백업 영역에 기록해야 함
   - 라이브 데이터 디렉터리에는 기록하지 말 것
 
 - 권한: 슈퍼유저 (권한 부여 가능)
@@ -6322,7 +6322,7 @@ pg_copy_logical_replication_slot(
 
 - 설명: 기존 논리적 복제 슬롯을 복사함
 
-- 참고: 출력 플러그인과 지속성을 변경 가능함
+- 참고: 출력 플러그인과 지속성을 변경할 수 있음
   - `failover`는 복사되지 않음(기본값 false).
 
 ### 5.3 논리적 디코딩 (Logical Decoding)
@@ -6416,7 +6416,7 @@ pg_replication_slot_advance(
 
 - 설명: 복제 슬롯의 확인된 위치를 앞으로 이동함
 
-- 주의: 슬롯 위치를 뒤로 이동하거나 삽입 위치를 초과하여 이동 불가함
+- 주의: 슬롯 위치를 뒤로 이동하거나 삽입 위치를 초과하여 이동할 수 없음
   - 변경된 위치는 다음 체크포인트에서 기록됨
 
 - 예제:
@@ -6455,7 +6455,7 @@ SELECT pg_replication_origin_create('remote_cluster_1');
 pg_replication_origin_drop(node_name text) → void
 ```
 
-- 설명: 복제 원점과 연관된 재생 진행 상황을 삭제함
+- 설명: 복제 원점과 이에 연관된 재생 진행 상황을 삭제함
 
 #### pg_replication_origin_oid()
 
@@ -6953,7 +6953,7 @@ pg_partition_root(regclass) → regclass
 brin_summarize_new_values(index regclass) → integer
 ```
 
-- 설명: BRIN 인덱스에서 요약되지 않은 페이지 범위를 스캔하고 테이블 페이지를 스캔하여 요약을 생성함
+- 설명: BRIN 인덱스에서 요약되지 않은 페이지 범위를 찾고, 테이블 페이지를 스캔하여 요약을 생성함
 
 - 반환값: 삽입된 새 요약 수
 
@@ -6970,8 +6970,7 @@ SELECT brin_summarize_new_values('mytable_brin_idx');
 brin_summarize_range(index regclass, blockNumber bigint) → integer
 ```
 
-- 설명: 지정된 블록을 포함하는 페이지 범위를 요약함
-  - 해당 특정 범위만 처리함
+- 설명: 지정된 블록을 포함하는 페이지 범위만 요약함
 
 #### brin_desummarize_range()
 
@@ -8003,7 +8002,7 @@ $$;
 
 #### Class 22 - 데이터 예외 (Data Exception)
 
-- 데이터 처리 과정에서 발생하는 다양한 오류를 포함함
+- 데이터 처리 과정에서 발생하는 오류를 포함함
 
 - `22000`
   - 조건명 (Condition Name): `data_exception`
@@ -9060,7 +9059,7 @@ $$ LANGUAGE plpgsql;
 
 #### 1. PL/pgSQL에서 예외 처리
 
-- 조건명으로 예외를 처리 가능함(대소문자 구분 없음):
+- 조건명으로 예외를 처리할 수 있음(대소문자 구분 없음):
 
 ```sql
 CREATE OR REPLACE FUNCTION safe_divide(a NUMERIC, b NUMERIC)
@@ -9103,7 +9102,7 @@ $$;
 
 #### 3. 사용자 정의 SQLSTATE 코드
 
-- 사용자 정의 오류에 자체 SQLSTATE 코드를 부여 가능함:
+- 사용자 정의 오류에 자체 SQLSTATE 코드를 부여할 수 있음:
 
 ```sql
 CREATE OR REPLACE FUNCTION custom_validation()
@@ -9118,7 +9117,7 @@ $$ LANGUAGE plpgsql;
 
 #### 4. 애플리케이션에서 오류 코드 처리
 
-- 애플리케이션은 오류 메시지 텍스트가 아닌 오류 코드를 기준으로 처리 필요함:
+- 애플리케이션은 오류 메시지 텍스트가 아닌 오류 코드를 기준으로 오류를 처리해야 함:
 
 ```python
 # Python (psycopg2) 예제
@@ -9158,7 +9157,7 @@ try {
 
 #### GET DIAGNOSTICS 사용
 
-- PL/pgSQL에서 예외가 발생했을 때 상세 정보를 조회 가능함:
+- PL/pgSQL에서 예외가 발생했을 때 상세 정보를 조회할 수 있음:
 
 ```sql
 CREATE OR REPLACE FUNCTION detailed_error_handling()

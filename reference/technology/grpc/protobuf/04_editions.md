@@ -126,4 +126,4 @@ proto2/proto3 메시지 타입은 editions 메시지에서 import해 사용할 �
   - proto3 암시적 필드 → `field_presence = IMPLICIT`
 - 3\. proto2 호환이 필요하면 enum에 `enum_type = CLOSED` 적용
 
-> 공식 도구 `protoc`의 `--edition_defaults`나 `prototiller` 같은 마이그레이션 도구가 변환을 도움. editions의 핵심 장점은 하위 호환을 유지하면서, 병렬 문법 없이 언어를 진화시킬 수 있다는 점.
+> 공식 도구 `protoc`의 `--edition_defaults`나 `prototiller` 같은 마이그레이션 도구가 변환을 도움. editions에서는 병렬 문법 없이도 하위 호환을 유지하면서 언어를 발전시킬 수 있음.

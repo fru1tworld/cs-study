@@ -22,7 +22,7 @@ Grafana Tempo는 트레이스 수집, 저장, 조회를 맡는 컴포넌트로 �
 
 #### Distributor
 
-Distributor는 다양한 형식의 트레이스 스팬을 받아 Ingester로 전달한다. 트레이스 ID를 기준으로 Ingester를 선택하므로, 같은 트레이스의 스팬을 같은 Ingester로 모을 수 있다.
+Distributor는 다양한 형식의 트레이스 스팬을 받아 Ingester로 전달한다. 트레이스 ID에 일관된 해싱(consistent hashing)을 적용해 Ingester를 선택하므로, 한 트레이스의 모든 스팬이 동일한 Ingester로 가도록 보장한다.
 
 - 지원 프로토콜:
 - OpenTelemetry Protocol (OTLP) - gRPC, HTTP
@@ -30,8 +30,6 @@ Distributor는 다양한 형식의 트레이스 스팬을 받아 Ingester로 전
 - Zipkin - HTTP
 
 - 주요 동작:
-- 트레이스 ID 기반으로 일관된 해싱(consistent hashing)을 통해 Ingester 선택
-- 한 트레이스의 모든 스팬이 동일 Ingester로 가도록 보장
 - 멀티 테넌시 강제 적용 (`X-Scope-OrgID`)
 - Rate Limit 적용
 
@@ -39,14 +37,7 @@ Distributor는 다양한 형식의 트레이스 스팬을 받아 Ingester로 전
 
 #### Ingester
 
-Ingester는 받은 스팬을 메모리에 모아 트레이스를 조립한다. 시간이나 크기 조건을 충족하면 Parquet 블록으로 변환해 오브젝트 스토리지에 저장한다.
-
-- 주요 동작:
-- 메모리에서 스팬을 모음 (live trace)
-- 일정 시간(기본 5분) 또는 크기에 도달 시 트레이스 완성
-- Parquet 블록으로 변환
-- 블룸 필터 및 인덱스 생성
-- 오브젝트 스토리지에 업로드
+Ingester는 받은 스팬을 메모리에 모아(live trace) 트레이스를 조립한다. 일정 시간(기본 5분)이 지나거나 일정 크기에 도달하면 트레이스를 완성하고 Parquet 블록으로 변환한다. 이어서 블룸 필터와 인덱스를 생성하고 오브젝트 스토리지에 업로드한다.
 
 - 복제: 기본 복제 계수 3 (3개의 Ingester가 동일 데이터 보유)
 
@@ -54,37 +45,19 @@ Ingester는 받은 스팬을 메모리에 모아 트레이스를 조립한다. �
 
 #### Query Frontend
 
-Query Frontend는 사용자의 쿼리를 받아 여러 Querier에 작업을 나누어 보낸다. Querier가 돌려준 결과는 다시 병합해 사용자에게 반환한다.
-
-- 주요 동작:
-- TraceID 조회 요청 분배
-- TraceQL 쿼리 분할 및 병렬화
-- 결과 캐싱
-- 결과 병합
+Query Frontend는 사용자의 쿼리를 받아 여러 Querier에 작업을 나누어 보낸다. TraceID 조회 요청은 분배하고, TraceQL 쿼리는 분할해 병렬로 처리한다. Querier가 돌려준 결과는 다시 병합해 사용자에게 반환하며, 결과 캐싱도 맡는다.
 
 - 상태: Stateless
 
 #### Querier
 
-Querier는 실제 트레이스 데이터를 읽는다. 최근 데이터는 Ingester에서, 이미 저장된 과거 데이터는 오브젝트 스토리지에서 조회한다.
-
-- 주요 동작:
-- Ingester에서 최근 데이터 조회
-- 오브젝트 스토리지에서 과거 데이터 조회
-- TraceQL 평가
-- 결과 반환
+Querier는 실제 트레이스 데이터를 읽는다. 최근 데이터는 Ingester에서, 이미 저장된 과거 데이터는 오브젝트 스토리지에서 조회한다. TraceQL을 평가하고 결과를 반환하는 일도 Querier가 맡는다.
 
 - 상태: Stateless
 
 #### Compactor
 
-Ingester가 저장한 작은 블록은 Compactor가 큰 블록으로 병합한다. 이 과정에서 중복 스팬을 제거하고, 보존 기간이 지난 데이터도 삭제한다.
-
-- 주요 동작:
-- 압축 작업 스케줄링
-- 작은 Parquet 블록 병합
-- 보존 기간 관리
-- 단일 인스턴스 또는 클러스터 모드
+Ingester가 저장한 작은 블록은 Compactor가 큰 블록으로 병합한다. 이 과정에서 중복 스팬을 제거하고, 보존 기간이 지난 데이터도 삭제한다. 압축 작업의 스케줄링도 Compactor가 담당하며, 단일 인스턴스 또는 클러스터 모드로 실행한다.
 
 #### Scheduler / Worker (새 압축 아키텍처)
 
@@ -197,7 +170,6 @@ Metrics Generator는 수집한 트레이스에서 메트릭을 만든다. 트레
 
 Tempo는 Apache Parquet의 컬럼 지향 형식으로 데이터를 저장한다. 필요한 컬럼만 읽을 수 있어 TraceQL 쿼리 처리에 유리하며, 다음 이점도 있다.
 
-- 컬럼 지향: TraceQL 쿼리에서 필요한 컬럼만 읽기
 - 압축 효율: 동일 컬럼 데이터의 압축률이 높음
 - 스키마 진화: 새 컬럼 추가가 용이
 - 분석 친화적: 외부 도구로도 분석 가능
@@ -305,7 +277,7 @@ storage:
 
 - 단순한 배포
 - 빠른 시작
-- 학습 및 PoC에 이상적
+- 학습 및 PoC에 적합
 
 #### 단점
 

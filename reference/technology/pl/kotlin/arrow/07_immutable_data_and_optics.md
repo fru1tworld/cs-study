@@ -37,7 +37,7 @@ data class Street(val name: String, val number: Int?)
 data class City(val name: String, val country: String)
 ```
 
-옵틱스 없이 단일 중첩 필드를 수정하려면 연쇄적인 copy가 필요합니다:
+옵틱스 없이 중첩된 필드 하나를 수정하려면 copy를 연쇄적으로 호출해야 합니다:
 
 ```kotlin
 fun Person.capitalizeCountry(): Person =
@@ -52,7 +52,7 @@ fun Person.capitalizeCountry(): Person =
 
 ### 해결책: 옵틱스
 
-Arrow Optics를 사용하려면 클래스에 `@optics` 어노테이션을 추가하고 빈 companion object를 포함시킵니다:
+Arrow Optics를 사용하려면 클래스에 `@optics` 어노테이션을 추가하고 빈 companion object를 선언합니다:
 
 ```kotlin
 import arrow.optics.*
@@ -62,7 +62,7 @@ import arrow.optics.*
 }
 ```
 
-두 가지 접근 방식으로 변환을 단순화할 수 있습니다:
+이제 두 가지 방식으로 변환을 간단하게 작성할 수 있습니다.
 
 Modify 접근 방식:
 ```kotlin
@@ -91,7 +91,7 @@ Arrow의 옵틱은 초점으로 삼는 요소의 수에 따라 계층을 이룹�
 
 - 라이브러리: `arrow-optics`
 - 컴파일러 플러그인: `arrow-optics-ksp-plugin`
-- KSP 프레임워크 제한으로 인해 어노테이션이 달린 각 클래스는 빈 `companion object` 선언이 필요합니다.
+- KSP의 제한 때문에 어노테이션을 붙인 클래스마다 빈 `companion object`를 선언해야 합니다.
 
 ---
 
@@ -101,11 +101,11 @@ Arrow의 옵틱은 초점으로 삼는 요소의 수에 따라 계층을 이룹�
 
 ### 개요
 
-"렌즈는 가장 일반적으로 사용하는 옵틱 타입입니다." 렌즈는 데이터 필드에 대한 타입이 지정된 참조로 기능하며, 중첩된 구조에 대한 안전한 접근과 수정을 가능하게 합니다.
+"렌즈는 가장 일반적으로 사용하는 옵틱 타입입니다." 렌즈는 데이터 필드를 가리키는 타입이 지정된 참조로, 중첩된 구조에 안전하게 접근하고 수정할 수 있게 합니다.
 
 ### 렌즈 타입
 
-렌즈는 데이터 클래스의 `@optics` 어노테이션을 통해 생성됩니다. 제공된 예제를 사용하면:
+데이터 클래스에 `@optics` 어노테이션을 붙이면 렌즈가 생성됩니다:
 
 ```kotlin
 import arrow.optics.*
@@ -127,7 +127,7 @@ import arrow.optics.*
 }
 ```
 
-companion object에 생성된 렌즈는 다음 패턴을 따릅니다:
+companion object에는 다음과 같은 형태의 렌즈가 생성됩니다:
 
 ```kotlin
 data class Person(val name: String, val age: Int, val address: Address) {
@@ -139,17 +139,15 @@ data class Person(val name: String, val age: Int, val address: Address) {
 }
 ```
 
-`Lens<Person, String>`은 전체 데이터가 `Person`이고 초점이 맞춰진 값은 `String`임을 나타냅니다. 렌즈는 이렇게 두 타입을 함께 추적합니다.
+`Lens<Person, String>`은 전체 데이터가 `Person`이고 초점을 맞춘 값이 `String`임을 나타냅니다.
 
 ### 핵심 연산
 
 #### Get, Set, Modify
 
-세 가지 핵심 연산이 있습니다:
-
-1. `get` - 초점이 맞춰진 값을 가져옴
-2. `set` - 초점이 맞춰진 값을 새 값으로 교체
-3. `modify` - 함수를 사용하여 초점이 맞춰진 값을 변환
+1. `get` - 초점을 맞춘 값을 가져옴
+2. `set` - 초점을 맞춘 값을 새 값으로 교체
+3. `modify` - 초점을 맞춘 값을 함수로 변환
 
 ```kotlin
 fun example() {
@@ -211,7 +209,7 @@ fun Person.moveToAmsterdamCopy(): Person = copy {
 }
 ```
 
-값 의존적 업데이트에는 `transform` 사용:
+기존 값을 바탕으로 수정할 때는 `transform`을 사용합니다:
 
 ```kotlin
 fun Person.capitalizeNameAndCountry(): Person = copy {
@@ -235,7 +233,7 @@ fun Person.moveToAmsterdamInside(): Person = copy {
 
 ### 봉인 클래스 계층 구조
 
-렌즈는 봉인된 부모 인터페이스의 속성에 대해 자동으로 생성됩니다:
+봉인된 부모 인터페이스의 속성에도 렌즈가 자동으로 생성됩니다:
 
 ```kotlin
 @optics sealed interface SUser {
@@ -289,10 +287,10 @@ Arrow Optics의 옵셔널은 nullable 값이나 인덱스로 찾는 컬렉션 �
 
 빠른 참조:
 
-- 옵셔널은 잠재적으로 누락된 값을 나타냅니다
-- 프리즘은 옵셔널을 확장하여 클래스 계층 구조를 나타냅니다
-- `getOrNull`을 통해 값에 접근
-- `set`과 `modify`를 사용하여 값 수정 (존재하는 경우에만)
+- 옵셔널은 없을 수도 있는 값을 나타냅니다
+- 프리즘은 옵셔널을 확장해 클래스 계층 구조를 나타냅니다
+- `getOrNull`로 값에 접근합니다
+- `set`과 `modify`로 값을 수정합니다 (값이 있는 경우에만)
 
 ### 인덱싱된 컬렉션
 
@@ -312,7 +310,7 @@ import arrow.optics.typeclasses.*
 }
 ```
 
-map 값에 접근하기 위해 `index` 옵셔널 사용:
+map의 값에는 `index` 옵셔널로 접근합니다:
 
 ```kotlin
 val db = Db(mapOf(
@@ -330,10 +328,9 @@ Db.cities.index("Jack").country.getOrNull(db)      // null 반환
 
 Arrow 1.x에서 2.x로의 주요 변경 사항:
 
-- Arrow 2.x는 nullable 타입 필드에 대해 옵셔널 대신 렌즈를 생성합니다
-- nullable 타입에 대한 렌즈를 옵셔널로 변환하려면 `notNull` 확장을 사용하세요
-- `Lens<Person, String?>`를 `Optional<Person, String>`으로 변환
-- "값이 null인지 여부를 변경할 수 없습니다; null이 아닌 경우에만 수정"
+- Arrow 2.x는 nullable 타입 필드에 옵셔널 대신 렌즈를 생성합니다
+- nullable 타입의 렌즈를 옵셔널로 바꾸려면 `notNull` 확장을 사용하세요. `Lens<Person, String?>`가 `Optional<Person, String>`으로 변환됩니다
+- 변환한 옵셔널의 제한: "값이 null인지 여부를 변경할 수 없습니다; null이 아닌 경우에만 수정"
 
 ---
 
@@ -343,17 +340,17 @@ Arrow 1.x에서 2.x로의 주요 변경 사항:
 
 ### 개요
 
-트래버설은 구조 내에서 무한한 수의 값에 초점을 맞추도록 설계된 옵틱으로, 특히 컬렉션에 유용합니다. 문서에 따르면, "트래버설은 무한한 수의 값에 초점을 맞춥니다" 그리고 여러 요소로 작업하기 위한 컬렉션과 유사한 API를 제공합니다.
+트래버설은 한 구조 안의 여러 값에 초점을 맞추는 옵틱으로, 특히 컬렉션에 유용합니다. 공식 문서는 "트래버설은 무한한 수의 값에 초점을 맞춥니다"라고 설명합니다. 여러 요소를 다룰 수 있도록 컬렉션과 비슷한 API를 제공합니다.
 
 핵심 연산:
 
 - `getAll`: 트래버설이 초점을 맞춘 모든 값에 접근
 - `modify`: 트래버설이 초점을 맞춘 모든 값을 업데이트
-- `isEmpty`, `size`: 중간 리스트 없이 트래버설 속성 확인
+- `isEmpty`, `size`: 중간 리스트를 만들지 않고 트래버설 속성 확인
 
 ### 컬렉션 작업: `Every`
 
-`Every` 객체는 컬렉션을 위한 기본 트래버설을 제공합니다. 사용된 예제 데이터 구조는 다음과 같습니다:
+`Every` 객체는 컬렉션용 기본 트래버설을 제공합니다. 아래 예제에서는 다음 데이터 구조를 사용합니다:
 
 ```kotlin
 @optics data class Person(val name: String, val age: Int, val friends: List<Person>) {
@@ -383,7 +380,7 @@ fun Person.happyBirthdayFriendsOptics(): Person =
   Person.friends.every.age.modify(this) { it + 1 }
 ```
 
-전통적인 접근 방식을 사용하면:
+전통적인 방식과 비교하면 다음과 같습니다:
 ```kotlin
 // 전통적인 접근 방식
 copy(friends = friends.map { friend ->
@@ -394,7 +391,7 @@ copy(friends = friends.map { friend ->
 Person.friends.every.age.modify(this) { it + 1 }
 ```
 
-옵틱스 버전은 "값에 접근하는 경로"에 초점을 맞춤으로써 상용구 코드를 추상화합니다.
+옵틱스 버전에서는 "값에 접근하는 경로"만 적으면 되므로 상용구 코드가 줄어듭니다.
 
 ### 추가 연산
 
@@ -403,9 +400,9 @@ Person.friends.every.age.modify(this) { it + 1 }
 - `isEmpty`: 트래버설이 어떤 요소와 일치하는지 확인
 - `size`: 일치하는 요소 수 계산
 
-모든 연산은 "옵틱 우선" 패턴을 따르며, 값을 인수로 요구합니다.
+모든 연산은 옵틱에서 호출하고 값을 인수로 전달하는 "옵틱 우선" 패턴을 따릅니다.
 
-참고: Arrow 2.0은 구문을 단순화했습니다 - `.every`는 개선된 타입 인코딩으로 인해 더 이상 명시적 타입 인수가 필요하지 않습니다.
+참고: Arrow 2.0에서는 타입 인코딩이 개선되어 `.every`에 타입 인수를 명시하지 않아도 됩니다.
 
 ---
 
@@ -415,7 +412,7 @@ Person.friends.every.age.modify(this) { it + 1 }
 
 ### 개요
 
-프리즘은 검사 및 수정과 함께 값 생성을 가능하게 하기 위해 옵틱을 확장합니다. 봉인된 계층 구조 및 값 클래스와 함께 특히 유용합니다.
+프리즘은 옵틱을 확장해 값의 검사와 수정뿐 아니라 생성도 지원합니다. 봉인된 계층 구조나 값 클래스와 함께 쓸 때 특히 유용합니다.
 
 아이소(동형사상)는 두 타입 사이에서 정보를 잃지 않고 양방향으로 변환하는 방법을 나타냅니다. 프리즘과 렌즈의 기능을 결합합니다.
 
@@ -437,7 +434,7 @@ Person.friends.every.age.modify(this) { it + 1 }
 }
 ```
 
-Arrow Optics 플러그인은 특정 타입에 초점을 맞추기 위해 `User.person`과 `User.company` 옵틱을 생성합니다. 이를 통해 타입 안전한 수정이 가능합니다:
+Arrow Optics 플러그인은 특정 타입에 초점을 맞추는 `User.person`과 `User.company` 옵틱을 생성합니다. 이를 사용하면 타입 안전하게 값을 수정할 수 있습니다:
 
 ```kotlin
 fun List<User>.happyBirthday() =
@@ -448,7 +445,7 @@ fun List<User>.happyBirthday() =
 
 ### 값 생성
 
-프리즘은 새 값을 생성하기 위한 `reverseGet` 연산을 도입합니다:
+프리즘의 `reverseGet` 연산으로 새 값을 생성할 수 있습니다:
 
 ```kotlin
 fun example() {
@@ -476,7 +473,7 @@ fun Person.happyBirthday(): Person =
   Person.age.age.modify(this) { it + 1 }
 ```
 
-`Age`라는 도메인 타입을 유지하면서 그 안의 정수에 접근해 나이를 갱신할 수 있습니다. 아이소가 두 표현 사이를 손실 없이 변환합니다.
+`Age`라는 도메인 타입을 유지하면서 그 안의 정수에 접근해 나이를 갱신할 수 있습니다.
 
 ---
 
@@ -490,7 +487,7 @@ DSL과 `@optics` 애너테이션을 사용할 수 없다면 `arrow-optics-reflec
 
 ### 핵심 참조와 렌즈
 
-Kotlin은 `ClassName::memberName` 구문을 사용한 멤버 참조를 허용합니다. 리플렉션 패키지는 이를 확장하여 옵틱을 생성합니다:
+Kotlin에서는 `ClassName::memberName` 구문으로 멤버를 참조할 수 있습니다. 리플렉션 패키지는 이 참조에서 옵틱을 생성합니다:
 
 ```kotlin
 data class Person(val name: String, val friends: List<String>)
@@ -500,7 +497,7 @@ Person::name.lens
 
 ### 실용적 적용
 
-얻은 렌즈는 다른 렌즈처럼 작동합니다:
+이렇게 얻은 렌즈는 다른 렌즈와 똑같이 사용합니다:
 
 ```kotlin
 fun example() {
@@ -528,7 +525,7 @@ fun example() {
 ```
 
 봉인 클래스를 위한 프리즘:
-가이드는 `instance<ParentType, SubType>()`를 사용하여 봉인 클래스 계층 구조를 위한 프리즘 생성을 다룹니다:
+봉인 클래스 계층 구조의 프리즘은 `instance<ParentType, SubType>()`로 생성합니다:
 
 ```kotlin
 sealed interface Cutlery
@@ -538,7 +535,7 @@ object Spoon: Cutlery
 val forks = Every.list<Cutlery>() compose instance<Cutlery, Fork>()
 ```
 
-이를 통해 유니온 타입 내에서 초점이 맞춰진 탐색이 가능합니다.
+이렇게 하면 유니온 타입 안에서 특정 타입의 값만 골라 탐색할 수 있습니다.
 
 ---
 
@@ -556,7 +553,7 @@ val forks = Every.list<Cutlery>() compose instance<Cutlery, Fork>()
 
 ### 반복 함수
 
-Arrow는 옵틱의 재귀적 적용을 위한 `zeroOrMore`와 `onceOrMore`를 제공합니다:
+`zeroOrMore`와 `onceOrMore`는 옵틱을 재귀적으로 적용합니다:
 
 ```kotlin
 @optics sealed interface BinaryTree1<out A> { companion object }
@@ -583,7 +580,7 @@ fun example() {
 
 ### `and`를 사용한 조합
 
-여러 레벨에 값이 있는 트리의 경우:
+다음은 여러 레벨에 값이 있는 트리입니다:
 
 ```kotlin
 @optics sealed interface BinaryTree2<out A> { companion object }
@@ -621,7 +618,7 @@ fun example() {
 - `onceOrMore`: 정규 표현식 패턴: `+`
 - `and`: 정규 표현식 패턴: `|` (대안)
 
-패턴 `(nce)*lv`는 "0개 이상의 node-children-every 시퀀스 다음에 leaf-value"를 나타내며, 이는 `zeroOrMore` 의미론에 직접 대응합니다.
+패턴 `(nce)*lv`는 "0개 이상의 node-children-every 시퀀스 다음에 leaf-value"를 나타내며, `zeroOrMore`의 의미와 그대로 대응합니다.
 
 ---
 

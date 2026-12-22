@@ -24,7 +24,7 @@
 
 > "`ZIO[R, E, A]` 타입의 값은 다음 함수 타입의 효과적인 버전(effectful version)과 같다: `R => Either[E, A]`"
 
-이 비유에서 `ZIO` 값은 환경 `R`을 받아 실패 `E` 또는 성공 `A`를 `Either[E, A]`로 반환하는 함수에 해당한다. 여기에 부수 효과, 비동기성, 동시성, 리소스 안전성까지 담는다는 점을 함께 고려하면 된다.
+이 비유에서 `ZIO` 값은 환경 `R`을 받아 실패 `E` 또는 성공 `A`를 `Either[E, A]`로 반환하는 함수에 해당한다. 다만 `ZIO` 값은 이 함수와 달리 부수 효과, 비동기성, 동시성, 리소스 안전성까지 담는다.
 
 #### 1.3 변성(Variance)
 
@@ -44,7 +44,7 @@ trait ZIO[-R, +E, +A] {
 
 ### 2. 타입 별칭(Type Aliases)
 
-- `ZIO`는 자주 쓰이는 타입 파라미터 조합을 위해 편리한 타입 별칭(type alias)들을 제공
+- `ZIO`는 자주 쓰이는 타입 파라미터 조합에 타입 별칭(type alias)을 제공
 
 ```scala
 type UIO[A]     = ZIO[Any, Nothing, A]      // 환경 없음, 실패 불가
@@ -60,7 +60,6 @@ type IO[E, A]   = ZIO[Any, E, A]            // 환경 없음, 커스텀 오류
   - 특정 환경을 요구하지 않고, 실패 불가(cannot fail)하며, 타입 `A`의 값으로 성공하는 효과
   - 문서는 이를 예외 없는 효과(unexceptional effect)라고 지칭
   - Scala에서 `Nothing`은 거주 불가능한 타입(uninhabitable type) → `UIO[A]` 값은 "오류를 낼 수 없는(infallible)" 효과로 간주
-  - `A`를 산출할 수는 있어도 절대 실패하지 않음
 - URIO[R, A]: `ZIO[R, Nothing, A]`. 환경 `R`을 요구하지만 실패 불가한 효과
 - Task[A]: `ZIO[Any, Throwable, A]`. 환경을 요구하지 않으며, 오류 타입이 `Throwable`로 고정된 효과
 - RIO[R, A]: `ZIO[R, Throwable, A]`. 환경 `R`을 요구하고, 오류 타입이 `Throwable`로 고정된 효과
@@ -167,7 +166,7 @@ val io: IO[Nothing, String] = ZIO.fromFiber(Fiber.succeed("Hello from Fiber!"))
 
 - `ZIO.attempt`: 예외를 던질 수 있는 동기 코드를 안전하게 효과로 감쌈(오류 타입은 `Throwable`)
 - 절대 실패하지 않는 부수 효과는 `ZIO.succeed`로 감쌈
-- `refineToOrDie`로 오류 타입을 더 구체적인 타입으로 좁힘 가능
+- `refineToOrDie`로 오류 타입을 더 구체적인 타입으로 좁힐 수 있음
 
 ```scala
 import scala.io.StdIn
@@ -598,7 +597,7 @@ object Exit {
 }
 ```
 
-여기서 `Failure`는 단순한 `E` 대신 `Cause[E]`를 담는다. 기대된 오류뿐 아니라 결함(defect), 인터럽트 등 실패의 전체 정보를 보존하기 위해서다. `Cause`의 구조는 8장에서 살펴본다.
+`Failure`는 `E` 대신 `Cause[E]`를 담는다. 기대된 오류뿐 아니라 결함(defect), 인터럽트 등 실패의 전체 정보를 보존하기 위해서다(`Cause`의 구조는 8장 참고).
 
 #### 7.3 사용 예제(Usage Example)
 
@@ -665,8 +664,8 @@ sealed abstract class Cause[+E] extends Product with Serializable { self =>
 
 #### 8.3 Cause의 종류(Cause Variations)
 
-- Empty: 오류가 없음을 나타냄
-  - `Cause.empty`로 생성하며, 실패의 부재(absence of failure)를 표현
+- Empty: 오류가 없음(absence of failure)을 나타냄
+  - `Cause.empty`로 생성
 
 - Fail: 타입 `E`의 기대된 오류(expected errors)를 나타냄
   - `Cause.fail(value)`로 생성
@@ -983,7 +982,7 @@ ZIO.fail("first").ensuring(ZIO.die(new Exception("second"))).cause.debug
 
 #### 9.6 런타임에 환경 제공하기(Providing Environment to Runtime)
 
-- 미리 구성된 서비스(pre-configured services)가 포함된 커스텀 런타임을 만들면 매번 환경을 제공하는 수고를 덜 수 있음
+- 미리 구성된 서비스(pre-configured services)가 포함된 커스텀 런타임을 만들면 매번 환경을 제공하지 않아도 됨
 
 ```scala
 trait LoggingService {
@@ -1037,7 +1036,7 @@ val testableRuntime: Runtime[LoggingService with EmailService] =
   }
 ```
 
-이제 구성한 런타임에서 두 서비스를 사용하는 효과를 실행한다.
+두 서비스를 사용하는 효과는 이렇게 구성한 런타임에서 실행한다.
 
 ```scala
 Unsafe.unsafe { implicit unsafe =>
@@ -1122,7 +1121,7 @@ object CustomizedRuntimeZIOApp extends ZIOAppDefault {
 
 #### 10.5 저수준 기능 설치하기(Installing Low-level Functionalities)
 
-로깅이나 프로파일링처럼 애플리케이션의 기반이 되는 기능은 ZIO 런타임에 훅을 걸어 구성할 수 있다. 이때 `bootstrap` 레이어를 오버라이드하며, 아래 예제에서는 기본 로거를 새 로거로 교체한다. 설정 범위에 관한 설명은 9.5절의 부트스트랩 레이어 설정 부분을 참고한다.
+로깅이나 프로파일링처럼 애플리케이션 전역에서 쓰는 저수준 기능은 ZIO 런타임에 훅을 걸어 진입점 한 곳에서 구성할 수 있다. 이때 `bootstrap` 레이어를 오버라이드하며, 아래 예제에서는 기본 로거를 새 로거로 교체한다. 설정 범위에 관한 설명은 9.5절의 부트스트랩 레이어 설정 부분을 참고한다.
 
 ```scala
 import zio._
@@ -1141,8 +1140,6 @@ object MainApp extends ZIOAppDefault {
     } yield ()
 }
 ```
-
-- 이 방식으로 애플리케이션 전역에 걸쳐 로깅 백엔드 교체, 프로파일러 연결 같은 저수준 관심사를 진입점 한 곳에서 일괄 구성 가능
 
 #### 10.6 여러 ZIO 애플리케이션 합성하기(Composing Multiple ZIO Applications)
 

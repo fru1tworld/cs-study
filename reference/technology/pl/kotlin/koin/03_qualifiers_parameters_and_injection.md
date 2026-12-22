@@ -138,11 +138,11 @@ class ApiClient(
 
 Compiler Plugin은 사용자 정의 한정자를 빌드 시점에 검사하므로, 제공자와 주입 지점의 한정자가 다르면 빌드 오류가 난다. 사용자 정의 한정자 어노테이션은 Compiler Plugin DSL의 생성자 파라미터와 `single<T>()`에 넘긴 클래스에서도 동작하지만, Constructor DSL과 Classic DSL에서는 쓸 수 없고 `named()`를 써야 한다. `jakarta.inject.Named`, `javax.inject.Named`, `jakarta.inject.Qualifier`를 붙인 어노테이션도 Koin의 대응 어노테이션처럼 동작한다.
 
-자주 하는 실수는 다음과 같다. Compiler Plugin을 쓰면 앞의 두 가지는 빌드 오류가 되고, 한정자가 붙은 파라미터에 맞는 정의가 없지만 같은 타입의 한정자 없는 정의가 있으면 오류 메시지가 그것을 짚어 준다.
+자주 하는 실수는 다음과 같다. Compiler Plugin을 쓰면 앞의 두 가지는 빌드 오류가 되고, 한정자가 붙은 파라미터에 맞는 정의가 없지만 같은 타입의 한정자 없는 정의가 있으면 오류 메시지가 그 정의를 알려 준다.
 
 - 주입 지점에서 한정자 누락: 모든 `Database` 정의에 한정자가 있으면 `get<Database>()`는 `NoDefinitionFoundException`으로 실패한다. 한정자가 붙은 정의는 그 한정자로만 찾을 수 있다.
 - 철자 차이: `named("encrypted")`와 `named("encrypted_client")`는 서로 다른 한정자다. 타입이나 enum 한정자를 쓰거나, 문자열을 상수로 둔다.
-- 모든 정의에 한정자: 타입이 이미 다르면 한정자는 아무것도 더하지 않는다.
+- 모든 정의에 한정자: 타입이 이미 다르면 한정자를 붙여도 얻는 것이 없다.
 
 ## 주입 파라미터 선언과 전달
 

@@ -23,13 +23,13 @@
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#preprocessors
 
-Hoplite는 프리프로세서라는 기능을 지원한다. 프리프로세서는 설정 파일에서 값을 읽을 때 모든 값에 적용되는 함수일 뿐이다. 프리프로세서는 자기 로직에 따라 값을 변환하거나, 입력을 그대로 돌려줄 수 있다(항등 함수).
+Hoplite의 프리프로세서는 설정 파일에서 값을 읽을 때 모든 값에 적용되는 함수다. 자기 로직에 따라 값을 변환하거나, 입력을 그대로 돌려줄 수 있다(항등 함수).
 
-예를 들어 프리프로세서는 환경 변수를 치환하거나, 기본값을 설정하거나, 데이터베이스를 조회하는 등 설정을 해석할 때 필요한 어떤 사용자 정의 작업이든 할 수 있다.
+예를 들어 환경 변수를 치환하거나, 기본값을 설정하거나, 데이터베이스를 조회하는 등 설정을 해석할 때 필요한 어떤 사용자 정의 작업이든 할 수 있다.
 
 내장 프리프로세서 외에 직접 만든 프리프로세서를 추가하려면 `ConfigLoader` 클래스의 `withPreprocessor` 함수에 `Preprocessor` 인터페이스의 인스턴스를 넘긴다. 커스텀 프리프로세서의 대표적인 용도는 데이터베이스나 [Vault](https://www.vaultproject.io/), [Amazon Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html) 같은 서드파티 비밀 저장소에서 값을 조회하는 것이다.
 
-구현하는 한 가지 방법은 접두사를 정해 두고, 프리프로세서가 문자열에서 그 접두사를 찾아 접두사가 있으면 나머지 문자열을 서비스 조회 키로 쓰는 것이다. `PrefixProcessor` 추상 클래스가 노드 순회를 처리해 이 방식을 구현해 두었고, 구체적인 처리는 독자의 몫으로 남겨 두었다.
+구현하는 한 가지 방법은 접두사를 정해 두고, 문자열이 그 접두사로 시작하면 나머지 문자열을 서비스 조회 키로 쓰는 것이다. `PrefixProcessor` 추상 클래스가 이 방식의 노드 순회를 처리하므로, 구체적인 처리만 직접 구현하면 된다.
 
 ```yaml
 database:
@@ -37,7 +37,7 @@ database:
   password: vault:/my/key/path
 ```
 
-`ConfigLoaderBuilder`의 `withPreprocessingIterations`를 1보다 큰 값으로 설정하면 프리프로세서를 반복 적용할 수 있다. 그러면 모든 프리프로세서가 반복해서 적용된다. 한 프리프로세서가 해석한 값을 다른 프리프로세서가 다시 해석해야 할 때 유용하다.
+`ConfigLoaderBuilder`의 `withPreprocessingIterations`를 1보다 큰 값으로 설정하면 모든 프리프로세서를 반복해서 적용한다. 한 프리프로세서가 해석한 값을 다른 프리프로세서가 다시 해석해야 할 때 유용하다.
 
 3.0.7 소스의 빌더 메서드는 `addPreprocessor`/`addPreprocessors`이고, `withPreprocessingIterations`에는 `@Deprecated("Replaced with resolvers")`가 붙어 있다. 아래 "resolver" 절을 참고한다.
 
@@ -188,9 +188,9 @@ README에는 리포트 절이 없다. `ConfigLoaderBuilder.withReport()`의 KDoc
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#reloadable-config
 
-Hoplite는 불변 설정을 지향하지만, 설정이 동적으로 바뀌어야 한다면 `ReloadableConfig` 래퍼를 제공한다. 이 기능을 쓰려면 빌드에 `hoplite-watch` 모듈을 추가한다. 리로더는 `ConfigLoader`를 받고, 하나 이상의 `Watchable`을 받는다. `Watchable`이 감시하는 대상에서 이벤트가 발생하면 설정을 다시 읽는다.
+Hoplite는 불변 설정을 지향하지만, 설정이 동적으로 바뀌어야 할 때 쓰는 `ReloadableConfig` 래퍼도 제공한다. 이 기능을 쓰려면 빌드에 `hoplite-watch` 모듈을 추가한다. 리로더는 `ConfigLoader`와 하나 이상의 `Watchable`을 받는다. `Watchable`이 감시하는 대상에서 이벤트가 발생하면 백그라운드에서 설정을 다시 읽는다.
 
-분명히 해 두면, Hoplite가 한 번 파싱한 설정 객체는 변경하지 않는다. 이 래퍼는 감시자가 트리거되면 백그라운드에서 설정을 다시 읽는다. 최신 설정은 언제든 `getLatest` 메서드로 얻는다.
+이때도 한 번 파싱한 설정 객체는 변경하지 않는다. 최신 설정은 언제든 `getLatest` 메서드로 얻는다.
 
 설정이 다시 로드될 때마다 알림을 받고 싶다면 리로더의 `subscribe`를 호출한다.
 

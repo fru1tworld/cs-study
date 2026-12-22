@@ -846,8 +846,8 @@ $progress->draw();
 ### 개요
 
 - Bake 콘솔은 CakePHP의 기본 구성 요소(모델, 뷰, 컨트롤러)를 생성함
-- 단순한 뼈대 클래스가 아니라 몇 분 안에 동작하는 애플리케이션을 만들 수 있음
-- scaffolding 다음 단계로 자연스럽게 사용하는 도구
+- 뼈대 클래스뿐 아니라 동작하는 애플리케이션까지 몇 분 안에 만들 수 있음
+- scaffolding 다음 단계로 사용하는 도구
 - 실행 관련 주의
   - 설정에 따라 cake bash 스크립트에 실행 권한을 주거나 `./Console/cake bake`로 호출해야 할 수 있음
   - PHP CLI로 실행됨 → PHP CLI가 설치되어 있고 필요한 모듈(예: MySQL)이 활성화되어 있는지 확인
@@ -1432,7 +1432,7 @@ public function testBar() {
 ```
 
 - `assertContains()`로 헬퍼가 기대한 내용을 포함한 문자열을 반환하는지 확인함
-- 결과에 기대 내용이 없으면 테스트 실패 → 코드가 잘못되었음을 알 수 있음
+- 결과에 기대 내용이 없으면 테스트 실패
 - 테스트 케이스의 이점
   - 알려진 입력과 기대 출력의 관계를 쉽게 기술함
   - 코드이므로 변경할 때마다 쉽게 재실행 가능 → 새 버그 방지
@@ -2456,7 +2456,6 @@ class AllJavascriptHelpersTest extends PHPUnit_Framework_TestSuite {
 
 ### document root 설정
 
-- document root를 올바르게 설정하는 것은 코드 보안의 중요한 단계임
 - CakePHP 애플리케이션의 document root는 `app/webroot`로 설정
   - 애플리케이션 파일과 설정 파일에 URL로 접근할 수 없게 됨
 - 웹 서버별 설정은 URL Rewriting 문서 참고
@@ -2465,7 +2464,7 @@ class AllJavascriptHelpersTest extends PHPUnit_Framework_TestSuite {
 
 ### core.php 수정
 
-- 특히 `debug` 값 수정이 매우 중요함
+- 특히 `debug` 값을 수정해야 함
 - debug = 0으로 두면 인터넷에 노출되면 안 되는 여러 개발 기능이 꺼짐
   - `pr()`, `debug()`로 만든 디버그 메시지 비활성화
   - core CakePHP 캐시가 개발 시 10초가 아니라 기본 999일마다 flush됨

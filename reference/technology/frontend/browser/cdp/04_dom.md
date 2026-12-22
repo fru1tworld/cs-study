@@ -47,7 +47,7 @@ const centerY = (y1 + y3) / 2;
 - `attributeModified` / `attributeRemoved`: 속성 변경 감지
 - `childNodeInserted` / `childNodeRemoved`: 자식 노드 추가/제거 감지
 
-`documentUpdated` 이벤트를 받으면 이전에 캐시해 둔 `nodeId`를 모두 버리고 다시 조회해야 한다. 페이지 이동(SPA 라우팅 포함) 후 자동화 스크립트가 자주 겪는 "stale node" 오류의 근본 원인이 여기에 있다.
+`documentUpdated` 이벤트를 받으면 이전에 캐시해 둔 `nodeId`를 모두 버리고 다시 조회해야 한다. 페이지 이동(SPA 라우팅 포함) 후 자동화 스크립트가 자주 겪는 "stale node" 오류는 근본적으로 이 무효화 때문에 생긴다.
 
 ## 6. iframe/OOPIF와의 관계
 

@@ -12,12 +12,12 @@ Vector는 옵저버빌리티 데이터를 수집하고 가공해 전송하는 �
 #### 주요 특징
 
 - 통합 데이터 처리: 모든 로그, 메트릭, 트레이스를 수집, 변환, 라우팅 가능
-- 벤더 독립성: 현재 사용 중인 벤더뿐만 아니라 향후 사용할 모든 벤더로 데이터 전송 가능
-- 비용 절감: 대폭적인 비용 절감 가능
+- 벤더 독립성: 현재 사용 중인 벤더와 향후 사용할 모든 벤더로 데이터 전송 가능
+- 비용 절감: 옵저버빌리티 비용을 크게 줄일 수 있음
 - 데이터 보강: 다양한 데이터 보강 기능 제공
 - 데이터 보안: 벤더에 종속되지 않고 필요한 위치에서 데이터 보안 보장
 - 오픈 소스: 완전한 오픈 소스, 해당 분야의 다른 대안보다 최대 10배 빠름
-- 단일 바이너리: 의존성 없이, 런타임 없이, 메모리 안전한 단일 바이너리로 패키징
+- 단일 바이너리: 의존성과 런타임이 필요 없는 메모리 안전한 단일 바이너리로 패키징
 - Rust로 작성: Vector의 주요 설계 목표는 신뢰성
 
 - Vector는 Datadog의 커뮤니티 오픈소스 엔지니어링 팀에서 유지 관리 → Datadog Observability Pipelines를 구동하는 오픈 소스 프로젝트
@@ -38,8 +38,7 @@ Vector는 옵저버빌리티 데이터를 수집하고 가공해 전송하는 �
 
 ### 설치하기
 
-- Vector 설치는 빠르고 쉬움
-  - 다양한 설치 방법 중 선택 가능
+- 다양한 설치 방법 중 선택 가능
 
 #### 빠른 설치 (권장)
 
@@ -147,7 +146,7 @@ alias vector='docker run -i -v $(pwd)/:/etc/vector/ --rm timberio/vector:latest-
 
 #### 소스에서 빌드
 
-지원되는 플랫폼, 패키지 관리자, 사전 빌드된 아카이브를 이용하면 권한과 디렉토리 생성 등 복잡한 사항을 처리해 주므로 가능한 한 이 방법들로 Vector를 설치하는 것을 권장한다.
+가능하면 지원되는 플랫폼, 패키지 관리자, 사전 빌드된 아카이브로 Vector를 설치하는 것을 권장한다. 이 방법들은 권한과 디렉토리 생성 등 복잡한 사항을 대신 처리해 준다.
 
 - Docker에서 `cross`를 사용하면 Linux용 정적 링크 바이너리 빌드 가능
   - 이 경우 Docker가 자동으로 의존성을 가져오므로 별도 의존성 불필요
@@ -173,8 +172,7 @@ Vector 토폴로지는 실행할 컴포넌트와 상호 작용 방식을 나타�
 
 #### 기본 파이프라인 예제: stdin에서 console로
 
-- 가장 간단한 파이프라인 생성
-  - `vector.yaml`이라는 설정 파일 생성:
+- 가장 간단한 파이프라인을 만들려면 `vector.yaml`이라는 설정 파일 생성:
 
 ```yaml
 sources:
@@ -211,13 +209,11 @@ echo "Hello World" | vector --config vector.yaml
 - 기본적으로 stdin 소스는 이벤트에 유용한 컨텍스트 키를 추가함
   - 각 줄은 줄바꿈 문자(0xA 바이트)를 만날 때까지 읽힘
 
-- stdin에 데이터를 입력하면 다음 메타데이터를 포함한 JSON 이벤트 생성:
+- stdin에 데이터를 입력하면 다음 메타데이터를 포함한 JSON 이벤트(`log` 유형) 생성:
 - 호스트명
 - 타임스탬프
 - 소스 정보
 - 메시지
-
-- 이것은 `log` 유형의 이벤트임
 
 #### JSON 인코딩으로 변경하기 (선택 사항)
 
@@ -243,19 +239,19 @@ sinks:
 
 #### Remap Transform 소개
 
-앞의 파이프라인은 입력을 그대로 출력했다. 중간에 `remap` 변환을 넣으면 Vector Remap Language(VRL)로 이벤트를 파싱하거나 필요한 정보를 더할 수 있다. 이렇게 가공한 이벤트를 이용해 환경 상태를 파악한다.
+앞의 파이프라인은 입력을 그대로 출력했다. 중간에 `remap` 변환을 넣으면 Vector Remap Language(VRL)로 이벤트를 파싱하거나 환경 상태를 파악하는 데 필요한 정보를 더할 수 있다.
 
 #### VRL의 특징
 
 - 표현식 지향 언어: 옵저버빌리티 데이터(로그 및 메트릭)를 안전하고 성능 좋게 처리하도록 설계
-- 간단한 구문: 배우기 쉬운 간단한 구문 제공
+- 간단한 구문: 배우기 쉬움
 - 다양한 내장 함수: 옵저버빌리티 데이터 처리에 맞춘 함수 제공
-- 안전성과 성능: 유연성을 희생하지 않으면서 안전성과 성능을 목표
-- 강력한 오류 처리: 변환 프로세스의 안정성 보장 → 예상치 못한 데이터 이상으로 인한 작업 실패나 데이터 손실 방지
+- 안전성과 성능: 유연성을 유지하면서 안전성과 성능을 목표로 함
+- 오류 처리: 예상치 못한 데이터 이상으로 변환 작업이 실패하거나 데이터가 손실되는 것을 방지
 
 #### 완전한 파이프라인 예제: Syslog 파싱
 
-- 다음은 세 가지 컴포넌트 유형(소스, 변환, 싱크)이 모두 포함된 업데이트된 `vector.yaml` 설정 파일:
+- 소스, 변환, 싱크를 모두 포함하도록 업데이트한 `vector.yaml` 설정 파일:
 
 ```yaml
 sources:
@@ -295,8 +291,8 @@ sinks:
   ```
 
   - `demo_logs` 소스는 다양한 형식의 샘플 로그 이벤트 생성
-  - `format` 옵션은 demo_logs 소스가 어떤 유형의 로그를 생성할지 지정 (여기서는 syslog)
-  - `count` 옵션은 demo_logs 소스가 몇 줄을 생성할지 지정 (여기서는 100줄)
+  - `format` 옵션은 생성할 로그의 유형을 지정 (여기서는 syslog)
+  - `count` 옵션은 생성할 줄 수를 지정 (여기서는 100줄)
 
   - 2\. Transform: `remap`
 
@@ -311,16 +307,16 @@ sinks:
         . = merge(., structured)
   ```
 
-  - `inputs` 옵션이 `generate_syslog`로 설정되어 `generate_syslog` 소스에서 이벤트 수신
+  - `inputs` 옵션에 지정한 `generate_syslog` 소스에서 이벤트 수신
   - 변환 유형은 `remap`
-  - `source` 옵션에는 Vector가 수신하는 각 이벤트에 적용할 리매핑 변환 내용이 담김
+  - `source` 옵션에는 Vector가 수신하는 각 이벤트에 적용할 리매핑 변환을 작성
 
   - `parse_syslog!` 함수:
   - `message` 필드 하나를 인수로 받으며, 이 필드에 생성된 Syslog 이벤트가 담겨 있음
   - Syslog 형식의 메시지를 파싱 → 구조화된 이벤트로 반환
-  - 함수 뒤의 `!`는 파싱 실패 시 Vector가 오류를 발생시키도록 지정하는 것 → 비표준 Syslog 유입 시 이를 인지하고 리매핑 수정 가능
+  - 함수 뒤의 `!`는 파싱 실패 시 Vector가 오류를 발생시키도록 지정 → 비표준 Syslog 유입 시 이를 인지하고 리매핑 수정 가능
 
-  - Remap은 복잡한 Syslog 파싱 정규식 없이도 이벤트의 값 자체에 집중 가능하게 함
+  - Remap을 사용하면 복잡한 Syslog 파싱 정규식을 작성하지 않고 이벤트의 값 자체에 집중할 수 있음
 
   - 3\. Sink: `console` (JSON)
 
@@ -385,7 +381,7 @@ vector --config vector.yaml
         codec: "json"
   ```
 
-  - 이것은 매우 간단한 DAG(Directed Acyclic Graph) 생성: stdin -> our_example -> stdout
+  - 이 설정이 만드는 DAG(Directed Acyclic Graph): stdin -> our_example -> stdout
 
   - VRL 프로그램은 단독으로 실행되지 않으며, 항상 소스에서 이벤트를 받아야 함
 
@@ -402,7 +398,7 @@ vector --config vector.yaml
       condition: '.severity != "info" && .status_code < 400 && exists(.host)'
   ```
 
-  - 이 조건이 필터링하는 대상:
+  - 이 조건이 걸러 내는 이벤트:
   - `severity` 필드가 "info"인 이벤트
   - `status_code` 필드가 400 이상인 이벤트
   - `host` 필드가 설정되지 않은 이벤트
@@ -509,7 +505,7 @@ vector validate --skip-healthchecks /etc/vector/vector.yaml
 vector vrl --input input.json --program program.vrl --print-object
 ```
 
-- `--input`: 입력은 이벤트 목록을 나타내는 줄바꿈으로 구분된 JSON 파일
+- `--input`: 이벤트 목록을 담은 입력 파일(줄바꿈으로 구분된 JSON)
 - `--program`: VRL 프로그램 파일
 - `--print-object`: 수정된 객체 표시
 
@@ -521,11 +517,9 @@ vector vrl --input input.json --program program.vrl --print-object
 vector vrl
 ```
 
-- Vector가 설치되어 있다면 이 명령으로 REPL 시작 가능
-
 ### 배포 역할
 
-- Vector는 다양한 역할로 배포하여 사용 사례에 맞게 구성 가능
+- 사용 사례에 맞는 역할로 Vector 배포 가능
   - 기존 도구를 수정하지 않고도 A 지점에서 B 지점으로 데이터 전달 가능
 
 #### 역할 유형
@@ -562,7 +556,7 @@ vector vrl
 
 #### Vector Remap Language (VRL)
 
-- VRL은 Vector에서 데이터 처리의 핵심:
+- Vector에서 데이터를 처리하는 언어:
 
 - [VRL 참조](https://vector.dev/docs/reference/vrl/): VRL 문법 및 개념
 - [VRL 함수 참조](https://vector.dev/docs/reference/vrl/functions/): 사용 가능한 모든 함수
@@ -608,11 +602,11 @@ vector vrl
 
 #### 시스템 요구 사항
 
-- Vector는 단일 정적 바이너리로 컴파일되어 설치가 매우 간단함
+- Vector는 단일 정적 바이너리로 컴파일되어 설치가 간단함
   - *nix 시스템에서 Vector의 유일한 의존성은 libc이며, 일반적으로 운영체제에서 제공됨
 
 - Vector는 musl을 사용해 libc 구현을 정적으로 링크한 아티팩트도 릴리스
-  - 이를 통해 의존성 없는 정적 바이너리 생성 가능 → 내장 libc 구현을 제공하지 않는 최소화된 환경에서 유용
+  - 의존성 없는 정적 바이너리이므로 내장 libc 구현을 제공하지 않는 최소화된 환경에서 유용
 
 > 참고: musl은 Vector가 여러 스레드에서 실행될 때 glibc보다 성능이 상당히 떨어짐. 단일 CPU에서 Vector를 실행하지 않는 한 glibc 사용 권장.
 
@@ -707,7 +701,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 #### dpkg
 
 - dpkg는 Debian 운영체제 및 그 파생 제품에서 패키지 관리 시스템을 구동하는 소프트웨어
-  - dpkg는 .deb 패키지를 통해 소프트웨어를 설치, 관리하는 데 사용됨
+  - .deb 패키지로 소프트웨어를 설치, 관리
 
 - 설치
 
@@ -748,7 +742,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 
 #### Helm
 
-- Helm은 Kubernetes 클러스터에서 애플리케이션 및 서비스의 배포, 관리를 용이하게 하는 Kubernetes용 패키지 관리자
+- Helm은 클러스터에 애플리케이션 및 서비스를 쉽게 배포, 관리하도록 돕는 Kubernetes용 패키지 관리자
 
 - 설치
 
@@ -788,7 +782,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
   helm upgrade -f values.yaml <RELEASE_NAME> vector/vector
   ```
 
-  > 권장사항: values.yaml에는 재정의해야 하는 값만 포함. 차트 버전 업그레이드 시 더 원활한 경험 가능.
+  > 권장사항: values.yaml에는 재정의해야 하는 값만 포함. 차트 버전 업그레이드가 더 수월해짐.
 
 - 제거
 
@@ -837,7 +831,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 #### MSI
 
 - MSI는 Windows Installer의 파일 형식 및 명령줄 유틸리티
-  - Windows Installer(이전의 Microsoft Installer)는 Windows 시스템에서 소프트웨어를 설치, 관리하는 데 사용되는 Microsoft Windows용 인터페이스
+  - Windows Installer(이전의 Microsoft Installer)는 소프트웨어를 설치, 관리하는 Microsoft Windows용 인터페이스
 
 - 설치
 
@@ -851,7 +845,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 - 주요 이점
 
   - Rust의 Windows tier 1 지원 덕분에 Vector는 별도 의존성 설치 불필요
-    - Vector 바이너리를 머신에 복사하는 것만으로 설치 완료 → 추가 DLL 파일 설치나 환경 변경도 불필요
+    - Vector 바이너리를 머신에 복사하면 설치 완료 → 추가 DLL 파일 설치나 환경 변경도 불필요
 
 <a id="nix"></a>
 
@@ -989,7 +983,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 
 - 아키텍처 지원
 
-  - Vector의 이미지는 멀티 아키텍처 지원 → x86_64, ARM64, ARMv7 아키텍처 지원
+  - Vector의 이미지는 멀티 아키텍처(x86_64, ARM64, ARMv7) 지원
     - Docker가 이를 투명하게 처리
 
 <a id="kubernetes"></a>
@@ -1014,7 +1008,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
   - RBAC 구성:
 
   - 최신 Kubernetes 클러스터는 역할 기반 액세스 제어(RBAC) 체계로 실행됨
-    - RBAC가 활성화된 클러스터는 Vector가 Kubernetes API 엔드포인트에 액세스하도록 권한을 부여하기 위한 일부 구성이 필요함
+    - RBAC가 활성화된 클러스터에서는 Vector에 Kubernetes API 엔드포인트 액세스 권한을 부여하는 구성이 일부 필요함
     - RBAC는 현재 Kubernetes API 액세스를 제어하는 표준 방법 → 필요한 구성이 기본 제공됨
 
   - kubectl YAML 설정의 ClusterRole, ClusterRoleBinding 및 ServiceAccount와 Helm 차트의 rbac 구성 참조
@@ -1278,7 +1272,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 #### 소스에서 빌드
 
 - Vector는 호스트의 네이티브 툴체인으로 소스에서 설치 가능
-  - 또한 x86_64, ARM64 및 ARMv7 아키텍처용 Linux를 위한 정적 바이너리로 컴파일도 가능
+  - x86_64, ARM64 및 ARMv7 아키텍처의 Linux용 정적 바이너리로도 컴파일 가능
 
 - 필수 조건
 
@@ -1329,7 +1323,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 
 - 사용자 정의 기능 빌드
 
-  - Vector는 빌드에 포함할 기능을 사용자 정의할 수 있는 많은 기능 플래그 지원
+  - 빌드에 포함할 기능을 고를 수 있도록 많은 기능 플래그 지원
     - 기본적으로 모든 소스, 변환, 싱크가 활성화됨
     - 전체 기능 목록은 Cargo.toml의 "[features]" 아래에 나열되어 있음
 
@@ -1390,7 +1384,7 @@ curl --proto '=https' --tlsv1.2 -sSfL https://sh.vector.dev | VECTOR_VERSION=0.5
 - Windows: `C:\Program Files\Vector\config\vector.yaml`
 - Docker: `/etc/vector/vector.yaml`
 
-> 참고: 기본 구성 위치 `/etc/vector/vector.toml`은 이제 폐기됨. 이 위치는 v0.33.0에서 존재하는 경우 계속 사용되지만, v0.34.0부터 Vector는 먼저 `/etc/vector/vector.yaml`을 찾음. TOML 구성을 이 새 경로의 YAML로 변환 권장.
+> 참고: 기본 구성 위치 `/etc/vector/vector.toml`은 이제 폐기됨. v0.33.0에서는 이 위치에 파일이 있으면 계속 사용하지만, v0.34.0부터 Vector는 먼저 `/etc/vector/vector.yaml`을 찾음. TOML 구성을 이 새 경로의 YAML로 변환 권장.
 
 #### 지원되는 구성 형식
 
@@ -1457,7 +1451,7 @@ vector --version
 
 #### musl vs glibc 성능
 
-- musl은 Vector가 여러 스레드에서 실행될 때 glibc보다 성능 프로파일이 상당히 낮음
+- musl은 Vector가 여러 스레드에서 실행될 때 glibc보다 성능이 상당히 떨어짐
   - 단일 CPU에서 Vector를 실행하지 않는 한 glibc 사용 권장
 
 #### 다운로드 페이지

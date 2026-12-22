@@ -44,7 +44,7 @@ Site Isolation 적용 후
 - `Target.setAutoAttach`가 필요한 이유
   - 원인: 크로스 사이트 iframe이 생성될 때마다 새 타겟이 나타나므로 자동 연결이 없으면 놓침
 
-해결 패턴은 [Target 도메인](../cdp/02_target.md)의 `setAutoAttach`로 새로 생성되는 OOPIF 타겟을 자동 구독하고, 프레임마다 독립적인 `DOM`/`Input` 세션을 유지하는 것이다.
+이를 해결하려면 [Target 도메인](../cdp/02_target.md)의 `setAutoAttach`로 새로 생성되는 OOPIF 타겟을 자동 구독하고, 프레임마다 독립적인 `DOM`/`Input` 세션을 유지한다.
 
 ## 4. Site Isolation과 웹 보안 모델의 관계
 

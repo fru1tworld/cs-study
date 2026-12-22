@@ -10,7 +10,7 @@ libpq는 PostgreSQL의 C 애플리케이션 프로그래머 인터페이스(API)
 
 #### 헤더 파일 포함
 
-- libpq를 사용하는 클라이언트 프로그램은 헤더 파일 `libpq-fe.h`를 포함해야 하며, libpq 라이브러리와 링크 필요
+- libpq를 사용하는 클라이언트 프로그램은 헤더 파일 `libpq-fe.h`를 포함하고 libpq 라이브러리와 링크해야 함
 
 ```c
 #include <libpq-fe.h>
@@ -189,7 +189,7 @@ libpq는 PostgreSQL의 C 애플리케이션 프로그래머 인터페이스(API)
   void PQfinish(PGconn *conn);
   ```
 
-  - 중요: 연결에 실패한 경우에도 반드시 이 함수를 호출 필요
+  - 중요: 연결에 실패한 경우에도 반드시 이 함수를 호출해야 함
 
 - PQreset
 
@@ -229,7 +229,7 @@ libpq는 PostgreSQL의 C 애플리케이션 프로그래머 인터페이스(API)
 
 ### 32.2 연결 상태 함수 (Connection Status Functions)
 
-- 연결 상태 함수는 기존 데이터베이스 연결 객체의 상태를 조회하는 함수들임
+- 연결 상태 함수는 기존 데이터베이스 연결 객체의 상태를 조회함
 
 #### 32.2.1 연결 파라미터 함수
 
@@ -494,7 +494,7 @@ libpq는 PostgreSQL의 C 애플리케이션 프로그래머 인터페이스(API)
   - `paramFormats[]`: 각 파라미터의 형식 표시기 (0 = 텍스트, 1 = 바이너리)
   - `resultFormat`: 결과 형식 (0 = 텍스트, 1 = 바이너리)
 
-  - 주요 장점:
+  - 주요 특성:
   - 파라미터 값이 SQL 명령과 분리됨 (SQL 인젝션 방지)
   - 수동 인용 및 이스케이프 불필요
   - 호출당 SQL 명령 하나만 지원 (기본 프로토콜의 제한)
@@ -720,8 +720,8 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
 
 ### 32.4 비동기 명령 처리 (Asynchronous Command Processing)
 
-- PostgreSQL libpq의 비동기 명령 처리를 통해 애플리케이션은 결과를 기다리는 동안 차단되지 않고 명령을 제출 가능
-  - 이는 다음과 같은 경우에 유용함:
+- libpq의 비동기 명령 처리를 사용하면 애플리케이션이 결과를 기다리며 차단되지 않고 명령을 제출할 수 있음
+  - 다음과 같은 경우에 유용함:
 
 - 데이터베이스 작업이 진행되는 동안 응답성 유지 (예: UI 업데이트)
 - 명령을 더 쉽게 취소
@@ -761,7 +761,7 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
 
 - PQsendPrepare
 
-  - 비동기적으로 준비된 문장 생성 요청을 보냄
+  - 준비된 문장의 생성 요청을 비동기적으로 보냄
 
   ```c
   int PQsendPrepare(PGconn *conn,
@@ -773,7 +773,7 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
 
 - PQsendQueryPrepared
 
-  - 비동기적으로 준비된 문장을 실행함
+  - 준비된 문장을 비동기적으로 실행함
 
   ```c
   int PQsendQueryPrepared(PGconn *conn,
@@ -795,7 +795,7 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
 
   - 반환 값: 다음 `PGresult` 또는 명령 완료 시 NULL
   - 사용법: NULL이 반환될 때까지 반복 호출
-  - 차단: 명령이 활성화되고 응답 데이터가 아직 읽히지 않은 경우에만 차단
+  - 차단: 명령이 활성 상태이고 응답 데이터를 아직 읽지 않은 경우에만 차단
   - 메모리: 각 결과를 `PQclear()`로 해제
 
 #### 32.4.2 비차단 I/O 함수
@@ -809,7 +809,7 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
   ```
 
   - 반환 값: 성공 시 1, 오류 시 0
-  - 동작: 수신 데이터를 버퍼링; 실제로 데이터가 도착했는지 여부는 표시하지 않음
+  - 동작: 수신 데이터를 버퍼링하며, 실제로 데이터가 도착했는지는 알려주지 않음
   - 사용 사례: `PQisBusy()` 또는 `PQnotifies()` 전에 호출
 
 - PQisBusy
@@ -820,7 +820,7 @@ PQexecParams(conn, "SELECT * FROM users WHERE name = $1;",
   int PQisBusy(PGconn *conn);
   ```
 
-  - 반환 값: 바쁨(차단됨)이면 1, 준비되면 0
+  - 반환 값: 처리 중(차단됨)이면 1, 준비되면 0
   - 요구 사항: 먼저 `PQconsumeInput()` 호출 필요
 
 - PQsetnonblocking
@@ -889,7 +889,7 @@ PQnotifies(conn);
 
 #### 32.5.1 파이프라인 모드가 도움되는 경우
 
-- 높은 네트워크 지연 시간: 왕복 시간이 300ms인 서버에서 100개 문장 작업은 파이프라이닝 없이 30초가 걸릴 수 있지만, 파이프라이닝으로 0.3초가 될 수 있음
+- 높은 네트워크 지연 시간: 왕복 시간이 300ms인 서버에서 100개 문장을 실행하는 작업은 파이프라이닝 없이는 30초가 걸릴 수 있지만, 파이프라이닝을 사용하면 0.3초로 줄어들 수 있음
 - 빠른 소규모 작업: 집합 연산이나 `COPY`로 배치 처리할 수 없는 많은 `INSERT`, `UPDATE`, `DELETE` 작업
 
 #### 32.5.2 모드 진입/종료
@@ -990,7 +990,7 @@ while ((result = PQgetResult(conn)) != NULL) {
 int PQsetSingleRowMode(PGconn *conn);
 ```
 
-- 이 함수는 `PQsendQuery` 또는 유사한 함수를 호출한 직후, `PQgetResult` 호출 전에 사용 필요
+- 이 함수는 `PQsendQuery` 또는 유사한 함수를 호출한 직후, `PQgetResult`를 호출하기 전에 사용해야 함
 
 ### 32.7 진행 중인 쿼리 취소 (Canceling Queries in Progress)
 
@@ -1021,7 +1021,7 @@ int PQsetSingleRowMode(PGconn *conn);
   - 취소 요청이 성공적으로 전송되면 1
   - 실패하면 0 (자세한 내용은 `PQcancelErrorMessage()` 사용)
 
-  - 참고: 취소 요청 전송 성공이 쿼리 종료를 보장하지 않음; 서버가 이미 처리를 완료했을 수 있음
+  - 참고: 취소 요청 전송에 성공해도 쿼리가 취소된다는 보장은 없음 (서버가 이미 처리를 완료했을 수 있음)
 
 - PQcancelStart / PQcancelPoll
 
@@ -1040,7 +1040,7 @@ int PQsetSingleRowMode(PGconn *conn);
   void PQcancelFinish(PGcancelConn *cancelConn);
   ```
 
-  - 취소 시도가 실패하거나 중단된 경우에도 반드시 호출해야 메모리 누수를 방지 가능
+  - 메모리 누수를 막으려면 취소 시도가 실패하거나 중단된 경우에도 반드시 호출해야 함
 
 #### 32.7.2 권장하지 않는 함수 (Obsolete Functions)
 
@@ -1050,7 +1050,6 @@ int PQsetSingleRowMode(PGconn *conn);
   PGcancel *PQgetCancel(PGconn *conn);
   ```
   - 취소 객체를 생성함
-    - 권장하지 않음
     - 대신 `PQcancelCreate()` 사용
 
 - PQcancel (권장하지 않음)
@@ -1058,8 +1057,7 @@ int PQsetSingleRowMode(PGconn *conn);
   ```c
   int PQcancel(PGcancel *cancel, char *errbuf, int errbufsize);
   ```
-  - 권장하지 않음
-    - 대신 `PQcancelBlocking()` 사용
+  - 대신 `PQcancelBlocking()` 사용
   - 유일한 장점: 시그널 핸들러에서 안전하게 호출 가능
   - 보안 취약: 원래 연결이 암호화를 요구하더라도 암호화 없이 취소 요청 전송
 
@@ -1090,7 +1088,7 @@ PGresult *PQfn(PGconn *conn,
 
 ### 32.9 비동기 알림 (Asynchronous Notification)
 
-- PostgreSQL은 `LISTEN` 및 `NOTIFY` 명령을 통해 비동기 알림을 제공하여, 클라이언트가 폴링 없이 알림 채널을 구독하고 메시지를 수신할 수 있게 함
+- PostgreSQL은 `LISTEN` 및 `NOTIFY` 명령으로 비동기 알림을 제공하며, 클라이언트는 폴링 없이 알림 채널을 구독하고 메시지를 수신할 수 있음
 
 #### 32.9.1 작동 방식
 
@@ -1127,14 +1125,14 @@ if (notify) {
 }
 ```
 
-- 항상 다음 호출 후 알림을 확인할 것:
+- 다음 호출 후에는 항상 알림을 확인할 것:
 - `PQgetResult()` 호출
 - `PQexec()` 호출
 - `PQconsumeInput()` 호출
 
 ### 32.10 COPY 명령 관련 함수
 
-- `COPY` 명령을 사용하면 libpq를 통해 네트워크 연결에서 읽거나 쓸 수 있음
+- `COPY` 명령은 libpq의 네트워크 연결을 통해 데이터를 읽거나 쓸 수 있음
 
 #### 32.10.1 COPY 데이터 전송 함수
 
@@ -1178,7 +1176,7 @@ if (notify) {
   ```
 
   - 파라미터:
-  - `buffer`: 포인터-to-포인터(`char **`); 함수가 할당한 메모리 주소를 여기에 저장
+  - `buffer`: 이중 포인터(`char **`)이며, 함수가 할당한 메모리 주소를 여기에 저장
   - `async`: 비차단 모드는 0이 아닌 값, 차단 모드는 0
 
   - 반환 값:
@@ -1273,7 +1271,7 @@ if (PQresultStatus(res) == PGRES_COPY_OUT) {
 
 - PQtrace
 
-  - 클라이언트/서버 통신 추적을 파일 스트림으로 활성화함
+  - 클라이언트/서버 통신을 파일 스트림에 기록하는 추적을 활성화함
 
   ```c
   void PQtrace(PGconn *conn, FILE *stream);
@@ -1310,7 +1308,7 @@ if (PQresultStatus(res) == PGRES_COPY_OUT) {
 void PQfreemem(void *ptr);
 ```
 
-- Windows에서 중요: DLL과 애플리케이션 간 메모리 할당 호환성 때문에 `free()` 대신 반드시 이 함수를 사용 필요
+- Windows에서 중요: DLL과 애플리케이션 간 메모리 할당 호환성 때문에 `free()` 대신 반드시 이 함수를 사용해야 함
 
 #### PQconninfoFree
 
@@ -1348,7 +1346,7 @@ int PQlibVersion(void);
 
 ### 32.13 알림 처리 (Notice Processing)
 
-- PostgreSQL 서버가 생성한 알림 및 경고 메시지는 쿼리 실패가 아닌 알림 처리 시스템을 통해 전달됨
+- PostgreSQL 서버가 생성한 알림 및 경고 메시지는 쿼리 실패로 반환되지 않고 알림 처리 시스템을 통해 전달됨
 
 #### 32.13.1 2계층 아키텍처
 
@@ -1381,7 +1379,7 @@ int PQlibVersion(void);
 
 #### 32.13.3 기본 동작
 
-- 기본 알림 프로세서 구현:
+- 기본 알림 프로세서는 메시지를 `stderr`에 출력함:
 
 ```c
 static void
@@ -1391,11 +1389,9 @@ defaultNoticeProcessor(void *arg, const char *message)
 }
 ```
 
-- 메시지를 `stderr`에 출력함
-
 ### 32.14 환경 변수 (Environment Variables)
 
-- libpq에서 사용하는 다양한 환경 변수들:
+- libpq에서 사용하는 환경 변수:
 
 #### 연결 파라미터
 
@@ -1433,7 +1429,7 @@ defaultNoticeProcessor(void *arg, const char *message)
 
 ### 32.15 SSL 지원 (SSL Support)
 
-- PostgreSQL은 SSL/TLS 암호화 클라이언트-서버 통신을 기본 지원함
+- PostgreSQL은 SSL/TLS로 암호화한 클라이언트-서버 통신을 기본 지원함
 
 #### 32.15.1 SSL 모드 옵션
 
@@ -1446,7 +1442,7 @@ defaultNoticeProcessor(void *arg, const char *message)
 - `allow`
   - 도청 방지: 가능
   - MITM 보호: 아니오
-  - 사용 사례: 서버가 요구하면 선택적 암호화
+  - 사용 사례: 서버가 요구할 때만 암호화
 - `prefer`
   - 도청 방지: 가능
   - MITM 보호: 아니오
@@ -1496,7 +1492,7 @@ defaultNoticeProcessor(void *arg, const char *message)
 - 2\. 서버 검증을 위해 클라이언트에 루트 CA 인증서 배치
 - 3\. 서버가 인증을 요구할 때 클라이언트 인증서 사용
 - 4\. 개인 키에 적절한 파일 권한 설정 (Unix: `0600`)
-- 5\. `prefer` 기본값 피하기; 명시적으로 `verify-ca` 또는 `verify-full` 설정
+- 5\. 기본값 `prefer`를 피하고 명시적으로 `verify-ca` 또는 `verify-full` 설정
 
 ### 32.16 예제 프로그램 (Example Programs)
 
@@ -1773,14 +1769,14 @@ gcc $(pkg-config --cflags --libs libpq) myprogram.c -o myprogram
 
 ## Chapter 35: Large Objects (대용량 객체)
 
-전체 데이터 블록을 한 번에 처리하기 어렵다면 PostgreSQL의 대용량 객체(Large Object) 기능으로 스트림 방식으로 접근할 수 있다.
+전체 데이터 블록을 한 번에 처리하기 어렵다면 PostgreSQL의 대용량 객체(Large Object) 기능을 이용해 스트림 방식으로 접근할 수 있다.
 
 <a id="1-소개-introduction"></a>
 ### 1. 소개 (Introduction)
 
 #### 대용량 객체란?
 
-- PostgreSQL의 대용량 객체(Large Object) 기능은 특별히 큰 데이터 값을 저장하고 조작하기 위한 기능임
+- PostgreSQL에서 특별히 큰 데이터 값을 저장하고 조작하기 위한 기능임
 
 대용량 객체의 데이터는 `pg_largeobject` 시스템 테이블에, 객체별 메타데이터는 `pg_largeobject_metadata`에 저장된다. 애플리케이션에서는 파일의 읽기, 쓰기, 탐색과 비슷한 API로 객체를 생성하고 수정하거나 삭제한다.
 
@@ -1812,7 +1808,7 @@ gcc $(pkg-config --cflags --libs libpq) myprogram.c -o myprogram
 #### 희소 할당 (Sparse Allocation)
 
 - 대용량 객체의 청크는 연속적일 필요가 없음
-  - 이는 Unix 파일 시스템의 "희소 할당(sparsely allocated)" 파일 동작과 동일함
+  - Unix 파일 시스템의 "희소 할당(sparsely allocated)" 파일과 동작이 같음
 
 - 예시:
 
@@ -1848,7 +1844,7 @@ REVOKE SELECT ON LARGE OBJECT 12345 FROM username;
 ### 3. 클라이언트 인터페이스 (Client Interfaces)
 
 - PostgreSQL의 libpq 클라이언트 라이브러리는 대용량 객체 접근 기능을 제공함
-  - 이 인터페이스는 Unix 파일 시스템 인터페이스(open, read, write, lseek 등)를 모델로 삼아 설계되었음
+  - 이 인터페이스는 Unix 파일 시스템 인터페이스(open, read, write, lseek 등)를 본떠 설계됨
 
 #### 중요 사항
 
@@ -1981,7 +1977,7 @@ REVOKE SELECT ON LARGE OBJECT 12345 FROM username;
 
   - 반환값: 실제로 쓴 바이트 수(보통 len과 동일) 또는 -1(실패)
 
-  - 주의: `len`은 `INT_MAX` 이해야 함
+  - 주의: `len`은 `INT_MAX` 이하여야 함
 
   - 예시:
 
@@ -2032,7 +2028,7 @@ REVOKE SELECT ON LARGE OBJECT 12345 FROM username;
 
   - 반환값: 새 위치 또는 -1(실패)
 
-  - 제한: 2GB 이상의 위치를 처리 불가
+  - 제한: 2GB 이상의 위치는 처리할 수 없음
 
   - 예시:
 
@@ -2293,8 +2289,8 @@ SELECT lo_close(0);
 - lo_import / lo_export 보안 경고:
 - 기본적으로 슈퍼유저만 사용 가능함
 - 이 함수들은 데이터베이스 소유자 권한으로 서버 파일 시스템에 접근함
-- 비슈퍼유저에게 권한을 부여할 때는 매우 신중하게 검토 필요
-- 악의적인 사용자가 이 권한을 이용해 슈퍼유저 권한을 획득 가능
+- 비슈퍼유저에게 권한을 부여할 때는 매우 신중하게 검토해야 함
+- 악의적인 사용자가 이 권한을 이용해 슈퍼유저 권한을 획득할 수 있음
 
 <a id="5-예제-프로그램-example-program"></a>
 
@@ -2629,7 +2625,7 @@ ECPG(Embedded SQL in C)는 PostgreSQL의 C 언어 내장 SQL 패키지로, C++�
 EXEC SQL ...;
 ```
 
-- 이 구문들은 일반 C 문장과 동일한 위치에 쓸 수 있으며, 전역 수준과 함수 내부 모두에서 사용 가능함
+- 일반 C 문장과 같은 위치에 쓸 수 있으며, 전역 수준과 함수 내부 모두에서 사용 가능함
 
 #### 2.3 ECPG의 장점
 
@@ -2805,7 +2801,7 @@ EXEC SQL ...;
 
 - 스레딩 참고사항
 
-  - 여러 스레드가 동시에 연결을 공유 불가
+  - 여러 스레드가 한 연결을 동시에 공유할 수 없음
     - 뮤텍스로 접근을 제어하거나 스레드별로 별도의 연결을 사용할 것
 
 #### 3.3 연결 닫기
@@ -2982,7 +2978,7 @@ EXEC SQL COMMIT;
 
 #### 5.2 선언 섹션 (Declare Sections)
 
-- 전처리기가 호스트 변수를 인식할 수 있도록, 특별히 표시된 섹션 안에서 선언 필요
+- 호스트 변수는 전처리기가 인식할 수 있도록 특별히 표시된 섹션 안에서 선언해야 함
 
 - 구문
 
@@ -3001,7 +2997,7 @@ EXEC SQL COMMIT;
 
 - 핵심 사항
 
-  - 변수는 선택적 초기값을 가질 수 있음
+  - 변수에 초기값을 지정할 수 있음 (선택 사항)
   - 범위는 프로그램 내 섹션의 위치에 따라 결정됨
   - 여러 선언 섹션 허용
   - 선언은 일반 C 변수로 출력 파일에 그대로 복사됨
@@ -3068,7 +3064,7 @@ EXEC SQL COMMIT;
   EXEC SQL END DECLARE SECTION;
   ```
 
-  - 주의: 버퍼 오버플로우를 방지하려면 길이를 직접 관리 필요
+  - 주의: 버퍼 오버플로우를 방지하려면 길이를 직접 관리해야 함
 
 - VARCHAR 사용
 
@@ -3223,7 +3219,7 @@ EXEC SQL SELECT b INTO :val :val_ind FROM test1;
   - 전처리기에 `-r no_indicator`를 전달함
     - null 값은 다음과 같이 표현됨:
   - 문자 타입의 경우 빈 문자열
-  - 정수 타입의 경우 가능한 가장 낮은 값 (예: `INT_MIN`)
+  - 정수 타입의 경우 가능한 최솟값 (예: `INT_MIN`)
 
 #### 5.10 복합 타입 예제
 
@@ -3347,7 +3343,7 @@ EXEC SQL DEALLOCATE PREPARE name;
 
 #### 6.4 EXECUTE 절 조합
 
-- `EXECUTE` 명령은 다음을 가질 수 있음:
+- `EXECUTE` 명령에는 절을 다음과 같이 조합할 수 있음:
 - `INTO` 절만
 - `USING` 절만
 - `INTO`와 `USING` 절 모두
@@ -3373,14 +3369,14 @@ EXEC SQL DEALLOCATE PREPARE name;
 
   - `SQLERROR`: SQL 문 실행 중 오류 발생 시 호출
   - `SQLWARNING`: SQL 문 실행 중 경고 발생 시 호출
-  - `NOT FOUND`: SQL 문이 0개의 행을 검색하거나 영향을 줄 때 호출
+  - `NOT FOUND`: SQL 문이 검색하거나 영향을 준 행이 0개일 때 호출
 
 - 액션 (Actions)
 
   - `CONTINUE`: 조건 무시 (기본값)
   - `GOTO label` / `GO TO label`: C `goto`를 사용하여 지정된 레이블로 점프
   - `SQLPRINT`: stderr에 메시지 출력
-  - `STOP`: `exit(1)` 호출하여 프로그램 종료
+  - `STOP`: `exit(1)`을 호출하여 프로그램 종료
   - `DO BREAK`: C `break` 문 실행 (루프/switch에서만)
   - `DO CONTINUE`: C `continue` 문 실행 (루프에서만)
   - `CALL name(args)` / `DO name(args)`: 지정된 C 함수 호출
@@ -3628,7 +3624,7 @@ EXEC SQL DEALLOCATE PREPARE name;
 
 ### 8. 전처리기 지시문
 
-- PostgreSQL ECPG 전처리기는 파일 파싱 및 처리 방법을 수정하는 여러 지시문을 지원함
+- PostgreSQL ECPG 전처리기는 파일을 파싱하고 처리하는 방식을 바꾸는 여러 지시문을 지원함
 
 #### 8.1 파일 포함
 
@@ -3674,12 +3670,12 @@ EXEC SQL UNDEF MYNUMBER;
 - C `#define`과의 주요 차이점
 
   - `EXEC SQL DEFINE` 값은 ecpg 전처리기가 평가하고 컴파일 전에 대체함
-  - 내장 SQL 쿼리에서 사용하는 상수에는 C의 `#define`을 사용 불가
-  - `EXEC SQL DEFINE`/`UNDEF`의 효과는 여러 입력 파일에 걸쳐 전파되지 않음; 각 파일은 `-D` 명령줄 심볼만으로 새로 시작함
+  - 내장 SQL 쿼리에서 사용하는 상수에는 C의 `#define`을 사용할 수 없음
+  - `EXEC SQL DEFINE`/`UNDEF`의 효과는 다른 입력 파일로 이어지지 않으며, 각 파일은 `-D` 명령줄 심볼만 정의된 상태로 새로 시작함
 
 #### 8.3 조건부 컴파일 지시문
 
-- 조건부 코드 컴파일을 위해 이러한 지시문을 사용함:
+- 코드를 조건부로 컴파일할 때는 다음 지시문을 사용함:
 
 ```c
 EXEC SQL ifdef name;      /* name이 정의되어 있으면 처리 */
@@ -3712,8 +3708,7 @@ EXEC SQL endif;           /* 조건부 블록 종료 */
 
 #### 9.1 개요
 
-- ECPG 프로그램은 컴파일 전에 전처리가 필요함
-  - 워크플로우는 다음과 같음:
+- ECPG 프로그램은 컴파일 전에 전처리해야 하며, 순서는 다음과 같음:
 
 - 1\. `ecpg` 도구로 SQL 문 전처리
 - 2\. 생성된 C 코드 컴파일
@@ -3792,11 +3787,11 @@ ECPG = ecpg
 
 #### 9.5 스레딩 지원
 
-- `libecpg` 라이브러리는 기본적으로 스레드 안전하지만, 클라이언트 코드 컴파일 시 스레딩 컴파일러 플래그를 추가해야 가능
+- `libecpg` 라이브러리는 기본적으로 스레드 안전하지만, 클라이언트 코드를 컴파일할 때 스레딩 컴파일러 플래그를 추가해야 함
 
 ### 10. 완전한 예제 프로그램
 
-- 다음은 ECPG의 여러 기능을 보여주는 완전한 예제임:
+- ECPG의 여러 기능을 함께 사용하는 예제:
 
 ```c
 /* 파일: example.pgc */
@@ -3978,7 +3973,7 @@ ID: 3, 이름: 이영희, 급여: (미정)
 
 #### 사용 방법
 
-- 정보 스키마의 뷰를 쿼리하려면 `information_schema` 스키마를 명시적으로 지정 필요:
+- 정보 스키마의 뷰를 쿼리하려면 `information_schema` 스키마를 명시적으로 지정해야 함:
 
 ```sql
 -- 스키마를 명시적으로 지정

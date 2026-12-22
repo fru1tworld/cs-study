@@ -9,11 +9,11 @@
 - Linux (4.0.16부터)
 - MacOS/BSD (4.1.11부터)
 
-- 이 JNI 전송들은 특정 플랫폼에 특화된 기능을 제공하고, 가비지를 더 적게 생성하며, NIO 기반 전송에 비해 일반적으로 더 나은 성능 발휘
+- 이 JNI 전송들은 특정 플랫폼에 특화된 기능을 제공하고, 가비지를 더 적게 생성하며, 일반적으로 NIO 기반 전송보다 성능이 좋음
 
 ### 네이티브 전송 사용하기
 
-- 해당 네이티브 라이브러리가 포함되도록 의존성에 적절한 classifier를 반드시 지정 필요
+- 해당 네이티브 라이브러리가 포함되도록 의존성에 적절한 classifier를 반드시 지정해야 함
 
 #### Linux 네이티브 전송 사용하기
 
@@ -115,7 +115,7 @@ TCP Fast Open(TFO)은 TCP 연결을 수립할 때 초기 SYN 패킷과 함께 �
 
 다만 SYN 패킷을 재전송하면 수신 측에서 같은 데이터를 중복으로 볼 수 있다. 따라서 초기 패킷의 데이터를 멱등(idempotent)하게 처리할 수 있을 때만 TFO를 사용해야 한다. 이 조건을 충족하는지는 프로토콜과 애플리케이션에 따라 다르다.
 
-- 멱등성이 보장되는 중요한 사용 사례 하나는 TLS Client Hello 메시지 → 클라이언트가 TLS 핸드셰이크를 시작하기 위해 서버에 보내는 첫 메시지로, TLS 연결 수립 시 round-trip을 절약
+- 멱등성이 보장되는 대표적인 사용 사례는 TLS Client Hello 메시지 → 클라이언트가 TLS 핸드셰이크를 시작하기 위해 서버에 보내는 첫 메시지로, TLS 연결 수립 시 round-trip을 절약
   - `4.1.61.Final` 버전부터 Netty의 `SslHandler`는 가능한 경우 자동으로 TFO를 활용함
   - 구체적으로 서버 측과 클라이언트 측 TFO는 epoll 전송에서만 지원되며, Linux 커널에서 지원이 활성화되어 있어야 함
   - `4.1.67.Final` 버전부터는 `kqueue` 전송에서도 클라이언트 측 연결에 대해 TCP FastOpen 지원
@@ -136,8 +136,7 @@ TCP Fast Open(TFO)은 TCP 연결을 수립할 때 초기 SYN 패킷과 함께 �
 
 - `root` 권한으로 원하는 값을 파일에 써서 설정 변경 가능
 
-- 두 번째 단계는 Netty에서 TFO를 활성화하는 것
-  - 서버와 클라이언트는 방식이 다름
+- 그다음 Netty에서 TFO를 활성화하며, 서버와 클라이언트의 방식이 다름
 
 - 서버의 경우 `ServerBootstrap`에 옵션으로 `ChannelOption.TCP_FASTOPEN`을 설정
 
@@ -146,10 +145,10 @@ ServerBootstrap sb = ...;
 sb.option(ChannelOption.TCP_FASTOPEN, maxPendingFastOpen);
 ```
 
-- 이 옵션은 소켓에 동시에 보류될 수 있는 fast-open 요청 수를 지정 → 아직 수립되지 않은 연결의 fast-open 페이로드에 묶일 수 있는 시스템 자원을 제한하는 셈
+- 이 옵션은 소켓에 동시에 보류될 수 있는 fast-open 요청 수를 지정 → 아직 수립되지 않은 연결의 fast-open 페이로드에 묶일 수 있는 시스템 자원을 제한
   - 자세한 내용은 [RFC 7413의 Passive Open 부록](https://tools.ietf.org/html/rfc7413#appendix-A.2) 참고
 
-- 클라이언트의 경우는 설정이 조금 더 필요
+- 클라이언트는 설정이 조금 더 필요
   - 먼저 `Bootstrap`에 `ChannelOption.TCP_FASTOPEN_CONNECT` 옵션을 `true`로 설정
 
 ```java
@@ -179,7 +178,7 @@ channel.write(normalData);             // 이후 TCP 연결은 평소처럼 동�
 
 > 원본: https://netty.io/wiki/sslcontextbuilder-and-private-key.html
 
-`SslContextBuilder`와 Netty의 `SslContext` 구현은 PKCS8 키만 지원한다. 다른 형식의 키는 openssl로 PKCS8로 변환한 뒤 사용한다. 예를 들어 암호화되지 않은 PKCS1 키는 다음 명령으로 변환할 수 있다.
+`SslContextBuilder`와 Netty의 `SslContext` 구현은 PKCS8 키만 지원한다. 다른 형식의 키는 openssl을 이용해 PKCS8로 변환한 뒤 사용한다. 예를 들어 암호화되지 않은 PKCS1 키는 다음 명령으로 변환할 수 있다.
 
 ```sh
 openssl pkcs8 -topk8 -nocrypt -in pkcs1_key_file -out pkcs8_key.pem
@@ -214,7 +213,7 @@ openssl pkcs8 -topk8 -nocrypt -in pkcs1_key_file -out pkcs8_key.pem
     - APR 불필요
   - Maven Central 제공: 있음
 - `netty-tcnative-boringssl-static`: 지원되는 모든 `netty-tcnative-boringssl-static-{os_arch}` 정적 링크 라이브러리를 담은 uber jar
-  - jar 크기가 다소 크지만, 애플리케이션이 플랫폼별로 올바른 jar를 직접 선택할 필요가 없어 설정이 크게 단순해짐
+  - jar 크기가 다소 크지만, 애플리케이션이 플랫폼별로 올바른 jar를 직접 선택할 필요가 없어 설정이 단순해짐
   - Maven Central 제공: 있음
 - `netty-tcnative-openssl-static-{os_arch}`: libapr-1과 OpenSSL 양쪽에 정적 링크된 아티팩트
   - 추가 설치 단계 없이 tcnative를 바로 사용 가능
@@ -226,8 +225,8 @@ openssl pkcs8 -topk8 -nocrypt -in pkcs1_key_file -out pkcs8_key.pem
 
 `2.0.49.Final`에서 Maven 패키징이 바뀌면서 Gradle과 Bazel에서 의존성을 가져오는 데 문제가 생겼다. Maven 사용자에게는 영향을 주지 않은 변경이지만, Gradle과 Bazel에서는 다음과 같이 대응한다.
 
-- Gradle의 경우, `tcnative` 의존성을 classifier와 함께 명시적으로 선언하는 것이 해결책
-- Bazel의 경우, 이 수정이 포함된 Bazel 버전을 사용하는 것이 해결책: https://github.com/bazelbuild/rules_jvm_external/pull/687
+- Gradle: `tcnative` 의존성을 classifier와 함께 명시적으로 선언
+- Bazel: 다음 수정이 포함된 Bazel 버전을 사용: https://github.com/bazelbuild/rules_jvm_external/pull/687
 
 ### netty-tcnative-boringssl "uber" jar 다운로드 방법
 
@@ -330,8 +329,7 @@ openssl pkcs8 -topk8 -nocrypt -in pkcs1_key_file -out pkcs8_key.pem
   - Linux에서 OpenSSL은 Fedora 파생 배포판과 그 외 Linux 릴리스에서 서로 다른 soname을 사용함
   - `1.1.33.Fork7` 버전부터는 이 한계를 우회하기 위해 Linux용으로 두 가지 별도 버전 배포:
 
-- `windows-x86_64`: Windows 배포본 (대신 boringssl 사용 권장
-  - 아래 복잡성 참고)
+- `windows-x86_64`: Windows 배포본 (대신 boringssl 사용 권장. 아래 복잡성 참고)
 - `osx-x86_64`: Mac 배포본
 - `linux-x86_64`: Fedora 파생이 아닌 Linux용
 - `linux-x86_64-fedora`: Fedora 파생용
@@ -426,9 +424,9 @@ public class MyChannelInitializer extends ChannelInitializer<SocketChannel> {
 #### 동적 링크된 `netty-tcnative`의 사전 요구사항
 
 - `netty-tcnative` 아티팩트의 공유 라이브러리는 Apache Portable Runtime(APR)과 OpenSSL에 동적 링크되어 있음
-  - 이 라이브러리들은 시스템 라이브러리 디렉터리, `$LD_LIBRARY_PATH`, `%PATH%` 등 라이브러리 탐색 경로에 위치 필요
+  - 이 라이브러리들은 시스템 라이브러리 디렉터리, `$LD_LIBRARY_PATH`, `%PATH%` 등 라이브러리 탐색 경로에 있어야 함
 
-- Linux를 사용 중이라면 시스템 패키지 매니저로 설치 가능하니 별다른 작업이 필요 없을 가능성이 큼
+- Linux를 사용 중이라면 시스템 패키지 매니저로 설치할 수 있어 별다른 작업이 필요 없을 가능성이 큼
 - Mac을 사용 중이라면 [Homebrew](http://brew.sh/)로 `openssl` 패키지 설치 필요
 - Windows를 사용 중이라면:
   - APR을 직접 빌드

@@ -19,16 +19,16 @@
 
 > 원문: [coroutines](https://arrow-kt.io/learn/coroutines/)
 
-Arrow의 코루틴 문서는 Kotlin의 표준 코루틴 라이브러리를 확장하는 고수준 동시성 유틸리티를 다룹니다. 이 프레임워크는 `arrow-fx-coroutines` 라이브러리의 일부이며 구조적 동시성(Structured Concurrency) 원칙을 강조합니다.
+Arrow의 코루틴 문서는 Kotlin의 표준 코루틴 라이브러리를 확장하는 고수준 동시성 유틸리티를 다룹니다. 이 유틸리티는 `arrow-fx-coroutines` 라이브러리에 포함되며 구조적 동시성(Structured Concurrency) 원칙을 따릅니다.
 
 ### 핵심 개념
 
-Kotlin의 코루틴은 강력하지만, Arrow Fx는 "Kotlin 코드와 다른 프로그래밍 커뮤니티에서 유용하다고 입증된 추가 함수들"을 제공합니다. 특히 여러 개의 중단(suspend) 연산을 처리하는 데 유용합니다.
+Arrow Fx는 Kotlin의 코루틴에 "Kotlin 코드와 다른 프로그래밍 커뮤니티에서 유용하다고 입증된 추가 함수들"을 더합니다. 특히 여러 개의 중단(suspend) 연산을 처리할 때 유용합니다.
 
 ### 6가지 주요 주제
 
 1. 병렬 처리 (Parallelism) - 독립적인 연산을 동시에 실행
-2. 레이싱 (Racing) - 동시 작업에서 특정 결과가 필요한 시나리오
+2. 레이싱 (Racing) - 동시에 실행한 작업 중 특정 결과만 필요한 경우
 3. 리소스 관리 (Resource Management) - 리소스의 할당과 해제를 안전하게 처리
 4. 우아한 종료 (Graceful Shutdown) - 애플리케이션의 질서 있는 종료 관리
 5. 트랜잭셔널 메모리 (STM) - 동시 상태 수정을 위한 추상화
@@ -40,7 +40,7 @@ Kotlin의 코루틴은 강력하지만, Arrow Fx는 "Kotlin 코드와 다른 프
 
 > 원문: [coroutines/parallel](https://arrow-kt.io/learn/coroutines/parallel/)
 
-Arrow는 독립적인 연산을 동시에 실행하기 위한 도구를 제공합니다. 주요 메커니즘으로는 병렬 작업을 결합하는 `parZip`과 컬렉션을 처리하는 `parMap`이 있습니다.
+독립적인 연산을 동시에 실행하는 도구로는 병렬 작업의 결과를 결합하는 `parZip`과 컬렉션을 처리하는 `parMap`이 있습니다.
 
 ### parZip 함수 (병렬 ZIP)
 
@@ -53,18 +53,18 @@ suspend fun getUser(id: UserId): User = parZip(
 ) { name, avatar -> User(name, avatar) }
 ```
 
-`parZip`은 여러 연산 블록과 결과를 처리할 후행 람다를 받습니다. 작업이 실패했을 때는 예외 전파와 실행 중인 다른 작업의 취소도 처리하므로, 호출하는 쪽에서 이 과정을 직접 관리할 필요가 없습니다.
+작업이 실패했을 때는 `parZip`이 예외 전파와 실행 중인 다른 작업의 취소도 처리하므로, 호출하는 쪽에서 이 과정을 직접 관리할 필요가 없습니다.
 
 ### parMap (컬렉션용 병렬 처리)
 
-병렬 작업이 컬렉션 요소에 의존할 때 `parMap`은 각 항목을 동시에 처리합니다:
+컬렉션의 요소마다 같은 작업을 병렬로 실행할 때는 `parMap`을 사용합니다:
 
 ```kotlin
 suspend fun getFriendNames(id: UserId): List<User> =
     getFriendIds(id).parMap { getUserName(it) }
 ```
 
-컬렉션이 크다고 모든 요소를 한꺼번에 처리하면 과도한 동시성 때문에 성능이 떨어질 수 있습니다. 이런 경우에는 아래처럼 동시성 제한 매개변수로 한 번에 실행할 작업 수를 제어합니다.
+큰 컬렉션의 모든 요소를 한꺼번에 처리하면 과도한 동시성 때문에 성능이 떨어질 수 있습니다. 이런 경우에는 아래처럼 동시성 제한 매개변수로 한 번에 실행할 작업 수를 제어합니다.
 
 ```kotlin
 suspend fun getFriendNames(id: UserId): List<User> =
@@ -73,7 +73,7 @@ suspend fun getFriendNames(id: UserId): List<User> =
 
 ### Flow 통합
 
-`parMap` 연산자는 Kotlin의 Flow 타입과 함께 작동합니다. 동시성이 1을 초과하면 내부 flow들이 병렬로 수집됩니다. 정렬되지 않은 결과의 경우 `parMapUnordered`가 정렬 제약을 제거하여 성능 이점을 제공합니다.
+`parMap` 연산자는 Kotlin의 Flow에도 사용할 수 있습니다. 동시성이 1을 초과하면 내부 flow들이 병렬로 수집됩니다. 결과의 순서를 지킬 필요가 없다면 정렬 제약이 없는 `parMapUnordered`로 성능을 높일 수 있습니다.
 
 ```kotlin
 flow.parMap(concurrency = 10) { process(it) }
@@ -82,7 +82,7 @@ flow.parMapUnordered(concurrency = 10) { process(it) }
 
 ### 실험적 awaitAll 패턴
 
-`async`/`.await()` 관용구를 사용하는 대안적 접근법:
+`async`/`.await()` 관용구를 사용하는 방법도 있습니다:
 
 ```kotlin
 suspend fun getUser(id: UserId): User = awaitAll {
@@ -112,7 +112,7 @@ suspend fun example() {
 
 #### Raise DSL 내부의 연산자
 
-연산자가 `Raise` DSL 내부에 중첩되면, "타입화된 에러는 구조적 동시성과 동일한 규칙을 따르며 `CancellationException`과 동일하게 동작합니다."
+병렬 연산자를 `Raise` DSL 안에 두면 "타입화된 에러는 구조적 동시성과 동일한 규칙을 따르며 `CancellationException`과 동일하게 동작합니다." 따라서 한 작업이 실패하면 실행 중인 다른 작업도 취소됩니다.
 
 ```kotlin
 suspend fun example() {
@@ -126,11 +126,9 @@ suspend fun example() {
 }
 ```
 
-작업 실패는 다른 실행 중인 작업의 취소를 트리거합니다.
-
 #### 에러 누적
 
-`parMapOrAccumulate`는 실패에도 불구하고 모든 작업을 실행하여 모든 에러를 수집합니다:
+`parMapOrAccumulate`는 단락(short-circuit)하지 않고, 실패가 있어도 모든 작업을 실행해 에러를 전부 수집합니다:
 
 ```kotlin
 suspend fun example() {
@@ -139,7 +137,7 @@ suspend fun example() {
 }
 ```
 
-결과: "Either.Left(NonEmptyList(Error, Error))" - 단락(short-circuit)되지 않고 모든 에러가 수집됩니다.
+결과: "Either.Left(NonEmptyList(Error, Error))"
 
 ---
 
@@ -147,25 +145,19 @@ suspend fun example() {
 
 > 원문: [coroutines/racing](https://arrow-kt.io/learn/coroutines/racing/)
 
-레이싱은 여러 연산을 동시에 실행하면서 첫 번째 성공 결과를 선택합니다. 모든 결과를 모아야 할 때보다 여러 경로 중 하나의 결과만 필요한 경우에 사용합니다. 결과가 정해지면 남은 작업을 취소하고 리소스를 정리합니다.
+레이싱은 여러 연산을 동시에 실행하면서 첫 번째 성공 결과를 선택합니다. 모든 결과를 모을 필요 없이 여러 경로 중 하나의 결과만 있으면 되는 경우에 사용합니다.
 
 ### 핵심 레이싱 원칙
 
-문서에 따르면:
+공식 문서의 원칙은 다음과 같습니다.
 
 > "레이서가 생성한 첫 번째 값이 레이스에서 승리합니다. 모든 예외는 기록되어야 하지만 레이스에서 승리하지 않으며, 레이스를 기다려야 합니다."
 
-레이스가 끝나면 리소스 누수를 막기 위해 남은 연산을 모두 자동으로 취소합니다.
-
-원하는 레이싱 동작:
-
-- 첫 번째 성공 값이 승리
-- 예외는 기록되지만 승리하지 않음; 레이스 완료를 기다림
-- 모든 레이서는 레이스 종료 후 취소되어 리소스 정리 보장
+레이스가 끝나면 리소스 누수를 막기 위해 남은 연산을 모두 자동으로 취소하고 리소스를 정리합니다.
 
 ### raceN을 사용한 간단한 레이싱
 
-기본적인 2개 또는 3개 연산 레이스의 경우:
+연산 2개 또는 3개로 레이스할 때는 `raceN`을 사용합니다:
 
 ```kotlin
 suspend fun file(server1: String, server2: String) = raceN(
@@ -174,11 +166,11 @@ suspend fun file(server1: String, server2: String) = raceN(
 ).merge()
 ```
 
-결과는 각 분기의 잠재적 결과를 나타내는 `Either<A, B>`입니다.
+위 `raceN`의 결과는 어느 분기의 결과인지 나타내는 `Either<A, B>`입니다.
 
 ### 전통적인 select 접근법
 
-표준 라이브러리의 `select` 표현식은 수동 처리가 필요합니다:
+표준 라이브러리의 `select` 표현식을 쓰면 다음 처리를 직접 작성해야 합니다:
 
 ```kotlin
 suspend fun getRemoteUser(id: UserId): User = coroutineScope {
@@ -201,11 +193,11 @@ suspend fun <A> awaitAfterError(block: suspend () -> A): A = try {
 }
 ```
 
-이 방식은 코루틴 완료, 선택되지 않은 연산의 취소, 예외 로깅, 치명적 예외에 대한 보호를 처리합니다.
+이 코드는 코루틴 완료, 선택되지 않은 연산의 취소, 예외 로깅, 치명적 예외에 대한 보호를 처리합니다.
 
 ### 레이싱 DSL (실험적)
 
-Arrow는 레이싱 로직을 단순화하는 고수준 DSL을 제공합니다:
+Arrow의 고수준 DSL을 사용하면 레이싱 로직이 간단해집니다:
 
 ```kotlin
 suspend fun getUserRacing(id: UserId): User = racing {
@@ -279,7 +271,7 @@ suspend fun customErrorHandling(): String =
 
 > 원문: [coroutines/stm](https://arrow-kt.io/learn/coroutines/stm/)
 
-소프트웨어 트랜잭셔널 메모리(STM)는 "동시 상태 수정을 위한 추상화"를 제공하여 데드락과 레이스 컨디션 없이 안전한 동시 접근을 가능하게 합니다. Arrow의 구현은 Haskell의 STM 패키지와 GHC의 세밀한 잠금 접근법을 기반으로 합니다.
+소프트웨어 트랜잭셔널 메모리(STM)는 "동시 상태 수정을 위한 추상화"를 제공해, 데드락과 레이스 컨디션 없이 안전하게 동시에 접근할 수 있게 합니다. Arrow의 구현은 Haskell의 STM 패키지와 GHC의 세밀한 잠금 접근법을 기반으로 합니다.
 
 ### 핵심 개념
 
@@ -327,7 +319,7 @@ suspend fun example() {
 
 ### 속성 위임
 
-접근 구문을 단순화합니다:
+속성 위임을 사용하면 읽기와 쓰기를 일반 변수처럼 쓸 수 있습니다:
 
 ```kotlin
 fun STM.deposit(accVar: TVar<Int>, amount: Int) {
@@ -349,7 +341,7 @@ fun STM.deposit(accVar: TVar<Int>, amount: Int) {
 
 ### 재시도 (Retry)
 
-트랜잭션은 유효하지 않은 상태가 발생할 때 `retry()`를 사용하여 중단할 수 있으며, 접근한 변수가 변경되면 자동으로 재시작됩니다:
+상태가 유효하지 않으면 `retry()`로 트랜잭션을 중단할 수 있습니다. 중단된 트랜잭션은 접근한 변수가 변경되면 자동으로 재시작됩니다:
 
 ```kotlin
 fun STM.withdraw(acc: TVar<Int>, amount: Int) {
@@ -378,7 +370,7 @@ suspend fun example() = coroutineScope {
 
 ### orElse를 사용한 분기
 
-`orElse`는 `retry()` 호출을 감지하고 대체 로직을 제공합니다:
+`orElse`는 `retry()` 호출을 감지하면 대체 로직을 실행합니다:
 
 ```kotlin
 fun STM.transaction(v: TVar<Int>): Int? =
@@ -400,7 +392,7 @@ suspend fun example() {
 
 ### 예외 처리
 
-Kotlin의 내장 예외 처리 대신 STM의 `catch` 함수를 사용하세요. 이는 상태 변경을 적절히 롤백합니다:
+Kotlin의 내장 예외 처리 대신 상태 변경을 롤백하는 STM의 `catch` 함수를 사용하세요:
 
 ```kotlin
 // 피하세요: try/catch는 상태를 되돌리지 않음
@@ -411,7 +403,7 @@ Kotlin의 내장 예외 처리 대신 STM의 `catch` 함수를 사용하세요. 
 
 ### 중요한 주의사항
 
-트랜잭션은 임의로 재시작될 수 있어 부작용이나 리소스 파이널라이저에 적합하지 않습니다.
+트랜잭션은 임의로 재시작될 수 있으므로 부작용이 있는 작업이나 리소스 파이널라이저를 넣기에 적합하지 않습니다.
 
 ---
 
@@ -419,25 +411,23 @@ Kotlin의 내장 예외 처리 대신 STM의 `catch` 함수를 사용하세요. 
 
 > 원문: [coroutines/concurrency-primitives](https://arrow-kt.io/learn/coroutines/concurrency-primitives/)
 
-Arrow Fx는 Kotlin 멀티플랫폼에서 사용할 수 있는 기본 동시성 도구를 제공합니다.
-
 ### 개요
 
-이 타입들은 일반 애플리케이션에서 직접 쓰기보다는 더 큰 동시성 패턴을 구현할 때 바탕이 됩니다. 테스트나 동기화 시뮬레이션에도 사용할 수 있으며, Arrow Fx는 모든 플랫폼의 Kotlin 멀티플랫폼(KMP) 프로젝트를 지원합니다.
+Arrow Fx의 기본 동시성 타입은 일반 애플리케이션에서 직접 쓰기보다는 더 큰 동시성 패턴을 구현할 때 바탕이 됩니다. 테스트나 동기화 시뮬레이션에도 사용할 수 있으며, 모든 플랫폼의 Kotlin 멀티플랫폼(KMP) 프로젝트를 지원합니다.
 
 ### 구조적 동시성
 
-페이지는 Kotlin 동시성의 핵심으로 "구조적 동시성"을 이해하는 것을 강조합니다. 예외와 취소 시 코루틴이 어떻게 동작해야 하는지에 대한 자세한 설명은 공식 Kotlin 코루틴 가이드를 참조하세요. "이 복잡성의 대부분은 Arrow Fx 고수준 연산을 사용할 때 숨겨집니다."
+Kotlin의 동시성을 이해하려면 먼저 "구조적 동시성"을 알아야 합니다. 예외와 취소 시 코루틴이 어떻게 동작해야 하는지에 대한 자세한 설명은 공식 Kotlin 코루틴 가이드를 참조하세요. "이 복잡성의 대부분은 Arrow Fx 고수준 연산을 사용할 때 숨겨집니다."
 
 ### 세 가지 동시성 프리미티브
 
 #### Atomic
 
-페이지는 "Kotlin 2.1.20부터 공통 원자적 타입을 표준 라이브러리에서 사용할 수 있습니다"라고 언급하며, `arrow-atomic` 대신 Kotlin의 네이티브 구현을 사용할 것을 권장합니다.
+공식 문서는 "Kotlin 2.1.20부터 공통 원자적 타입을 표준 라이브러리에서 사용할 수 있습니다"라고 설명하며, `arrow-atomic` 대신 Kotlin의 네이티브 구현을 사용하도록 권장합니다.
 
 별도의 `arrow-atomic` 라이브러리는 `getAndSet`, `getAndUpdate`, `compareAndSet`과 같은 원자적 연산을 갖춘 멀티플랫폼 원자적 참조를 제공합니다.
 
-중요한 주의사항: Kotlin Native에서 기본 타입과 함께 제네릭 `Atomic`을 사용하는 것을 피하세요; 대신 `AtomicInt`와 `AtomicBoolean`을 사용하세요.
+주의: Kotlin Native에서는 기본 타입에 제네릭 `Atomic`을 쓰지 말고 `AtomicInt`와 `AtomicBoolean`을 사용하세요.
 
 ```kotlin
 import arrow.atomic.AtomicInt
@@ -506,6 +496,6 @@ suspend fun example() = coroutineScope {
 - `parZip`과 `parMap`은 실행 순서를 보장하는 순차 연산이 아님. 순서에 의존하는 부수효과는 따로 설계해야 함.
 - 병렬 분기 내부에서 `either`로 실패를 값으로 반환하면, 바깥 병렬 연산에서는 그 분기가 정상적으로 값을 반환한 것으로 보임.
 - 바깥 Raise 스코프까지 실패가 전파되는 경우와 분기별 결과를 모으는 경우를 구분함.
-- `raceN`, 실험적 `race`, `raceOrFail`은 승자와 실패를 처리하는 규칙이 다르므로 아래 원문별 설명과 함께 사용함.
+- `raceN`, 실험적 `race`, `raceOrFail`은 승자와 실패를 처리하는 규칙이 다르므로 레이싱 절의 연산별 설명을 확인하고 사용함.
 - STM 블록은 충돌 시 재실행 가능하므로 네트워크 호출, 파일 쓰기 같은 재실행 불가능한 부수효과를 넣지 않음.
 - Kotlin 공통 atomics는 Kotlin 2.1.20에 도입됨. Arrow 2.2.3의 atomics 구현 변경은 [해당 릴리스 공지](https://arrow-kt.io/community/blog/2026/06/04/arrow-2-2-3/) 참고.

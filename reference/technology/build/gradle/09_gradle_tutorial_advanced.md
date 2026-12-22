@@ -6,7 +6,7 @@
 
 ### 개요
 
-초급과 중급 편에서 빌드를 사용하는 법을 익혔다면, 고급 편에서는 빌드 로직을 재사용 가능한 플러그인으로 작성한다. 실습 목표는 빌드 결과를 Slack 채널에 알려 주는 커스텀 플러그인이다. 1편에서는 프로젝트를 초기화하고 "Hello World" 수준의 플러그인 뼈대를 만든다.
+빌드를 사용하는 법을 다룬 초급과 중급 편에 이어, 고급 편에서는 빌드 로직을 재사용 가능한 플러그인으로 작성한다. 실습 목표는 빌드 결과를 Slack 채널에 알려 주는 커스텀 플러그인이다. 1편에서는 프로젝트를 초기화하고 "Hello World" 수준의 플러그인 뼈대를 만든다.
 
 ### 사전 준비물
 
@@ -15,7 +15,7 @@
 
 ### 1) 플러그인 프로젝트 초기화
 
-이번에는 다른 빌드에서 사용할 플러그인을 만든다. 따라서 `gradle init`의 타입도 플러그인 프로젝트에 맞게 지정한다.
+다른 빌드에서 사용할 플러그인을 만들기 때문에 `gradle init`의 타입도 플러그인 프로젝트에 맞게 지정한다.
 
 ```bash
 $ mkdir plugin-tutorial
@@ -63,7 +63,7 @@ gradlePlugin {
 }
 ```
 
-- `java-gradle-plugin` 플러그인이 핵심: 플러그인 메타데이터(`id` → 구현 클래스 매핑)를 자동 생성 → 플러그인 개발에 특화된 컨벤션, 검증 태스크, 게시(publish) 편의 기능까지 함께 제공
+- `java-gradle-plugin` 플러그인: 플러그인 메타데이터(`id` → 구현 클래스 매핑)를 자동 생성하고, 플러그인 개발에 특화된 컨벤션, 검증 태스크, 게시(publish) 편의 기능도 제공
 - `gradlePlugin { plugins.create(...) }` 블록에서 플러그인 ID와 진입점 클래스를 연결
   - `id`: 다른 빌드 스크립트에서 `plugins { id("org.example.greeting") }`로 적용할 때 쓰는 식별자
   - `implementationClass`: 실제 로직이 담긴 클래스의 정규화된 이름
@@ -86,7 +86,7 @@ class PluginTutorialPlugin : Plugin<Project> {
 - `apply(project: Project)`가 플러그인의 진입점이며, 이 빌드에 플러그인이 적용되는 순간 Gradle이 호출
 - 내부에서 `project.tasks.register("greeting") { ... }`로 새 태스크를 등록 → `doLast { }` 블록에 실행할 로직(여기서는 콘솔 출력)을 넣음
 
-이 예제에서 플러그인은 프로젝트 객체를 받아 태스크, 확장, 설정을 추가한다. 다른 빌드에서 `plugins { id("org.example.greeting") }`로 적용하면 `greeting` 태스크가 등록되고, `./gradlew greeting`을 실행하면 `Hello from plugin 'org.example.greeting'`이 출력된다. 이후에도 플러그인을 적용한 뒤 태스크 등록과 실행 결과를 확인하는 순서로 동작을 검증한다.
+다른 빌드에서 `plugins { id("org.example.greeting") }`로 적용하면 `greeting` 태스크가 등록되고, `./gradlew greeting`을 실행하면 `Hello from plugin 'org.example.greeting'`이 출력된다.
 
 
 ### 5) 이번 튜토리얼의 목표: Slack 알림 플러그인
@@ -178,8 +178,8 @@ override fun apply(project: Project) {
 }
 ```
 
-- 첫 번째 인자 `"slack"`은 빌드 스크립트에서 쓰일 DSL 블록 이름을 결정함 → 이 이름이 곧 사용자가 작성하는 `slack { }` 블록명이 됨
-- `extensions.create(...)`가 반환하는 객체를 그대로 `apply()` 지역 변수로 잡아두면, 같은 메서드에서 등록하는 태스크 설정에 바로 활용 가능
+- 첫 번째 인자 `"slack"`은 사용자가 빌드 스크립트에 작성하는 DSL 블록 `slack { }`의 이름이 됨
+- `extensions.create(...)`가 반환하는 객체를 `apply()` 지역 변수로 잡아두면, 같은 메서드에서 등록하는 태스크 설정에 바로 활용 가능
 
 ### 확장 값이 흘러가는 흐름
 
@@ -187,7 +187,7 @@ override fun apply(project: Project) {
 - 2\. Gradle이 이 블록을 플러그인이 등록해둔 `SlackExtension` 인스턴스의 프로퍼티에 매핑
 - 3\. 태스크 실행 로직(`doLast { }` 등) 안에서 `extension.message.get()`처럼 `.get()`을 호출하는 순간에야 실제 값이 확정
 
-- 이 순서 덕분에 확장 설정과 태스크 실행 시점이 분리되고, 값 확정이 실행 단계까지 미뤄져 Configuration Cache와도 문제없이 맞물림
+- 확장 설정과 태스크 실행 시점이 분리되고 값 확정이 실행 단계까지 미뤄지므로 Configuration Cache와도 호환됨
 
 
 ## Gradle 고급 튜토리얼 3편: 커스텀 태스크 만들기
@@ -237,7 +237,7 @@ abstract class SlackTask : DefaultTask() {
 
 - `@Input`은 이 프로퍼티가 태스크의 입력값임을 Gradle에 알려주는 어노테이션 → 입력, 출력을 명시하면 Gradle의 증분 빌드나 캐싱 판단에 활용 가능
 - 실제 동작은 `@TaskAction`이 붙은 메서드에만 작성 → 이 메서드는 태스크가 실행될 때 정확히 한 번 호출되는 지점
-- 실패 처리를 명시적으로 해주는 것이 중요 → 외부 API(Slack) 호출이 실패하면 예외를 던져 빌드 자체를 실패시켜야, 사용자가 조용히 넘어가는 문제를 방지 가능
+- 외부 API(Slack) 호출이 실패하면 예외를 던져 빌드 자체를 실패시켜야, 사용자가 실패를 모르고 넘어가는 문제를 방지 가능
 
 ### 2단계: 외부 라이브러리 의존성 추가
 
@@ -249,7 +249,7 @@ dependencies {
 }
 ```
 
-- 플러그인 자체도 결국 하나의 JVM 프로젝트이므로, 태스크 로직이 필요로 하는 외부 라이브러리는 이렇게 일반적인 의존성 선언으로 끌어옴
+- 플러그인도 하나의 JVM 프로젝트이므로, 태스크 로직이 필요로 하는 외부 라이브러리는 일반적인 의존성 선언으로 추가함
 
 ### 3단계: 플러그인에 태스크 등록하기
 
@@ -273,7 +273,7 @@ override fun apply(project: Project) {
 
 - `tasks.register("이름", 클래스)`는 태스크를 즉시 생성하지 않고 지연 등록(lazy registration) → 실제로 실행되거나 설정이 필요해지는 시점까지 인스턴스화를 미룰 수 있어 불필요한 태스크 생성 비용을 줄임
 - `group`과 `description`을 지정해두면 `./gradlew tasks` 같은 도움말 출력에서 사용자가 태스크를 쉽게 찾을 수 있음
-- 확장 프로퍼티(`extension.token` 등)를 태스크 프로퍼티에 `.set(...)`으로 그대로 연결하는 것이 핵심 → `Property<T>`끼리는 값 자체가 아니라 프로바이더(provider) 관계로 연결되므로, 사용자가 빌드 스크립트에서 `slack { }` 블록 값을 나중에 바꿔도 태스크 실행 시점에 최신 값이 반영됨
+- 확장 프로퍼티(`extension.token` 등)를 태스크 프로퍼티에 `.set(...)`으로 그대로 연결함 → `Property<T>`끼리는 값 자체가 아니라 프로바이더(provider) 관계로 연결되므로, 사용자가 빌드 스크립트에서 `slack { }` 블록 값을 나중에 바꿔도 태스크 실행 시점에 최신 값이 반영됨
 
 ### 값이 흐르는 전체 그림
 
@@ -282,7 +282,7 @@ override fun apply(project: Project) {
 - 3\. 사용자가 `./gradlew sendTestSlackMessage`를 실행하면 `SlackTask.send()`가 호출되고, 그 시점에 `.get()`으로 확장 값이 확정되어 Slack API로 전달됨
 
 - 플러그인 클래스는 스스로 API를 호출하지 않음
-  - "설정(Extension) → 연결(Plugin) → 실행(Task)"의 역할 분리를 유지하는 것이 이번 편의 핵심 설계
+  - "설정(Extension) → 연결(Plugin) → 실행(Task)"으로 역할을 분리함
 
 
 ## Gradle 어드밴스드 튜토리얼 4편: 단위 테스트 작성하기
@@ -291,9 +291,8 @@ override fun apply(project: Project) {
 
 ### 개요
 
-- 플러그인도 결국 코드이기 때문에, 배포하기 전에 "제대로 동작하는가"를 검증할 방법이 필요함
-  - 4편은 1~3편에서 만든 확장(extension)과 커스텀 태스크가 실제로 의도대로 등록되는지를 단위 테스트로 확인하는 단계
-  - `gradle init`이 생성해주는 기본 테스트 파일을 출발점으로 삼아, 플러그인 이름에 맞게 다듬고 내용을 보강하는 흐름으로 진행
+- 4편은 플러그인을 배포하기 전에, 1~3편에서 만든 확장(extension)과 커스텀 태스크가 의도대로 등록되는지를 단위 테스트로 확인하는 단계
+  - `gradle init`이 생성해주는 기본 테스트 파일을 플러그인 이름에 맞게 다듬고 내용을 보강함
 
 ### 선행 조건
 
@@ -348,15 +347,13 @@ project.tasks.findByName("sendTestSlackMessage") != null
 - 검증하는 것: 플러그인이 에러 없이 적용되는가, 커스텀 태스크가 기대한 이름으로 등록되는가
 - 검증하지 못하는 것: 태스크를 실제로 실행했을 때의 동작이나 결과물 → `ProjectBuilder`가 만드는 프로젝트는 태스크를 등록해볼 수 있는 대상일 뿐, 실제 빌드 실행 파이프라인을 태우지는 않기 때문
 
-- 즉 이 단계의 테스트는 "플러그인이 프로젝트에 올바르게 연결됐는가"라는 가장 기초적인 전제를 빠르게 확인하는 용도이고, 태스크가 실행됐을 때의 실제 동작까지 확인하려면 기능 테스트(functional test, TestKit)가 필요함
+- 태스크가 실행됐을 때의 실제 동작까지 확인하려면 기능 테스트(functional test, TestKit)가 필요함
 
 ### 테스트 실행
 
 ```bash
 ./gradlew test
 ```
-
-- 테스트가 통과하면, 플러그인이 커스텀 태스크를 의도한 대로 등록하고 있다는 뜻
 
 
 ## Gradle 어드밴스드 튜토리얼 5편: 데이터플로우 액션 추가하기
@@ -366,8 +363,7 @@ project.tasks.findByName("sendTestSlackMessage") != null
 ### 개요
 
 - 지금까지 만든 `SlackPlugin`은 사용자가 `sendTestSlackMessage` 태스크를 직접 실행해야만 Slack 알림을 보낼 수 있었음
-  - 5편에서는 여기서 한 단계 나아가, "빌드가 끝나면 자동으로" 알림을 보내는 기능을 추가함
-  - 핵심은 Gradle이 제공하는 데이터플로우 API(Dataflow API)를 이용해 빌드 생명주기(lifecycle)에 훅을 거는 것
+  - 5편에서는 Gradle이 제공하는 데이터플로우 API(Dataflow API)로 빌드 생명주기(lifecycle)에 훅을 걸어, 빌드가 끝나면 자동으로 알림을 보내는 기능을 추가함
 
 ### 선행 조건
 
@@ -384,7 +380,7 @@ project.tasks.findByName("sendTestSlackMessage") != null
   - 하지만 이런 방식은 Configuration Cache와 호환되지 않는다는 문제가 있음 → 매 빌드마다 설정 단계를 다시 수행해야 하므로 캐시로 얻을 수 있는 속도 이점을 포기해야 함
 
 - 데이터플로우 액션(Dataflow Action)은 이 문제를 해결하기 위해 등장한 최신 방식으로, 선언적(declarative)이고 격리된(isolated) 단위로 동작을 기술하기 때문에 Configuration Cache와 완전히 호환됨
-  - "빌드가 끝났다"처럼 특정 이벤트에 반응해 실행되는 지연(lazy) 작업 단위라고 이해하면 됨
+  - "빌드가 끝났다"처럼 특정 이벤트에 반응해 실행되는 지연(lazy) 작업 단위임
 
 ### 데이터플로우 API의 세 가지 구성 요소
 
@@ -444,14 +440,11 @@ abstract class SlackPlugin : Plugin<Project> {
 
 - `getFlowScope().always(...)`: `always` 스코프로 등록하면 빌드가 성공하든 실패하든 항상 이 액션이 실행됨 → 등록 시점에 람다로 `spec.parameters`를 채워, 확장(`extension`)에 담긴 값을 액션의 입력으로 연결
 - `getFlowProviders().buildWorkResult`: 빌드 결과(성공/실패 여부)를 제공하는 프로바이더 → `.map { it.failure.isPresent }`로 "실패 여부" 불(boolean) 값을 뽑아내 `buildFailed` 파라미터에 지연 바인딩
-- 결과적으로 태스크 등록(3편)과 확장 정의(2편)는 그대로 두고, `apply()` 끝에 "빌드가 끝나면 이 액션을 실행하라"는 등록 코드만 추가하는 형태
 
 ### 태스크 실행과 데이터플로우 액션의 차이
 
 - `sendTestSlackMessage` 태스크: 사용자가 `./gradlew sendTestSlackMessage`로 명시적으로 호출해야 실행
 - `SlackBuildFlowAction`: 태스크 실행 여부와 무관하게, 빌드가 끝나는 순간 자동으로 실행
-
-- 즉 같은 플러그인 안에 "수동으로 트리거하는 알림"과 "빌드 결과에 반응하는 자동 알림"이라는 두 가지 통지 경로가 공존
 
 
 ## 6. 기능 테스트 작성하기
@@ -505,13 +498,11 @@ class SlackPluginFunctionalTest {
 
 ### 2. 이 테스트가 검증하는 것
 
-- 단위 테스트로는 확인할 수 없던, 실제 사용자 관점의 시나리오를 검증한다는 점이 핵심
+- 단위 테스트로는 확인할 수 없던, 실제 사용자 관점의 시나리오를 검증함
 
 - 플러그인이 `plugins { id(...) }`로 실제 빌드에 정상 적용되는가
 - 사용자가 `slack { }` 확장 블록으로 넣은 값(`token`, `channel`, `message`)이 태스크까지 그대로 전달되는가
 - 태스크를 실행했을 때 실제로 원하는 동작(Slack 메시지 전송)이 일어나고, 그 결과가 로그에 남는가
-
-- 이런 점에서 기능 테스트는 사실상 "이 플러그인을 가져다 쓰는 소비자 프로젝트를 흉내 낸 최소한의 통합 테스트"라고 볼 수 있음
 
 ### 3. 기능 테스트 소스셋과 태스크 연결
 
@@ -562,8 +553,8 @@ export SLACK_TOKEN="xoxb-..."
 ### 개요
 
 - 1~6편을 거치며 `org.example.slack` 플러그인은 확장(extension), 커스텀 태스크, 단위 테스트, 데이터플로우 액션, 기능 테스트까지 갖춘 상태가 됨
-  - 하지만 지금까지의 검증은 전부 플러그인 프로젝트 "안에서" 이뤄진 것
-  - 7편은 플러그인을 실제로 "가져다 쓰는" 별도의 소비자(consumer) 프로젝트를 만들어, 진짜 사용자가 겪을 환경과 최대한 비슷한 조건에서 플러그인을 검증해보는 단계
+  - 하지만 지금까지의 검증은 전부 플러그인 프로젝트 안에서 이뤄짐
+  - 7편에서는 플러그인을 가져다 쓰는 별도의 소비자(consumer) 프로젝트를 만들어, 실제 사용자가 겪을 환경과 최대한 비슷한 조건에서 플러그인을 검증함
   - Gradle Plugin Portal 같은 저장소에 게시하지 않고도 이런 검증이 가능하도록, Gradle의 복합 빌드(Composite Build) 기능을 사용함
 
 ### 선행 조건
@@ -617,7 +608,7 @@ pluginManagement {
 rootProject.name = "consumer"
 ```
 
-- 핵심은 `pluginManagement` 안의 `includeBuild("../plugin")`. 이 한 줄로 `plugin` 프로젝트가 제공하는 모든 플러그인이 ID만으로 다른 프로젝트에서 바로 적용 가능해짐
+- `pluginManagement` 안에 `includeBuild("../plugin")`을 선언하면, `plugin` 프로젝트가 제공하는 모든 플러그인을 다른 프로젝트에서 ID만으로 바로 적용할 수 있음
 
 ### 3단계: 소비자 프로젝트에서 플러그인 적용, 설정하기
 
@@ -639,7 +630,7 @@ slack {
 ```
 
 - 일반적으로 `plugins { }`에서 외부 플러그인을 쓰려면 `id("...") version "..."`처럼 버전을 명시해야 하지만, 여기서는 버전을 적지 않음 → 복합 빌드로 연결된 포함 빌드의 플러그인은 Gradle이 자동으로 해당 소스를 찾아 해석해주기 때문
-  - 즉 게시된 아티팩트의 버전 번호를 신경 쓸 필요 없이, `plugin` 디렉터리의 현재 소스 상태가 곧바로 적용됨
+  - 게시된 아티팩트가 아니라 `plugin` 디렉터리의 현재 소스 상태가 곧바로 적용됨
 
 ### 4단계: 소비자 프로젝트 실행으로 동작 확인하기
 

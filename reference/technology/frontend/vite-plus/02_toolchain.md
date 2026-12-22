@@ -111,7 +111,7 @@ VP_SKIP_STATIC_CONFIG=1 vp check
 
 ### 개요
 
-`vp lint`는 Oxc의 린터인 Oxlint 위에 만들어졌다. Oxlint는 대부분의 프론트엔드 프로젝트에서 ESLint를 빠르게 대체하도록 설계됐고, 핵심 ESLint 규칙과 널리 쓰이는 커뮤니티 규칙을 내장하고 있다.
+`vp lint`는 Oxc의 린터인 Oxlint 위에 만들어졌다. Oxlint는 대부분의 프론트엔드 프로젝트에서 ESLint를 대체할 빠른 린터로 설계됐고, 핵심 ESLint 규칙과 널리 쓰이는 커뮤니티 규칙을 내장하고 있다.
 
 - 프로젝트 린트는 `vp lint`
 - 포맷, 린트, 타입 검사를 한 번에 하려면 `vp check`
@@ -282,7 +282,7 @@ export default defineConfig({
 
 ### 개요
 
-`vp test`는 Vitest 기반이므로 Vite 설정과 플러그인을 재사용하는 Vite 네이티브 테스트 러너를 그대로 쓸 수 있다. Jest 스타일 expect, 스냅샷, 커버리지를 지원하고 최신 ESM, TypeScript, JSX 프로젝트도 깔끔하게 처리한다.
+`vp test`는 Vitest 기반이므로 Vite 설정과 플러그인을 재사용하는 Vite 네이티브 테스트 러너를 그대로 쓸 수 있다. Jest 스타일 expect, 스냅샷, 커버리지를 지원하고 최신 ESM, TypeScript, JSX 프로젝트도 처리한다.
 
 Vitest API는 `vite-plus/test`에서 제공하므로 `vite-plus` 하나만 설치하면 되고 `vitest`를 직접 설치할 필요가 없다.
 
@@ -441,7 +441,7 @@ export default defineConfig({
 
 플러그인 생성을 미루려면 `pack.plugins`에 `lazyPlugins`를 쓴다. 예를 들어 `plugins: lazyPlugins(() => [SomePlugin()])`는 tsdown이 pack 플러그인을 로드할 때 플러그인을 만든다. `--from-vite` 여부와 관계없이 동작한다.
 
-게터를 쓰는 경우도 있다. 위처럼 배열로 쓰면 어떤 명령이 `vite.config.ts`를 로드할 때마다 `SomePlugin()`이 실행된다. 플러그인이 설정 단계에서 파일 스캔 같은 무거운 작업을 한다면, 게터로 감싸 누군가 `pack.plugins`를 읽을 때까지 그 작업을 미룰 수 있다. 그러면 `vp lint` 같은 명령은 플러그인을 만들지 않고 설정을 로드한다.
+위 예제처럼 배열로 쓰면 어떤 명령이든 `vite.config.ts`를 로드할 때마다 `SomePlugin()`이 실행된다. 플러그인이 설정 단계에서 파일 스캔 같은 무거운 작업을 한다면, 게터로 감싸 `pack.plugins`를 읽을 때까지 그 작업을 미룰 수도 있다. 그러면 `vp lint` 같은 명령은 플러그인을 만들지 않고 설정을 로드한다.
 
 ```ts
 // vite.config.ts
@@ -483,7 +483,7 @@ export default defineConfig({
 
 ### 단독 실행 파일
 
-`vp pack`은 tsdown의 실험적 [`exe` 옵션](https://tsdown.dev/options/exe#executable)으로 단독 실행 파일도 만들 수 있다. CLI나 Node 기반 도구를 Node.js를 따로 설치하지 않아도 실행되는 네이티브 실행 파일로 배포할 때 쓴다.
+`vp pack`은 tsdown의 실험적 [`exe` 옵션](https://tsdown.dev/options/exe#executable)으로 단독 실행 파일도 만들 수 있다. CLI나 Node 기반 도구를 네이티브 실행 파일로 배포해, Node.js를 따로 설치하지 않아도 실행되게 할 때 쓴다.
 
 ```ts
 // vite.config.ts
@@ -706,7 +706,7 @@ vp run build
 vp run @my/app#build
 ```
 
-워크스페이스 패키지 순서는 각 패키지의 `package.json`에 선언된 일반적인 모노레포 의존성 그래프를 따른다. 즉 Vite+가 말하는 패키지 의존성은 태스크 러너 전용 그래프가 아니라 워크스페이스 패키지 사이의 일반 `dependencies` 관계다.
+워크스페이스 패키지 순서는 태스크 러너 전용 그래프가 아니라, 각 패키지의 `package.json`에 선언된 일반적인 모노레포 의존성 그래프를 따른다. Vite+가 말하는 패키지 의존성은 워크스페이스 패키지 사이의 일반 `dependencies` 관계다.
 
 #### 재귀 (`-r`)
 
@@ -814,7 +814,7 @@ vp run: 1/2 cache hit (50%), 2/2 successful, 120ms saved.
 
 #### 중첩 `vp run`
 
-명령에 `vp run`이 들어 있으면 Vite Task는 중첩 프로세스를 띄우지 않고 그것을 별도 태스크로 인라인한다. 하위 태스크마다 독립적으로 캐시되고 출력도 평평하게 유지된다.
+명령에 `vp run`이 들어 있으면 Vite Task는 중첩 프로세스를 띄우지 않고 별도 태스크로 펼쳐 넣는다. 하위 태스크마다 독립적으로 캐시되고 출력도 중첩되지 않는다.
 
 ```json
 {
@@ -826,7 +826,7 @@ vp run: 1/2 cache hit (50%), 2/2 successful, 120ms saved.
 
 `vp run ci`는 `lint → test → build` 세 태스크로 펼쳐진다. 중첩 스크립트 안의 플래그도 동작해서, 스크립트 안의 `vp run -r build`는 모든 패키지의 개별 build 태스크로 펼쳐진다.
 
-모노레포에서 흔한 패턴인 루트의 재귀 스크립트는 자기 참조 재귀를 만들 수 있다.
+모노레포에서는 루트에 다음과 같은 재귀 스크립트를 두는 경우가 흔하다.
 
 ```json
 {
@@ -836,7 +836,7 @@ vp run: 1/2 cache hit (50%), 2/2 successful, 120ms saved.
 }
 ```
 
-루트의 `build` → `vp run -r build` → 루트의 `build` 포함 → ... 형태의 재귀가 생길 수 있지만, Vite Task가 이를 감지해 자기 참조를 자동으로 잘라내므로 다른 패키지는 정상적으로 빌드된다.
+루트의 `build` → `vp run -r build` → 루트의 `build` 포함 → ... 형태의 자기 참조 재귀가 생길 수 있지만, Vite Task가 이를 감지해 자기 참조를 자동으로 잘라내므로 다른 패키지는 정상적으로 빌드된다.
 
 ### 실행 요약
 
@@ -1035,7 +1035,7 @@ tasks: {
 
 ### 캐시 공유
 
-Vite Task의 캐시는 내용 기반이다. 두 태스크가 같은 입력으로 같은 명령을 실행하면 캐시 항목을 공유한다. 여러 태스크가 공통 단계를 단독 태스크나 복합 명령의 일부로 포함할 때 자연스럽게 일어난다.
+Vite Task의 캐시는 내용 기반이다. 두 태스크가 같은 입력으로 같은 명령을 실행하면 캐시 항목을 공유한다. 여러 태스크가 공통 단계를 단독 태스크나 복합 명령의 일부로 포함하면 이런 공유가 자연스럽게 일어난다.
 
 ```json
 {
@@ -1087,7 +1087,7 @@ vp cache clean
 
 자동 데이터 추적은 Vite Task가 명시적 설정 없이 태스크의 입력을 파악해 출력을 캐시하는 방식이다. 캐시가 켜진 태스크를 실행하면 Vite Task가 실행을 관찰해 어떤 파일을 읽고 썼는지, 태스크가 보고한 메타데이터가 무엇인지 기록한다. 다음 실행에서는 기록한 핑거프린트로 캐시를 재생할지 태스크를 실행할지 결정한다.
 
-태스크가 왜 히트나 미스를 내는지 이해하거나, `cache.input`, `cache.output`, `cache.env`, `cache.untrackedEnv`를 추가할지 판단할 때 이 내용을 참고한다.
+태스크에서 캐시 히트나 미스가 나는 이유를 파악하거나, `cache.input`, `cache.output`, `cache.env`, `cache.untrackedEnv`를 추가할지 판단할 때 이 내용을 참고한다.
 
 ### 추적 단계
 
@@ -1155,7 +1155,7 @@ Vite Task는 이런 파일과 폴더를 재생성 가능(rebuildable)하다고 �
 - 태스크가 쓰는 파일(`dist/index.mjs`, tsdown이 갱신하는 `package.json` 등)
 - 안의 모든 것을 태스크가 쓴 폴더(`dist` 등)
 
-재생성 가능한 입력은 입력이 같으면 태스크가 출력을 계속 바꾸지 않는다는 가정에 기댄다. 예를 들어 실행마다 파일에 데이터를 덧붙이는 스크립트는 이 가정을 깨며 Vite Task는 이를 감지하지 못한다. 스크립트가 남긴 상태로 파일을 캐시하므로 다음 실행은 아무것도 덧붙이지 않고 파일을 복원하는 캐시 히트가 된다.
+이 방식은 입력이 같으면 태스크가 출력을 계속 바꾸지 않는다고 가정한다. 예를 들어 실행마다 파일에 데이터를 덧붙이는 스크립트는 이 가정에 어긋나지만 Vite Task는 이를 감지하지 못한다. 스크립트가 남긴 상태로 파일을 캐시하므로, 다음 실행은 캐시 히트가 되어 아무것도 덧붙이지 않고 파일을 복원한다.
 
 태스크가 끝나면 Vite Task는 태스크가 남긴 상태의 입력으로 핑거프린트를 만든다. 다음 실행에서는 다음과 같이 판단한다.
 
@@ -1189,7 +1189,7 @@ $ vp run build               # 첫 실행: tsdown이 package.json에 "exports" �
 $ vp run build               # 캐시 히트
 ```
 
-`package.json`을 직접 편집하면 tsdown이 바뀐 내용으로 다시 실행돼야 하므로 당연히 캐시 미스가 난다.
+`package.json`을 직접 편집하면 tsdown이 바뀐 내용으로 다시 실행돼야 하므로 캐시 미스가 난다.
 
 ```bash
 $ vp pm pkg set version=1.1.0
@@ -1343,7 +1343,7 @@ tasks: {
 
 ### 협력 추적
 
-파일 시스템 추적은 접근을 기록할 뿐, 도구가 왜 그 경로를 썼는지는 알지 못한다. `vp build`는 파일 접근에서 Vite Task가 추론할 수 있는 것보다 Vite 빌드에 대해 더 많이 안다. 캐시가 켜진 상태로 `vp build`가 실행되면 Vite가 그 메타데이터를 Vite Task에 보고하고, Vite Task는 이를 파일 시스템 추적과 합쳐 더 정확한 캐시 핑거프린트를 만든다.
+파일 시스템 추적은 접근을 기록할 뿐, 도구가 왜 그 경로를 썼는지는 알지 못한다. 반면 `vp build`는 Vite Task가 파일 접근만으로 추론할 수 없는 Vite 빌드 정보를 알고 있다. 캐시가 켜진 상태로 `vp build`가 실행되면 Vite가 그 메타데이터를 Vite Task에 보고하고, Vite Task는 이를 파일 시스템 추적과 합쳐 더 정확한 캐시 핑거프린트를 만든다.
 
 표준 Vite 빌드라면 Vite가 런타임에 자동 보고하므로 다음 항목을 직접 넣을 필요가 없다.
 
@@ -1581,7 +1581,7 @@ export default defineConfig({
 
 이 방식은 `actions/cache`로 `node_modules/.vite/task-cache` 디렉터리 전체를 잡마다 한 번 스냅숏하므로 외부 서버가 필요 없다. 아카이브가 커지거나, 잡이 캐시된 태스크 일부만 필요하거나, GitHub Actions 밖에서 실행한다면 개별 태스크 항목을 HTTP로 주고받는 원격 캐싱을 쓴다.
 
-Vite Task는 워크스페이스 루트의 `node_modules/.vite/task-cache`에 태스크 결과를 저장한다. 이 디렉터리를 이후 GitHub Actions 실행에서 복원하면 이전 태스크 결과를 재사용할 수 있다. GitHub Actions 캐시와 Vite Task는 각자 따로 결정한다.
+Vite Task는 워크스페이스 루트의 `node_modules/.vite/task-cache`에 태스크 결과를 저장한다. 이 디렉터리를 이후 GitHub Actions 실행에서 복원하면 이전 태스크 결과를 재사용할 수 있다. GitHub Actions 캐시와 Vite Task는 복원과 재생 여부를 각자 결정한다.
 
 1. `actions/cache`가 워크플로의 키를 기준으로 캐시 디렉터리를 복원하고 저장함
 2. Vite Task가 복원된 캐시 디렉터리를 쓰고, 핑거프린트가 여전히 일치하는 태스크만 재생함
@@ -1592,7 +1592,7 @@ Vite Task는 워크스페이스 루트의 `node_modules/.vite/task-cache`에 태
 
 - 명령을 `vp run`으로 실행함
 - 바로 이어지는 두 번째 실행에서 태스크가 캐시 히트를 냄
-- 태스크가 CI에서 안정적인 입력·출력 추적을 가짐
+- CI에서 태스크의 입력·출력이 안정적으로 추적됨
 - 워크플로가 `node_modules/.vite/task-cache`를 복원하기 전에 의존성을 설치함
 
 바로 이어지는 두 번째 실행이 미스라면 GitHub Actions 캐시를 추가하기 전에 태스크의 추적 설정부터 고친다.
@@ -1702,7 +1702,7 @@ GitHub이 캐시를 복원했는데 Vite Task가 캐시 미스를 출력한다�
 
 ### 캐시 키 고르기
 
-순환하는 기본 키와 복원 접두사를 함께 쓴다.
+실행마다 바뀌는 기본 키와 복원 접두사를 함께 쓴다.
 
 ```yaml
 key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1719,7 +1719,7 @@ restore-keys: |
 
 ### 캐시 축출과 범위 관리
 
-GitHub은 캐시 보존 기간과 저장소 저장 용량 규칙에 따라 캐시를 축출한다. 캐시 범위는 브랜치를 인식해, 워크플로 실행은 현재 브랜치와 기본 브랜치의 캐시를 복원할 수 있고 풀 리퀘스트 merge-ref 캐시는 범위가 제한된다.
+GitHub은 캐시 보존 기간과 저장소 저장 용량 규칙에 따라 캐시를 축출한다. 캐시 범위는 브랜치에 따라 나뉜다. 워크플로 실행은 현재 브랜치와 기본 브랜치의 캐시를 복원할 수 있고 풀 리퀘스트 merge-ref 캐시는 범위가 제한된다.
 
 Vite Task는 태스크 캐시 전체를 지울 수는 있지만 현재 개별 항목을 나이나 크기로 축출하지 않는다. 새 태스크 항목과 출력 아카이브가 쌓이면서 `node_modules/.vite/task-cache`가 계속 커질 수 있으므로 GitHub Actions 캐시 계층에서 크기를 관리한다.
 
@@ -1838,7 +1838,7 @@ vpx --tsconfig tsconfig.scripts.json ./tools/gen.ts
 
 #### `package.json` 스크립트에서
 
-`vite-plus` 패키지의 `vpx` bin은 자체적으로 스크립트를 실행하므로 `"seed": "vpx ./scripts/seed.ts"`가 전역 CLI 없이도 `package.json` 스크립트에서 동작한다. 자신을 시작한 Node.js에서 실행하며, `vp run`과 패키지 매니저 스크립트 안에서는 그것이 프로젝트 버전이다.
+`vite-plus` 패키지의 `vpx` bin은 자체적으로 스크립트를 실행하므로 `"seed": "vpx ./scripts/seed.ts"`가 전역 CLI 없이도 `package.json` 스크립트에서 동작한다. 스크립트는 이 bin을 시작한 Node.js에서 실행되며, `vp run`과 패키지 매니저 스크립트 안에서는 프로젝트의 Node.js 버전이 된다.
 
 #### Node.js로 직접 실행
 
@@ -1983,7 +1983,7 @@ import { h, Fragment } from 'my-jsx';
 - watch 모드: `tsx watch`는 tsx watch의 옵션을 받는 `vpx --watch`가 됨. tsconfig 편집 때와 실패한 import가 찾던 파일이 생겼을 때도 다시 실행하는데, 이는 tsx watch가 놓치는 부분임
 - eval, REPL, `--check`: `vpx --eval`, REPL, `vpx --check`는 TypeScript를 변환하지 않음
 - `node --import tsx`: 도구 설정과 `NODE_OPTIONS`를 포함해 `node --import vite-plus/register`로 바꿈
-- 다른 로더: `--import tsx`를 `--import vite-plus/register`로 바꿈. 두 TypeScript 로더를 함께 등록하면 같은 파일을 두고 경쟁함
+- 다른 로더: `--import tsx`를 `--import vite-plus/register`로 바꿈. 두 TypeScript 로더를 함께 등록하면 같은 파일을 서로 처리하려고 경쟁함
 
 #### oxnode에서 옮겨 오기
 
@@ -2277,7 +2277,7 @@ git config --local vp.hooks.disabled true
 
 Vite+는 루트에 `vite.config.ts`를 둔 모노레포를 지원한다. `lint`, `fmt` 등의 기본값을 루트에 정의하고, 패키지별 린트·포맷 설정은 `overrides`로 적용한다.
 
-`vite.config.ts`는 그냥 JavaScript이므로 설정 전체를 이 파일에 넣거나 일반 JavaScript import로 조합할 수 있다. Vite, Vitest, 프레임워크, 런타임 설정을 위한 별도 `vite.config.ts`를 각 패키지에 둘 수도 있다.
+`vite.config.ts`는 일반 JavaScript 코드이므로 설정 전체를 이 파일에 넣거나 일반 JavaScript import로 조합할 수 있다. Vite, Vitest, 프레임워크, 런타임 설정을 위한 별도 `vite.config.ts`를 각 패키지에 둘 수도 있다.
 
 ### 루트 설정과 오버라이드
 
@@ -2427,15 +2427,15 @@ export default defineConfig({
 });
 ```
 
-동작은 한곳에 모아 두면서 각 팀이나 패키지가 필요한 설정 조각을 소유할 수 있다.
+이렇게 하면 동작을 정하는 곳은 하나로 유지하면서, 각 팀이나 패키지가 필요한 설정 조각을 직접 관리할 수 있다.
 
 ### 앱 명령
 
-루트 `vite.config.ts`는 공유 린트, 포맷, 스테이지 검사, 태스크 정의에 가장 쓸모가 있다. 개발, 빌드, 프리뷰, 패키징은 여전히 단일 앱을 대상으로 하므로, Vite+는 패키지 사이를 `cd`로 오가게 하는 대신 내장 명령이 모노레포를 인식하게 만들었다.
+루트 `vite.config.ts`는 공유 린트, 포맷, 스테이지 검사, 태스크 정의에 가장 유용하다. 개발, 빌드, 프리뷰, 패키징은 여전히 단일 앱을 대상으로 한다. 대신 내장 명령이 모노레포를 인식하므로 패키지 사이를 `cd`로 오갈 필요가 없다.
 
 #### 워크스페이스 루트에서 실행
 
-`vp dev`, `vp build`, `vp preview`, `vp pack`은 보통 자체 앱이 없는 워크스페이스 루트를 조용히 대상으로 삼지 않는다. 모노레포 최상단에서 실행하면 Vite+가 어떤 앱을 뜻하는지 알아낸다.
+`vp dev`, `vp build`, `vp preview`, `vp pack`은 보통 자체 앱이 없는 워크스페이스 루트를 알림 없이 대상으로 삼지 않는다. 모노레포 최상단에서 실행하면 Vite+가 대상 앱을 찾는다.
 
 앱처럼 보이는 패키지가 정확히 하나면 그것을 실행하고, 다음번을 위한 직접 명령을 알려 준다.
 
@@ -2523,7 +2523,7 @@ note: vp dev: using ./apps/web (defaultPackage in vite.config.ts)
   ➜  Local:   http://localhost:5173/
 ```
 
-- `frontend/` 디렉터리를 가진 Laravel이나 Rails 앱처럼 JavaScript 워크스페이스가 아닌 프레임워크 모노레포에 맞음. 해석할 패키지 목록이 없으므로 `defaultPackage`가 vp를 바로 앱으로 안내함
+- `frontend/` 디렉터리를 가진 Laravel이나 Rails 앱처럼 JavaScript 워크스페이스가 아닌 프레임워크 모노레포에 맞음. 해석할 패키지 목록이 없으므로 vp가 `defaultPackage`에 지정한 앱을 바로 대상으로 삼음
 - vp가 설정을 실행하지 않고 읽으므로 `vite-plus`가 그 하위 디렉터리에만 설치돼 있어도 동작함
 
 객체 형태로 명령마다 따로 매핑할 수 있다. 예를 들어 `vp pack`은 라이브러리를, `vp dev`는 앱을 대상으로 할 수 있으며, 객체에 없는 명령은 위의 해석 과정으로 넘어간다.

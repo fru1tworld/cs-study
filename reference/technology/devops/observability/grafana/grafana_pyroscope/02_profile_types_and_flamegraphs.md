@@ -163,14 +163,14 @@ Pyroscope는 항상 켜 두는 연속 프로파일링을 위해 샘플링 기반
 
 ### 언어별 지원 매트릭스
 
-- Go: CPU 지원, Heap 지원, Goroutines 지원, Mutex/Block 지원, Wall 미지원, 비고 표준 `runtime/pprof` 사용
-- Java: CPU 지원, Heap 지원(alloc/inuse), Goroutines 미지원, Mutex/Block 지원(lock), Wall 지원, 비고 async-profiler 기반
-- Python: CPU 지원, Heap 미지원, Goroutines 미지원, Mutex/Block 미지원, Wall 지원, 비고 py-spy / pyroscope SDK
-- Ruby: CPU 지원, Heap 미지원, Goroutines 미지원, Mutex/Block 미지원, Wall 미지원, 비고 rbspy 기반
-- Node.js: CPU 지원, Heap 지원, Goroutines 미지원, Mutex/Block 미지원, Wall 지원, 비고 V8 inspector
-- .NET: CPU 지원, Heap 지원, Goroutines 미지원, Mutex/Block 지원, Wall 지원, 비고 dotnet diagnostics
-- Rust: CPU 지원, Heap 미지원, Goroutines 미지원, Mutex/Block 미지원, Wall 미지원, 비고 pprof-rs
-- eBPF: CPU 지원(process_cpu), Heap 미지원, Goroutines 미지원, Mutex/Block 미지원, Wall 미지원, 비고 무계측, 커널 레벨
+- Go(표준 `runtime/pprof` 사용): CPU, Heap, Goroutines, Mutex/Block 지원. Wall 미지원
+- Java(async-profiler 기반): CPU, Heap(alloc/inuse), Mutex/Block(lock), Wall 지원. Goroutines 미지원
+- Python(py-spy / pyroscope SDK): CPU, Wall 지원. Heap, Goroutines, Mutex/Block 미지원
+- Ruby(rbspy 기반): CPU 지원. Heap, Goroutines, Mutex/Block, Wall 미지원
+- Node.js(V8 inspector): CPU, Heap, Wall 지원. Goroutines, Mutex/Block 미지원
+- .NET(dotnet diagnostics): CPU, Heap, Mutex/Block, Wall 지원. Goroutines 미지원
+- Rust(pprof-rs): CPU 지원. Heap, Goroutines, Mutex/Block, Wall 미지원
+- eBPF(무계측, 커널 레벨): CPU(process_cpu) 지원. Heap, Goroutines, Mutex/Block, Wall 미지원
 
 <a id="언제-어떤-프로파일을-보아야-하나"></a>
 
@@ -260,8 +260,8 @@ Total은 큰데 Self가 작다면, 그 함수는 작업을 자식에게 넘기�
 
 ### 표현 방향: Flame vs Icicle
 
-- Flame: 방향 위로 자라는 형태(root 위), 특징 전통적인 표현, 잎(leaf)이 위
-- Icicle: 방향 아래로 자라는 형태(root 아래), 특징 가독성 향상, 깊은 스택에 유리
+- Flame: 위로 자라는 형태(root 위). 전통적인 표현이며 잎(leaf)이 위에 위치
+- Icicle: 아래로 자라는 형태(root 아래). 깊은 스택을 읽기에 유리
 
 - Pyroscope UI는 두 모드 모두 지원하며, Icicle이 기본인 경우가 많음
 
@@ -280,7 +280,7 @@ Total은 큰데 Self가 작다면, 그 함수는 작업을 자식에게 넘기�
 #### 색깔 의미
 
 - 빨강(Red): Comparison에서 증가한 부분 (회귀 후보)
-- 초록(Green): Comparison에서 감소 한 부분 (개선)
+- 초록(Green): Comparison에서 감소한 부분 (개선)
 - 회색: 변화 없음
 
 #### 권장 사용법
@@ -362,7 +362,7 @@ service_name="checkout", deployment="v1.1"
 #### 1단계: 큰 그림
 
 - Flame Graph 전체에서 가장 넓은 1~3개 박스를 식별
-- "이게 정상인가? 충분히 최적화된 라이브러리인가?" 자문
+- 정상적인 비중인지, 이미 충분히 최적화된 라이브러리인지 확인
 
 #### 2단계: 의심 후보 검증
 

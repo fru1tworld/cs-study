@@ -217,7 +217,15 @@ class AppModuleCheck {
 
 누락된 의존성이 있으면 `MissingKoinDefinitionException`을 던지고 수정 제안을 출력한다. 두 생성자 사이에 순환 의존이 있으면 `CircularInjectionException`을 던진다. `includes()`로 연결되지 않은 여러 모듈은 `listOf(dataModule, uiModule).verifyAll()`로 검사한다.
 
-생성자 파라미터는 다음 경우에 통과한다. 그 타입의 정의가 모듈 트리에 있거나, 기본값이 있거나(정의가 없으면 경고), 선언된 `T`를 감싼 `Lazy<T>`나 `List<T>`이거나, `extraTypes`나 기본 타입(`String`, `Int`, `Long`, `Double`)에 있거나, `@InjectedParam`·`@Provided`가 붙었거나 `injections`로 선언된 경우다. `verify()`는 생성자만 읽으므로 한정자, 프로퍼티, 정의 람다 안의 `get()` 호출은 검사하지 않는다.
+생성자 파라미터는 다음 가운데 하나에 해당하면 통과한다.
+
+- 그 타입의 정의가 모듈 트리에 있다.
+- 기본값이 있다(정의가 없으면 경고).
+- 선언된 `T`를 감싼 `Lazy<T>`나 `List<T>`다.
+- `extraTypes`나 기본 타입(`String`, `Int`, `Long`, `Double`)에 있다.
+- `@InjectedParam`·`@Provided`가 붙었거나 `injections`로 선언되었다.
+
+`verify()`는 생성자만 읽으므로 한정자, 프로퍼티, 정의 람다 안의 `get()` 호출은 검사하지 않는다.
 
 프레임워크 객체처럼 모듈에 선언하지 않는 타입은 `appModule.verify(extraTypes = listOf(HttpClientEngine::class, Clock::class))`처럼 `extraTypes`에 넣는다.
 

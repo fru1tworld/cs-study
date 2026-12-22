@@ -270,7 +270,7 @@ const [state, dispatch] = useReducer(reducer, initialArg, init?)
 
 - `reducer`: 상태 업데이트 방식을 지정하는 리듀서 함수
   - 순수해야 하며, 상태와 액션을 인수로 받아 다음 상태를 반환함
-- `initialArg`: 초기 상태가 계산되는 값
+- `initialArg`: 초기 상태를 계산하는 데 쓰는 값
   - 모든 타입 가능
   - `init` 인수에 따라 초기 상태 계산 방식이 달라짐
 - `init?` (선택): 초기 상태를 반환하는 초기화 함수
@@ -1292,7 +1292,7 @@ function TodosApp() {
 }
 ```
 
-가능하면 React 내장 상태(`useState`, `useReducer`)를 사용하는 것이 권장된다. `useSyncExternalStore`는 기존 비React 코드와 통합해야 할 때 유용하다.
+가능하면 React 내장 상태(`useState`, `useReducer`)를 사용하는 것이 좋다. `useSyncExternalStore`는 기존 비React 코드와 통합해야 할 때 유용하다.
 
 ### 사용법: 브라우저 API 구독
 
@@ -1467,7 +1467,7 @@ const [optimisticState, updateOptimistic] = useOptimistic(
 - 업데이터 함수: 설정 호출이 자연스럽게 업데이트를 설명하는 경우
   - `useState`의 `prev => ...`와 유사
 - 리듀서: 업데이트에 데이터를 전달해야 하거나 여러 유형의 업데이트를 처리해야 하는 경우
-- 리듀서의 중요한 장점: 트랜지션 대기 중 기반 상태가 변경되면 React가 새 상태로 리듀서를 재실행하여 최신 데이터에 낙관적 변경을 적용함
+- 리듀서의 장점: 트랜지션 대기 중 기반 상태가 변경되면 React가 새 상태로 리듀서를 재실행하여 최신 데이터에 낙관적 변경을 적용함
 
 ### 대기 상태를 위한 사용
 
@@ -1522,7 +1522,7 @@ const [state, dispatchAction, isPending] = useActionState(reducerAction, initial
   - 2\. `dispatchAction` 함수
     - 액션 내부에서 호출함
   - 3\. `isPending` 플래그
-    - 이 훅에 대한 dispatch된 액션이 대기 중인지 여부
+    - 이 훅에서 디스패치한 액션이 대기 중인지 여부
 
 ### 주의사항
 
@@ -1640,7 +1640,7 @@ const onEvent = useEffectEvent(callback)
 
 - `callback`: Effect Event의 로직을 포함하는 함수
   - 모든 인수를 받고 모든 값을 반환할 수 있음
-  - 호출 시점에 항상 렌더에서 커밋된 최신 값에 접근함
+  - 항상 호출 시점에 커밋되어 있는 최신 렌더의 값에 접근함
 
 ### 반환값
 
@@ -1651,14 +1651,14 @@ const onEvent = useEffectEvent(callback)
 - 훅이므로 컴포넌트 최상위 수준에서만 호출 가능함
 - Effect Event는 Effect나 다른 Effect Event 내부에서만 호출할 수 있음
   - 렌더링 중 호출하거나 다른 컴포넌트나 훅에 전달하면 안 됨
-- 의존성 배열에서 의존성을 피하기 위해 사용하면 안 됨
-  - 진정으로 Effect를 다시 트리거하지 않아야 하는 로직에만 사용해야 함
+- 의존성 배열에 의존성을 지정하지 않으려고 사용하면 안 됨
+  - 실제로 Effect를 다시 트리거하지 않아야 하는 로직에만 사용해야 함
 - Effect Event 함수는 안정적인 정체성을 갖지 않음
   - 매 렌더마다 의도적으로 정체성이 변경됨
 
 ### 왜 Effect Event가 안정적이지 않은가
 
-이는 의도적인 설계다. Effect Event는 Effect 내부에서만 로컬로 호출되도록 설계되었고, 안정적이지 않은 정체성은 일종의 런타임 어설션(assertion) 역할을 한다. 코드가 함수 정체성에 잘못 의존하면 Effect가 매 렌더마다 재실행되므로 버그가 명확하게 드러난다.
+Effect Event는 Effect 내부에서만 로컬로 호출되도록 설계되었고, 의도적으로 안정적이지 않게 만든 정체성은 일종의 런타임 어설션(assertion) 역할을 한다. 코드가 함수 정체성에 잘못 의존하면 Effect가 매 렌더마다 재실행되므로 버그가 명확하게 드러난다.
 
 ### 사용법: Effect에서 이벤트 사용
 

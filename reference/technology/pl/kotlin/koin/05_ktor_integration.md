@@ -239,13 +239,13 @@ requestScope {
 }
 ```
 
-주의할 점이 두 가지 있다. 첫째, 요청 스코프 클래스를 `single`에 주입하지 않는다. singleton은 한 번만 만들어지므로 첫 요청의 인스턴스를 계속 붙잡게 된다. 요청 스코프 객체는 핸들러에서 `call.scope`로 꺼내거나 인자로 넘긴다. 둘째, 핸들러에서 띄운 코루틴이 호출보다 오래 살면 응답을 보낸 뒤 `call.scope`를 써서는 안 된다. 그때는 스코프가 이미 닫혀 있다.
+요청 스코프 클래스는 `single`에 주입하지 않는다. singleton은 한 번만 만들어지므로 첫 요청의 인스턴스를 계속 붙잡게 된다. 요청 스코프 객체는 핸들러에서 `call.scope`로 꺼내거나 인자로 넘긴다. 또한 핸들러에서 띄운 코루틴이 호출보다 오래 살면, 응답을 보낸 뒤에는 스코프가 이미 닫혀 있으므로 `call.scope`를 써서는 안 된다.
 
 ## KoinIsolated
 
 > 원문: https://insert-koin.io/docs/reference/koin-ktor/ktor-isolated
 
-`KoinIsolated` 플러그인은 전역 컨텍스트에 등록하지 않고 Ktor 애플리케이션 하나를 위해 Koin을 시작한다. 애플리케이션마다 자기 컨테이너를 가지게 된다. `org.koin.ktor.plugin.KoinIsolated`를 `install(KoinIsolated) { ... }`처럼 `Koin` 대신 설치하며 설정 블록은 같다.
+`KoinIsolated` 플러그인은 전역 컨텍스트에 등록하지 않고 Ktor 애플리케이션 하나를 위해 Koin을 시작하므로, 애플리케이션마다 자기 컨테이너를 가진다. `org.koin.ktor.plugin.KoinIsolated`를 `install(KoinIsolated) { ... }`처럼 `Koin` 대신 설치하며 설정 블록은 같다.
 
 | | `install(Koin)` | `install(KoinIsolated)` |
 | --- | --- | --- |
@@ -258,7 +258,7 @@ requestScope {
 
 Ktor 수신 객체 밖의 코드는 격리 인스턴스에 닿지 못한다. `KoinComponent`를 구현한 클래스나 `KoinPlatform.getKoin()` 호출은 전역 컨텍스트를 쓰므로 "KoinApplication has not been started"로 실패한다. 클래스에는 격리 모듈에 선언한 생성자 파라미터로 의존성을 준다. 스스로 의존성을 꺼내야 하는 연동 진입점이라면 04장의 격리 컨텍스트처럼 `getKoin()`을 오버라이드한다.
 
-한 JVM에서 `embeddedServer`를 여러 개 띄울 때도 각 서버에 `KoinIsolated`를 설치하면 서버마다 자기 컨테이너를 가진다. `install(Koin)`이었다면 두 번째 서버가 첫 번째 서버의 전역 Koin을 멈췄을 것이다. 플러그인이 시작 전에 실행 중인 전역 인스턴스를 멈추기 때문이다.
+한 JVM에서 `embeddedServer`를 여러 개 띄울 때도 각 서버에 `KoinIsolated`를 설치하면 서버마다 자기 컨테이너를 가진다. `install(Koin)`은 시작 전에 실행 중인 전역 인스턴스를 멈추므로, 이를 쓰면 두 번째 서버가 첫 번째 서버의 전역 Koin을 멈춘다.
 
 프로세스에서 Ktor 애플리케이션이 하나만 돌고 다른 진입점(`main()`에서 시작한 예약 작업 등)이 같은 컨테이너를 써야 하거나, Ktor DI 브리지가 필요하면 `install(Koin)`을 유지한다.
 

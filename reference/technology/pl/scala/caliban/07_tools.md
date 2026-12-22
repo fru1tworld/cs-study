@@ -12,7 +12,7 @@
 
 ### 1. 변경 전후의 스키마 읽기
 
-`SchemaLoader`는 SDL 문자열, 파일, Caliban API 객체 또는 인트로스펙션을 지원하는 원격 서버에서 스키마를 읽는다. 출처가 서로 달라도 비교할 수 있다. 아래 예제에서는 책 제목 필드의 이름을 바꿨을 때 기존 클라이언트에 어떤 영향이 있는지 살펴본다.
+`SchemaLoader`는 SDL 문자열, 파일, Caliban API 객체 또는 인트로스펙션을 지원하는 원격 서버에서 스키마를 읽는다. 출처가 서로 달라도 비교할 수 있다. 아래 예제는 책 제목 필드의 이름을 바꿨을 때 기존 클라이언트에 영향을 주는 변경만 골라낸다.
 
 ```scala
 import caliban.tools.{SchemaComparison, SchemaLoader}

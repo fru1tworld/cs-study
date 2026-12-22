@@ -9,7 +9,7 @@
 
 소프트웨어 트랜잭셔널 메모리(Software Transactional Memory, STM)는 여러 메모리 연산을 하나의 원자적 트랜잭션으로 묶는 동시성 데이터 구조다. 데이터베이스의 트랜잭션 개념을 메모리에 적용하여, 읽기와 쓰기를 함께 커밋하거나 실패 시 아무 효과도 남기지 않고 롤백한다.
 
-ZIO의 STM을 쓰면 락을 직접 관리하지 않고 동시성 문제를 다룰 수 있다. 특히 작은 트랜잭션들을 결합해도 하나의 원자적 트랜잭션이 된다는 조합 가능성(composability)이 핵심이다.
+ZIO의 STM을 쓰면 락을 직접 관리하지 않고 동시성 문제를 다룰 수 있다. 또한 작은 트랜잭션들을 결합한 결과도 하나의 원자적 트랜잭션이 되는 조합 가능성(composability)을 갖는다.
 
 <a id="2-락-기반-동시성의-한계the-problem-with-locks"></a>
 
@@ -103,7 +103,7 @@ STM은 충돌이 드물다고 가정하는 낙관적 동시성(optimistic concur
 STM은 데이터베이스 트랜잭션의 ACID 속성을 메모리 연산에 적용하되, 인메모리 연산이므로 지속성(Durability)은 제외한다.
 
 - 원자성(Atomicity): 갱신 연산은 전부 실행되거나 전혀 실행되지 않음
-- 일관성(Consistency): 프로그램 상태에 대한 일관된 뷰를 제공하여 상태에 대한 모든 참조가 동일한 값을 얻도록 보장
+- 일관성(Consistency): 프로그램 상태를 일관된 뷰로 제공하여, 상태를 참조하는 모든 곳에서 동일한 값을 얻도록 보장
 - 격리성(Isolation): 각 트랜잭션은 다른 동시 트랜잭션에 영향을 주지 않음
 - 지속성(Durability): 인메모리 연산에는 해당하지 않으므로 생략
 
@@ -111,7 +111,7 @@ STM은 데이터베이스 트랜잭션의 ACID 속성을 메모리 연산에 적
 
 ### 5. ZSTM 타입과 별칭(ZSTM Type and Aliases)
 
-- STM의 기반이 되는 핵심 타입은 `ZSTM[-R, +E, +A]`. 환경(`R`), 오류 타입(`E`), 결과 타입(`A`)을 가진 트랜잭션을 나타내며, `ZIO[-R, +E, +A]`와 구조가 대응됨
+- STM의 기반 타입은 `ZSTM[-R, +E, +A]`. 환경(`R`), 오류 타입(`E`), 결과 타입(`A`)을 가진 트랜잭션을 나타내며, `ZIO[-R, +E, +A]`와 구조가 대응됨
 
 자주 사용되는 타입 별칭(type alias)은 다음과 같다.
 
@@ -154,7 +154,7 @@ type TaskSTM[+A]   = ZSTM[Any, Throwable, A]
 ### 7. TRef: 트랜잭셔널 참조(Transactional Reference)
 
 - `TRef[A]`는 STM 트랜잭션에 참여할 수 있는, 불변 값에 대한 가변 참조
-  - STM 시스템 안에서 원자적 수정을 가능하게 하며, 원자성, 일관성, 격리성을 보장
+  - STM 시스템 안에서 값을 원자적으로 수정할 수 있으며, 원자성, 일관성, 격리성을 보장
 
 #### 생성(Creating TRef Instances)
 
@@ -655,7 +655,7 @@ val tMapContainsValue: UIO[Boolean] = (for {
 ### 11. TQueue: 트랜잭셔널 큐(Transactional Queue)
 
 - `TQueue[A]`는 STM 트랜잭션에 참여할 수 있는 가변 큐
-  - STM 안에서 안전한 동시 큐 연산을 가능하게 함
+  - STM 안에서 여러 파이버가 큐를 안전하게 동시에 사용할 수 있음
 
 #### 생성(Creation)
 
@@ -875,14 +875,16 @@ val tPromiseValue: IO[String, Int] = for {
 ### 14. TReentrantLock: 재진입 락(Reentrant Lock)
 
 - `TReentrantLock`는 STM 기반의 동기화 프리미티브
-  - 여러 파이버가 동시에 상태를 읽을 수 있도록 허용하되, 데이터 손상을 방지하기 위해 오직 하나의 파이버만 상태를 수정할 수 있게 함
+  - 여러 파이버가 동시에 상태를 읽을 수 있지만, 데이터 손상을 막기 위해 상태 수정은 한 파이버에만 허용함
 
 #### 핵심 특성(Key Characteristics)
 
 - 재진입성(Reentrancy): 하나의 파이버가 자기 자신을 블로킹하지 않고 락을 여러 번 획득 가능
   - 락 획득 횟수를 추적하기 어려운 경우에 유용
 - 읽기/쓰기 의미론(Read/Write Semantics): 쓰기 중인 파이버가 보유한 모든 쓰기 락이 해제될 때까지 읽기 불가
-  - 다른 락이 전혀 없거나, 쓰기 락을 원하는 파이버가 이미 읽기 락을 보유하고 있고 다른 파이버가 읽기 락을 보유하고 있지 않은 경우에만 쓰기 허용
+  - 쓰기는 다음 중 하나일 때만 허용
+    - 다른 락이 전혀 없음
+    - 쓰기 락을 원하는 파이버가 이미 읽기 락을 보유하고 있고, 다른 파이버는 읽기 락을 보유하지 않음
 - 승급/강등 지원(Upgrade/Downgrade Support): 읽기 락에서 쓰기 락으로의 승급(upgrade)과 쓰기 락에서 읽기 락으로의 강등(downgrade) 지원
 
 #### 생성(Creation)
@@ -1015,14 +1017,13 @@ tSemaphoreAcquireNReleaseN.commit
 - 스케줄(Schedule)은 시간(time)에 걸쳐 펼쳐진, 잠재적으로 무한한(possibly infinite) 구간(interval)들의 집합으로 정의됨
   - 각 구간은 반복(recurrence)이 가능한 윈도우(window)를 정의
 
-- [반복(Repetition)](#2-반복repetition)과 [재시도(Retrying)](#3-재시도retrying)는 스케줄링(scheduling) 영역에서 유사한 두 가지 개념
-  - 이 둘은 동일한 개념이자 아이디어이며, 다만 하나는 성공(success)을 찾고 다른 하나는 실패(failure)를 찾는다는 점만 다름
+- [반복(Repetition)](#2-반복repetition)과 [재시도(Retrying)](#3-재시도retrying)는 스케줄링(scheduling)에서 같은 개념이며, 반복은 성공(success)을, 재시도는 실패(failure)를 찾는다는 점만 다름
 
-- 스케줄이 효과(effect)를 반복하거나 재시도하는 데 사용될 때, 스케줄이 생성하는 각 구간의 시작 경계(starting boundary)가 그 효과가 다시 실행될 시점(moment)으로 사용됨
+- 스케줄로 효과(effect)를 반복하거나 재시도할 때는 스케줄이 생성하는 각 구간의 시작 경계(starting boundary)가 그 효과를 다시 실행하는 시점(moment)이 됨
 
-- 스케줄은 유연한 반복 스케줄(flexible recurrence schedule)을 정의하고 조합(compose) 가능 → 액션(action)을 반복(repeat)하거나, 오류가 발생한 경우에 액션을 재시도(retry) 가능
+- 유연한 반복 스케줄(flexible recurrence schedule)을 정의하고 조합(compose)해 액션(action)을 반복(repeat)하거나, 오류가 발생한 경우에 액션을 재시도(retry) 가능
 
-- 스케줄을 변환(transform)하고 결합(combine)하기 위한 다양한 [조합자(combinator)](#5-스케줄-조합자schedule-combinators)가 존재하며, `Schedule`의 컴패니언 객체(companion object)에는 재시도와 반복을 수행하기 위한 [모든 일반적인 유형의 스케줄](#4-내장-스케줄built-in-schedules)이 포함됨
+- 스케줄을 변환(transform)하고 결합(combine)하는 다양한 [조합자(combinator)](#5-스케줄-조합자schedule-combinators)가 있으며, `Schedule`의 컴패니언 객체(companion object)에는 재시도와 반복에 쓰는 [모든 일반적인 유형의 스케줄](#4-내장-스케줄built-in-schedules)이 포함됨
 
 #### 함께 보기(See Also)
 
@@ -1050,7 +1051,7 @@ tSemaphoreAcquireNReleaseN.commit
 
 >
 
-> 스케줄에 의한 반복 실행(scheduled recurrence)은 첫 번째 실행에 추가로(in addition to) 일어남. 따라서 `io.repeat(Schedule.once)`는 `io`를 실행하고, 그것이 성공하면 `io`를 한 번 더 실행하는 효과를 만들어 냄.
+> 스케줄에 의한 반복 실행(scheduled recurrence)은 첫 번째 실행에 추가로(in addition to) 일어남. 따라서 `io.repeat(Schedule.once)`는 `io`를 실행하고, 성공하면 한 번 더 실행하는 효과를 만듦.
 
 - `ZIO#repeat` 함수로 반복 효과(repeated effect)를 만드는 방법
 
@@ -1093,8 +1094,7 @@ val repeated = action retry policy
 
 ```
 
-- 오류 발생 시 폴백 전략을 제공하는 또 다른 버전의 `retry`도 있음
-  - `ZIO#retryOrElse` 함수를 사용하면 재시도 실패 시 실행될 `orElse` 콜백 지정 가능
+- 폴백 전략이 필요하면 `ZIO#retryOrElse` 함수로 재시도 실패 시 실행될 `orElse` 콜백 지정 가능
 
 ```scala
 val action:       ZIO[R, E, A] = ???
@@ -1105,7 +1105,7 @@ val orElse: (E, S) => ZIO[R1, E1, A1] = ???
 val repeated = action retryOrElse (policy, orElse)
 ```
 
-> 반복(repeat)과 재시도(retry)의 차이: 두 함수 모두 동일한 `Schedule` 메커니즘을 사용하지만, `repeat`는 효과가 성공할 때마다 스케줄을 적용해 반복하고, `retry`는 효과가 실패할 때마다 스케줄을 적용해 다시 시도. 즉, `repeat`에서 스케줄의 입력 타입 `In`은 효과의 성공 값(`A`), `retry`에서 스케줄의 입력 타입 `In`은 효과의 오류(`E`).
+> 반복(repeat)과 재시도(retry)의 차이: 두 함수 모두 동일한 `Schedule` 메커니즘을 사용하지만, `repeat`는 효과가 성공할 때마다 스케줄을 적용해 반복하고, `retry`는 효과가 실패할 때마다 스케줄을 적용해 다시 시도. 따라서 스케줄의 입력 타입 `In`은 `repeat`에서는 효과의 성공 값(`A`), `retry`에서는 효과의 오류(`E`).
 
 <a id="4-내장-스케줄built-in-schedules"></a>
 
@@ -1132,7 +1132,7 @@ val inc = Schedule.fromFunction[Int, Int](_ + 1)
 
 #### 4.3 stop
 
-- 반복하지 않고, 그냥 멈춘 뒤 하나의 `Unit` 요소를 반환하는 스케줄
+- 반복하지 않고 멈춘 뒤 하나의 `Unit` 요소를 반환하는 스케줄
 
 ```scala
 val stop = Schedule.stop
@@ -1201,8 +1201,8 @@ val fibonacci = Schedule.fibonacci(10.milliseconds)
 #### 4.11 identity
 
 - 항상 계속(continue)하기로 결정하는 스케줄
-  - 어떠한 지연도 없이 영원히 반복
-  - `identity` 스케줄은 입력을 소비하고, 그것과 동일한 것을 출력으로 방출(`Schedule[Any, A, A]`).
+  - 지연 없이 영원히 반복
+  - 입력을 소비하고 그대로 출력으로 방출(`Schedule[Any, A, A]`).
 
 ```scala
 val identity = Schedule.identity[Int]
@@ -1220,7 +1220,7 @@ val unfold = Schedule.unfold(0)(_ + 1)
 
 ### 5. 스케줄 조합자(Schedule Combinators)
 
-스케줄은 내부 상태를 유지하며, 필요하면 효과를 수행하는 반복 정책을 정의한다. 조합자(combinator)를 사용하면 기본 스케줄들을 새 정책으로 결합할 수 있다. 몇 가지 기본 스케줄만으로도 횟수와 시간, 입력 조건을 함께 제어할 수 있는 이유다.
+스케줄은 내부 상태를 유지하며, 필요하면 효과를 수행하는 반복 정책을 정의한다. 조합자(combinator)를 사용하면 기본 스케줄들을 새 정책으로 결합해 횟수와 시간, 입력 조건을 함께 제어할 수 있다.
 
 #### 5.1 합성(Composition)
 
@@ -1267,7 +1267,7 @@ val unfold = Schedule.unfold(0)(_ + 1)
 - 순차 연결(Sequencing)
 
   - 두 스케줄을 순차적으로 결합
-    - 첫 번째 정책(first policy)이 끝날 때까지 그것을 따른 다음 두 번째 정책(second policy)을 따름
+    - 첫 번째 정책(first policy)이 끝날 때까지 따른 다음 두 번째 정책(second policy)을 따름
 
   - `s1 andThen s2` 결합 결과
     - 타입(Type): `s1`은 `Schedule[R, A, B]`, `s2`는 `Schedule[R, A, C]` → 결과 `Schedule[R, A, C]`
@@ -1298,7 +1298,7 @@ val totalElapsed = Schedule.spaced(1.second) <* Schedule.recurs(5) >>> Schedule.
 
 #### 5.3 지터링(Jittering)
 
-- `jittered`는 하나의 스케줄을 받아, 지연(delay)이 무작위로(randomly) 적용된다는 점을 제외하고 동일한 타입의 또 다른 스케줄을 반환하는 조합자
+- `jittered`는 스케줄 하나를 받아 타입이 같은 새 스케줄을 반환하는 조합자이며, 새 스케줄은 지연(delay)이 무작위로(randomly) 적용된다는 점만 다름
 
 - `jittered` (입력 없음) → 출력 타입 `Schedule[Env with Random, In, Out]`
 - `jittered(min: Double, max: Double)` → 출력 타입 `Schedule[Env with Random, In, Out]`
@@ -1311,7 +1311,7 @@ val jitteredExp = Schedule.exponential(10.milliseconds).jittered
 
 과부하나 경합으로 API 호출이 실패했다면 백오프만으로는 부족할 수 있다. 실패한 호출들이 같은 지연 뒤에 한꺼번에 재시도하면 다시 부하가 몰리기 때문이다. 지터(Jitter)는 지연에 무작위성을 더해 재시도 시점을 분산시킨다.
 
-- `min`과 `max` 매개변수를 가진 형태는, 새 구간 크기(interval size)가 `min * 기존 구간`과 `max * 기존 구간` 사이에서 무작위로 분포되는 새로운 스케줄을 생성
+- `min`과 `max` 매개변수를 받는 형태는 구간 크기(interval size)가 `min * 기존 구간`과 `max * 기존 구간` 사이에서 무작위로 분포하는 새 스케줄을 생성
 
 - [연구](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)에 따르면 `Schedule.jittered(0.0, 1.0)`이 재시도에 매우 적합
 
@@ -1345,14 +1345,14 @@ val res = Schedule.unfold(0)(_ + 1).whileOutput(_ < 5).collectAll
 
 #### 5.6 매핑(Mapping)
 
-- 스케줄을 매핑하는 두 가지 버전, `map`과 그 효과적 버전인 `mapZIO`가 있음
+- 스케줄은 `map`이나 그 효과적(effectful) 버전인 `mapZIO`로 매핑함
 
 - `map`: 입력 타입 `f: Out => Out2` → 출력 타입 `Schedule[Env, In, Out2]`
 - `mapZIO`: 입력 타입 `f: Out => URIO[Env1, Out2]` → 출력 타입 `Schedule[Env1, In, Out2]`
 
 #### 5.7 좌/우 적용(Left/Right Ap)
 
-- `&&` 연산자로 두 스케줄을 교집합할 때, 왼쪽 또는 오른쪽 출력을 무시(ignore)하고 싶은 경우가 있음
+- `&&` 연산자로 두 스케줄의 교집합을 만들 때, 왼쪽이나 오른쪽 출력을 무시(ignore)하려면 다음 연산자를 사용함
 
 - `*>`: 왼쪽 출력(left output) 무시
 - `<*`: 오른쪽 출력(right output) 무시
@@ -1385,7 +1385,7 @@ val tappedSchedule = Schedule.count.whileOutput(_ < 5).tapOutput(o => Console.pr
 val expMaxElapsed = (Schedule.exponential(10.milliseconds) >>> Schedule.elapsed).whileOutput(_ < 30.seconds)
 ```
 
-- 이 스케줄은 지수 백오프(`exponential`)의 출력을 경과 시간(`elapsed`)으로 파이핑한 뒤, 경과 시간이 30초 미만인 동안에만(`whileOutput(_ < 30.seconds)`) 계속 반복 → 총 경과 시간이 30초를 넘으면 재시도 중단
+- 이 스케줄은 지수 백오프(`exponential`)의 출력을 경과 시간(`elapsed`)으로 파이핑한 뒤, 총 경과 시간이 30초 미만인 동안에만(`whileOutput(_ < 30.seconds)`) 계속 반복
 
 - 2\. 특정 예외(exception)가 발생했을 때에만 재시도하기:
 
@@ -1398,7 +1398,7 @@ val whileTimeout = Schedule.exponential(10.milliseconds) && Schedule.recurWhile[
 }
 ```
 
-- 이 스케줄은 지수 백오프와, 입력 오류가 `TimeoutException`인 동안에만 반복하는 스케줄(`recurWhile`)을 교집합(`&&`)으로 결합 → `TimeoutException`이 발생하는 경우에만 지수 백오프 지연으로 재시도하고, 다른 예외에서는 재시도 금지
+- 이 스케줄은 지수 백오프와, 입력 오류가 `TimeoutException`인 동안에만 반복하는 스케줄(`recurWhile`)을 교집합(`&&`)으로 결합 → `TimeoutException`이 발생하는 경우에만 지수 백오프 지연으로 재시도하고, 다른 예외에서는 재시도하지 않음
 
 <a id="7-참고-자료"></a>
 

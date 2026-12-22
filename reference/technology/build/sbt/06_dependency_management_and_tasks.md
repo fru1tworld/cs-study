@@ -26,7 +26,7 @@ Compile / packageSrc / publishArtifact := false
 
 #### Artifact 값과 artifactName
 
-- 아티팩트 하나하나는 `Artifact` 값(이름, 타입, 확장자, classifier, extra 속성)으로 표현됨
+- 각 아티팩트는 `Artifact` 값(이름, 타입, 확장자, classifier, extra 속성)으로 나타냄
   - 실제 파일 이름은 `artifactName` 설정이 결정하며, 시그니처는 `(ScalaVersion, ModuleID, Artifact) => String`임
 
 ```scala
@@ -113,7 +113,7 @@ ThisBuild / useCoursier := false
 
 #### SNAPSHOT과 해석 성능
 
-- SNAPSHOT 버전은 빌드에 가변성을 끌어들이고, 매번 네트워크로 최신 여부를 확인해야 하므로 해석 속도를 떨어뜨림
+- SNAPSHOT 버전은 내용이 바뀔 수 있어 매번 네트워크로 최신 여부를 확인해야 하므로 해석 속도를 떨어뜨림
   - Coursier는 기본적으로 SNAPSHOT 아티팩트에 24시간 TTL을 부여해 불필요한 네트워크 IO를 줄임
   - 이 캐시를 무시하고 즉시 재확인하려면 환경 변수로 TTL을 0으로 설정함
 
@@ -129,8 +129,8 @@ COURSIER_TTL=0s sbt update
 
 #### 수동 관리 (unmanaged)
 
-- jar 파일을 프로젝트의 `lib` 디렉터리에 직접 복사해두면 sbt가 컴파일, 테스트, 실행 시 클래스패스에 자동으로 얹음
-  - 별도의 빌드 설정 변경 없이 동작하는 대신, 버전 추적과 전이 의존성 해결은 전부 개발자 몫임
+- jar 파일을 프로젝트의 `lib` 디렉터리에 직접 복사해두면 sbt가 컴파일, 테스트, 실행 시 클래스패스에 자동으로 추가함
+  - 빌드 설정을 바꿀 필요는 없지만, 버전 추적과 전이 의존성 해결은 개발자가 직접 해야 함
 
 ```scala
 // unmanaged jar 디렉터리 위치 변경
@@ -148,7 +148,7 @@ Compile / unmanagedJars ++= {
 #### 자동 관리 (managed)
 
 - `libraryDependencies`에 좌표를 선언하면 sbt가 저장소에서 내려받아 관리함
-  - 규모가 커질수록 실질적으로 표준이 되는 방식이며, 이후 절에서 다루는 문법이 모두 이 방식에 해당함
+  - 규모가 큰 프로젝트에서 사실상 표준이며, 이후 절의 문법은 모두 이 방식에 해당함
 
 <a id="4-librarydependencies-문법"></a>
 
@@ -290,14 +290,14 @@ updateSbtClassifiers    # sbt 자체 classifier 다운로드
 #### 알려진 제약
 
 - POM의 `relativePath`를 지정하면 오류가 남
-- Ivy는 POM의 `<repositories>`를 무시함 → 필요하면 `ivysettings.xml`로 우회해야 함
+- Ivy는 POM의 `<repositories>`를 무시하므로, 필요하면 `ivysettings.xml`로 우회해야 함
 - `override`/`force`는 Ivy 전용 개념이라 생성되는 pom.xml에는 반영되지 않음
 
 <a id="6-resolver-설정"></a>
 
 ### 6. resolver 설정
 
-- `resolvers`는 의존성을 내려받을 저장소 위치를 지정하는 설정임
+- `resolvers`는 의존성을 내려받을 저장소 위치를 지정함
   - 기본값은 Maven Central과 로컬 Ivy 저장소임
 
 ```scala
@@ -350,10 +350,10 @@ externalResolvers := Resolver.combineDefaultResolvers(resolvers.value.toVector, 
 
 ### 7. 사내 프록시 저장소
 
-- 여러 개발자가 같은 아티팩트를 반복해서 원격 저장소에서 내려받는 비효율을 줄이려면, 조직 내부에 단일 진입점 역할을 하는 프록시 저장소(Artifactory, Nexus Repository Manager, Apache Archiva, CloudRepo 등)를 둠
-  - 다운로드 속도, 보안 통제 두 측면에서 이점 존재
+- 여러 개발자가 같은 아티팩트를 원격 저장소에서 반복해서 내려받지 않도록, 조직 내부에 단일 진입점 역할을 하는 프록시 저장소(Artifactory, Nexus Repository Manager, Apache Archiva, CloudRepo 등)를 둠
+  - 다운로드가 빨라지고 보안을 통제하기 쉬움
 
-- 설정은 두 곳에서 이뤄짐
+- 설정하는 곳은 두 군데
 
 - 1\. `~/.sbt/repositories` 파일
 - 2\. sbt 런처(launcher) 실행 옵션
@@ -553,15 +553,15 @@ val df: DependencyFilter =
   moduleFilter(name = "dispatch-*")
 ```
 
-- 개별 필터끼리는 단일 연산자(`&`, `|`, `-`)로, `DependencyFilter` 사이는 이중 연산자(`&&`, `||`, `--`)로 결합한다는 점이 문법상 구분 포인트임
-  - 이렇게 얻은 `Seq[File]`은 커스텀 태스크에서 특정 파일만 골라 리소스로 넣거나 classpath에 추가하는 용도로 흔히 쓰임(앞서 config mapping 예제의 `update.value.select(configurationFilter("js"))`가 그 예).
+- 개별 필터끼리는 단일 연산자(`&`, `|`, `-`)로, `DependencyFilter` 사이는 이중 연산자(`&&`, `||`, `--`)로 결합함
+  - 이렇게 얻은 `Seq[File]`은 커스텀 태스크에서 특정 파일만 골라 리소스로 넣거나 classpath에 추가할 때 흔히 씀(앞서 config mapping 예제의 `update.value.select(configurationFilter("js"))`가 그 예).
 
 <a id="10-cached-resolution"></a>
 
 ### 10. Cached Resolution
 
 - Cached Resolution은 sbt 0.13.7부터 제공되는 기능으로, 다중 서브프로젝트 빌드에서 의존성 해석 속도를 개선함
-  - 활성화는 설정 하나로 끝남
+  - 다음 설정으로 활성화함
 
 ```scala
 updateOptions := updateOptions.value.withCachedResolution(true)
@@ -569,8 +569,9 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 
 #### 동작 방식
 
-- 프로젝트의 의존성은 방향성 비순환 그래프(DAG)를 이룸(예: `dispatch-core → async-http-client → netty`). Cached Resolution은 직접 의존성마다 작은 그래프(mini graph) 단위로 해석 결과를 `$HOME/.sbt/1.0/dependency/`에 캐시해두고, 새 의존성이 추가돼도 기존 캐시를 재사용하면서 변경분만 다시 해석함
-  - 서브프로젝트가 많고 공통 의존성이 겹치는 빌드에서 효과가 큼 → 알려진 사례로 해석 시간이 260초에서 25초로 줄어든 보고 존재
+- 프로젝트의 의존성은 방향성 비순환 그래프(DAG)를 이룸(예: `dispatch-core → async-http-client → netty`)
+  - Cached Resolution은 직접 의존성마다 작은 그래프(mini graph) 단위로 해석 결과를 `$HOME/.sbt/1.0/dependency/`에 캐시함. 새 의존성이 추가되면 기존 캐시를 재사용하면서 변경분만 다시 해석함
+  - 서브프로젝트가 많고 공통 의존성이 겹치는 빌드에서 효과가 크며, 해석 시간이 260초에서 25초로 줄었다는 보고가 있음
 
 #### 제약사항
 
@@ -585,7 +586,7 @@ updateOptions := updateOptions.value.withCachedResolution(true)
 updateOptions := updateOptions.value.withLatestSnapshots(false)
 ```
 
-- 실험적 기능이므로 대규모 멀티 프로젝트에서 반복 빌드가 잦고 해석 시간이 병목인 경우에 한해 적용 검토가 적절함
+- 실험적 기능이므로 대규모 멀티 프로젝트에서 반복 빌드가 잦고 해석 시간이 병목인 경우에만 적용을 검토하는 것이 적절함
 
 ## sbt의 Task, Command, State
 
@@ -594,8 +595,7 @@ updateOptions := updateOptions.value.withLatestSnapshots(false)
 <a id="1-setting과-task-inputtask의-구분"></a>
 ### 1. Setting과 Task, InputTask의 구분
 
-- sbt의 빌드 정의는 세 종류의 키(key)로 구성됨
-  - 이름은 비슷해 보이지만 평가 시점과 의존성 결정 시점이 서로 다름
+- sbt의 빌드 정의는 세 종류의 키(key)로 구성되며, 평가 시점과 의존성 결정 시점이 서로 다름
 
 - Setting (`SettingKey[T]`)
   - 평가 시점: 프로젝트 로드 시 한 번 평가되고 고정
@@ -611,8 +611,8 @@ updateOptions := updateOptions.value.withLatestSnapshots(false)
   - 예: `run`, `testOnly`
 
 - Setting은 Scala의 `val`에 가깝고, Task는 매번 다시 계산될 수 있는 `def`에 가까움
-  - 다만 Task 자체는 결과를 캐시하지 않는 것이 기본 동작이며(실행할 때마다 본문이 돎), 어떤 값을 캐시하려면 6장에서 다루는 Cache/Tracked API를 별도로 써야 함
-  - 이 점이 Mill의 `Task { }`(자동으로 값 캐싱)와 가장 크게 갈리는 지점임
+  - Task는 기본적으로 결과를 캐시하지 않고 실행할 때마다 본문을 수행하므로, 값을 캐시하려면 6장에서 다루는 Cache/Tracked API를 별도로 써야 함
+  - 값을 자동으로 캐싱하는 Mill의 `Task { }`와 가장 크게 다른 점임
 
 - Key는 `build.sbt`에서 다음처럼 선언함
 
@@ -697,14 +697,14 @@ bar := {
 }
 ```
 
-- 이 문법은 `Def.taskDyn`과 달리 `inspect` 같은 정적 조회 명령과도 잘 호환된다는 점이 문서에서 강조됨
+- 이 문법은 `Def.taskDyn`과 달리 `inspect` 같은 정적 조회 명령과도 잘 호환됨
 
 <a id="4-deftaskdyn과-defsequential"></a>
 
 ### 4. Def.taskDyn과 Def.sequential
 
-- `Def.taskDyn`은 실행 결과에 따라 어떤 Task를 다음에 실행할지 런타임에 결정해야 할 때 씀
-  - 정적 분석 대상이 되는 것은 `taskDyn` 블록 자체에서 조건 판단에 쓰인 값(`stringTask`)뿐이고, 분기 안에서 선택된 Task(`intTask`)는 실제로 그 분기가 선택될 때만 로드됨
+- `Def.taskDyn`은 실행 결과에 따라 다음에 실행할 Task를 런타임에 결정해야 할 때 씀
+  - 정적 분석은 `taskDyn` 블록 자체에서 조건 판단에 쓴 값(`stringTask`)만 대상으로 하고, 분기 안의 Task(`intTask`)는 실제로 그 분기가 선택될 때만 로드됨
 
 ```scala
 val dynamic = Def.taskDyn {
@@ -720,7 +720,7 @@ myTask := {
 }
 ```
 
-- `Def.taskDyn`으로 만들어지는 그래프는 순환 참조를 만들 수 없다는 제약이 있음
+- `Def.taskDyn`으로 만든 그래프에는 순환 참조가 있을 수 없음
 
 - 여러 Task를 순서대로, 앞선 Task가 실패하면 즉시 중단하는 방식으로 실행하려면 `Def.sequential`을 씀
 
@@ -765,34 +765,33 @@ lazy val intTaskImpl = intTask andFinally {
 ### 6. Task 캐싱: Cache/Tracked API
 
 - sbt의 Task는 기본적으로 결과를 캐시하지 않음
-  - Mill처럼 입력이 같으면 이전 결과를 그대로 쓰는 동작을 원한다면, `sbt.util` 패키지가 제공하는 별도의 캐싱 유틸리티를 Task 본문 안에서 직접 조합해서 써야 함
-  - sbt에는 이 목적의 전용 키워드(`Def.cachedTask` 같은 것)가 따로 있는 것이 아니라, 아래 API들을 태스크 작성자가 조합하는 방식임
+  - Mill처럼 입력이 같으면 이전 결과를 그대로 쓰게 하는 전용 키워드(`Def.cachedTask` 같은 것)는 없으므로, `sbt.util` 패키지가 제공하는 아래 캐싱 API를 Task 본문 안에서 직접 조합해야 함
 
 - `Cache.cached(store)(f)`: 키 타입 `I`, 값 타입 `O`인 단순 캐시로, 같은 입력이면 저장된 값을 재사용한다.
 - `TaskKey#previous`: 이전 실행에서 만든 값을 `Option[A]`로 돌려준다. 첫 실행은 `None`이다.
 - `Tracked.lastOutput`: 마지막 출력값만 저장한다. 입력이 바뀌어도 무효화하지 않으므로 그 자체만으로는 부족하다.
 - `Tracked.inputChanged`: 입력이 이전과 달라졌는지를 `Boolean` 플래그로 알려줌
 - `Tracked.outputChanged`: 작업 완료 후 결과 파일에 스탬프를 남겨, 다음 실행에서 불필요한 재작업을 막음
-- `Tracked.diffInputs` / `Tracked.diffOutputs`: 단순 불린이 아니라 `ChangeReport[T]`(added/removed/modified/checked 집합)를 반환해 증분 처리를 가능하게 함
+- `Tracked.diffInputs` / `Tracked.diffOutputs`: `ChangeReport[T]`(added/removed/modified/checked 집합)를 반환해 증분 처리를 가능하게 함
 - `FileInfo.exists` / `lastModified` / `hash` / `full`: 파일을 어떤 속성으로 추적할지 선택(존재 여부, 수정 시각, SHA-1 해시, 또는 둘 다)
 - `FileFunction.cached(cacheDir)(...)`: 파일 집합을 입출력으로 삼는 함수를 up-to-date 검사로 감싸는 헬퍼다. 기본은 입력을 `lastModified`, 출력을 `exists`로 추적한다.
 
-- 입력 변경과 출력 변경을 동시에 챙기려면 `inputChanged` 콜백 안에 `lastOutput`을 중첩해서 쓰는 패턴이 일반적임
-  - 캐시 무효화는 결국 입력값 해시, 타임스탬프가 달라졌는지와 출력 파일 상태가 기대와 다른지, 두 조건의 조합으로 판단함
+- 입력 변경과 출력 변경을 함께 확인하려면 `inputChanged` 콜백 안에 `lastOutput`을 중첩해서 쓰는 패턴이 일반적임
+  - 입력값의 해시나 타임스탬프가 달라졌는지, 출력 파일 상태가 기대와 다른지를 조합해 캐시 무효화를 판단함
 
 <a id="7-inputtask와-definputtask"></a>
 
 ### 7. InputTask와 Def.inputTask
 
-- InputTask는 사용자가 명령줄에 입력한 문자열을 파싱한 뒤, 그 파싱 결과로부터 실행할 Task를 만들어내는 메커니즘임
-  - Task와 달리 반드시 `Parser`를 거친다는 점이 핵심 차이임
+- InputTask는 사용자가 명령줄에 입력한 문자열을 파싱하고, 그 결과로 실행할 Task를 만듦
+  - Task와 달리 반드시 `Parser`를 거침
 
 ```scala
 class InputTask[T](val parser: State => Parser[Task[T]])
 ```
 
-- 즉 InputTask는 State로부터 Parser를 만들고, 그 Parser가 최종적으로 Task를 만들어내는 두 단계 구조를 가짐
-  - Setting만으로 파서를 구성할 수도 있고(`Initialize[Parser[I]]`), State까지 참조해야 하는 더 복잡한 파서도 만들 수 있음(`Initialize[State => Parser[I]]`).
+- InputTask는 State로부터 Parser를 만들고, 그 Parser가 Task를 만드는 두 단계 구조임
+  - Setting만으로 파서를 구성할 수도 있고(`Initialize[Parser[I]]`), State까지 참조하는 파서도 만들 수 있음(`Initialize[State => Parser[I]]`).
 
 - 가장 단순한 InputTask는 `spaceDelimited`로 공백 구분 인자를 그대로 받는 것임
 
@@ -832,7 +831,7 @@ run2 := {
 ### 8. Parser 콤비네이터
 
 - sbt는 커맨드와 InputTask의 사용자 입력을 처리하기 위해 자체 Parser 콤비네이터 라이브러리(`sbt.internal.util.complete`, 흔히 `Parser[T]`)를 제공함
-  - 가장 기본적인 형태로 보면 `Parser[T]`는 문자열을 받아 성공 시 값을, 실패 시 실패 정보를 돌려주는 함수와 같음
+  - 기본적으로 `Parser[T]`는 문자열을 받아 성공 시 값을, 실패 시 실패 정보를 돌려주는 함수와 같음
 
 기본 콤비네이터는 다음과 같다.
 
@@ -865,9 +864,6 @@ failure("메시지")
 
 - 앞선 Parser의 결과에 따라 다음 Parser 자체를 다르게 구성해야 할 때는 `flatMap`을 씀
   - 예를 들어 이미 선택한 항목을 제외한 나머지 항목만 파싱하도록 재귀적으로 구성하는 패턴이 대표적
-
-- Command와 InputTask 양쪽 모두 이 Parser 값을 받아서 사용자 입력 문자열 전체를 해석한다는 점에서 두 메커니즘의 파싱 계층은 동일한 라이브러리를 공유함
-
 <a id="9-command-api"></a>
 
 ### 9. Command API
@@ -903,10 +899,8 @@ lazy val root = (project in file("."))
   )
 ```
 
-Command와 Task의 차이를 정리하면 다음과 같다.
+Command와 Task는 상태 접근 범위와 용도도 다르다.
 
-- 매개변수: Task는 관련 설정값들, Command는 빌드 전체의 `State`
-- 반환값: Task는 계산된 결과값, Command는 변형된 새 `State`
 - 상태 접근 범위: Task는 제한적(자신이 의존하는 값만), Command는 전체 접근 가능
 - 용도: Task는 컴파일, 테스트 등 일반 빌드 작업, Command는 등록된 커맨드 목록 변경, 세션 조작 등 메타 작업
 
@@ -916,7 +910,7 @@ Command와 Task의 차이를 정리하면 다음과 같다.
 
 ### 10. Build State와 State 모나드
 
-sbt 콘솔은 초기 State에서 시작해 대기 중인 커맨드를 하나씩 실행하고, 그 결과로 받은 새 State를 다음 커맨드에 전달한다. `remainingCommands`가 빌 때까지 이 과정을 반복하므로 실행 모델을 `State => State` 함수의 체인으로 볼 수 있다. 각 단계의 State가 다음 단계로 그대로 전달된다는 점에서 State 모나드와 유사한 구조다.
+sbt 콘솔은 초기 State에서 시작해 대기 중인 커맨드를 하나씩 실행하고, 그 결과로 받은 새 State를 다음 커맨드에 전달한다. `remainingCommands`가 빌 때까지 이 과정을 반복하므로 실행 모델은 `State => State` 함수의 체인이며, State 모나드와 유사한 구조다.
 
 `State`는 불변 값이며 주요 필드/메서드는 다음과 같다.
 
@@ -925,7 +919,7 @@ sbt 콘솔은 초기 State에서 시작해 대기 중인 커맨드를 하나씩 
 - `attributes`: 임의의 데이터를 담는 `AttributeMap`
 - `history`: 실행한 커맨드 이력
 
-- State를 직접 바꾸는 것이 아니라 `copy()`로 새 인스턴스를 만드는 방식으로 변형함
+- State를 변형할 때는 `copy()`로 새 인스턴스를 만듦
 
 ```scala
 // 실행할 커맨드를 뒤에 추가
@@ -952,7 +946,7 @@ state.get(counter)          // 값 조회
 val extracted: Extracted = Project.extract(state)
 ```
 
-- `Extracted`는 현재 빌드, 프로젝트 참조, 초기화된 설정 데이터(`structure.data`), 세션 설정, 빌드 파일을 평가하는 `Eval` 인스턴스 등에 접근하는 통로가 됨
+- `Extracted`는 현재 빌드, 프로젝트 참조, 초기화된 설정 데이터(`structure.data`), 세션 설정, 빌드 파일을 평가하는 `Eval` 인스턴스 등에 접근하게 해줌
   - 프로젝트 데이터 자체는 `sbt.Settings[Scope]` 타입인 `structure.data`에 저장되며, 특정 키의 값은 `(key in scope).get(structure.data)` 형태로 조회함
 
 - Task 안에서도 `state.value`로 현재 State를 읽을 수 있고, `Project.runTask()`를 이용하면 커맨드나 다른 Task 안에서 특정 Task를 직접 실행시킬 수도 있음
@@ -961,7 +955,7 @@ val extracted: Extracted = Project.extract(state)
 
 ### 11. Mill과의 개념 대응
 
-- sbt와 Mill은 둘 다 "빌드는 태스크 그래프"라는 철학을 공유하지만, 세부 구현은 서로 다른 축으로 나뉨
+- sbt와 Mill은 둘 다 빌드를 태스크 그래프로 보지만, 세부 구현은 다음과 같이 다름
 
 - 값이 자동으로 캐시되는 단위
   - sbt: 없음(Task는 기본적으로 매번 실행)

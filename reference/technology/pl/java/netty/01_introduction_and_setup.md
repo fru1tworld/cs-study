@@ -22,7 +22,7 @@
 
 ## Netty
 
-Netty는 여러 서브 모듈로 구성되며, 필요한 환경도 모듈마다 다르다. 일반적으로 기본 기능을 실행하려면 Java 6 이상, 컴파일하려면 Java 7 이상이 필요하다. 모듈별 추가 요구사항은 아래에서 확인한다.
+Netty는 여러 서브 모듈로 구성되며, 필요한 환경도 모듈마다 다르다. 일반적으로 기본 기능을 실행하려면 Java 6 이상, 컴파일하려면 Java 7 이상이 필요하다.
 
 ## [codec-http2](https://github.com/netty/netty/tree/4.1/codec-http2)
 
@@ -30,7 +30,7 @@ Netty는 여러 서브 모듈로 구성되며, 필요한 환경도 모듈마다 
 
 ### 전송 보안 (TLS)
 
-- [HTTP/2 RFC](https://tools.ietf.org/html/rfc7540#section-3.3)는 TLS 사용을 강제하지 않음 → 다만 TLS를 사용하는 경우에는 RFC가 요구하는 조건을 따라야 함 [[1](https://tools.ietf.org/html/rfc7540#section-9.2)][[2](https://tools.ietf.org/html/rfc7540#section-3.3)][[3](https://tools.ietf.org/html/rfc7540#section-3.4)].
+- [HTTP/2 RFC](https://tools.ietf.org/html/rfc7540#section-3.3)는 TLS 사용을 강제하지 않음. 다만 TLS를 사용하는 경우에는 RFC가 요구하는 조건을 따라야 함 [[1](https://tools.ietf.org/html/rfc7540#section-9.2)][[2](https://tools.ietf.org/html/rfc7540#section-3.3)][[3](https://tools.ietf.org/html/rfc7540#section-3.4)].
 
 TLS 위에서 동작하는 HTTP/2는 `h2` 프로토콜을 협상할 때 [ALPN](https://tools.ietf.org/html/rfc7301)을 사용해야 한다. ALPN을 지원하지 않는 시스템과의 연결을 위해 Netty는 가능한 경우 [NPN](https://tools.ietf.org/html/draft-agl-tls-nextprotoneg-04) 협상도 지원한다.
 
@@ -40,7 +40,7 @@ TLS 위에서 동작하는 HTTP/2는 `h2` 프로토콜을 협상할 때 [ALPN](h
 
 - OpenSSL을 사용했을 때의 이점
 
-  - 속도: 로컬 테스트 결과 JDK 대비 3배 정도의 성능 향상 관찰됨
+  - 속도: 로컬 테스트에서 JDK보다 3배 정도 빨랐음
     - [HTTP/2 RFC](https://tools.ietf.org/html/rfc7540#section-9.2.2)가 요구하는 유일한 cipher suite에서 사용되는 GCM은 10~500배 더 빠름
   - Cipher: OpenSSL은 자체 cipher 제공 → JDK의 한계에 종속되지 않음
     - 그 결과 Java 7에서도 GCM 사용 가능
@@ -79,9 +79,9 @@ java -Xbootclasspath/p:/path/to/jetty/alpn/extension.jar ...
 
   - Java 7은 HTTP/2 RFC가 [권장하는 cipher suite](https://tools.ietf.org/html/rfc7540#section-9.2.2)를 지원하지 않음
     - 가능하면 Java 8 사용 권장, [Bouncy Castle](https://www.bouncycastle.org/java.html) 같은 대체 JCE 구현을 쓰는 방법도 있음
-    - 이마저 어렵다면 다른 cipher를 사용할 수도 있으나, 대상 서비스가 HTTP/2 RFC가 금지하는 해당 cipher를 지원하는지, 그로 인한 보안 위험은 없는지 반드시 확인 필요
+    - 이마저 어렵다면 다른 cipher를 사용할 수도 있으나, HTTP/2 RFC가 금지하는 cipher이므로 대상 서비스가 이를 지원하는지, 보안 위험은 없는지 반드시 확인 필요
 
-  - 또한 Java 8u60 이전에는 GCM이 [매우 느리다(1 MB/s)](https://bugzilla.redhat.com/show_bug.cgi?id=1135504)는 점 유의
+  - Java 8u60 이전에는 GCM이 [매우 느림(1 MB/s)](https://bugzilla.redhat.com/show_bug.cgi?id=1135504)
     - Java 8u60에서 GCM은 10배 빨라졌으나(10~20 MB/s), 그래도 OpenSSL(약 200 MB/s, AES-NI 지원 시 약 1 GB/s)에 비하면 여전히 느림
     - GCM cipher suite는 HTTP/2의 cipher 요구사항을 충족하는 유일한 suite.
 
@@ -118,7 +118,7 @@ java -Xbootclasspath/p:/path/to/jetty/alpn/extension.jar ...
 #### 푸시 권한이 있는 기여자에게
 
 - PR에는 여러 커밋이 포함되는 경우가 많음
-  - 해당 커밋들은 설명 주석과 함께 적은 수의 커밋으로 squash 필요
+  - 이런 커밋은 설명을 달아 적은 수의 커밋으로 squash 필요
 - 특별한 이유가 없는 한 웹 UI를 통해 PR을 머지하지 말 것
   - [GitHub help 페이지](https://help.github.com/articles/using-pull-requests#merging-a-pull-request)의 'Patch and Apply' 섹션 참고
 - [공식 웹사이트를 갱신](https://github.com/netty/netty/wiki/Working-with-official-web-site)하거나 [새 버전을 릴리스](https://netty.io/wiki/releasing-new-version.html)할 때는 신중하게 진행
@@ -141,7 +141,7 @@ java -Xbootclasspath/p:/path/to/jetty/alpn/extension.jar ...
 
 ### 필요한 빌드 도구 설치
 
-- 머신에는 다음이 설치되어 있어야 함
+- 다음 도구를 설치해야 함
 
 - [AdoptOpenJDK](https://adoptopenjdk.net) 또는 [Azul Systems](https://www.azul.com/downloads/zulu-community/) 같은 벤더의 64비트 OpenJDK 8 이상
 - [Apache Maven 3.1.1](http://maven.apache.org/) 이상
@@ -189,7 +189,7 @@ git config --global core.autocrlf input
 
 ### 빌드 검증
 
-코드를 체크아웃한 뒤 `./mvnw install -DskipTests -T1C`를 실행해 빌드 환경이 정상적으로 동작하는지 확인한다. 이 과정에서 로컬 Maven 캐시도 채워지므로 이후 개별 모듈을 빌드할 때 사용할 수 있다.
+코드를 체크아웃한 뒤 `./mvnw install -DskipTests -T1C`를 실행해 빌드 환경이 정상적으로 동작하는지 확인한다. 이 과정에서 채워진 로컬 Maven 캐시는 이후 개별 모듈을 빌드할 때 쓰인다.
 
 ### IntelliJ IDEA 설정
 
@@ -203,9 +203,9 @@ Netty 프로젝트 팀은 [IntelliJ IDEA](http://www.jetbrains.com/idea/)를 주
 
 #### `Use --release …` 컴파일러 옵션 해제
 
-Netty 4.1 이하 버전은 최소 실행 환경이 Java 6이므로 Java 6 바이트코드로 컴파일해야 한다. 다만 성능을 위해 상위 Java API를 호출하는 코드도 포함하며, 이 부분은 런타임 버전 검사로 보호한다. 따라서 API 버전까지 검사하는 `--release` 대신 `--source`와 `--target`으로 컴파일해야 한다. IntelliJ는 기본적으로 `--release`를 사용하므로 설정을 바꿔야 한다.
+Netty 4.1 이하 버전은 최소 실행 환경이 Java 6이므로 Java 6 바이트코드로 컴파일해야 한다. 다만 성능을 위해 상위 Java API를 호출하는 코드도 포함하며, 이 부분은 런타임 버전 검사로 보호한다. 따라서 API 버전까지 검사하는 `--release` 대신 `--source`와 `--target`으로 컴파일해야 한다.
 
-- `--release` 플래그가 활성화된 상태에서는 Netty 프로젝트 빌드 시 컴파일 오류 발생 → [Compiler Settings 다이얼로그](https://www.jetbrains.com/help/idea/troubleshooting-common-maven-issues.html#check_compiler_settings)에서 해당 옵션 해제 필요
+- IntelliJ는 기본적으로 `--release`를 사용하며, 이 상태로 Netty 프로젝트를 빌드하면 컴파일 오류 발생 → [Compiler Settings 다이얼로그](https://www.jetbrains.com/help/idea/troubleshooting-common-maven-issues.html#check_compiler_settings)에서 해당 옵션 해제 필요
 
 #### 코드 스타일
 

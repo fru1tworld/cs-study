@@ -16,19 +16,15 @@
 
 ### 해결책
 
-- [Netty 프로젝트](http://netty.io/) 는 유지보수성이 좋고 고성능, 고확장성을 갖춘 프로토콜 서버와 클라이언트를 빠르게 개발할 수 있도록 비동기 이벤트 기반 네트워크 애플리케이션 프레임워크와 도구를 제공함
+- [Netty 프로젝트](http://netty.io/)는 유지보수성이 좋고 고성능, 고확장성을 갖춘 프로토콜 서버와 클라이언트를 빠르고 쉽게 개발할 수 있도록 비동기 이벤트 기반 네트워크 애플리케이션 프레임워크와 도구를 제공함
+  - NIO 클라이언트-서버 프레임워크로, TCP, UDP 소켓 서버 개발 같은 네트워크 프로그래밍을 단순화함
 
-- 다시 말해, Netty는 프로토콜 서버와 클라이언트 같은 네트워크 애플리케이션을 빠르고 쉽게 개발할 수 있도록 해주는 NIO 클라이언트-서버 프레임워크
-  - TCP, UDP 소켓 서버 개발 같은 네트워크 프로그래밍을 크게 단순화함
+- 개발이 빠르고 쉽다고 해서 결과 애플리케이션의 유지보수성이나 성능이 떨어지는 것은 아님
+  - Netty는 FTP, SMTP, HTTP를 비롯한 다양한 바이너리/텍스트 기반 레거시 프로토콜의 구현 경험을 바탕으로 설계됨
+  - 그 결과 개발 편의성, 성능, 안정성, 유연성을 어느 하나도 희생하지 않고 함께 달성함
 
-- '빠르고 쉽다'는 것이 결과 애플리케이션이 유지보수성이나 성능 문제로 고생한다는 뜻은 아님
-  - Netty는 FTP, SMTP, HTTP를 비롯한 다양한 바이너리/텍스트 기반 레거시 프로토콜의 구현 경험을 바탕으로 신중하게 설계됨
-  - 그 결과 Netty는 개발 편의성, 성능, 안정성, 유연성을 어느 하나도 타협하지 않고 동시에 달성하는 길을 찾아냄
-
-- 같은 장점을 내세우는 다른 네트워크 애플리케이션 프레임워크를 이미 접했다면 Netty가 그것들과 무엇이 다른지 궁금할 것
-  - 답은 Netty가 바탕으로 삼는 철학에 있음
+- 같은 장점을 내세우는 다른 네트워크 애플리케이션 프레임워크와의 차이는 설계 철학에 있음
   - Netty는 처음부터 API와 구현 양쪽 모두에서 가장 편안한 경험을 제공하도록 설계됨
-  - 손에 잡히는 무언가는 아니지만, 이 가이드를 읽고 Netty를 다뤄보면 이 철학이 개발을 훨씬 편하게 만들어준다는 것을 깨닫게 됨
 
 ### 시작하기 (Getting Started)
 
@@ -42,10 +38,9 @@
   - 최신 버전의 Netty는 [프로젝트 다운로드 페이지](http://netty.io/downloads.html)에서 받을 수 있음
   - JDK는 사용하는 벤더의 웹사이트를 참고해 다운로드
 
-- 문서를 읽다 보면 소개되는 클래스에 대해 더 궁금한 점이 생길 수 있음
-  - 그럴 때마다 API 레퍼런스 참고
+- 소개되는 클래스의 자세한 내용은 API 레퍼런스 참고
   - 이 문서의 모든 클래스명은 온라인 API 레퍼런스로 링크됨
-  - 잘못된 정보, 문법 오류, 오타가 있거나 문서를 개선할 좋은 아이디어가 있다면 [Netty 프로젝트 커뮤니티](http://netty.io/community.html)에 언제든지 문의 가능
+- 잘못된 정보, 문법 오류, 오타가 있거나 문서를 개선할 아이디어가 있다면 [Netty 프로젝트 커뮤니티](http://netty.io/community.html)에 문의 가능
 
 #### Discard 서버 작성하기
 
@@ -90,7 +85,7 @@ public class DiscardServerHandler extends ChannelInboundHandlerAdapter { // (1)
   - 이 예제에서 받은 메시지의 타입은 [`ByteBuf`].
 - 3\. `DISCARD` 프로토콜을 구현하려면 핸들러는 받은 메시지를 무시해야 함
   - [`ByteBuf`]는 참조 카운트(reference-counted) 객체이며 `release()` 메서드로 명시적으로 해제 필요
-  - 핸들러로 전달된 모든 참조 카운트 객체를 해제하는 것은 핸들러의 책임임을 기억
+  - 핸들러로 전달된 모든 참조 카운트 객체는 핸들러가 해제할 책임을 짐
   - 일반적으로 `channelRead()` 핸들러 메서드는 다음과 같이 구현
 
    ```java
@@ -108,7 +103,7 @@ public class DiscardServerHandler extends ChannelInboundHandlerAdapter { // (1)
   - 대부분의 경우 잡힌 예외를 로깅하고 관련 채널을 닫아야 하지만, 예외 상황에 어떻게 대응할지에 따라 이 메서드의 구현은 달라질 수 있음
   - 예를 들어 연결을 닫기 전에 에러 코드를 담은 응답 메시지를 보내고 싶을 수도 있음
 
-받은 데이터를 버리고 예외를 처리하는 핸들러가 준비되었다. 이제 `DiscardServerHandler`를 등록하고 서버를 시작하는 `main()` 메서드를 작성한다.
+다음은 `DiscardServerHandler`를 등록하고 서버를 시작하는 `main()` 메서드다.
 
 ```java
 package io.netty.example.discard;
@@ -190,22 +185,18 @@ public class DiscardServer {
 - 5\. `Channel` 구현체에 특화된 파라미터도 설정 가능
   - TCP/IP 서버를 작성 중이므로 `tcpNoDelay`, `keepAlive` 같은 소켓 옵션 설정 가능
   - 지원되는 `ChannelOption`의 개요는 [`ChannelOption`] apidoc과 구체적인 [`ChannelConfig`] 구현체 참고
-- 6\. `option()`과 `childOption()`의 차이에 주목
-  - `option()`은 들어오는 연결을 수락하는 [`NioServerSocketChannel`]을 위한 것
-  - `childOption()`은 부모 [`ServerChannel`](여기서는 [`NioServerSocketChannel`])이 수락한 자식 [`Channel`]들(여기서는 [`NioSocketChannel`])을 위한 것
-- 7\. 이제 준비 완료
-  - 남은 일은 포트에 바인드하고 서버를 시작하는 것
+- 6\. `option()`과 `childOption()`은 적용 대상이 다름
+  - `option()`은 들어오는 연결을 수락하는 [`NioServerSocketChannel`]에 적용
+  - `childOption()`은 부모 [`ServerChannel`](여기서는 [`NioServerSocketChannel`])이 수락한 자식 [`Channel`]들(여기서는 [`NioSocketChannel`])에 적용
+- 7\. 포트에 바인드하고 서버를 시작
   - 여기서는 머신에 있는 모든 NIC(network interface card)의 `8080` 포트에 바인드
   - (서로 다른 바인드 주소로) `bind()` 메서드를 원하는 만큼 호출 가능
 
-- Netty 위에서 첫 번째 서버 완성
-
 #### 받은 데이터 들여다보기
 
-서버를 실행한 뒤 `telnet localhost 8080`으로 연결해 데이터를 보낼 수 있다. 하지만 DISCARD 서버는 응답을 보내지 않으므로 이것만으로 수신 여부를 확인하기는 어렵다. 받은 데이터를 콘솔에 출력하도록 핸들러를 바꿔 보자.
+서버를 실행한 뒤 `telnet localhost 8080`으로 연결해 데이터를 보낼 수 있다. 하지만 DISCARD 서버는 응답을 보내지 않으므로 이것만으로 수신 여부를 확인하기는 어렵다. 받은 데이터를 콘솔에 출력하도록 핸들러를 바꾼다.
 
-- `channelRead()` 메서드는 데이터가 수신될 때마다 호출됨
-  - `DiscardServerHandler`의 `channelRead()` 메서드에 코드 추가
+- `channelRead()` 메서드는 데이터가 수신될 때마다 호출되므로, `DiscardServerHandler`의 `channelRead()` 메서드에 코드 추가
 
 ```java
 @Override
@@ -222,7 +213,7 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 }
 ```
 
-- 1\. 이 비효율적인 루프는 사실 `System.out.println(in.toString(io.netty.util.CharsetUtil.US_ASCII))`로 단순화 가능
+- 1\. 이 비효율적인 루프는 `System.out.println(in.toString(io.netty.util.CharsetUtil.US_ASCII))`로 단순화 가능
 - 2\. 또는 여기서 `in.release()`를 호출해도 됨
 
 - 다시 telnet 명령을 실행하면 서버가 받은 내용을 출력하는 것을 확인 가능
@@ -231,7 +222,7 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
 #### Echo 서버 작성하기
 
-지금까지는 받은 데이터를 소비하기만 했다. 이번에는 데이터를 그대로 돌려주는 [`ECHO`](http://tools.ietf.org/html/rfc862) 프로토콜로 응답을 보내 보자. 앞의 서버에서 콘솔에 출력하던 부분을 메시지 전송으로 바꾸면 되므로 `channelRead()`만 수정한다.
+[`ECHO`](http://tools.ietf.org/html/rfc862) 프로토콜은 받은 데이터를 그대로 돌려준다. 앞의 서버에서 콘솔에 출력하던 부분을 메시지 전송으로 바꾸면 되므로 `channelRead()`만 수정한다.
 
 ```java
     @Override
@@ -243,10 +234,10 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
 - 1\. [`ChannelHandlerContext`] 객체는 다양한 I/O 이벤트와 동작을 트리거할 수 있는 여러 연산 제공
   - 여기서는 받은 메시지를 그대로 쓰기 위해 `write(Object)`를 호출
-  - `DISCARD` 예제와 달리 받은 메시지를 해제하지 않은 점에 주목 → Netty가 메시지를 회선(wire)에 써낼 때 대신 해제해주기 때문
+  - `DISCARD` 예제와 달리 받은 메시지를 직접 해제하지 않음 → Netty가 메시지를 회선(wire)에 써낼 때 대신 해제하기 때문
 - 2\. `ctx.write(Object)`는 메시지를 회선까지 내보내지 않음
   - 내부적으로 버퍼링되었다가 `ctx.flush()`에 의해 회선으로 flush됨
-  - 간결하게 `ctx.writeAndFlush(msg)`를 호출 가능
+  - 두 호출을 `ctx.writeAndFlush(msg)` 하나로 줄일 수 있음
 
 - 다시 telnet 명령을 실행하면 보낸 내용을 그대로 돌려받는 것을 확인 가능
 
@@ -256,7 +247,6 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
 - 구현할 프로토콜은 [`TIME`](http://tools.ietf.org/html/rfc868) 프로토콜
   - 이 프로토콜은 요청을 받지 않은 상태에서 32비트 정수를 담은 메시지를 전송하고, 전송 후 연결을 닫는다는 점에서 이전 예제들과 다름
-  - 이 예제에서는 메시지를 구성, 전송하고 완료 시 연결을 닫는 방법 학습
 
 TIME 서버는 데이터 수신을 기다리지 않고 연결이 수립되자마자 메시지를 보낸다. 따라서 `channelRead()` 대신 연결이 활성화될 때 호출되는 `channelActive()`를 오버라이드한다.
 
@@ -288,7 +278,7 @@ public class TimeServerHandler extends ChannelInboundHandlerAdapter {
 }
 ```
 
-- 1\. 앞서 설명한 대로 `channelActive()` 메서드는 연결이 수립되어 트래픽을 만들 준비가 되었을 때 호출됨
+- 1\. `channelActive()` 메서드는 연결이 수립되어 트래픽을 만들 준비가 되었을 때 호출됨
   - 이 메서드 안에서 현재 시간을 나타내는 32비트 정수 작성
 - 2\. 새 메시지를 보내려면 메시지를 담을 새 버퍼 할당 필요
   - 32비트 정수를 쓸 것이므로 용량이 최소 4바이트인 [`ByteBuf`] 필요
@@ -300,7 +290,6 @@ NIO의 `java.nio.ByteBuffer`와 달리 `ByteBuf`에는 `flip()` 호출이 없다
 - 반면 NIO 버퍼는 flip을 호출하지 않으면 메시지 내용이 어디서 시작하고 끝나는지 파악할 방법이 없음
   - flip을 빠뜨리면 아무것도 보내지 못하거나 잘못된 데이터를 보내는 문제 발생
   - Netty에서는 연산 종류마다 별도의 포인터를 갖고 있기 때문에 이런 오류가 발생하지 않음
-  - 익숙해지면 flip을 잊는 실수 없이 개발 가능해 훨씬 편해짐
 
 `ChannelHandlerContext.write()`와 `writeAndFlush()`는 [`ChannelFuture`]를 반환한다. Netty의 I/O 연산은 비동기이므로 메서드가 반환되어도 요청한 작업이 아직 끝나지 않았을 수 있다. 따라서 아래처럼 전송 직후 연결을 닫으면 메시지가 나가기 전에 연결이 닫힐 수 있다.
 
@@ -311,10 +300,9 @@ NIO의 `java.nio.ByteBuffer`와 달리 `ByteBuf`에는 `flip()` 호출이 없다
    ```
 
 - 따라서 `write()`가 반환한 [`ChannelFuture`]가 완료된 후에 `close()` 메서드를 호출해야 하며, 쓰기 연산이 완료되면 리스너에 알림이 감
-  - `close()`도 즉시 연결을 닫지 않을 수 있으며 [`ChannelFuture`]를 반환한다는 점도 주의
+  - `close()`도 즉시 연결을 닫지 않을 수 있으며 [`ChannelFuture`]를 반환함
 
-- 4\. 그렇다면 쓰기 요청이 완료된 시점을 어떻게 알 수 있을까
-  - 반환된 `ChannelFuture`에 [`ChannelFutureListener`]를 추가하면 됨
+- 4\. 쓰기 요청이 완료된 시점은 반환된 `ChannelFuture`에 [`ChannelFutureListener`]를 추가해 알 수 있음
   - 여기서는 작업이 끝나면 `Channel`을 닫는 새로운 익명 [`ChannelFutureListener`]를 만듦
 
 - 미리 정의된 리스너를 사용하면 코드를 더 단순화 가능
@@ -336,8 +324,7 @@ $ rdate -o <port> -p <host>
 - `DISCARD`나 `ECHO` 서버와 달리 `TIME` 프로토콜에는 클라이언트 필요
   - 사람이 32비트 바이너리 데이터를 달력의 날짜로 변환할 수는 없기 때문
 
-- Netty에서 서버와 클라이언트의 가장 크고 유일한 차이는 서로 다른 [`Bootstrap`]과 [`Channel`] 구현체를 사용한다는 점
-  - 다음 코드 참고
+- Netty에서 서버와 클라이언트의 유일한 차이는 서로 다른 [`Bootstrap`]과 [`Channel`] 구현체를 사용한다는 점
 
 ```java
 package io.netty.example.time;
@@ -376,13 +363,11 @@ public class TimeClient {
 - 2\. [`EventLoopGroup`]을 하나만 지정하면 boss 그룹과 worker 그룹 모두로 사용됨
   - 다만 클라이언트 측에서는 boss 역할이 사용되지 않음
 - 3\. [`NioServerSocketChannel`] 대신 클라이언트 측 [`Channel`]을 만들기 위해 [`NioSocketChannel`]을 사용
-- 4\. `ServerBootstrap`과 달리 여기서는 `childOption()`을 사용하지 않는다는 점에 유의
+- 4\. `ServerBootstrap`과 달리 여기서는 `childOption()`을 사용하지 않음
   - 클라이언트 측 [`SocketChannel`]은 부모를 갖지 않기 때문
 - 5\. `bind()` 대신 `connect()` 메서드 호출 필요
 
-- 서버 측 코드와 크게 다르지 않음
-  - 그렇다면 [`ChannelHandler`] 구현은 어떨까
-  - 서버에서 32비트 정수를 받아 사람이 읽을 수 있는 형식으로 변환하고, 변환된 시간을 출력한 뒤 연결을 닫아야 함
+- [`ChannelHandler`] 구현은 서버에서 32비트 정수를 받아 사람이 읽을 수 있는 형식으로 변환하고, 변환된 시간을 출력한 뒤 연결을 닫아야 함
 
 ```java
 package io.netty.example.time;
@@ -416,14 +401,14 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
 
 - 1\. TCP/IP에서 Netty는 피어가 보낸 데이터를 [`ByteBuf`]에 읽어 들임
 
-이 핸들러는 서버 측 예제처럼 수신한 버퍼에서 곧바로 정수를 읽는다. 하지만 가끔 `IndexOutOfBoundsException`을 던질 수 있다. 원인을 이해하려면 TCP/IP에서 데이터를 읽는 단위를 살펴봐야 한다.
+이 핸들러는 서버 측 예제처럼 수신한 버퍼에서 곧바로 정수를 읽으므로 가끔 `IndexOutOfBoundsException`을 던질 수 있다. 원인은 TCP/IP에서 데이터를 읽는 단위에 있다.
 
 #### 스트림 기반 전송 다루기
 
 - 소켓 버퍼의 작은 함정
 
   - TCP/IP 같은 스트림 기반 전송에서는 수신 데이터가 소켓 수신 버퍼에 저장됨
-    - 안타깝게도 스트림 기반 전송의 버퍼는 패킷의 큐가 아니라 바이트의 큐
+    - 스트림 기반 전송의 버퍼는 패킷의 큐가 아니라 바이트의 큐
     - 즉, 두 개의 메시지를 두 개의 독립적인 패킷으로 보내더라도 운영체제는 이를 두 개의 메시지로 취급하지 않고 한 덩어리의 바이트로 취급
     - 따라서 읽은 내용이 원격 피어가 쓴 내용과 정확히 일치한다는 보장 없음
     - 예를 들어 운영체제의 TCP/IP 스택이 세 개의 패킷을 받았다고 가정
@@ -441,10 +426,8 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
 
 - 첫 번째 해결책
 
-  - 이제 `TIME` 클라이언트 예제로 돌아감
-    - 여기에도 같은 문제 존재
-    - 32비트 정수는 매우 적은 양의 데이터이므로 자주 단편화되지는 않음
-    - 그러나 단편화될 수 있고, 트래픽이 늘어날수록 그 가능성도 커짐
+  - `TIME` 클라이언트 예제에도 같은 문제 존재
+    - 32비트 정수는 매우 적은 양의 데이터이므로 자주 단편화되지는 않지만, 트래픽이 늘어날수록 단편화될 가능성도 커짐
 
   - 가장 단순한 해결책은 내부 누적(cumulative) 버퍼를 만들고 4바이트가 모두 도착할 때까지 기다리는 것
     - 다음은 이 문제를 고친 `TimeClientHandler`의 수정 버전
@@ -488,22 +471,22 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
   ```
 
   - 1\. [`ChannelHandler`]에는 두 개의 라이프사이클 리스너 메서드가 있음: `handlerAdded()`와 `handlerRemoved()`. 오래 블록되지 않는 한 임의의 (역)초기화 작업 수행 가능
-  - 2\. 우선, 받은 모든 데이터를 `buf`에 누적 필요
-  - 3\. 그리고 `buf`에 충분한 데이터(이 예제에서는 4바이트)가 있는지 확인하고 실제 비즈니스 로직으로 넘어감
+  - 2\. 먼저 받은 모든 데이터를 `buf`에 누적
+  - 3\. 그런 다음 `buf`에 충분한 데이터(이 예제에서는 4바이트)가 있는지 확인하고 실제 비즈니스 로직으로 넘어감
     - 그렇지 않으면 더 많은 데이터가 도착했을 때 Netty가 다시 `channelRead()` 메서드를 호출하고, 결국 4바이트가 모두 누적됨
 
 - 두 번째 해결책
 
-  - 첫 번째 해결책은 `TIME` 클라이언트의 문제를 해결했으나, 수정된 핸들러가 그다지 깔끔해 보이지 않음
+  - 첫 번째 해결책은 `TIME` 클라이언트의 문제를 해결했으나, 수정된 핸들러가 그다지 깔끔하지 않음
     - 가변 길이 필드 같은 여러 필드로 구성된 복잡한 프로토콜을 다룬다면 [`ChannelInboundHandler`] 구현은 곧 유지보수 불가능한 상태가 됨
 
-  - 이미 눈치챘을 수도 있으나, [`ChannelPipeline`]에는 두 개 이상의 [`ChannelHandler`]를 추가할 수 있고, 하나의 거대한 [`ChannelHandler`]를 여러 개의 모듈식 핸들러로 분할해 애플리케이션의 복잡도를 낮출 수 있음
+  - [`ChannelPipeline`]에는 두 개 이상의 [`ChannelHandler`]를 추가할 수 있으므로, 하나의 거대한 [`ChannelHandler`]를 여러 개의 모듈식 핸들러로 분할해 애플리케이션의 복잡도를 낮출 수 있음
     - 예를 들어 `TimeClientHandler`를 다음 두 핸들러로 분할 가능
 
   - 단편화 문제를 다루는 `TimeDecoder`
   - 단순 초기 버전의 `TimeClientHandler`
 
-  - 다행히 Netty는 첫 번째 핸들러를 손쉽게 작성할 수 있는 확장 가능한 클래스를 제공함
+  - Netty는 첫 번째 핸들러를 손쉽게 작성할 수 있는 확장 가능한 클래스를 제공함
 
   ```java
   package io.netty.example.time;
@@ -526,10 +509,9 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
     - [`ByteToMessageDecoder`]는 더 많은 데이터가 도착하면 다시 `decode()`를 호출
   - 4\. `decode()`가 `out`에 객체를 추가하면 디코더가 메시지를 성공적으로 디코딩했다는 의미
     - [`ByteToMessageDecoder`]는 누적 버퍼에서 읽은 부분을 폐기함
-    - 여러 메시지를 한 번에 디코딩할 필요는 없다는 점 기억
-    - [`ByteToMessageDecoder`]는 `out`에 아무것도 추가되지 않을 때까지 `decode()` 메서드를 계속 호출
+    - [`ByteToMessageDecoder`]는 `out`에 아무것도 추가되지 않을 때까지 `decode()` 메서드를 계속 호출하므로, 여러 메시지를 한 번에 디코딩할 필요는 없음
 
-  - 이제 [`ChannelPipeline`]에 추가할 핸들러가 하나 더 생겼으니, `TimeClient`의 [`ChannelInitializer`] 구현 수정 필요
+  - [`ChannelPipeline`]에 추가할 핸들러가 하나 더 생겼으므로 `TimeClient`의 [`ChannelInitializer`] 구현 수정 필요
 
   ```java
   b.handler(new ChannelInitializer<SocketChannel>() {
@@ -540,7 +522,7 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
   });
   ```
 
-  - 모험심이 있다면 디코더를 더 단순화해주는 [`ReplayingDecoder`]를 시도 가능
+  - [`ReplayingDecoder`]를 사용하면 디코더를 더 단순화할 수 있음
     - 자세한 내용은 API 레퍼런스 참고
 
   ```java
@@ -561,7 +543,7 @@ public class TimeClientHandler extends ChannelInboundHandlerAdapter {
 
 #### `ByteBuf` 대신 POJO로 말하기
 
-지금까지는 핸들러가 [`ByteBuf`]에서 메시지 정보를 직접 읽었다. TIME 프로토콜은 32비트 정수 하나뿐이지만, 메시지가 복잡해지면 이 변환 코드와 처리 로직을 분리하는 편이 유지보수와 재사용에 유리하다. 클라이언트와 서버가 POJO를 사용하고, 별도 코덱이 [`ByteBuf`]로 변환하도록 바꿔 보자.
+지금까지는 핸들러가 [`ByteBuf`]에서 메시지 정보를 직접 읽었다. TIME 프로토콜은 32비트 정수 하나뿐이지만, 메시지가 복잡해지면 이 변환 코드와 처리 로직을 분리하는 편이 유지보수와 재사용에 유리하다. 클라이언트와 서버가 POJO를 사용하고, 별도 코덱이 [`ByteBuf`]와의 변환을 맡도록 바꾼다.
 
 - 먼저 `UnixTime`이라는 새 타입 정의
 
@@ -617,8 +599,7 @@ public void channelRead(ChannelHandlerContext ctx, Object msg) {
 }
 ```
 
-- 훨씬 단순하고 깔끔함
-  - 같은 기법을 서버 측에도 적용 가능
+- 같은 기법을 서버 측에도 적용 가능
   - 이번에는 `TimeServerHandler`를 먼저 갱신
 
 ```java
@@ -629,7 +610,7 @@ public void channelActive(ChannelHandlerContext ctx) {
 }
 ```
 
-- 이제 남은 것은 `UnixTime`을 다시 [`ByteBuf`]로 변환하는 [`ChannelOutboundHandler`] 구현인 인코더뿐
+- 인코더는 `UnixTime`을 다시 [`ByteBuf`]로 변환하는 [`ChannelOutboundHandler`] 구현
   - 메시지를 인코딩할 때는 패킷 단편화, 결합을 다룰 필요가 없으므로 디코더를 작성하는 것보다 훨씬 간단
 
 ```java
@@ -646,12 +627,10 @@ public class TimeEncoder extends ChannelOutboundHandlerAdapter {
 }
 ```
 
-- 1\. 이 한 줄에는 중요한 점이 몇 가지 있음
-
-- 먼저, 원본 [`ChannelPromise`]를 그대로 전달
+- 1\. 원본 [`ChannelPromise`]를 그대로 전달
   - 이렇게 해야 인코딩된 데이터가 실제로 회선에 써질 때 Netty가 그 promise를 성공/실패로 표시 가능
 
-- 둘째, `ctx.flush()`를 호출하지 않음
+- `ctx.flush()`를 호출하지 않음
   - `flush()` 연산을 오버라이드할 목적의 별도 핸들러 메서드 `void flush(ChannelHandlerContext ctx)`가 있기 때문
 
 - 더 단순화하려면 [`MessageToByteEncoder`] 사용 가능
@@ -665,7 +644,7 @@ public class TimeEncoder extends MessageToByteEncoder<UnixTime> {
 }
 ```
 
-- 마지막 작업은 서버 측 [`ChannelPipeline`]에서 `TimeServerHandler` 앞에 `TimeEncoder`를 추가하는 것이며, 이는 간단한 연습 문제로 남겨둠
+- 마지막으로 서버 측 [`ChannelPipeline`]에서 `TimeServerHandler` 앞에 `TimeEncoder`를 추가해야 하며, 이 작업은 연습 문제로 남겨둠
 
 #### 애플리케이션 종료하기
 

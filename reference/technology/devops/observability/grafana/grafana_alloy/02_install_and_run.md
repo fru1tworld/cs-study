@@ -522,7 +522,7 @@ Environment="CUSTOM_ARGS=--server.http.listen-addr=0.0.0.0:12345 --cluster.enabl
 
 ### 환경 변수
 
-Alloy 구성에서는 `sys.env()`로 환경 변수를 참조한다. 아래 예제는 Mimir 접속 정보와 외부 라벨을 환경 변수에서 읽으며, 이어지는 예제에서는 실행 환경별로 이 값을 전달하는 방법을 보여준다.
+Alloy 구성에서는 `sys.env()`로 환경 변수를 참조한다. 아래 예제는 Mimir 접속 정보와 외부 라벨을 환경 변수에서 읽는다.
 
 #### 구성에서 사용
 

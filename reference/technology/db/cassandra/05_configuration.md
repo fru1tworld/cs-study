@@ -7,10 +7,10 @@
 <a id="개요"></a>
 ### 개요
 
-Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스토리지의 동작은 `cassandra.yaml`에서 정하고, 토폴로지와 JVM, 로깅 설정은 각각의 파일에서 관리한다. 변경할 대상에 따라 아래 파일을 찾아보면 된다.
+Apache Cassandra의 설정은 역할별 파일로 나뉜다.
 
 - cassandra.yaml: Cassandra의 기본(주) 설정 파일
-  - 클러스터 이름, 노드 식별, 네트워크, 스토리지, 동시성, 타임아웃, 인증/권한 등 거의 모든 핵심 설정이 이 파일에 정의됨
+  - 클러스터 이름, 노드 식별, 네트워크, 스토리지, 동시성, 타임아웃, 인증/권한 등 거의 모든 주요 설정을 이 파일에서 정의함
 - cassandra-rackdc.properties: 랙(rack)과 데이터센터(datacenter)의 토폴로지 정보 설정
   - `GossipingPropertyFileSnitch`와 EC2 스니치에서 사용
 - cassandra-env.sh: JVM 환경 변수를 설정하는 bash 스크립트
@@ -24,9 +24,9 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 ### cassandra.yaml
 
-기본 설정 파일인 `cassandra.yaml`에서는 클러스터 식별부터 네트워크, 저장소, 인증까지 대부분의 동작을 제어한다. 설정 항목이 많으므로 아래에서는 변경하려는 동작을 기준으로 파라미터를 묶었다.
+`cassandra.yaml`은 설정 항목이 많으므로 아래에서는 변경하려는 동작을 기준으로 파라미터를 묶었다.
 
-> 참고: 일부 파라미터는 기본적으로 주석 처리(commented out)되어 있어 명시적으로 활성화 필요. 또한 Cassandra 4.1부터 많은 파라미터의 이름이 단위(unit)와 분리되어, 값에 `ms`, `s`, `KiB`, `MiB` 등의 단위를 직접 명시 가능(예: `read_request_timeout: 5000ms`).
+> 참고: 일부 파라미터는 기본적으로 주석 처리(commented out)되어 있어 명시적으로 활성화 필요. 또한 Cassandra 4.1부터 많은 파라미터의 이름에서 단위(unit)가 빠져, 값에 `ms`, `s`, `KiB`, `MiB` 등의 단위를 직접 명시 가능(예: `read_request_timeout: 5000ms`).
 
 <a id="클러스터-및-노드-식별-설정"></a>
 
@@ -41,14 +41,14 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - num_tokens
 
   - 이 노드에 링(ring) 상에서 무작위로 할당되는 토큰(token)의 개수 정의
-  - 다른 노드 대비 토큰 수가 많을수록 더 큰 비율의 데이터를 저장하게 됨
+  - 다른 노드보다 토큰 수가 많을수록 더 큰 비율의 데이터를 저장함
   - 이 값을 지정하지 않으면 Cassandra는 레거시 호환성을 위해 기본값인 1개 토큰을 사용함
     - 기본값: `16`
 
 - allocate_tokens_for_keyspace
 
   - 이 노드에 대해 `num_tokens`개의 토큰을 자동 할당(automatic allocation)하도록 트리거
-  - 할당 알고리즘은 해당 데이터센터 내 노드들 간에 복제 부하(replicated load)를 최적화하는 방향으로 토큰을 선택하려 시도함
+  - 할당 알고리즘은 해당 데이터센터 내 노드 간 복제 부하(replicated load)가 최적화되도록 토큰을 선택하려고 함
     - 기본값: `KEYSPACE` (기본적으로 주석 처리됨)
 
 - allocate_tokens_for_local_replication_factor
@@ -59,7 +59,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - initial_token
 
-  - `initial_token`을 사용하면 토큰을 수동으로 지정 가능
+  - 토큰을 수동으로 지정
   - vnodes(`num_tokens > 1`)와 함께 사용 가능 → 이 경우 쉼표로 구분된 목록을 제공해야 함
   - 주로 vnodes가 활성화되지 않은 레거시 클러스터에 노드를 추가할 때 사용
     - 기본값: (기본적으로 주석 처리됨)
@@ -68,7 +68,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 #### 힌트 핸드오프(Hinted Handoff) 설정
 
-힌트 핸드오프는 일시적으로 다운된 노드에 전달할 쓰기를 코디네이터가 힌트(hint)로 임시 저장하는 메커니즘이다. 해당 노드가 복구되면 저장한 쓰기를 전달한다. 아래 설정으로 힌트를 생성하는 기간과 저장 위치, 전달 속도를 조절한다.
+힌트 핸드오프는 일시적으로 다운된 노드에 전달할 쓰기를 코디네이터가 힌트(hint)로 임시 저장하는 메커니즘이다. 해당 노드가 복구되면 저장한 쓰기를 전달한다.
 
 - hinted_handoff_enabled
 
@@ -83,8 +83,8 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - max_hint_window
 
   - 다운된 호스트에 대해 힌트가 생성되는 최대 시간 정의
-  - 호스트가 이 시간만큼 다운되어 있으면 그 호스트에 대한 새로운 힌트는 더 이상 생성되지 않음
-  - 다시 살아있는 것이 확인된 후 또 다운되어야 힌트 생성이 재개됨
+  - 호스트가 이 시간만큼 다운되어 있으면 그 호스트에 대한 새로운 힌트를 더 이상 생성하지 않음
+  - 호스트가 다시 살아난 것을 확인한 뒤 또 다운되어야 힌트 생성을 재개함
     - 기본값: `3h`
 
 - hinted_handoff_throttle
@@ -101,13 +101,13 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - hints_directory
 
-  - Cassandra가 힌트를 저장해야 하는 디렉터리
+  - Cassandra가 힌트를 저장하는 디렉터리
   - 설정하지 않으면 기본 디렉터리는 `$CASSANDRA_HOME/data/hints`
     - 기본값: `/var/lib/cassandra/hints` (기본적으로 주석 처리됨)
 
 - hints_flush_period
 
-  - 힌트가 내부 버퍼에서 디스크로 얼마나 자주 플러시(flush)되어야 하는지 정의
+  - 힌트를 내부 버퍼에서 디스크로 얼마나 자주 플러시(flush)할지 정의
   - `fsync`를 트리거하지 않음
     - 기본값: `10000ms`
 
@@ -154,7 +154,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - roles_validity
 
   - 역할 캐시(roles cache)의 유효 기간(validity period)
-  - 역할 관리자(role manager)에 따라 부여된 역할을 가져오는 것은 비용이 큰 작업일 수 있음
+  - 역할 관리자(role manager)에 따라서는 부여된 역할을 가져오는 비용이 클 수 있음
   - 기본값은 2000이며, 캐싱을 완전히 비활성화하려면 0으로 설정
     - 기본값: `2000ms`
 
@@ -168,7 +168,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - permissions_validity
 
   - 권한 캐시(permissions cache)의 유효 기간
-  - 권한 부여기(authorizer)에 따라 권한을 가져오는 것은 비용이 큰 작업일 수 있음
+  - 권한 부여기(authorizer)에 따라서는 권한을 가져오는 비용이 클 수 있음
   - 기본값은 2000이며, 비활성화하려면 0으로 설정
     - 기본값: `2000ms`
 
@@ -182,7 +182,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - credentials_validity
 
   - 자격 증명 캐시(credentials cache)의 유효 기간
-  - 이 캐시는 제공된 `PasswordAuthenticator` 구현과 긴밀하게 결합됨
+  - 이 캐시는 기본 제공되는 `PasswordAuthenticator` 구현과 긴밀하게 결합됨
   - 기본값은 2000이며, 자격 증명 캐싱을 비활성화하려면 0으로 설정
     - 기본값: `2000ms`
 
@@ -206,14 +206,14 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - data_file_directories
 
-  - Cassandra가 데이터를 디스크에 저장해야 하는 디렉터리
+  - Cassandra가 디스크에 데이터를 저장하는 디렉터리
   - 여러 디렉터리를 지정하면 Cassandra는 토큰 범위를 분할하여 데이터를 디렉터리 간에 고르게 분산
   - 설정하지 않으면 기본 디렉터리는 `$CASSANDRA_HOME/data/data`
     - 기본값: (기본적으로 주석 처리됨, 복합 옵션)
 
 - local_system_data_file_directory
 
-  - Cassandra가 로컬 시스템 키스페이스(local system keyspaces)의 데이터를 저장해야 하는 디렉터리
+  - Cassandra가 로컬 시스템 키스페이스(local system keyspaces)의 데이터를 저장하는 디렉터리
   - 기본적으로 Cassandra는 이를 `data_file_directories`에 지정된 첫 번째 데이터 디렉터리에 저장
     - 기본값: (기본적으로 주석 처리됨)
 
@@ -242,7 +242,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - cdc_raw_directory
 
-  - `cdc_enabled: true`이고 세그먼트에 CDC가 활성화된 테이블에 대한 뮤테이션(mutation)이 포함되어 있을 경우, 플러시 시 `CommitLogSegments`가 이 디렉터리로 이동됨
+  - `cdc_enabled: true`이고 세그먼트에 CDC가 활성화된 테이블의 뮤테이션(mutation)이 있으면, 플러시할 때 `CommitLogSegments`를 이 디렉터리로 옮김
   - 데이터 디렉터리와 분리된 별도의 스핀들에 두어야 함
     - 기본값: `/var/lib/cassandra/cdc_raw` (기본적으로 주석 처리됨)
 
@@ -296,7 +296,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - key_cache_save_period
 
-  - Cassandra가 키 캐시를 저장해야 하는 주기를 초 단위로 지정
+  - Cassandra가 키 캐시를 저장하는 주기를 초 단위로 지정
   - 캐시는 `saved_caches_directory`에 저장됨
   - 저장된 캐시는 콜드 스타트(cold-start) 속도를 크게 향상시킴
     - 기본값: `4h`
@@ -304,7 +304,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - key_cache_keys_to_save
 
   - 키 캐시에서 저장할 키의 개수
-  - 기본적으로 비활성화되어 있음 → 이는 모든 키를 저장한다는 의미
+  - 기본적으로 비활성화되어 있어 모든 키를 저장함
     - 기본값: `100` (기본적으로 주석 처리됨)
 
 - row_cache_class_name
@@ -322,7 +322,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - row_cache_save_period
 
-  - Cassandra가 행 캐시를 저장해야 하는 주기를 초 단위로 지정
+  - Cassandra가 행 캐시를 저장하는 주기를 초 단위로 지정
   - 캐시는 `saved_caches_directory`에 저장됨
   - 기본값은 0으로, 행 캐시 저장 비활성화
     - 기본값: `0s`
@@ -336,7 +336,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - counter_cache_save_period
 
-  - Cassandra가 카운터 캐시(키만)를 저장해야 하는 주기를 초 단위로 지정
+  - Cassandra가 카운터 캐시(키만)를 저장하는 주기를 초 단위로 지정
   - 캐시는 `saved_caches_directory`에 저장됨
     - 기본값: `7200s`
 
@@ -555,7 +555,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - native_transport_allow_older_protocols
 
-  - Cassandra가 더 오래된, 그러나 현재 지원되는 프로토콜 버전을 존중(honor)할지 제어
+  - 오래되었지만 아직 지원되는 프로토콜 버전을 Cassandra가 허용(honor)할지 제어
     - 기본값: `true`
 
 <a id="rpc클라이언트-주소-설정"></a>
@@ -619,7 +619,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - auto_snapshot
 
   - 키스페이스 트렁케이트(truncation)나 컬럼 패밀리 삭제(drop) 전에 데이터의 스냅샷을 찍을지 여부
-  - 강력히 권장되는 기본값인 `true` 사용 필요
+  - 기본값인 `true`를 그대로 사용할 것을 강력히 권장
     - 기본값: `true`
 
 <a id="컬럼-인덱스-설정"></a>
@@ -659,12 +659,12 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - compaction_throughput
 
-  - 전체 시스템에 걸쳐 주어진 총 처리량(throughput)으로 컴팩션 스로틀링
+  - 시스템 전체의 컴팩션을 지정한 총 처리량(throughput)으로 스로틀링
     - 기본값: `64MiB/s`
 
 - sstable_preemptive_open_interval
 
-  - 컴팩션할 때, 대체 SSTable이 완전히 작성되기 전에 미리 열려서, 작성된 범위에 대해 이전 SSTable 대신 사용 가능
+  - 컴팩션할 때 대체 SSTable을 완전히 작성하기 전에 미리 열어, 작성된 범위에는 이전 SSTable 대신 사용 가능
     - 기본값: `50MiB`
 
 <a id="스트리밍streaming-설정"></a>
@@ -673,7 +673,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - stream_entire_sstables
 
-  - 활성화하면, Cassandra가 노드 간에 적격한(eligible) 전체 SSTable을 제로카피(zero-copy)로 스트리밍 가능
+  - 활성화하면 Cassandra가 조건에 맞는(eligible) SSTable 전체를 노드 간에 제로카피(zero-copy)로 스트리밍 가능
     - 기본값: `true`
 
 - stream_throughput_outbound
@@ -697,41 +697,41 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - read_request_timeout
 
-  - 코디네이터가 읽기 작업이 완료될 때까지 기다려야 하는 시간
+  - 코디네이터가 읽기 작업이 완료될 때까지 기다리는 시간
   - 허용되는 가장 낮은 값은 10ms
     - 기본값: `5000ms`
 
 - range_request_timeout
 
-  - 코디네이터가 순차(seq) 또는 인덱스 스캔(index scan)이 완료될 때까지 기다려야 하는 시간
+  - 코디네이터가 순차(seq) 또는 인덱스 스캔(index scan)이 완료될 때까지 기다리는 시간
   - 허용되는 가장 낮은 값은 10ms
     - 기본값: `10000ms`
 
 - write_request_timeout
 
-  - 코디네이터가 쓰기가 완료될 때까지 기다려야 하는 시간
+  - 코디네이터가 쓰기가 완료될 때까지 기다리는 시간
   - 허용되는 가장 낮은 값은 10ms
     - 기본값: `2000ms`
 
 - counter_write_request_timeout
 
-  - 코디네이터가 카운터 쓰기가 완료될 때까지 기다려야 하는 시간
+  - 코디네이터가 카운터 쓰기가 완료될 때까지 기다리는 시간
   - 허용되는 가장 낮은 값은 10ms
     - 기본값: `5000ms`
 
 - cas_contention_timeout
 
-  - 코디네이터가 동일한 행에 대한 다른 제안(proposal)과 경합하는 CAS 작업을 계속 재시도해야 하는 시간
+  - 코디네이터가 동일한 행에 대한 다른 제안(proposal)과 경합하는 CAS 작업을 계속 재시도하는 시간
     - 기본값: `1000ms`
 
 - truncate_request_timeout
 
-  - 코디네이터가 트렁케이트(truncate)가 완료될 때까지 기다려야 하는 시간
+  - 코디네이터가 트렁케이트(truncate)가 완료될 때까지 기다리는 시간
     - 기본값: `60000ms`
 
 - request_timeout
 
-  - 기타 잡다한 작업에 대한 기본 타임아웃
+  - 그 밖의 작업에 대한 기본 타임아웃
   - 허용되는 가장 낮은 값은 10ms
     - 기본값: `10000ms`
 
@@ -776,8 +776,8 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 - endpoint_snitch
 
-  - 스니치(snitch)는 Cassandra가 노드들이 어떻게 그룹화되어 있는지, 그리고 어떤 호스트가 서로 "가까운지(close)"를 학습하는 데 사용하는 정책
-  - 이를 통해 요청이 효율적으로 라우팅되고, 복제본을 데이터센터와 랙별로 그룹화하여 균등하게 분산 가능
+  - 스니치(snitch)는 노드가 어떻게 그룹화되어 있고 어떤 호스트가 서로 "가까운지(close)"를 Cassandra가 파악하는 데 사용하는 정책
+  - Cassandra는 이 정보로 요청을 효율적으로 라우팅하고, 복제본을 데이터센터와 랙별로 그룹화하여 균등하게 분산
   - 클러스터가 시작된 후에는 노드 간 토폴로지 정보의 불일치를 방지하기 위해 모든 노드가 같은 스니치 설정을 사용해야 함
   - 대표적인 값은 다음과 같음
     - `SimpleSnitch`: 단일 데이터센터 배포(또는 클라우드의 단일 존)에 적합, 랙이나 데이터센터 정보를 인식하지 않음
@@ -795,12 +795,12 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - dynamic_snitch_reset_interval
 
   - 동적 스니치가 모든 노드의 점수를 얼마나 자주 리셋할지 결정
-  - 이를 통해 나쁜 상태였던 노드가 다시 복구될 기회를 가짐
+  - 점수를 리셋하면 상태가 나빴던 노드가 다시 복구될 기회를 얻음
     - 기본값: `600000ms`
 
 - dynamic_snitch_badness_threshold
 
-  - 선호되는(가장 가까운) 노드 대비 어느 정도의 성능 차이가 있어야 동적 스니치가 그 노드를 회피할지 정하는 임계값
+  - 선호 노드(가장 가까운 노드)의 성능이 얼마나 나빠야 동적 스니치가 그 노드를 회피할지 정하는 임계값
   - 예를 들어 값이 `0.2`이면, 선호 노드보다 20% 이상 나쁜 경우에만 다른 노드로 라우팅 전환
     - 기본값: `0.1`
 
@@ -819,7 +819,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 - inter_dc_tcp_nodelay
 
   - 데이터센터 간 통신에서 TCP 패킷에 대해 `TCP_NODELAY`(Nagle 알고리즘 비활성화)를 적용할지 여부
-  - 이를 비활성화하면 더 큰 패킷으로 통합되어 데이터센터 간 처리량은 향상되지만 지연 시간이 늘어날 수 있음
+  - 비활성화하면 더 큰 패킷으로 묶어 보내므로 데이터센터 간 처리량은 향상되지만 지연 시간이 늘어날 수 있음
     - 기본값: `false`
 
 <a id="암호화encryption-설정"></a>
@@ -895,7 +895,7 @@ Apache Cassandra의 설정은 역할별 파일로 나뉜다. 클러스터와 스
 
 #### 이 파일을 사용하는 스니치
 
-- 세 가지 스니치 옵션이 이 파일을 활용함
+- 다음 세 가지 스니치가 이 파일을 사용함
   - GossipingPropertyFileSnitch (프로덕션에 권장되며, 기본값)
   - AWS EC2 단일 리전 스니치(Ec2Snitch)
   - AWS EC2 멀티 리전 스니치(Ec2MultiRegionSnitch)
@@ -987,8 +987,6 @@ IP_ADDRESS=DATACENTER:RACK
 default=DC3:RAC1
 ```
 
-- 이 구조를 통해 클러스터 토폴로지 전반에 걸쳐 적절한 복제본 분산과 효율적인 요청 라우팅 가능
-
 <a id="cassandra-envsh"></a>
 
 ### cassandra-env.sh
@@ -1002,7 +1000,7 @@ default=DC3:RAC1
 
 #### 주요 설정 옵션
 
-- 이 파일은 Cassandra 시작 동작을 제어하는 다양한 `-D` 파라미터 지원
+- 이 파일에서 Cassandra 시작 동작을 제어하는 `-D` 파라미터를 지정 가능
 
 - 부트스트랩 및 클러스터링
 
@@ -1035,7 +1033,7 @@ default=DC3:RAC1
 
 ### jvm-* 옵션 파일
 
-- `jvm-*` 파일은 Cassandra에서 JVM 설정을 위한 기본 설정 메커니즘 → 3.0 이전 버전에서 사용되던 구식 `cassandra-env.sh` 접근 방식을 대체
+- `jvm-*` 파일은 Cassandra에서 JVM을 설정하는 기본 방법 → 3.0 이전 버전에서 쓰던 `cassandra-env.sh` 방식을 대체
 
 #### 주요 파일
 
@@ -1086,7 +1084,7 @@ default=DC3:RAC1
 
 - 롤링 정책(Rolling Policy)
 
-  - 이 설정은 파일 크기와 시간 간격을 기준으로 로그 로테이션을 관리하기 위해 `SizeAndTimeBasedRollingPolicy` 사용
+  - `SizeAndTimeBasedRollingPolicy`를 사용하여 파일 크기와 시간 간격을 기준으로 로그 로테이션 관리
 
 - 파일 명명 패턴
 
@@ -1121,7 +1119,6 @@ read_request_timeout: 5000ms
 - 데이터 크기(data size): `B`(바이트), `KiB`(키비바이트), `MiB`(메비바이트), `GiB`(기비바이트)
 - 처리량(rate): `MiB/s` 등
 
-- 이 변경은 단위를 명시적으로 만들어 설정의 가독성을 높이고 오해를 줄이기 위한 것
 - 레거시 형식의 파라미터 이름도 하위 호환성을 위해 일정 기간 지원됨
 
 <a id="참고-자료"></a>

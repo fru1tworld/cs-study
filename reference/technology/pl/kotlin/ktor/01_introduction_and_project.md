@@ -13,7 +13,7 @@ Ktor는 JetBrains가 HTTP/WebSocket 서버와 클라이언트처럼 서로 통�
 - embeddedServer / EngineMain: JVM Servlet 컨테이너 없이도 단독 실행 가능
 - 엔진 분리: Netty, Jetty, Tomcat, CIO 등 교체 가능한 엔진 위에서 동작
 - 모듈(Application 확장 함수): 라우트, 설정, 플러그인을 모아서 한 단위로 등록
-- 플러그인(파이프라인 인터셉터): 직렬화, 인증, 세션, 로깅 등 횡단 관심사를 install 한 번으로 끼워 넣음
+- 플러그인(파이프라인 인터셉터): 직렬화, 인증, 세션, 로깅 등 횡단 관심사를 install로 추가
 - Routing DSL: `routing { get("/x") { ... } }`로 표현되는 선언적 라우트
 
 ### 그 외 자료

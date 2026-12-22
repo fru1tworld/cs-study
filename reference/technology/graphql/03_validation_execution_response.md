@@ -40,7 +40,7 @@ query BookAndAuthor {
 >
 > 원본: https://spec.graphql.org/September2025/#sec-Coercing-Field-Arguments
 
-`query Find($id: ID! = "b1") { book(id: $id) { title } }`을 생각해 보자. 전송된 변수는 요청 전체에 속하고 book의 인수는 한 필드에 속한다. 실행 명세는 이 두 입력을 따로 처리한다.
+`query Find($id: ID! = "b1") { book(id: $id) { title } }`에서 전송된 변수는 요청 전체에 속하고 book의 인수는 한 필드에 속한다. 실행 명세는 이 두 입력을 따로 처리한다.
 
 | 전송한 변수 | 작업 수준의 CoerceVariableValues | book의 실행 |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ path는 실제 오류가 난 필드까지 가리킨다. 첫 요소가 book 대�
 
 > 원본: https://spec.graphql.org/September2025/#sec-Handling-Execution-Errors
 
-위 응답에서 오류가 처음 생긴 위치는 name이다. 그 위치를 null로 완성하려면 String! 제약을 어겨야 하므로 Author 객체를 완성할 수 없다. 그 객체를 받는 Book.author의 타입은 Author이므로 이 위치에는 null을 둘 수 있다. 그 결과 형제 필드인 title은 응답에 남는다. 스키마의 느낌표만 바꾸면 경계가 어떻게 움직일까?
+위 응답에서 오류가 처음 생긴 위치는 name이다. 그 위치를 null로 완성하려면 String! 제약을 어겨야 하므로 Author 객체를 완성할 수 없다. 그 객체를 받는 Book.author의 타입은 Author이므로 이 위치에는 null을 둘 수 있고, 형제 필드인 title은 응답에 남는다. 다음 표는 스키마의 느낌표만 바꿨을 때 이 경계가 어디로 옮겨 가는지 보여 준다.
 
 | Query.book | Book.author | Author.name | name 읽기 실패 후 data |
 | --- | --- | --- | --- |

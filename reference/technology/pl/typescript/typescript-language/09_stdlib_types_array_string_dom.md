@@ -24,9 +24,8 @@ function sum2(values: Array<number>): number {
 - `ReadonlyArray<T>`: 배열을 변경하는 메서드(`push`, `pop`, `splice`, 인덱스 대입 등)를 타입 시스템에서 제거한 배열 타입
   - `slice`처럼 새 배열을 반환하는 읽기 전용 메서드는 그대로 남음
 - `readonly T[]`: `ReadonlyArray<T>`의 축약 표기
-  - 3.4 이전에는 이 짧은 문법이 없어 항상 제네릭 형태로 써야 함
+  - 3.4 이전에는 이 짧은 문법이 없어 항상 제네릭 형태로 써야 했음
 - 일반 배열은 `readonly` 배열에 대입 가능, 반대로 `readonly` 배열을 일반 배열 자리에 넣는 것은 불가
-  - "읽기 전용"이라는 제약이 더 강한 쪽에서 약한 쪽으로만 자연스럽게 흘러감 → 역방향은 금지
 
 ```ts
 function printAll(items: readonly string[]) {
@@ -47,7 +46,7 @@ mut = ro; // 오류: readonly -> 일반은 불가
 - 값 뒤에 `as const`를 붙이면 리터럴 타입이 넓혀지지(widening) 않음
   - 배열 리터럴 → `readonly` 튜플로 추론
   - 객체 리터럴 → 각 속성이 `readonly`인 타입으로 추론
-- 좌표, 설정값처럼 "이 값은 이후에도 바뀌지 않는다"를 타입으로 못 박고 싶을 때 유용
+- 좌표, 설정값처럼 이후에도 바뀌지 않는 값임을 타입으로 고정할 때 유용
 
 ```ts
 let point = [3, 4] as const;
@@ -111,8 +110,8 @@ const e2: LogEntry = ["error", "실패", 404];
 
 - 배열과 마찬가지로 튜플 앞에도 `readonly`를 붙여 원소 재할당을 막을 수 있음
   - `readonly [string, number]`처럼 쓰면 특정 인덱스에 값을 대입하는 순간 오류
-- 매핑된 타입에 `readonly` 수식자를 적용하면 배열, 튜플 타입도 올바르게 readonly 버전으로 변환됨
-  - 즉 `Readonly<[string, boolean]>`은 `readonly [string, boolean]`이 됨
+- 매핑된 타입에 `readonly` 수식자를 적용하면 배열, 튜플 타입도 readonly 버전으로 올바르게 변환됨
+  - 예: `Readonly<[string, boolean]>`은 `readonly [string, boolean]`이 됨
 
 ```ts
 function freeze(pair: readonly [string, number]) {
@@ -151,7 +150,7 @@ const merged = concat([1, 2] as const, ["a", "b"] as const);
 // 타입: [1, 2, "a", "b"]
 ```
 
-- 이 기능 덕분에 부분 적용(partial application)처럼 앞부분 인자와 뒷부분 인자의 타입을 각각 튜플로 캡처했다가 다시 합치는 고급 패턴도 오버로드 없이 하나의 시그니처로 표현 가능
+- 부분 적용(partial application)처럼 앞부분 인자와 뒷부분 인자의 타입을 각각 튜플로 캡처했다가 다시 합치는 패턴도 오버로드 없이 하나의 시그니처로 표현 가능
 
 > 원문: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-0.html
 
@@ -159,7 +158,7 @@ const merged = concat([1, 2] as const, ["a", "b"] as const);
 
 - 4.0부터 튜플의 각 위치에 이름을 붙일 수 있음
   - `[start: number, end: number]`처럼 쓰면 함수 매개변수 목록과 비슷한 형태 → 가독성과 에디터의 시그니처 도움말 향상
-- 레이블은 순수하게 문서화 목적 → 구조 분해 할당 시 실제 변수 이름과는 무관
+- 레이블은 문서화 용도로만 쓰임 → 구조 분해 할당 시 실제 변수 이름과는 무관
 - 한 원소에 레이블을 붙이면 같은 튜플의 나머지 원소도 모두 레이블 필요
 
 ```ts
@@ -179,10 +178,10 @@ function inRange([start, end]: Range, value: number): boolean {
 > 원문: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
 
 - JS의 `string`, `number`, `boolean`은 원시값, `String`, `Number`, `Boolean`은 이를 감싸는 내장 객체(래퍼) 생성자
-- TypeScript는 소문자로 시작하는 `string` / `number` / `boolean`을 타입으로 쓰길 강제하다시피 권장
+- TypeScript는 소문자로 시작하는 `string` / `number` / `boolean`을 타입으로 쓰도록 강하게 권장
   - 대문자 버전(`String`, `Number`, `Boolean`)도 문법상 사용 가능하지만 실무 코드에서 쓸 일은 거의 없음
-- 이유: `typeof` 연산자가 실제로 반환하는 값이 `"string"`, `"number"`, `"boolean"` → 소문자 타입이 JS 런타임의 실체와 정확히 대응
-- `symbol`, `bigint`도 마찬가지로 소문자만 존재 → 이 둘은 애초에 대문자 래퍼 타입을 타입 표기 위치에 쓰는 일이 자연스럽지 않음
+- 이유: `typeof` 연산자가 실제로 반환하는 값이 `"string"`, `"number"`, `"boolean"` → 소문자 타입이 JS 런타임의 값과 정확히 대응
+- `symbol`, `bigint`도 마찬가지로 소문자만 존재 → 대문자 래퍼 타입을 타입 표기 위치에 쓰는 것은 자연스럽지 않음
 
 ```ts
 // 권장
@@ -208,8 +207,8 @@ typeof String(1);      // "string"
 typeof new String(1);  // "object"
 ```
 
-- 문자열 원시값에 `.length`나 `.toUpperCase()` 같은 메서드를 호출하면, JS 엔진이 순간적으로 원시값을 `String` 객체로 감쌌다가(오토박싱) 메서드 실행 후 다시 버림
-  - 이 과정 덕분에 원시값도 마치 객체처럼 메서드 사용 가능
+- 문자열 원시값에 `.length`나 `.toUpperCase()` 같은 메서드를 호출하면, JS 엔진이 원시값을 일시적으로 `String` 객체로 감쌌다가(오토박싱) 메서드 실행 후 버림
+  - 이 과정 덕분에 원시값도 객체처럼 메서드 사용 가능
 - 원시값과 래퍼 객체를 `===`로 비교하면 타입 자체가 다르므로 항상 `false`
   - `==`는 타입 강제 변환이 일어나 `true`가 됨
 
@@ -221,7 +220,7 @@ a === b; // false, string vs object
 a == b;  // true, 값만 비교하도록 강제 변환됨
 ```
 
-이처럼 원시 문자열과 래퍼 객체는 비교 결과가 달라질 수 있으므로, 실무에서는 `new String(...)`으로 문자열을 만드는 것을 피한다. TypeScript에서 `String`보다 `string`을 권장하는 이유도 이 런타임 차이와 연결된다. `string`은 원시 문자열만 가리키므로 `new String(...)`이 만든 객체를 대입하면 타입 오류가 난다.
+이처럼 원시 문자열과 래퍼 객체는 비교 결과가 달라질 수 있으므로, 실무에서는 `new String(...)`으로 문자열을 만드는 것을 피한다. TypeScript에서 `String`보다 `string`을 권장하는 이유 중 하나도 이 런타임 차이다. `string`은 원시 문자열만 가리키므로 `new String(...)`이 만든 객체를 대입하면 타입 오류가 난다.
 
 ### 템플릿 리터럴 타입: 문자열 리터럴의 조합
 
@@ -328,7 +327,7 @@ w.on("nameChanged", (v) => v.toUpperCase()); // v: string
 
 ## JSON과 정규식 타입
 
-`JSON.parse`의 결과 구조는 입력 문자열에 따라 달라지고, 정규식의 캡처 그룹 개수와 이름은 패턴에 따라 달라진다. TypeScript의 타입 선언만으로는 이 구조를 미리 알 수 없다. 여기서는 `JSON`과 `RegExp`의 타입이 이런 한계를 어떻게 드러내는지, 템플릿 리터럴 타입으로는 어디까지 표현할 수 있는지 살펴본다.
+`JSON.parse`의 결과 구조는 입력 문자열에 따라 달라지고, 정규식의 캡처 그룹 개수와 이름은 패턴에 따라 달라진다. TypeScript의 타입 선언만으로는 이 구조를 미리 알 수 없다. 이 한계는 `JSON`과 `RegExp`의 타입에 그대로 드러나며, 템플릿 리터럴 타입으로는 그중 일부만 표현할 수 있다.
 
 ### JSON 타입: `any`로 열려 있는 이유
 
@@ -343,7 +342,7 @@ interface JSON {
 }
 ```
 
-`JSON.parse`는 반환 타입이 `any`다. JSON 문자열의 내용을 실행 시점에 알 수 있으므로 컴파일러가 결과 구조를 미리 검증하지 못한다. 파싱 결과를 인터페이스 타입의 변수에 대입해도 실제 값이 그 구조라는 보장은 없다. 이를 확인하려면 zod, io-ts 같은 스키마 검사 도구나 사용자 정의 타입 가드를 거쳐야 한다.
+`JSON.parse`는 반환 타입이 `any`다. JSON 문자열의 내용은 실행 시점에야 알 수 있으므로 컴파일러가 결과 구조를 미리 검증하지 못한다. 파싱 결과를 인터페이스 타입의 변수에 대입해도 실제 값이 그 구조라는 보장은 없다. 이를 확인하려면 zod, io-ts 같은 스키마 검사 도구나 사용자 정의 타입 가드를 거쳐야 한다.
 
 ```ts
 interface User {
@@ -361,8 +360,8 @@ function parseUser(text: string): User {
 ```
 
 - `JSON.stringify`도 `value`를 `any`로 받음
-  - `undefined`, 함수, `Symbol`은 JSON으로 직렬화될 수 없는 값이라 객체 속성에서는 통째로 생략되고, 배열 원소로 들어가면 `null`로 바뀜
-  - 이 규칙은 타입 시스템이 아니라 런타임 동작 → 타입만 보고는 어떤 속성이 사라질지 알 수 없음을 기억해야 함
+  - `undefined`, 함수, `Symbol`은 JSON으로 직렬화될 수 없는 값이라 객체 속성에서는 생략되고, 배열 원소로 들어가면 `null`로 바뀜
+  - 이 규칙은 타입 시스템이 아니라 런타임 동작 → 타입만 보고는 어떤 속성이 사라질지 알 수 없음
 
 ```ts
 const payload = { name: "a", onClick: () => {}, tag: undefined };
@@ -376,12 +375,12 @@ JSON.stringify(payload); // '{"name":"a"}': onClick, tag 모두 사라짐
 
 > 원문: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
 
-- `RegExp`는 리터럴(`/ab+c/i`)이나 생성자(`new RegExp("ab+c", "i")`)로 생성 가능, 다음과 같은 읽기 전용 속성 보유
+- `RegExp`는 리터럴(`/ab+c/i`)이나 생성자(`new RegExp("ab+c", "i")`)로 생성 가능하며, 다음과 같은 읽기 전용 속성이 있음
   - `source`: 플래그를 뺀 패턴 문자열
   - `flags`: 적용된 플래그 전체 문자열
   - `global` / `ignoreCase` / `multiline` / `sticky` / `unicode` / `dotAll` / `hasIndices`: 각 플래그(`g i m y u s d`)의 개별 boolean
   - `lastIndex`: `g`, `y` 플래그가 있을 때 다음 검색 시작 위치(읽기/쓰기 가능)
-- 이 속성들은 패턴이 컴파일 시점에 문자열로만 존재 → 리터럴로 작성해도 `flags`나 `global` 같은 값이 리터럴 타입으로 좁혀지지 않고 `string`, `boolean`으로만 잡힘
+- 패턴은 컴파일 시점에 문자열로만 존재 → 리터럴로 작성해도 `flags`나 `global` 같은 속성은 리터럴 타입으로 좁혀지지 않고 `string`, `boolean`으로 추론됨
 
 ```ts
 const re = /\d+/g;
@@ -402,8 +401,8 @@ re.global; // 타입은 boolean (실제 값은 true지만 리터럴로 좁혀지
   - `input`: 검색 대상이 된 원본 문자열
   - `groups`: 이름 붙은 캡처 그룹 객체(없으면 `undefined`)
 - TypeScript는 이를 `interface RegExpExecArray extends Array<string> { index: number; input: string; groups?: { [key: string]: string } }`로 정의
-  - 중요한 지점: `groups`의 타입이 패턴과 무관하게 항상 `{ [key: string]: string } | undefined`
-  - 즉 `(?<year>\d+)-(?<month>\d+)` 같은 패턴을 써도 TypeScript는 `groups.year`가 존재한다는 것을 알지 못하고, 인덱스 시그니처를 통한 `string | undefined` 접근만 허용
+  - `groups`의 타입은 패턴과 무관하게 항상 `{ [key: string]: string } | undefined`
+  - 따라서 `(?<year>\d+)-(?<month>\d+)` 같은 패턴을 써도 TypeScript는 `groups.year`가 존재한다는 것을 알지 못하고, 인덱스 시그니처를 통한 `string | undefined` 접근만 허용
 
 ```ts
 const re = /(?<year>\d{4})-(?<month>\d{2})/;
@@ -432,13 +431,13 @@ type ISODate = `${number}-${number}-${number}`;
 const d: ISODate = "2024-05-01"; // OK
 ```
 
-- 물론 템플릿 리터럴 타입은 실제 정규식처럼 자릿수, 값의 범위를 세밀하게 제약하지는 못함(`${number}`는 자릿수 제한이 없음)
-- 그래도 `RegExpExecArray.groups`가 항상 `string` 인덱스 시그니처로만 잡히는 것과 달리, 문자열의 정적인 형태를 타입으로 표현하고 싶을 때는 정규식 대신 템플릿 리터럴 타입을 쓰는 편이 컴파일 타임 검증을 받을 수 있어 유리
-- 반대로 `JSON.parse`처럼 아예 런타임 입력에 의존하는 값은 템플릿 리터럴 타입으로도 좁힐 수 없음 → 여전히 별도의 런타임 검증 필요
+- 템플릿 리터럴 타입은 실제 정규식처럼 자릿수, 값의 범위를 세밀하게 제약하지는 못함(`${number}`는 자릿수 제한이 없음)
+- 그래도 문자열의 정적인 형태를 타입으로 표현할 때는, `RegExpExecArray.groups`가 항상 `string` 인덱스 시그니처로만 추론되는 정규식보다 컴파일 타임 검증을 받을 수 있는 템플릿 리터럴 타입이 유리
+- 반대로 `JSON.parse`처럼 런타임 입력에 의존하는 값은 템플릿 리터럴 타입으로도 좁힐 수 없음 → 여전히 별도의 런타임 검증 필요
 
 ## DOM 라이브러리 기초와 Event/EventTarget 타입
 
-TypeScript는 브라우저가 제공하는 DOM API의 타입을 `lib.dom.d.ts`에 정의한다. `document`, `window`, `HTMLElement`, `Event` 등이 여기에 포함되며, 프로젝트에서 이 선언을 사용할지는 `tsconfig.json`의 `lib` 옵션으로 정한다. 먼저 DOM 타입의 구성과 설정을 살펴본 뒤 `EventTarget`과 `Event`의 타입을 알아본다.
+TypeScript는 브라우저가 제공하는 DOM API의 타입을 `lib.dom.d.ts`에 정의한다. `document`, `window`, `HTMLElement`, `Event` 등이 여기에 포함되며, 프로젝트에서 이 선언을 사용할지는 `tsconfig.json`의 `lib` 옵션으로 정한다.
 
 ### lib.dom.d.ts: DOM 타입은 어디서 오는가
 
@@ -455,8 +454,8 @@ const app = document.getElementById("app");
 app?.append("hello"); // null일 수 있으므로 옵셔널 체이닝 필요
 ```
 
-- `createElement`, `querySelector`, `querySelectorAll`은 태그 이름을 제네릭 키로 받아 `HTMLElementTagNameMap`을 조회하는 오버로드 보유
-  - `"a"`를 넘기면 `HTMLAnchorElement`, `"div"`를 넘기면 `HTMLDivElement`가 나오고, 맵에 없는 임의 문자열을 넘기면 범용 `HTMLElement`로 떨어짐
+- `createElement`, `querySelector`, `querySelectorAll`은 태그 이름을 제네릭 키로 받아 `HTMLElementTagNameMap`을 조회하는 오버로드가 있음
+  - `"a"`를 넘기면 `HTMLAnchorElement`, `"div"`를 넘기면 `HTMLDivElement`를 반환하고, 맵에 없는 임의 문자열을 넘기면 범용 `HTMLElement`를 반환
 
 ```ts
 const link = document.createElement("a"); // HTMLAnchorElement
@@ -498,8 +497,8 @@ const custom = document.createElement("my-widget"); // HTMLElement (맵에 없�
 }
 ```
 
-- `lib`을 지정하면 `target`이 정해주던 기본값 전체가 덮어써짐에 유의
-  - 즉 `lib: ["dom"]`처럼 ES 버전을 빼먹으면 `Promise`, `Map` 같은 최신 내장 타입도 함께 사라짐
+- `lib`을 지정하면 `target`에 따른 기본값 전체를 덮어씀
+  - `lib: ["dom"]`처럼 ES 버전을 빠뜨리면 `Promise`, `Map` 같은 최신 내장 타입도 함께 사라짐
 
 ### EventTarget: 이벤트를 주고받는 객체의 공통 인터페이스
 
@@ -587,7 +586,7 @@ document.addEventListener("click", function handler(e: Event) {
 });
 ```
 
-- `target`, `currentTarget`은 타입이 `EventTarget | null`로 넓게 잡혀 있어 구체적인 요소 메서드(`.value`, `.classList` 등)를 쓰려면 `instanceof`로 좁히거나 타입 단언 필요
+- `target`, `currentTarget`의 타입은 `EventTarget | null`로 넓으므로, 구체적인 요소 메서드(`.value`, `.classList` 등)를 쓰려면 `instanceof`로 좁히거나 타입 단언 필요
 
 ```ts
 function onInput(e: Event) {

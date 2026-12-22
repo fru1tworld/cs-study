@@ -7,7 +7,7 @@
 <a id="구성-언어-개요"></a>
 ### 구성 언어 개요
 
-Alloy는 HCL과 문법 구조가 유사한 자체 구성 언어(Alloy syntax)를 사용한다. 이전에는 River라는 이름으로 불렸으며, 다음과 같은 특징이 있다.
+Alloy는 HCL과 문법 구조가 유사한 자체 구성 언어(Alloy syntax)를 사용한다. 이전에는 River라는 이름으로 불렸다.
 
 #### 특징
 
@@ -245,7 +245,7 @@ loki.process "extract" {
 <component_type>.<label>.<exported_field>
 ```
 
-컴포넌트 종류, 라벨, 출력 필드를 점으로 이어 다음처럼 참조한다.
+예를 들어 다음과 같이 참조한다.
 
 - `prometheus.exporter.unix.default.targets`
 - `loki.write.default.receiver`
@@ -618,7 +618,7 @@ loki.write "default" {
 <a id="개요"></a>
 ### 개요
 
-구성 블록(Configuration Blocks)은 Alloy 자체의 동작을 제어한다. 앞에서 데이터를 수집하고 전달하던 컴포넌트와 달리, 자체 로깅이나 모듈 입력 같은 설정을 담당한다.
+구성 블록(Configuration Blocks)은 Alloy 자체의 동작을 제어한다. 데이터를 수집하고 전달하는 컴포넌트와 달리, 자체 로깅이나 모듈 입력 같은 설정을 담당한다.
 
 #### 컴포넌트 vs 구성 블록
 

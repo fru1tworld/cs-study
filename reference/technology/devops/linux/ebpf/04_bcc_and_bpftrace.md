@@ -246,7 +246,7 @@ while True:
 
 #### 기타
 
-- `trace`: 임의 함수 trace (강력)
+- `trace`: 임의 함수 trace
 - `argdist`: 함수 인자 분포
 - `stackcount`: 함수 호출별 스택 카운트
 - `dbslower`: MySQL/Postgres 느린 쿼리
@@ -326,7 +326,7 @@ ls /usr/sbin/*-libbpf       # 또는 /usr/share/bcc/libbpf-tools/
 
 #### bpftrace
 
-- 원라이너 빠른 디버깅에는 bpftrace가 더 편함 (다음 챕터 참고).
+- 원라이너로 빠르게 디버깅할 때는 bpftrace가 더 편함 (다음 챕터 참고).
 
 #### 마이그레이션 가이드
 

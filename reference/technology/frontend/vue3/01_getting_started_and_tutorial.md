@@ -130,8 +130,7 @@ const count = ref(0)
 
 - **반응성(reactivity)**: Vue는 JavaScript 상태 변화를 자동으로 추적하고, 변화가 발생하면 DOM을 효율적으로 업데이트합니다.
 
-버튼을 누르면 `count`가 바뀌고, Vue가 그 값에 맞춰 화면을 갱신합니다. 이후 튜토리얼에서 상태 선언과 이벤트 처리를 나눠 살펴봅니다.
-
+버튼을 누르면 `count`가 바뀌고, Vue가 그 값에 맞춰 화면을 갱신합니다.
 **사전 지식**
 이후 문서는 독자가 HTML, CSS, JavaScript에 기본적으로 익숙하다는 것을 전제로 합니다. 프론트엔드 개발이 완전히 처음이라면, 프레임워크부터 바로 시작하는 것은 좋은 선택이 아닐 수 있습니다. 기본기를 익힌 후 다시 돌아오세요! 필요하다면 [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/A_re-introduction_to_JavaScript), [HTML](https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML), [CSS](https://developer.mozilla.org/en-US/docs/Learn/CSS/First_steps) 개요를 통해 본인의 지식 수준을 확인할 수 있습니다. 다른 프레임워크 경험이 있다면 도움이 되지만, 필수는 아닙니다.
 
@@ -148,9 +147,9 @@ Vue는 프론트엔드 개발에 흔히 필요한 기능을 제공하는 프레�
 - Jamstack / 정적 사이트 생성(SSG)
 - 데스크탑, 모바일, WebGL, 심지어 터미널까지 타겟팅
 
-이러한 개념들이 어렵게 느껴진다면 걱정하지 마세요! 튜토리얼과 가이드는 기본적인 HTML과 JavaScript 지식만 있으면 따라올 수 있으며, 이 중 어느 분야에서도 전문가일 필요는 없습니다.
+이 개념들이 낯설어도 괜찮습니다. 튜토리얼과 가이드는 기본적인 HTML과 JavaScript 지식만 있으면 따라올 수 있으며, 이 중 어느 분야에서도 전문가일 필요는 없습니다.
 
-경험이 많은 개발자라면 Vue를 스택에 어떻게 통합하는 것이 최적인지, 또는 이러한 용어들이 무엇을 의미하는지 궁금할 수 있습니다. 이에 대해서는 [Vue 사용 방법](01_getting_started_and_tutorial.md#guide-extras-ways-of-using-vue)에서 더 자세히 다룹니다.
+각 용어의 의미와 Vue를 스택에 통합하는 최적의 방법은 [Vue 사용 방법](01_getting_started_and_tutorial.md#guide-extras-ways-of-using-vue)에서 더 자세히 다룹니다.
 
 사용 방식이 달라져도 상태, 템플릿, 컴포넌트에 대한 기본 개념은 공통으로 적용됩니다. 작은 화면에 Vue를 도입한 뒤 더 큰 애플리케이션으로 확장할 때도 같은 지식을 이어서 사용할 수 있습니다. Vue를 "점진적 프레임워크"라고 부르는 이유입니다.
 
@@ -209,7 +208,7 @@ button {
 
 
 
-SFC는 Vue의 대표적인 기능이며, **빌드 설정이 필요한 경우** Vue 컴포넌트를 작성하는 권장 방식입니다. [SFC의 사용 방법과 이유](01_getting_started_and_tutorial.md#guide-scaling-up-sfc)에 대해 더 자세히 알아볼 수 있지만, 지금은 Vue가 모든 빌드 도구 설정을 대신 처리해준다는 것만 알아두세요.
+SFC는 Vue의 대표적인 기능이며, **빌드 설정이 필요한 경우** Vue 컴포넌트를 작성하는 권장 방식입니다. 빌드 도구 설정은 모두 Vue가 대신 처리해 줍니다. 자세한 내용은 [SFC의 사용 방법과 이유](01_getting_started_and_tutorial.md#guide-scaling-up-sfc)를 참고하세요.
 
 <a id="guide-introduction-api-styles"></a>
 
@@ -291,11 +290,11 @@ onMounted(() => {
 <a id="guide-introduction-which-to-choose"></a>
 
 #### 무엇을 선택해야 할까요?
-두 API 스타일 모두 일반적인 사용 사례를 완벽하게 지원할 수 있습니다. 이들은 동일한 기반 시스템 위에서 동작하는 서로 다른 인터페이스입니다. 실제로 옵션 API는 컴포지션 API 위에 구현되어 있습니다! Vue에 대한 기본 개념과 지식은 두 스타일 모두에 공통적으로 적용됩니다.
+두 API 스타일 모두 일반적인 사용 사례를 완전히 지원합니다. 둘은 동일한 기반 시스템 위에서 동작하는 서로 다른 인터페이스이며, 실제로 옵션 API는 컴포지션 API 위에 구현되어 있습니다. Vue의 기본 개념과 지식은 두 스타일에 공통으로 적용됩니다.
 
 옵션 API는 "컴포넌트 인스턴스"(예시에서 본 `this`) 개념을 중심으로 하며, OOP 언어 배경을 가진 사용자에게는 클래스 기반의 사고방식과 더 잘 맞을 수 있습니다. 또한 반응성의 세부 사항을 추상화하고 옵션 그룹을 통한 코드 구조화를 강제하여 초보자에게 더 친숙합니다.
 
-컴포지션 API는 함수 스코프 내에서 반응형 상태 변수를 직접 선언하고, 여러 함수에서 상태를 조합하여 복잡성을 다루는 데 중점을 둡니다. 더 자유로운 형태이며, 효과적으로 사용하려면 Vue의 반응성 동작에 대한 이해가 필요합니다. 그 대신, 더 강력한 로직 구성 및 재사용 패턴을 가능하게 합니다.
+컴포지션 API는 함수 스코프 내에서 반응형 상태 변수를 직접 선언하고, 여러 함수에서 상태를 조합하여 복잡성을 다루는 데 중점을 둡니다. 형태가 더 자유로워 효과적으로 사용하려면 Vue의 반응성 동작을 이해해야 하지만, 그만큼 로직을 구성하고 재사용하는 패턴의 폭이 넓습니다.
 
 두 스타일의 비교와 컴포지션 API의 잠재적 이점에 대해서는 [컴포지션 API FAQ](06_reactivity_and_rendering_in_depth.md#guide-extras-composition-api-faq)에서 더 알아볼 수 있습니다.
 
@@ -319,7 +318,7 @@ Vue가 처음이라면, 다음과 같이 권장합니다:
 <a id="guide-introduction-pick-your-learning-path"></a>
 
 ### 학습 경로 선택하기
-개발자마다 학습 스타일이 다릅니다. 본인에게 맞는 학습 경로를 자유롭게 선택하세요. 물론 가능하다면 모든 내용을 한 번씩 훑어보는 것을 추천합니다!
+개발자마다 학습 스타일이 다르므로 본인에게 맞는 경로를 선택하세요. 가능하다면 모든 내용을 한 번씩 훑어보는 것을 추천합니다.
 
   [튜토리얼 해보기     직접 실습하며 배우는 것을 선호하는 분들을 위한 경로입니다.](01_getting_started_and_tutorial.md#tutorial-index)
   [가이드 읽기     가이드는 프레임워크의 모든 측면을 자세히 안내합니다.](01_getting_started_and_tutorial.md#guide-quick-start)
@@ -488,7 +487,7 @@ $ bun run build
 
 여기서는 [unpkg](https://unpkg.com/)를 사용했지만, [jsdelivr](https://www.jsdelivr.com/package/npm/vue)나 [cdnjs](https://cdnjs.com/libraries/vue) 등 npm 패키지를 제공하는 다른 CDN도 사용할 수 있습니다. 물론 이 파일을 다운로드하여 직접 서비스할 수도 있습니다.
 
-CDN에서 Vue를 사용할 때는 "빌드 단계"가 필요하지 않습니다. 이로 인해 설정이 훨씬 간단해지며, 정적 HTML을 보강하거나 백엔드 프레임워크와 통합할 때 적합합니다. 하지만 싱글 파일 컴포넌트(SFC) 문법은 사용할 수 없습니다.
+CDN에서 Vue를 사용할 때는 "빌드 단계"가 필요하지 않습니다. 그래서 설정이 훨씬 간단하고, 정적 HTML을 보강하거나 백엔드 프레임워크와 통합할 때 적합합니다. 하지만 싱글 파일 컴포넌트(SFC) 문법은 사용할 수 없습니다.
 
 <a id="guide-quick-start-using-the-global-build"></a>
 
@@ -545,13 +544,13 @@ CDN에서 Vue를 사용할 때는 "빌드 단계"가 필요하지 않습니다. 
 [CodePen 데모 >](https://codepen.io/vuejs-examples/pen/eYQpQEG)
 
 **참고**
-가이드 전반에 걸쳐 많은 컴포지션 API 예제가 `<script setup>` 문법을 사용할 예정인데, 이 문법을 사용하려면 빌드 도구가 필요합니다. 빌드 단계 없이 컴포지션 API를 사용하려면 [`setup()` 옵션](07_composition_and_reactivity_apis.md#api-composition-api-setup) 사용법을 참고하세요.
+가이드의 많은 컴포지션 API 예제는 `<script setup>` 문법을 사용하며, 이 문법에는 빌드 도구가 필요합니다. 빌드 단계 없이 컴포지션 API를 사용하려면 [`setup()` 옵션](07_composition_and_reactivity_apis.md#api-composition-api-setup) 사용법을 참고하세요.
 
 
 <a id="guide-quick-start-using-the-es-module-build"></a>
 
 #### ES 모듈 빌드 사용하기
-이후 문서에서는 주로 [ES 모듈](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) 문법을 사용할 것입니다. 대부분의 최신 브라우저는 ES 모듈을 기본적으로 지원하므로, 다음과 같이 CDN에서 네이티브 ES 모듈로 Vue를 사용할 수 있습니다:
+이후 문서에서는 주로 [ES 모듈](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) 문법을 사용합니다. 대부분의 최신 브라우저는 ES 모듈을 기본적으로 지원하므로, 다음과 같이 CDN에서 네이티브 ES 모듈로 Vue를 사용할 수 있습니다:
 
 
 **옵션 API**
@@ -597,7 +596,7 @@ CDN에서 Vue를 사용할 때는 "빌드 단계"가 필요하지 않습니다. 
 
 
 
-여기서는 `<script type="module">`을 사용하고, 가져오는 CDN URL이 Vue의 **ES 모듈 빌드**를 가리키고 있다는 점에 주의하세요.
+여기서는 `<script type="module">`을 사용하며, 가져오는 CDN URL이 Vue의 **ES 모듈 빌드**를 가리킨다는 점에 주의하세요.
 
 
 **옵션 API**
@@ -615,7 +614,7 @@ CDN에서 Vue를 사용할 때는 "빌드 단계"가 필요하지 않습니다. 
 <a id="guide-quick-start-enabling-import-maps"></a>
 
 #### Import maps 활성화하기
-위 예제에서는 전체 CDN URL에서 import하고 있지만, 이후 문서에서는 다음과 같은 코드를 자주 보게 될 것입니다:
+위 예제는 전체 CDN URL에서 import하지만, 이후 문서에서는 다음과 같은 코드를 자주 사용합니다:
 
 ```js
 import { createApp } from 'vue'
@@ -694,13 +693,13 @@ Import Maps는 비교적 새로운 브라우저 기능입니다. [지원 범위]
 **프로덕션 사용 시 주의사항**
 지금까지의 예제는 Vue의 개발용 빌드를 사용하고 있습니다. CDN에서 Vue를 프로덕션에 사용할 계획이라면 [프로덕션 배포 가이드](05_scaling_typescript_and_best_practices.md#guide-best-practices-production-deployment-without-build-tools)를 반드시 참고하세요.
 
-빌드 시스템 없이 Vue를 사용하는 것도 가능하지만, 예전 같으면 [`jquery/jquery`](https://github.com/jquery/jquery)를, 요즘이라면 [`alpinejs/alpine`](https://github.com/alpinejs/alpine)을 골랐을 만한 상황에서는 대안인 [`vuejs/petite-vue`](https://github.com/vuejs/petite-vue)가 더 적합할 수 있습니다.
+빌드 시스템 없이 Vue를 사용할 수도 있지만, 예전에는 [`jquery/jquery`](https://github.com/jquery/jquery)를, 요즘에는 [`alpinejs/alpine`](https://github.com/alpinejs/alpine)을 쓸 만한 상황이라면 [`vuejs/petite-vue`](https://github.com/vuejs/petite-vue)가 더 적합한 대안일 수 있습니다.
 
 
 <a id="guide-quick-start-splitting-up-the-modules"></a>
 
 #### 모듈 분리하기
-가이드를 따라 더 깊이 들어갈수록, 코드를 관리하기 쉽게 여러 JavaScript 파일로 분리해야 할 수도 있습니다. 예를 들어:
+가이드를 진행하다 보면 코드를 관리하기 쉽게 여러 JavaScript 파일로 분리해야 할 수도 있습니다. 예를 들어:
 
 ```html [index.html]
 <div id="app"></div>
@@ -744,13 +743,13 @@ export default {
 
 
 
-위의 `index.html`을 브라우저에서 직접 열면, ES 모듈은 `file://` 프로토콜에서는 동작하지 않기 때문에 오류가 발생합니다. 브라우저가 로컬 파일을 열 때 사용하는 프로토콜이 바로 `file://`입니다.
+위의 `index.html`을 브라우저에서 직접 열면 오류가 발생합니다. 브라우저는 로컬 파일을 `file://` 프로토콜로 여는데, ES 모듈은 이 프로토콜에서 동작하지 않기 때문입니다.
 
-보안상의 이유로, ES 모듈은 `http://` 프로토콜에서만 동작합니다. 즉, 브라우저가 웹에서 페이지를 열 때 사용하는 프로토콜입니다. 로컬 컴퓨터에서 ES 모듈을 사용하려면, 반드시 `index.html`을 `http://` 프로토콜로 제공해야 하며, 이를 위해 로컬 HTTP 서버가 필요합니다.
+보안상의 이유로, ES 모듈은 브라우저가 웹에서 페이지를 열 때 사용하는 `http://` 프로토콜에서만 동작합니다. 로컬 컴퓨터에서 ES 모듈을 사용하려면 로컬 HTTP 서버를 두고 `index.html`을 `http://` 프로토콜로 제공해야 합니다.
 
 로컬 HTTP 서버를 시작하려면, 먼저 [Node.js](https://nodejs.org/en/)가 설치되어 있는지 확인한 후, HTML 파일이 있는 디렉터리에서 커맨드 라인으로 `npx serve`를 실행하세요. 정적 파일을 올바른 MIME 타입으로 제공할 수 있는 다른 HTTP 서버를 사용해도 됩니다.
 
-가져온 컴포넌트의 템플릿(template)이 JavaScript 문자열로 인라인되어 있다는 점을 눈치챘을 수도 있습니다. VS Code를 사용한다면 [es6-string-html](https://marketplace.visualstudio.com/items?itemName=Tobermory.es6-string-html) 확장 프로그램을 설치하고, 문자열 앞에 `/*html*/` 주석을 붙이면 문법 하이라이팅을 받을 수 있습니다.
+가져온 컴포넌트의 템플릿(template)은 JavaScript 문자열로 인라인되어 있습니다. VS Code를 사용한다면 [es6-string-html](https://marketplace.visualstudio.com/items?itemName=Tobermory.es6-string-html) 확장 프로그램을 설치하고, 문자열 앞에 `/*html*/` 주석을 붙이면 문법 하이라이팅을 받을 수 있습니다.
 
 <a id="guide-quick-start-frameworks"></a>
 
@@ -764,11 +763,11 @@ export default {
 **참고**
 일반적으로 SSR이 필요한 경우에만 프레임워크를 사용하는 것을 권장합니다.
 
-SSR이 필요하지 않다면 [Vite](https://vite.dev/)만 사용해도 충분합니다(위의 [Vue 애플리케이션 생성하기](01_getting_started_and_tutorial.md#guide-quick-start-creating-a-vue-application) 섹션에서 스캐폴딩하는 것이 바로 이 구성입니다).
+SSR이 필요하지 않다면 [Vite](https://vite.dev/)만 사용해도 충분합니다(위의 [Vue 애플리케이션 생성하기](01_getting_started_and_tutorial.md#guide-quick-start-creating-a-vue-application) 섹션에서 스캐폴딩하는 구성입니다).
 
 
 **안내**
-Vue 프레임워크는 일반적으로 내부에서 Vite를 사용하므로, SSR이 필요하지 않다면 Vue 프레임워크 대신 Vite를 직접 사용하는 편이 설정이 더 간단합니다. 다만 프레임워크는 UI 테마와 같은 기능을 추가로 지원하므로, 이런 기능이 Vite만 사용하는 대신 Vue 프레임워크를 선택할 이유가 될 수도 있습니다.
+Vue 프레임워크는 일반적으로 내부에서 Vite를 사용하므로, SSR이 필요하지 않다면 Vue 프레임워크 대신 Vite를 직접 사용하는 편이 설정이 더 간단합니다. 다만 UI 테마처럼 프레임워크가 추가로 지원하는 기능이 필요해서 Vue 프레임워크를 선택할 수도 있습니다.
 
 
 <a id="guide-quick-start-next-steps"></a>
@@ -791,26 +790,26 @@ Vue 프레임워크는 일반적으로 내부에서 Vite를 사용하므로, SSR
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/extras/ways-of-using-vue.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/extras/ways-of-using-vue.md
 
-우리는 웹에 "모두에게 맞는 하나의 정답"이 있다고 생각하지 않습니다. 그래서 Vue는 유연하고 점진적으로 도입할 수 있도록 설계되었습니다. 사용 사례에 따라 Vue는 스택의 복잡성, 개발자 경험, 최종 성능 사이에서 최적의 균형을 이룰 수 있도록 다양한 방식으로 사용할 수 있습니다.
+우리는 웹에 "모두에게 맞는 하나의 정답"이 있다고 생각하지 않습니다. 그래서 Vue는 유연하고 점진적으로 도입할 수 있도록 설계되었습니다. 스택의 복잡성, 개발자 경험, 최종 성능 사이에서 최적의 균형을 이루도록 사용 사례에 맞는 방식을 고를 수 있습니다.
 
 <a id="guide-extras-ways-of-using-vue-standalone-script"></a>
 
 ### 독립형 스크립트
-Vue는 독립형 스크립트 파일로 사용할 수 있습니다. 빌드 단계가 필요하지 않습니다! 이미 백엔드 프레임워크가 대부분의 HTML을 렌더링(rendering)하고 있거나, 프론트엔드 로직이 빌드 단계를 둘 만큼 복잡하지 않다면, Vue를 스택에 통합하기에는 이 방법이 가장 쉽습니다. 이런 경우 Vue를 jQuery의 더 선언적인 대체재로 생각할 수 있습니다.
+Vue는 빌드 단계 없이 독립형 스크립트 파일로 사용할 수 있습니다. 이미 백엔드 프레임워크가 대부분의 HTML을 렌더링(rendering)하고 있거나, 프론트엔드 로직이 빌드 단계를 둘 만큼 복잡하지 않다면, Vue를 스택에 통합하기에는 이 방법이 가장 쉽습니다. 이런 경우 Vue를 jQuery의 더 선언적인 대체재로 생각할 수 있습니다.
 
 이전에는 기존 HTML을 점진적으로 향상시키는 데 특화된 [petite-vue](https://github.com/vuejs/petite-vue)라는 대체 배포판을 제공했지만, petite-vue는 더 이상 적극적으로 유지 관리되지 않으며, 마지막 버전은 Vue 3.2.27에서 배포되었습니다.
 
 <a id="guide-extras-ways-of-using-vue-embedded-web-components"></a>
 
 ### 내장 웹 컴포넌트
-Vue를 사용하여 [표준 웹 컴포넌트](06_reactivity_and_rendering_in_depth.md#guide-extras-web-components)를 만들 수 있으며, 이 컴포넌트(component)는 렌더링 방식에 상관없이 어떤 HTML 페이지에도 삽입할 수 있습니다. 이 옵션을 사용하면 Vue를 소비자와 완전히 독립적인 방식으로 활용할 수 있습니다. 이렇게 만든 웹 컴포넌트는 레거시 애플리케이션, 정적 HTML, 또는 다른 프레임워크로 구축된 애플리케이션에도 삽입할 수 있습니다.
+Vue를 사용하여 [표준 웹 컴포넌트](06_reactivity_and_rendering_in_depth.md#guide-extras-web-components)를 만들 수 있으며, 이 컴포넌트(component)는 렌더링 방식에 상관없이 어떤 HTML 페이지에도 삽입할 수 있습니다. 이렇게 만든 웹 컴포넌트는 사용하는 쪽과 완전히 독립적이어서 레거시 애플리케이션, 정적 HTML, 또는 다른 프레임워크로 구축된 애플리케이션에도 삽입할 수 있습니다.
 
 <a id="guide-extras-ways-of-using-vue-single-page-application-spa"></a>
 
 ### 싱글 페이지 애플리케이션(SPA)
-일부 애플리케이션은 사용자가 한 세션에서 여러 단계를 거치며 상호작용하고, 프론트엔드에서도 복잡한 상태 로직을 처리해야 합니다. 이러한 애플리케이션을 구축하는 가장 좋은 방법은 Vue가 전체 페이지를 제어할 뿐만 아니라, 데이터 업데이트와 내비게이션도 페이지를 새로 고침하지 않고 처리하는 아키텍처를 사용하는 것입니다. 이러한 유형의 애플리케이션을 일반적으로 싱글 페이지 애플리케이션(SPA)이라고 합니다.
+일부 애플리케이션은 사용자가 한 세션에서 여러 단계를 거치며 상호작용하고, 프론트엔드에서도 복잡한 상태 로직을 처리해야 합니다. 이런 애플리케이션에는 Vue가 전체 페이지를 제어하면서 데이터 업데이트와 내비게이션도 페이지를 새로 고침하지 않고 처리하는 아키텍처가 가장 좋습니다. 이러한 유형의 애플리케이션을 일반적으로 싱글 페이지 애플리케이션(SPA)이라고 합니다.
 
-Vue는 현대적인 SPA를 구축하기 위한 핵심 라이브러리와 [포괄적인 툴링 지원](05_scaling_typescript_and_best_practices.md#guide-scaling-up-tooling)을 갖추고 있으며, 뛰어난 개발자 경험을 제공합니다. 여기에는 다음이 포함됩니다:
+Vue는 현대적인 SPA를 구축하기 위한 핵심 라이브러리와 [포괄적인 툴링 지원](05_scaling_typescript_and_best_practices.md#guide-scaling-up-tooling)을 제공합니다. 여기에는 다음이 포함됩니다:
 
 - 클라이언트 사이드 라우터(router)
 - 매우 빠른 빌드 도구 체인
@@ -824,22 +823,22 @@ SPA는 일반적으로 백엔드가 API 엔드포인트를 노출해야 하지�
 <a id="guide-extras-ways-of-using-vue-fullstack-ssr"></a>
 
 ### 풀스택 / SSR
-순수 클라이언트 사이드 SPA는 앱이 SEO와 콘텐츠 표시 시간에 민감할 때 문제가 될 수 있습니다. 이는 브라우저가 대부분 비어 있는 HTML 페이지를 받게 되고, JavaScript가 로드될 때까지 아무것도 렌더링하지 못하기 때문입니다.
+순수 클라이언트 사이드 SPA는 앱이 SEO와 콘텐츠 표시 시간에 민감할 때 문제가 될 수 있습니다. 브라우저가 대부분 비어 있는 HTML 페이지를 받고, JavaScript가 로드될 때까지 아무것도 렌더링하지 못하기 때문입니다.
 
-Vue는 Vue 앱을 서버에서 HTML 문자열로 "렌더링"할 수 있는 일급 API를 제공합니다. 이를 통해 서버는 이미 렌더링된 HTML을 반환할 수 있어, 최종 사용자는 JavaScript가 다운로드되는 동안에도 즉시 콘텐츠를 볼 수 있습니다. 이후 Vue는 클라이언트 측에서 애플리케이션을 "하이드레이트"하여 상호작용이 가능하게 만듭니다. 이를 [서버 사이드 렌더링(SSR)](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr)이라고 하며, [Largest Contentful Paint (LCP)](https://web.dev/lcp/)와 같은 Core Web Vital 지표를 크게 개선합니다.
+Vue는 Vue 앱을 서버에서 HTML 문자열로 "렌더링"하는 일급 API를 제공합니다. 서버가 이미 렌더링된 HTML을 반환할 수 있으므로, 최종 사용자는 JavaScript가 다운로드되는 동안에도 즉시 콘텐츠를 볼 수 있습니다. 이후 Vue는 클라이언트 측에서 애플리케이션을 "하이드레이트"하여 상호작용이 가능하게 만듭니다. 이를 [서버 사이드 렌더링(SSR)](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr)이라고 하며, [Largest Contentful Paint (LCP)](https://web.dev/lcp/)와 같은 Core Web Vital 지표를 크게 개선합니다.
 
 이 패러다임 위에 구축된 더 높은 수준의 [Vue 프레임워크](01_getting_started_and_tutorial.md#guide-quick-start-frameworks)도 있으며, 이러한 프레임워크는 풀스택 애플리케이션을 개발할 수 있도록 SSR을 기본적으로 지원합니다.
 
 <a id="guide-extras-ways-of-using-vue-jamstack-ssg"></a>
 
 ### JAMStack / SSG
-필요한 데이터가 정적이라면 서버 사이드 렌더링을 미리 수행할 수 있습니다. 즉, 전체 애플리케이션을 HTML로 미리 렌더링하여 정적 파일로 제공할 수 있습니다. 이렇게 하면 사이트 성능이 향상되고, 각 요청마다 동적으로 페이지를 렌더링할 필요가 없으므로 배포도 훨씬 간단해집니다. Vue는 이러한 애플리케이션도 하이드레이트하여 클라이언트에서 풍부한 상호작용을 제공할 수 있습니다. 이 기술은 일반적으로 정적 사이트 생성(SSG)이라고 하며, [JAMStack](https://jamstack.org/what-is-jamstack/)이라고도 불립니다.
+필요한 데이터가 정적이라면 서버 사이드 렌더링을 미리 수행하여, 전체 애플리케이션을 정적 HTML 파일로 제공할 수 있습니다. 이렇게 하면 사이트 성능이 향상되고, 각 요청마다 동적으로 페이지를 렌더링할 필요가 없으므로 배포도 훨씬 간단해집니다. Vue는 이러한 애플리케이션도 하이드레이트하여 클라이언트에서 풍부한 상호작용을 제공할 수 있습니다. 이 기술은 일반적으로 정적 사이트 생성(SSG)이라고 하며, [JAMStack](https://jamstack.org/what-is-jamstack/)이라고도 불립니다.
 
 SSG에는 싱글 페이지와 멀티 페이지 두 가지 방식이 있습니다. 두 방식 모두 사이트를 정적 HTML로 미리 렌더링하지만, 차이점은 다음과 같습니다:
 
 - 초기 페이지 로드 후, 싱글 페이지 SSG는 페이지를 SPA로 "하이드레이트"합니다. 이 방식은 초기 JS 페이로드가 더 크고 하이드레이션(hydration) 비용도 들지만, 이후 내비게이션은 더 빨라집니다. 전체 페이지를 다시 로드하는 대신 페이지 콘텐츠만 부분적으로 업데이트하면 되기 때문입니다.
 
-- 멀티 페이지 SSG는 내비게이션할 때마다 새 페이지를 로드합니다. 장점은 최소한의 JS만 제공하거나, 상호작용이 필요 없는 경우 JS를 아예 제공하지 않아도 된다는 점입니다! [Astro](https://astro.build/)와 같은 일부 멀티 페이지 SSG 프레임워크는 "부분 하이드레이션"도 지원합니다. 이를 통해 정적 HTML 내부에 Vue 컴포넌트를 사용하여 상호작용이 가능한 "아일랜드"를 만들 수 있습니다.
+- 멀티 페이지 SSG는 내비게이션할 때마다 새 페이지를 로드합니다. 대신 최소한의 JS만 제공하면 되고, 상호작용이 필요 없는 경우에는 JS를 아예 제공하지 않아도 됩니다. [Astro](https://astro.build/)와 같은 일부 멀티 페이지 SSG 프레임워크는 "부분 하이드레이션"도 지원합니다. 이를 통해 정적 HTML 내부에 Vue 컴포넌트를 사용하여 상호작용이 가능한 "아일랜드"를 만들 수 있습니다.
 
 단순하지 않은 상호작용, 긴 세션, 내비게이션 간에 유지되는 요소/상태가 필요하다면 싱글 페이지 SSG가 더 적합합니다. 그렇지 않다면 멀티 페이지 SSG가 더 나은 선택이 될 수 있습니다.
 
@@ -924,12 +923,12 @@ const greeting = ref('Hello World!')
 
 
 
-보시다시피, Vue SFC는 고전적인 HTML, CSS, JavaScript 조합의 자연스러운 확장입니다. `<template>`, `<script>`, `<style>` 블록은 컴포넌트의 뷰, 로직, 스타일링을 동일한 파일에 캡슐화하고 함께 배치합니다. 전체 문법은 [SFC 문법 명세](08_component_and_advanced_apis.md#api-sfc-spec)에 정의되어 있습니다.
+Vue SFC는 고전적인 HTML, CSS, JavaScript 조합을 확장한 것으로, `<template>`, `<script>`, `<style>` 블록에 각각 컴포넌트의 뷰, 로직, 스타일을 담습니다. 전체 문법은 [SFC 문법 명세](08_component_and_advanced_apis.md#api-sfc-spec)에 정의되어 있습니다.
 
 <a id="guide-scaling-up-sfc-why-sfc"></a>
 
 ### SFC를 사용하는 이유
-SFC는 빌드 단계가 필요하지만, 그에 따른 많은 이점이 있습니다:
+SFC는 빌드 단계가 필요한 대신 다음과 같은 이점이 있습니다:
 
 - 익숙한 HTML, CSS, JavaScript 문법으로 모듈화된 컴포넌트 작성
 - [본질적으로 결합된 관심사의 함께 배치](01_getting_started_and_tutorial.md#guide-scaling-up-sfc-what-about-separation-of-concerns)
@@ -946,12 +945,12 @@ SFC는 Vue 프레임워크의 대표적인 기능이며, 다음과 같은 상황
 - 정적 사이트 생성(SSG)
 - 더 나은 개발 경험(DX)을 위해 빌드 단계가 정당화될 수 있는, 단순하지 않은 프론트엔드
 
-그렇다고 해도, SFC가 과하다고 느껴질 수 있는 상황이 있다는 점은 저희도 잘 알고 있습니다. 그래서 Vue는 여전히 빌드 단계 없이 순수 JavaScript로도 사용할 수 있습니다. 주로 정적인 HTML에 가벼운 상호작용만 추가하려는 경우, 점진적 향상을 위해 최적화된 6kB의 Vue 서브셋인 [petite-vue](https://github.com/vuejs/petite-vue)도 참고하실 수 있습니다.
+SFC가 과하다고 느껴지는 상황에서는 빌드 단계 없이 순수 JavaScript로도 Vue를 사용할 수 있습니다. 주로 정적인 HTML에 가벼운 상호작용만 추가하려는 경우, 점진적 향상을 위해 최적화된 6kB의 Vue 서브셋인 [petite-vue](https://github.com/vuejs/petite-vue)도 참고하실 수 있습니다.
 
 <a id="guide-scaling-up-sfc-how-it-works"></a>
 
 ### 동작 방식
-Vue SFC는 프레임워크 전용 파일 형식이며, [@vue/compiler-sfc](https://github.com/vuejs/core/tree/main/packages/compiler-sfc)에 의해 표준 JavaScript와 CSS로 사전 컴파일되어야 합니다. 컴파일된 SFC는 표준 JavaScript(ES) 모듈이므로, 적절한 빌드 설정이 있다면 SFC를 모듈처럼 import할 수 있습니다:
+Vue SFC는 프레임워크 전용 파일 형식이며, [@vue/compiler-sfc](https://github.com/vuejs/core/tree/main/packages/compiler-sfc)를 사용해 표준 JavaScript와 CSS로 사전 컴파일해야 합니다. 컴파일된 SFC는 표준 JavaScript(ES) 모듈이므로, 적절한 빌드 설정이 있다면 SFC를 모듈처럼 import할 수 있습니다:
 
 ```js
 import MyComponent from './MyComponent.vue'
@@ -967,18 +966,18 @@ SFC 내부의 `<style>` 태그는 개발 중에는 핫 업데이트를 지원하
 
 [SFC Playground](https://play.vuejs.org/)에서 SFC를 실험해보고 컴파일 과정을 탐색할 수 있습니다.
 
-실제 프로젝트에서는 보통 SFC 컴파일러를 [Vite](https://vite.dev/)나 [Vue CLI](http://cli.vuejs.org/)([webpack](https://webpack.js.org/) 기반) 같은 빌드 도구와 통합해 사용합니다. 그리고 Vue는 SFC를 최대한 빠르게 시작할 수 있도록 공식 스캐폴딩(scaffolding) 도구를 제공합니다. 자세한 내용은 [SFC 도구](05_scaling_typescript_and_best_practices.md#guide-scaling-up-tooling) 섹션을 참고하세요.
+실제 프로젝트에서는 보통 SFC 컴파일러를 [Vite](https://vite.dev/)나 [Vue CLI](http://cli.vuejs.org/)([webpack](https://webpack.js.org/) 기반) 같은 빌드 도구와 통합해 사용합니다. Vue는 SFC를 최대한 빠르게 시작할 수 있도록 공식 스캐폴딩(scaffolding) 도구를 제공합니다. 자세한 내용은 [SFC 도구](05_scaling_typescript_and_best_practices.md#guide-scaling-up-tooling) 섹션을 참고하세요.
 
 <a id="guide-scaling-up-sfc-what-about-separation-of-concerns"></a>
 
 ### 관심사의 분리는 어떻게 되나요?
-전통적인 웹 개발 배경을 가진 일부 사용자는 SFC가 서로 다른 관심사를 한 곳에 섞는 것에 대해 걱정할 수 있습니다. HTML/CSS/JS가 분리되어야 한다고 배웠기 때문입니다!
+전통적인 웹 개발에 익숙한 일부 사용자는 HTML/CSS/JS를 분리해야 한다고 배웠기 때문에, SFC가 서로 다른 관심사를 한 곳에 섞는다고 걱정할 수 있습니다.
 
 여기서 **관심사의 분리와 파일 형식의 분리**를 구분해야 합니다. 관심사를 나누는 목적은 코드를 유지보수하기 쉽게 만드는 데 있습니다. 프론트엔드 애플리케이션이 복잡해질수록 HTML, CSS, JavaScript를 파일 형식에 따라 나누는 것만으로는 이 목적을 달성하기 어렵습니다.
 
-현대 UI 개발에서는 코드베이스를 서로 얽혀 있는 세 개의 거대한 레이어로 나누기보다, 느슨하게 결합된 컴포넌트로 나누어 조합하는 편이 훨씬 더 합리적이라는 사실을 알게 되었습니다. 컴포넌트 내부에서는 템플릿, 로직, 스타일이 본질적으로 결합되어 있으며, 이들을 함께 배치하는 것이 오히려 컴포넌트를 더 응집력 있고 유지보수하기 쉽게 만듭니다.
+현대 UI 개발에서는 코드베이스를 서로 얽혀 있는 세 개의 거대한 레이어로 나누기보다, 느슨하게 결합된 컴포넌트로 나누어 조합하는 편이 훨씬 더 합리적입니다. 컴포넌트 내부에서는 템플릿, 로직, 스타일이 본질적으로 결합되어 있으므로, 함께 배치하면 오히려 컴포넌트의 응집도가 높아지고 유지보수하기 쉬워집니다.
 
-싱글 파일 컴포넌트의 아이디어가 마음에 들지 않더라도, [Src Imports](08_component_and_advanced_apis.md#api-sfc-spec-src-imports)를 사용하여 JavaScript와 CSS를 별도의 파일로 분리함으로써 핫 리로딩 및 사전 컴파일 기능을 여전히 활용할 수 있습니다.
+싱글 파일 컴포넌트의 아이디어가 마음에 들지 않더라도, [Src Imports](08_component_and_advanced_apis.md#api-sfc-spec-src-imports)를 사용하면 JavaScript와 CSS를 별도의 파일로 분리하면서도 핫 리로딩 및 사전 컴파일 기능을 활용할 수 있습니다.
 
 ---
 
@@ -1034,12 +1033,12 @@ Vue 튜토리얼에 오신 것을 환영합니다!
 ### 이 튜토리얼을 사용하는 방법
 공식 브라우저 튜토리얼에서는 넓은 화면의 오른쪽, 좁은 화면의 아래에 있는 코드를 수정하면 결과가 즉시 바뀝니다. 각 단계에서 소개하는 기능을 사용해 데모를 완성해 보세요. 막히면 "Show me!" 버튼으로 동작하는 코드를 확인할 수 있습니다.
 
-Vue 2나 다른 프레임워크를 다뤄 본 경험 많은 개발자라면, 이 튜토리얼을 최대한 활용할 수 있도록 몇 가지 설정을 조정할 수 있습니다. 초보자라면 기본 설정을 사용하는 것이 좋습니다.
+Vue 2나 다른 프레임워크를 다뤄 본 경험 많은 개발자라면 필요에 맞게 몇 가지 설정을 조정할 수 있습니다. 초보자라면 기본 설정을 사용하는 것이 좋습니다.
 
 <details>
 <summary>튜토리얼 설정 상세</summary>
 
-- Vue는 두 가지 API 스타일을 제공합니다: 옵션 API와 컴포지션 API. 이 튜토리얼은 두 가지 모두에 맞춰 설계되어 있으며, 상단의 **API Preference** 스위치를 통해 원하는 스타일을 선택할 수 있습니다. [API 스타일에 대해 더 알아보기](01_getting_started_and_tutorial.md#guide-introduction-api-styles).
+- Vue는 옵션 API와 컴포지션 API라는 두 가지 API 스타일을 제공합니다. 이 튜토리얼은 두 스타일을 모두 지원하며, 상단의 **API Preference** 스위치로 원하는 스타일을 선택할 수 있습니다. [API 스타일에 대해 더 알아보기](01_getting_started_and_tutorial.md#guide-introduction-api-styles).
 
 - SFC 모드와 HTML 모드 간 전환도 가능합니다. SFC 모드는 [싱글 파일 컴포넌트(component)](01_getting_started_and_tutorial.md#guide-introduction-single-file-components) (SFC) 형식의 코드 예제를 보여주며, 대부분의 개발자는 빌드 단계를 거쳐 Vue를 사용할 때 이 방식으로 작업합니다. HTML 모드는 빌드 단계 없이 사용하는 방법을 보여줍니다.
 
@@ -1071,7 +1070,7 @@ export default {
 
 </details>
 
-준비되셨나요? "Next"를 클릭하여 시작하세요.
+"Next"를 클릭하여 시작하세요.
 
 ---
 
@@ -1096,7 +1095,7 @@ Vue의 핵심 기능은 **선언적 렌더링**입니다. HTML을 확장한 템�
 **컴포지션 API**
 
 
-변경될 때 업데이트를 트리거할 수 있는 상태를 **반응형**이라고 간주합니다. Vue의 `reactive()` API를 사용하여 반응형 상태를 선언할 수 있습니다. `reactive()`로 생성된 객체는 일반 객체처럼 동작하는 JavaScript [프록시(Proxy)](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Proxy)입니다:
+변경될 때 업데이트를 트리거할 수 있는 상태를 **반응형** 상태라고 합니다. Vue의 `reactive()` API를 사용하여 반응형 상태를 선언할 수 있습니다. `reactive()`로 생성된 객체는 일반 객체처럼 동작하는 JavaScript [프록시(Proxy)](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Proxy)입니다:
 
 ```js
 import { reactive } from 'vue'
@@ -1126,7 +1125,7 @@ message.value = 'Changed'
 **SFC**
 
 
-컴포넌트의 `<script setup>` 블록에서 선언된 반응형 상태는 템플릿에서 직접 사용할 수 있습니다. 이렇게 하면 `counter` 객체와 `message` ref의 값을 기반으로 동적 텍스트를 이중 중괄호(mustache) 문법으로 렌더링할 수 있습니다:
+컴포넌트의 `<script setup>` 블록에서 선언된 반응형 상태는 템플릿에서 직접 사용할 수 있습니다. `counter` 객체와 `message` ref의 값은 이중 중괄호(mustache) 문법을 사용해 동적 텍스트로 렌더링합니다:
 
 
 **HTML**
@@ -1145,7 +1144,7 @@ setup() {
 }
 ```
 
-반환된 객체의 속성들은 템플릿에서 사용할 수 있게 됩니다. 이렇게 하면 `message`의 값을 기반으로 이중 중괄호(mustache) 문법을 사용해 동적 텍스트를 렌더링할 수 있습니다:
+반환된 객체의 속성들은 템플릿에서 사용할 수 있습니다. `message`의 값은 이중 중괄호(mustache) 문법을 사용해 동적 텍스트로 렌더링합니다:
 
 
 ```vue-html
@@ -1159,7 +1158,7 @@ setup() {
 **옵션 API**
 
 
-변경될 때 업데이트를 트리거할 수 있는 상태를 **반응형**이라고 간주합니다. Vue에서 반응형 상태는 컴포넌트에 저장됩니다.  (HTML: 예제 코드에서 `createApp()`에 전달되는 객체는 컴포넌트입니다.)
+변경될 때 업데이트를 트리거할 수 있는 상태를 **반응형** 상태라고 합니다. Vue에서 반응형 상태는 컴포넌트에 저장됩니다.  (HTML: 예제 코드에서 `createApp()`에 전달되는 객체는 컴포넌트입니다.)
 
 `data` 컴포넌트 옵션을 사용하여 반응형 상태를 선언할 수 있습니다. 이 옵션은 객체를 반환하는 함수여야 합니다:
 
@@ -1194,7 +1193,7 @@ createApp({
 
 
 
-`message` 속성은 템플릿에서 사용할 수 있게 됩니다. 이렇게 하면 `message`의 값을 기반으로 이중 중괄호(mustache) 문법을 사용해 동적 텍스트를 렌더링할 수 있습니다:
+`message` 속성은 템플릿에서 사용할 수 있으며, 그 값은 이중 중괄호(mustache) 문법을 사용해 동적 텍스트로 렌더링합니다:
 
 ```vue-html
 <h1>{{ message }}</h1>
@@ -1202,7 +1201,7 @@ createApp({
 
 
 
-이중 중괄호 내부의 내용은 식별자나 경로에만 국한되지 않습니다. 어떤 유효한 JavaScript 표현식도 사용할 수 있습니다:
+이중 중괄호 안에는 식별자나 경로뿐 아니라 유효한 JavaScript 표현식이면 무엇이든 사용할 수 있습니다:
 
 ```vue-html
 <h1>{{ message.split('').reverse().join('') }}</h1>
@@ -1425,7 +1424,7 @@ function onInput(e) {
 
 입력 상자에 타이핑해 보세요. 입력할 때마다 `<p>`의 텍스트가 업데이트되는 것을 볼 수 있습니다.
 
-양방향 바인딩을 더 간단하게 하기 위해, Vue는 `v-model`이라는 디렉티브(directive)를 제공합니다. 이는 본질적으로 위 예시에 대한 문법적 설탕(syntactic sugar)입니다:
+Vue는 양방향 바인딩을 더 간단하게 작성할 수 있도록 `v-model`이라는 디렉티브(directive)를 제공합니다. 이는 본질적으로 위 예시의 문법적 설탕(syntactic sugar)입니다:
 
 ```vue-html
 <input v-model="text">
@@ -1490,7 +1489,7 @@ function onInput(e) {
 
 여기서 `todo`는 현재 반복 중인 배열 요소를 나타내는 지역 변수입니다. 함수의 스코프와 유사하게, `v-for`가 선언된 요소 자체 또는 그 내부에서만 접근할 수 있습니다.
 
-각 todo 객체에 고유한 `id`를 부여하고, 이를 각 `<li>`의 [특수 `key` 속성](08_component_and_advanced_apis.md#api-built-in-special-attributes-key)으로 바인딩(binding)하는 것에 주목하세요. `key`는 Vue가 각 `<li>`를 배열에서 해당 객체의 위치에 맞게 정확하게 이동시킬 수 있도록 해줍니다.
+각 todo 객체에 고유한 `id`를 부여하고, 이를 각 `<li>`의 [특수 `key` 속성](08_component_and_advanced_apis.md#api-built-in-special-attributes-key)으로 바인딩(binding)합니다. Vue는 `key`를 이용해 각 `<li>`를 배열에서 해당 객체의 위치에 맞게 정확하게 이동시킵니다.
 
 목록을 업데이트하는 방법에는 두 가지가 있습니다:
 
@@ -1536,7 +1535,7 @@ function onInput(e) {
 
 
 
-여기 간단한 할 일 목록이 있습니다. 목록이 작동하도록 `addTodo()`와 `removeTodo()` 메서드의 로직을 구현해 보세요!
+데모의 간단한 할 일 목록이 작동하도록 `addTodo()`와 `removeTodo()` 메서드의 로직을 구현해 보세요.
 
 `v-for`에 대한 자세한 내용: [가이드 - 리스트 렌더링](02_essentials.md#guide-essentials-list)
 
@@ -1551,7 +1550,7 @@ function onInput(e) {
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/tutorial/src/step-8/description.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/tutorial/src/step-8/description.md
 
-이전 단계의 할 일 목록을 계속 확장해 봅시다. 여기서는 이미 각 할 일에 토글 기능을 추가했습니다. 이 기능은 각 할 일 객체에 `done` 속성을 추가하고, 이를 체크박스에 `v-model`로 바인딩(binding)하는 방식으로 구현되어 있습니다:
+이 단계에서는 이전 단계의 할 일 목록을 확장합니다. 각 할 일에는 토글 기능이 이미 추가되어 있습니다. 이 기능은 각 할 일 객체에 `done` 속성을 추가하고, 이를 체크박스에 `v-model`로 바인딩(binding)하는 방식으로 구현되어 있습니다:
 
 ```vue-html{2}
 <li v-for="todo in todos">
@@ -1560,13 +1559,13 @@ function onInput(e) {
 </li>
 ```
 
-다음으로 추가할 개선점은 이미 완료된 할 일을 숨길 수 있는 기능입니다. 데모에는 `hideCompleted` 상태를 토글하는 버튼이 미리 준비되어 있습니다. 하지만 그 상태에 따라 다른 목록 항목을 어떻게 렌더링(rendering)할 수 있을까요?
+다음으로 이미 완료된 할 일을 숨기는 기능을 추가합니다. 데모에는 `hideCompleted` 상태를 토글하는 버튼이 미리 준비되어 있으므로, 그 상태에 따라 다른 목록 항목을 렌더링(rendering)하면 됩니다.
 
 
 **옵션 API**
 
 
-[계산된 속성](02_essentials.md#guide-essentials-computed)을 소개합니다. `computed` 옵션을 사용하여 다른 속성으로부터 반응적으로 계산되는 속성을 선언할 수 있습니다:
+이때 [계산된 속성](02_essentials.md#guide-essentials-computed)을 사용합니다. `computed` 옵션으로 다른 속성으로부터 반응적으로 계산되는 속성을 선언할 수 있습니다:
 
 
 **SFC**
@@ -1604,7 +1603,7 @@ createApp({
 **컴포지션 API**
 
 
-[`computed()`](02_essentials.md#guide-essentials-computed)를 소개합니다. 다른 반응형 데이터 소스를 기반으로 `.value`를 계산하는 계산 ref를 만들 수 있습니다:
+이때 [`computed()`](02_essentials.md#guide-essentials-computed)를 사용합니다. 다른 반응형 데이터 소스를 기반으로 `.value`를 계산하는 계산 ref를 만들 수 있습니다:
 
 
 **SFC**
@@ -1673,7 +1672,7 @@ createApp({
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/tutorial/src/step-9/description.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/tutorial/src/step-9/description.md
 
-지금까지 Vue는 반응성(reactivity)과 선언적 렌더링(rendering) 덕분에 모든 DOM 업데이트를 자동으로 처리해주었습니다. 하지만, 결국에는 DOM을 수동으로 다루어야 하는 경우가 생기기 마련입니다.
+지금까지 Vue는 반응성(reactivity)과 선언적 렌더링(rendering) 덕분에 모든 DOM 업데이트를 자동으로 처리해주었습니다. 하지만 DOM을 수동으로 다루어야 하는 경우도 생깁니다.
 
 템플릿(template) 내의 요소를 가리키는 참조인 **템플릿 ref**를 요청하려면 [특수 `ref` 속성](08_component_and_advanced_apis.md#api-built-in-special-attributes-ref)을 사용할 수 있습니다:
 
@@ -1796,7 +1795,7 @@ createApp({
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/tutorial/src/step-10/description.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/tutorial/src/step-10/description.md
 
-때때로 "부수 효과(side effects)"를 반응적으로 수행해야 하는 경우가 있습니다. 숫자가 변경될 때마다 콘솔에 로그를 남기는 것이 그런 예입니다. 이러한 작업은 감시자(watcher)로 처리할 수 있습니다:
+숫자가 변경될 때마다 콘솔에 로그를 남기는 것처럼 "부수 효과(side effects)"를 반응적으로 수행해야 하는 경우가 있습니다. 이러한 작업은 감시자(watcher)로 처리할 수 있습니다:
 
 
 **컴포지션 API**
@@ -2179,10 +2178,10 @@ props를 통해 데이터를 전달하는 것 외에도, 부모 컴포넌트(com
 
 튜토리얼을 완료하셨습니다!
 
-튜토리얼에서는 기본 기능을 빠르게 살펴봤습니다. 로컬 프로젝트를 만들거나 각 기능의 세부 동작을 익히려면 다음 자료로 이어갈 수 있습니다.
+로컬 프로젝트를 만들거나 각 기능의 세부 동작을 익히려면 다음 자료로 이어갈 수 있습니다.
 
 - [빠른 시작](01_getting_started_and_tutorial.md#guide-quick-start)을 따라 실제 Vue 프로젝트를 내 컴퓨터에 설정해 보세요.
 
-- 지금까지 배운 모든 주제를 더 자세하게 다루는 [메인 가이드](02_essentials.md#guide-essentials-application)를 살펴보세요. 더 많은 내용도 포함되어 있습니다.
+- 지금까지 배운 모든 주제를 더 자세하게 다루고 더 많은 내용도 포함하는 [메인 가이드](02_essentials.md#guide-essentials-application)를 살펴보세요.
 
 - 좀 더 실용적인 [예제들](09_style_guide_examples_and_reference.md#examples-index)도 확인해 보세요.

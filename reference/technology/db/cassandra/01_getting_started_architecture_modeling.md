@@ -290,8 +290,6 @@ cqlsh> SELECT cluster_name, listen_address FROM system.local;
 
 ### 프로덕션 권장 사항
 
-- 프로덕션 클러스터를 구축할 때는 단일 노드 개발 환경과 다른 여러 사항을 고려 필요
-
 #### 토큰(Tokens)과 가상 노드(vnodes)
 
 - 토큰 개수(`num_tokens`)는 클러스터의 탄력성(elasticity)과 가용성(availability) 사이의 균형을 결정함
@@ -312,13 +310,14 @@ cqlsh> SELECT cluster_name, listen_address FROM system.local;
 - 회전식 디스크(spinning disk): 64KB로 시작하는 것을 권장
 - SSD: 4KB로 시작하는 것을 권장
 
-- 파티션이 작거나 단일 파티션 키(single-partition-key) 테이블에서는 리드 어헤드가 오히려 역효과를 내어, 키/값(key/value) 워크로드에서 지연 시간(latency)과 처리량(throughput)을 최대 5배까지 저하시킬 수 있음
+- 파티션이 작거나 단일 파티션 키(single-partition-key)를 쓰는 테이블에서는 리드 어헤드가 역효과를 내어, 키/값(key/value) 워크로드의 지연 시간(latency)과 처리량(throughput)이 최대 5배까지 나빠질 수 있음
 
 - 리눅스 `blockdev` 도구로 조정하며, 인자의 단위는 512바이트 섹터(sector).
 
 #### 압축(Compression)
 
-- 기본 압축 알고리즘은 `LZ4Compressor`. `chunk_length_in_kb` 파라미터(Cassandra 4.0부터 기본값 16KB)는 성능에 크게 영향을 미치며, 청크(chunk)가 지나치게 크면 읽기 증폭(read amplification) 발생
+- 기본 압축 알고리즘은 `LZ4Compressor`
+- `chunk_length_in_kb` 파라미터(Cassandra 4.0부터 기본값 16KB)는 성능에 큰 영향을 미치며, 청크(chunk)가 지나치게 크면 읽기 증폭(read amplification) 발생
 
 #### 컴팩션(Compaction)
 
@@ -366,13 +365,13 @@ cqlsh> SELECT cluster_name, listen_address FROM system.local;
 - Apache Cassandra는 오픈 소스 분산 NoSQL 데이터베이스(distributed NoSQL database)임
   - 분할된 와이드 컬럼 스토리지 모델(partitioned wide-column storage model)을 구현하며 최종 일관성(eventually consistent) 시맨틱을 제공함
 
-- Cassandra는 Facebook에서 시작되었으며, 두 가지 영향력 있는 시스템의 설계 원칙을 결합함
+- Cassandra는 Facebook에서 시작되었으며, 두 시스템의 설계 원칙을 결합함
   - 분산 스토리지와 복제(distributed storage and replication)는 Amazon의 Dynamo에서, 데이터 모델과 스토리지 엔진 아키텍처는 Google의 Bigtable에서 가져옴
   - 시스템은 스테이지 기반 이벤트 구동 아키텍처(staged event-driven architecture, SEDA)를 채택함
 
 #### 설계 목표
 
-- Cassandra는 다음과 같은 핵심 요구 사항을 충족하도록 설계됨
+- Cassandra는 다음 요구 사항을 충족하도록 설계됨
 
 - 완전한 멀티 프라이머리 데이터베이스 복제(full multi-primary database replication)
 - 낮은 지연 시간의 읽기/쓰기를 갖춘 글로벌 가용성(global availability)
@@ -404,7 +403,7 @@ cqlsh> SELECT cluster_name, listen_address FROM system.local;
 
 #### 운영
 
-- 설정은 `cassandra.yaml` 파일을 통해 이루어짐
+- 설정은 `cassandra.yaml` 파일에서 지정함
   - 관리 도구로는 런타임 클러스터 제어를 위한 `nodetool`과 함께 감사 로깅(audit logging), 쿼리 분석, 스냅샷(snapshots), 증분 백업(incremental backups)을 위한 유틸리티가 있음
 
 <a id="dynamo-기반-아키텍처"></a>
@@ -434,14 +433,14 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - 가상 노드 (vnodes)
 
   - 클러스터 균형을 개선하기 위해 Cassandra는 물리적 노드당 여러 개의 토큰을 할당함
-    - 이 접근 방식은 세 가지 이점을 제공함
+    - 이 방식의 이점은 세 가지임
 
   - 1\. 새 노드를 추가하면 기존 노드들이 거의 동일한 양의 데이터를 새 노드에 분배함
   - 2\. 노드를 제거(decommission)하면 해당 노드의 데이터를 여러 복제본에 고르게 분배함
   - 3\. 노드를 사용할 수 없게 되면 해당 노드의 쿼리 부하를 다른 노드에 고르게 분산함
 
-  - 그러나 여러 토큰을 사용하는 것은 트레이드오프를 동반함
-    - 링 위에서 이웃 관계(neighbor relationship)가 늘어나면, 여러 노드가 동시에 장애를 일으킬 때 중단(outage) 확률이 높아지고, 클러스터 유지 보수 작업이 그에 비례하여 느려짐
+  - 그러나 토큰을 여러 개 쓰면 트레이드오프가 따름
+    - 링 위에서 이웃 관계(neighbor relationship)가 늘어나면, 여러 노드에 동시에 장애가 생겼을 때 중단(outage)될 확률이 높아지고 클러스터 유지 보수 작업도 그에 비례하여 느려짐
 
 <a id="멀티-마스터-복제"></a>
 
@@ -458,7 +457,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - 데이터 버전 관리
 
   - Cassandra는 "최종 쓰기 우선(last-write-wins)" 충돌 해결 방식을 구현함
-    - "시스템에 들어오는 모든 변경(mutation)은 타임스탬프(timestamp)와 함께 들어옴." 이 접근 방식은 Dynamo의 벡터 클록(vector clock)보다 단순하며, NTP를 통한 적절한 시간 동기화에 의존함
+    - "시스템에 들어오는 모든 변경(mutation)은 타임스탬프(timestamp)와 함께 들어옴." 이 방식은 Dynamo의 벡터 클록(vector clock)보다 단순하지만, NTP로 시간이 적절히 동기화되어 있어야 함
 
 - 복제본 동기화
 
@@ -485,7 +484,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - `LOCAL_ONE`: 로컬 복제본 하나가 응답
 - `ANY`: 복제본 하나 또는 코디네이터 힌트(쓰기 전용)
 
-- "쓰기 작업은 일관성 수준과 관계없이 항상 모든 복제본으로 전송됨." 일관성 수준은 단지 코디네이터(coordinator)가 몇 개의 응답을 기다릴지를 제어할 뿐임
+- "쓰기 작업은 일관성 수준과 관계없이 항상 모든 복제본으로 전송됨." 일관성 수준은 코디네이터(coordinator)가 응답을 몇 개 기다릴지만 제어함
 
 <a id="클러스터-멤버십과-장애-감지"></a>
 
@@ -501,14 +500,14 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
   - 4\. 필요하면 시드 노드(seed node)와 가십함
 
   - "시드 노드는 다른 시드 노드를 보지 않고도 링에 부트스트랩(bootstrap)하는 것이 허용되며", 가십 핫스팟(hotspot) 역할을 함
-    - 여러 개의 시드 노드(이상적으로는 랙/데이터센터당 하나)는 클러스터 탐색(discovery)을 용이하게 함
+    - 시드 노드를 여러 개(이상적으로는 랙/데이터센터당 하나) 두면 클러스터 탐색(discovery)이 쉬워짐
 
 - 장애 감지
 
   - "Cassandra의 모든 노드는 Phi Accrual 장애 감지기(Phi Accrual Failure Detector)의 변형을 실행하며", 하트비트 상태를 기반으로 피어(peer)의 가용성을 독립적으로 판단함
     - "특정 시간 동안 어떤 노드로부터 증가하는 하트비트를 보지 못하면, 장애 감지기는 그 노드를 유죄(convict)로 판정하고", 읽기 대신 쓰기를 힌트(hint)로 라우팅함
 
-  - 중요한 점은 "Cassandra는 운영자의 명시적인 지시 없이는 가십 상태에서 노드를 절대 제거하지 않으며", 이로써 일시적 장애 동안 불필요한 데이터 재분배(rebalancing)를 방지함
+  - "Cassandra는 운영자의 명시적인 지시 없이는 가십 상태에서 노드를 절대 제거하지 않으며", 이로써 일시적 장애 동안 불필요한 데이터 재분배(rebalancing)를 방지함
 
 <a id="점진적-확장"></a>
 
@@ -520,7 +519,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - 단순한 쿼리 모델
 
   - SQL 시스템과 달리, "Cassandra는 교차 파티션 트랜잭션(cross-partition transactions)을 제공하지 않기로 선택함." 대신 "단일 파티션 작업에 대해 어떤 규모에서든 빠르고 일관된 지연 시간"을 제공함
-    - 시스템은 경량 트랜잭션(lightweight transactions)을 통한 단일 파티션 비교 후 교환(compare-and-swap)을 지원함
+    - 단일 파티션 비교 후 교환(compare-and-swap)은 경량 트랜잭션(lightweight transactions)으로 지원함
 
 - 스토리지 인터페이스
 
@@ -584,15 +583,15 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 - SSTable 버전
 
-  - 공식 문서는 0.7.0부터 5.0까지의 버전 진행 과정을 상세히 다루며, BigFormat 버전과 함께 Cassandra 5.0에서 도입된 새로운 BTI(Trie-indexed) 포맷을 포함함
+  - 공식 문서는 0.7.0부터 5.0까지의 버전별 변경을 상세히 다루며, BigFormat 버전뿐 아니라 Cassandra 5.0에서 도입된 BTI(Trie-indexed) 포맷도 설명함
     - BTI 포맷은 `sstable.selected_format: bti` 설정으로 구성 가능
 
 <a id="보장-사항"></a>
 
 ### 보장 사항
 
-- Cassandra는 페타바이트(petabyte) 규모의 데이터셋을 처리하는 웹 스케일 애플리케이션을 위해 설계된, 고도로 확장 가능하고 신뢰성 있는 데이터베이스임
-  - 시스템은 CAP 정리(CAP theorem) 원칙에 기반하여 확장성, 가용성, 신뢰성에 대한 구체적인 보장을 제공함
+- Cassandra는 페타바이트(petabyte) 규모의 데이터셋을 처리하는 웹 스케일 애플리케이션을 위해 설계된 데이터베이스임
+  - CAP 정리(CAP theorem)에 기반하여 확장성, 가용성, 신뢰성을 구체적으로 보장함
 
 #### CAP 정리 기반
 
@@ -610,8 +609,8 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 - 확장성과 가용성
 
-- 가십 기반 프로토콜을 통한 노드 추가/제거로 높은 확장성을 제공
-- 가십 기반 장애 감지를 갖춘 내결함성(fault-tolerant) 아키텍처를 통해 높은 가용성을 제공
+- 가십 기반 프로토콜로 노드를 추가/제거하여 높은 확장성을 제공
+- 가십으로 장애를 감지하는 내결함성(fault-tolerant) 아키텍처로 높은 가용성을 제공
 
 - 데이터 내구성
 
@@ -638,16 +637,17 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 ### 스니치
 
-- Cassandra에서 스니치(snitch)는 두 가지 핵심 기능을 수행함
+- Cassandra에서 스니치(snitch)의 기능은 두 가지임
   - "요청을 효율적으로 라우팅하기 위해 Cassandra에게 네트워크 토폴로지(network topology)에 대해 충분히 알려주는" 것과, 노드를 데이터센터와 랙으로 조직하여 "상관 장애(correlated failure)를 피하도록 클러스터 전반에 복제본을 분산"하는 것임
 
-- `cassandra.yaml`의 `endpoint_snitch` 파라미터는 `IEndpointSnitch`를 구현하는 클래스로 설정 필요하며, 이 클래스는 동적 스니치(dynamic snitch)에 의해 래핑되어 두 엔드포인트가 같은 데이터센터에 있는지 또는 같은 랙에 있는지를 결정함
+- `cassandra.yaml`의 `endpoint_snitch` 파라미터에는 `IEndpointSnitch`를 구현하는 클래스를 지정해야 함
+  - 동적 스니치(dynamic snitch)가 이 클래스를 래핑하며, 두 엔드포인트가 같은 데이터센터에 있는지 또는 같은 랙에 있는지를 결정함
 
 #### 동적 스니치
 
 - 동적 스니치(Dynamic Snitching)는 읽기 지연 시간(read latency)을 모니터링하여 느린 호스트로 요청이 라우팅되는 것을 방지함
-  - 동적 스니치는 구성된 하위 스니치(underlying snitch)에서 기본적인 클러스터 토폴로지 정보를 얻고, 노드의 읽기 지연 시간과 컴팩션(compaction) 작업을 함께 추적함
-  - 설정은 `cassandra.yaml`에서 다음 속성으로 이루어짐
+  - 설정된 하위 스니치(underlying snitch)에서 기본적인 클러스터 토폴로지 정보를 얻고, 노드의 읽기 지연 시간과 컴팩션(compaction) 작업을 함께 추적함
+  - `cassandra.yaml`의 다음 속성으로 설정함
 
 - `dynamic_snitch`: 동적 스니치 기능을 활성화/비활성화
 - `dynamic_snitch_update_interval`: 기본값 100ms. 비용이 큰 호스트 점수(host score) 계산의 빈도를 제어
@@ -665,7 +665,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - SimpleSnitch: 복제 전략(replication strategy)의 순서를 근접성(proximity) 지표로 취급함
   - 읽기 복구(read repair)를 비활성화한 단일 데이터센터 배포에서 캐시 지역성(cache locality)을 높이고자 할 때만 적합함
 
-- PropertyFileSnitch: `cassandra-topology.properties` 내의 명시적인 랙과 데이터센터 구성에 의존하여 근접성을 결정함
+- PropertyFileSnitch: `cassandra-topology.properties`에 명시한 랙과 데이터센터 구성으로 근접성을 결정함
 
 - Ec2Snitch: 단일 리전(region) EC2 배포(또는 2017년 이후 인터 리전 VPC가 활성화된 다중 리전)를 위해 설계됨
   - EC2 API에서 리전(Region)과 가용 영역(Availability Zone) 데이터를 자동으로 가져와, 리전을 데이터센터에, 가용 영역을 랙에 매핑함
@@ -693,7 +693,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 <a id="소개"></a>
 ### 소개
 
-- Apache Cassandra는 관계형 데이터베이스(relational database)와는 근본적으로 다른 쿼리 주도(query-driven) 데이터 모델링 접근법을 사용함
+- Apache Cassandra는 관계형 데이터베이스(relational database)와 달리 쿼리 주도(query-driven) 데이터 모델링 접근법을 사용함
   - 공식 문서는 다음과 같이 설명함
   - "데이터 모델링은 쿼리 주도적이다. 데이터 접근 패턴(data access pattern)과 애플리케이션 쿼리가 데이터의 구조와 조직 방식을 결정한다."
 
@@ -718,7 +718,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 #### 설계 시 고려 사항
 
-- 효과적인 데이터 모델은 다음을 유지해야 함
+- 효과적인 데이터 모델이 지켜야 할 사항은 다음과 같음
 
 - 파티션 크기를 값(value) 기준 100,000개 미만, 디스크 기준 100MB 미만으로 유지
 - 데이터 중복(redundancy)의 최소화
@@ -733,7 +733,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 #### 개요
 
-- 개념적 데이터 모델(conceptual data model)은 도메인(domain)을 추상적으로 표현한 것으로, 기술 독립적(technology independent)이며 특정 데이터베이스 시스템에 종속되지 않음
+- 개념적 데이터 모델(conceptual data model)은 도메인(domain)을 추상적으로 표현한 것으로, 특정 데이터베이스 시스템에 종속되지 않음(technology independent)
   - 공식 문서는 Cassandra의 분산 해시테이블(distributed hashtable) 구조로 매핑할 관계형 도메인 모델을 제시하면서 개념적 데이터 모델링을 소개함
 
 #### 호텔 예약 예제 도메인
@@ -746,12 +746,12 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 - 관심 지점(point of interest, POI): 공원, 박물관, 쇼핑몰, 기념물 등
 - 호텔 및 명소의 지오로케이션(geolocation) 데이터
 
-- 문서는 "모두에게 익숙한 도메인을 선택"함으로써 도메인 복잡성보다 Cassandra의 동작 메커니즘에 집중할 수 있다고 강조함
-  - 호텔 예약 예제는 데이터 구조와 설계 패턴을 충분히 보여주면서도 이해하기 쉽다는 점에서 균형 잡힌 선택임
+- 문서는 "모두에게 익숙한 도메인을 선택"하면 도메인 복잡성보다 Cassandra의 동작 메커니즘에 집중할 수 있다고 설명함
+  - 호텔 예약 예제는 이해하기 쉬우면서도 데이터 구조와 설계 패턴을 충분히 보여줌
 
 #### 엔티티-관계 모델(Entity-Relationship Model)
 
-- 개념적 도메인은 엔티티-관계(entity-relationship, ER) 모델을 사용하여 표현되며, 다음 요소들로 구성됨
+- 개념적 도메인은 다음 요소로 구성된 엔티티-관계(entity-relationship, ER) 모델로 표현함
 
 - 엔티티(Entity): 사각형(rectangle)으로 표현
 - 속성(Attribute): 타원(oval)으로 표시
@@ -763,7 +763,7 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 
 ### RDBMS 설계와의 차이
 
-관계형 데이터베이스(RDBMS)에서 Cassandra로 전환할 때 고려해야 할 근본적인 설계 차이는 다음과 같다.
+관계형 데이터베이스(RDBMS)에서 Cassandra로 전환할 때 고려해야 할 설계 차이는 다음과 같다.
 
 #### 조인 없음(No Joins)
 
@@ -778,7 +778,6 @@ Apache Cassandra는 Dynamo의 클러스터링 기법을 바탕으로 데이터�
 #### 비정규화가 표준(Denormalization is Standard)
 
 - 관계형 설계에서는 일반적으로 지양되는 비정규화가 Cassandra에서는 "완전히 정상적(perfectly normal)"임
-  - 이는 전통적인 데이터베이스의 정규화 원칙과 뚜렷하게 대조됨
   - 문서는 Cassandra가 3.0 버전부터 비정규화된 데이터를 자동으로 관리하기 위해 구체화된 뷰(materialized view)를 도입했다고 언급함
 
 #### 쿼리 우선 설계(Query-First Design)
@@ -787,12 +786,12 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 
 #### 저장소 최적화의 중요성(Storage Optimization Matters)
 
-- "Cassandra 테이블은 각각 디스크의 별도 파일에 저장"되므로, 물리적 저장에 대한 신중한 고려 필요
+- "Cassandra 테이블은 각각 디스크의 별도 파일에 저장"되므로, 데이터가 물리적으로 어떻게 저장되는지 고려해야 함
   - 쿼리당 검색되는 파티션 수를 최소화하는 것이 중요한 설계 목표임
 
 #### 고정된 정렬 전략(Fixed Sorting Strategy)
 
-- `ORDER BY`로 유연한 정렬이 가능한 RDBMS와 달리, Cassandra의 정렬 순서는 클러스터링 컬럼(clustering column)을 선택함으로써 테이블 생성 시점에 고정됨
+- `ORDER BY`로 유연한 정렬이 가능한 RDBMS와 달리, Cassandra의 정렬 순서는 테이블을 생성할 때 선택한 클러스터링 컬럼(clustering column)으로 고정됨
 
 <a id="애플리케이션-쿼리-정의"></a>
 
@@ -832,18 +831,17 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
   - 예를 들어 `hotels_by_poi`라는 패턴은 관심 지점(POI)으로 필터링하여 호텔을 찾도록 설계된 테이블임을 나타냄
 
 - 기본 키 설계(Primary Key Design): 기본 키는 "각 파티션에 저장되는 데이터의 양과 디스크에서의 조직 방식"을 결정함
-  - 이는 Cassandra의 읽기 처리 속도에 직접 영향을 미치므로 매우 중요한 설계 요소임
+  - 이는 Cassandra의 읽기 처리 속도에 직접 영향을 미침
   - 기본 키는 다음으로 구성됨
 
 - 파티션 키 컬럼(Partition key columns, K): 데이터 그룹화를 정의
 - 클러스터링 컬럼(Clustering columns, C↑ 또는 C↓): 고유성(uniqueness)을 보장하고 정렬 순서를 제어 (↑는 오름차순 ASC, ↓는 내림차순 DESC)
 
-- 정적 컬럼(Static Columns): 특정 속성이 동일한 파티션 키의 모든 인스턴스에 걸쳐 일정하게 유지되는 경우, 이를 정적 컬럼으로 표시하여 중복 저장을 피할 수 있음
+- 정적 컬럼(Static Columns): 파티션 키가 같은 모든 인스턴스에서 특정 속성의 값이 같다면, 이를 정적 컬럼으로 표시하여 중복 저장을 피할 수 있음
 
 #### 시각화: Chebotko 표기법(Chebotko Notation)
 
-- Chebotko 표기법은 설계 내 쿼리와 테이블 간의 관계를 간단하고 정보가 풍부하게 시각화하는 방법을 제공함
-  - 이 표준화된 다이어그램 표기법은 다음을 표시함
+- Chebotko 표기법은 설계 내 쿼리와 테이블 간의 관계를 시각화하는 표준화된 다이어그램 표기법으로, 다음을 표시함
 
 - 테이블 이름과 컬럼 목록
 - 기호로 표시된 기본 키 구성 요소 (K, C↑, C↓ 등)
@@ -852,7 +850,7 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 #### 일반적인 패턴(Common Patterns)
 
 - 와이드 파티션 패턴(Wide Partition Pattern): 빠른 다중 행(multi-row) 접근을 지원하기 위해 관련된 여러 행을 단일 파티션에 그룹화함
-  - 이 패턴은 한 파티션 내의 여러 항목에 걸친 쿼리에 대해 잘 확장됨
+  - 한 파티션 내의 여러 항목을 조회하는 쿼리에서 잘 확장됨
 
 - 시계열 패턴(Time Series Pattern): 와이드 파티션 접근법을 확장하여 타임스탬프(timestamp)가 찍힌 측정값을 저장함
   - 분석(analytics), 센서 데이터, 금융 애플리케이션 등에서 흔히 사용됨
@@ -876,8 +874,8 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 
 #### Chebotko 표기법 확장(Chebotko Notation Extensions)
 
-- 물리적 모델 표현은 각 컬럼에 타입 정보를 추가함
-  - 시각적 표시자는 다음을 나타냄
+- 물리적 모델에서는 각 컬럼에 타입 정보를 추가함
+  - 다음 항목도 시각적 표시자로 나타냄
 
 - 키스페이스(keyspace) 지정
 - 컬렉션(collection)
@@ -911,7 +909,7 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 - 호텔과 날짜의 조합(hotel and date combination)
 
 - `address` UDT는 reservation 키스페이스 내에서 다시 선언(redeclare)돼야 함
-  - 이는 UDT가 정의된 키스페이스 내에서만 존재하는 범위 제한(scope limitation)을 반영함
+  - UDT는 정의된 키스페이스 내에서만 존재하기 때문임(scope limitation)
 
 <a id="데이터-모델-평가-및-개선"></a>
 
@@ -934,7 +932,7 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 - Npk = 기본 키 컬럼의 총 개수 (number of primary key columns)
 - Ns = 정적 컬럼의 개수 (number of static columns)
 
-- 핵심 통찰은 "파티션 크기의 주요 결정 요인은 파티션 내의 행 수"라는 점임
+- 문서에 따르면 "파티션 크기의 주요 결정 요인은 파티션 내의 행 수"임
 
 #### 디스크 크기 계산(Calculating Size on Disk)
 
@@ -943,7 +941,7 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 - St = Σ sizeOf(파티션 키 컬럼) + Σ sizeOf(정적 컬럼) + Nr × (Σ sizeOf(일반/클러스터링 컬럼)) + Nv × sizeOf(메타데이터)
 
 - 셀당 메타데이터(metadata)는 일반적으로 평균 8바이트
-  - 예제에서는 `available_rooms_by_hotel_date` 테이블의 파티션 크기를 계산하여 약 1.1MB의 결과를 도출함
+  - 예제에서는 `available_rooms_by_hotel_date` 테이블의 파티션 크기를 약 1.1MB로 계산함
 
 #### 큰 파티션 분할하기(Breaking Up Large Partitions)
 
@@ -952,7 +950,7 @@ Cassandra에서는 도메인 엔티티보다 애플리케이션이 실행할 쿼
 - 1\. 버케팅(Bucketing): 월(month)과 같은 그룹화 컬럼을 도입하여 파티션 크기를 조절
 - 2\. 샤딩(Sharding): 새로운 컬럼을 샤딩 키(sharding key)로 추가
 
-- 문서는 이 방법이 "추가적인 애플리케이션 로직"을 요구하지만, 파티션이 실용적인 한계를 초과하는 것을 막아준다고 언급함
+- 문서에 따르면 "추가적인 애플리케이션 로직"이 필요하지만, 파티션이 실용적인 한계를 초과하지 않게 할 수 있음
 
 <a id="데이터베이스-스키마-정의"></a>
 
@@ -1097,7 +1095,7 @@ CREATE TABLE reservation.guests (
 #### 중요한 고려 사항
 
 - 도구를 선택할 때는, Cassandra를 관계형 데이터베이스처럼 취급하는 JDBC/ODBC 드라이버에 의존하지 않고 CQL을 네이티브로 지원하는지 확인 필요
-  - 이는 Cassandra 모범 사례(best practice)와의 정합성을 보장함
+  - 그래야 Cassandra 모범 사례(best practice)에 맞게 설계할 수 있음
 
 ### 참고 자료
 

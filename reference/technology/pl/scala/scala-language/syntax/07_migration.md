@@ -12,7 +12,7 @@
 
 Scala 3는 Dotty 기반 컴파일러와 새로운 중간 표현(intermediate representation)인 TASTy를 도입했다. 그러면서도 Scala 2.13과 서로의 산출물을 읽고 함께 컴파일하고 링크하는 상호운용성을 제공한다. 이 덕분에 큰 애플리케이션도 모듈 단위로 점진적으로(one module at a time) 이전할 수 있다.
 
-수십만 줄의 프로젝트를 한 번에 바꾸기 어렵다면 일부 모듈부터 이전하고 나머지는 Scala 2.13으로 유지할 수 있다. 이때 확인해야 할 호환성의 범위와 알려진 비호환성, 컴파일러 마이그레이션 모드와 도구를 차례로 살펴본다.
+수십만 줄의 프로젝트를 한 번에 바꾸기 어렵다면 일부 모듈부터 이전하고 나머지는 Scala 2.13으로 유지할 수 있다. 이 문서는 이때 확인해야 할 호환성의 범위와 알려진 비호환성, 컴파일러 마이그레이션 모드와 도구를 다룬다.
 
 <a id="2-호환성의-네-가지-차원"></a>
 
@@ -47,8 +47,6 @@ Scala 3는 Dotty 기반 컴파일러와 새로운 중간 표현(intermediate rep
   - 핵심 질문: 매크로 시스템이 교체되었는데 어떻게 대응하는가
   - 비고: Scala 2 매크로는 재구현 필요, 새로운 매크로 API 제공
 
-- 이어지는 절에서 각 차원을 상세히 다룸
-
 <a id="3-소스-수준-호환성source-level-compatibility"></a>
 
 ### 3. 소스 수준 호환성(Source Level Compatibility)
@@ -59,8 +57,6 @@ Scala 3는 Dotty 기반 컴파일러와 새로운 중간 표현(intermediate rep
   - Scala 3 마이그레이션 모드(`-source:3.0-migration`) + 자동 재작성(`-rewrite`)
   - Scalafix 규칙(개별 규칙을 하나씩 적용)
 - 남은 일부 비호환성만 수동 수정 필요
-
-> Scala 3는 "완전히 새로운 언어"라기보다는 Scala 2.13에서 매끄럽게 진화한 언어이며, 자동화 도구로 포팅 비용을 크게 낮출 수 있음
 
 - 모든 알려진 소스 비호환성과 그 대응(경고/자동 재작성/Scalafix 규칙)은 [7. 비호환성 표](#7-비호환성-표incompatibility-table)에 정리
 
@@ -116,8 +112,6 @@ lazy val bar = project.in(file("bar"))
   .settings(scalaVersion := "2.13.11")
 ```
 
-- 위 설정에서 `foo`(Scala 3)는 `bar`(Scala 2.13)에 의존
-
 - 퍼블리시된(published) 라이브러리의 경우
 
 - Scala 3 모듈이 Maven/Ivy로 퍼블리시된 Scala 2.13 라이브러리에 의존할 때는 올바른 바이너리 버전(binary version) 접미사를 해석하기 위해 `CrossVersion.for3Use2_13` 사용
@@ -126,8 +120,6 @@ lazy val bar = project.in(file("bar"))
 libraryDependencies +=
   ("org.example" %% "some-library" % "1.0.0").cross(CrossVersion.for3Use2_13)
 ```
-
-- 이는 `some-library_2.13` 아티팩트를 Scala 3 프로젝트에서 사용하도록 지시함
 
 <a id="42-표준-라이브러리standard-library"></a>
 
@@ -209,7 +201,7 @@ Scala 2.13 모듈  →  Scala 3 모듈  →  Scala 2.13 모듈
 
 > - 매크로는 "컴파일 시점에 코드를 만들어 내는 코드"인데, Scala 3는 매크로를 만드는 방식 자체를 완전히 새로 갈아엎음 → 옛 매크로는 자동 변환 불가, 사람이 새 API로 다시 작성(재구현) 필요
 
-> - 실무적 교훈: 어떤 라이브러리가 Scala 3로 옮겨지는 게 유독 늦다면, 그 라이브러리가 옛 매크로를 많이 써서 손이 많이 가기 때문인 경우가 흔함
+> - Scala 3로 유독 늦게 옮겨지는 라이브러리는 옛 매크로를 많이 써서 손이 많이 가는 경우가 흔함
 
 - Scala 2의 매크로 시스템(`scala.reflect` / `def macro` 기반)은 Scala 3에서 동작하지 않으며 완전히 교체됨
 - Scala 3는 새로운 메타프로그래밍 API 제공
@@ -224,7 +216,7 @@ Scala 2.13 모듈  →  Scala 3 모듈  →  Scala 2.13 모듈
 
 ### 7. 비호환성 표(Incompatibility Table)
 
-옛 구문을 옮길 때는 대응하는 Scala 3 구문도 함께 살펴보면 좋다. Scala 3 Book의 Scala Features는 다음 변화를 소개한다.
+Scala 3 Book의 Scala Features는 옛 구문과 이에 대응하는 Scala 3 구문을 다음과 같이 소개한다.
 
 - 여러 `implicit` 용도: `given`, `using`, `extension`으로 분리
 - 암시적 클래스(implicit class)를 이용한 확장: 확장 메서드(`extension`)
@@ -338,7 +330,7 @@ Scala는 함수형 프로그래밍과 객체지향 프로그래밍을 모두 지
 - 설명
 
 - 암시적 def의 타입(Type of implicit def): 암시적 정의의 결과 타입(result type)을 명시하지 않으면 추론 결과가 달라질 수 있음 → 명시 권장(Scalafix 규칙 제공)
-- 암시적 뷰(Implicit views): 암시적 변환(implicit conversion)이 적용되는 규칙이 변경됨 → 런타임 동작이 달라질 가능성(Possible) 있음 → 변환이 더 이상 자동 적용되지 않으면 동작이 변할 수 있으므로 주의 필요
+- 암시적 뷰(Implicit views): 암시적 변환(implicit conversion)이 적용되는 규칙이 변경됨 → 변환이 더 이상 자동 적용되지 않으면 런타임 동작이 달라질 가능성(Possible)이 있으므로 주의 필요
 
 > 짚고 넘어가기: "컴파일은 됐는데 결과가 달라지는" 가장 까다로운 경우
 
@@ -511,7 +503,7 @@ scalacOptions ++= Seq("-source:3.0-migration", "-rewrite")
 
 #### 8.4 Scalafix를 통한 마이그레이션
 
-Scalafix는 컴파일러와 별개로 실행하며 마이그레이션 규칙을 하나씩 선택해 적용할 수 있다. 모든 규칙을 한꺼번에 적용하는 컴파일러 재작성과 달리 변경 단위를 나눌 수 있는 것이다. 비호환성 표의 "Scalafix 규칙 제공" 항목에 해당하는 프로시저 구문, 자동 적용, 값 에타 확장, `any2stringadd` 변환, 암시적 def의 타입 등을 처리한다.
+Scalafix는 컴파일러와 별개로 실행하며 마이그레이션 규칙을 하나씩 선택해 적용할 수 있다. 모든 규칙을 한꺼번에 적용하는 컴파일러 재작성과 달리 변경 단위를 나눌 수 있다. 비호환성 표의 "Scalafix 규칙 제공" 항목에 해당하는 프로시저 구문, 자동 적용, 값 에타 확장, `any2stringadd` 변환, 암시적 def의 타입 등을 처리한다.
 
 <a id="85-오류-진단-옵션"></a>
 
@@ -522,23 +514,17 @@ Scalafix는 컴파일러와 별개로 실행하며 마이그레이션 규칙을 
 - `-explain`: 상세한 오류 설명(detailed error explanations) 제공
 - `-explain-types`: 타입 관련 문제(type-related issues)를 명확히 설명
 
-- 이 옵션들은 마이그레이션에 국한되지 않고 Scala 3 학습 전반에 유용함
-
 <a id="10-권장-마이그레이션-절차"></a>
 
 ### 10. 권장 마이그레이션 절차
-
-위 내용을 종합한 실전 마이그레이션 절차는 다음과 같다.
 
 > 참고: 왜 "2.13으로 먼저 올린 뒤" 3으로 가는가
 
 >
 
-> - 곧장 Scala 3로 점프하지 않고 최신 Scala 2.13을 한 번 거치는 데는 이유가 있음
-
 > - Scala 3에서 문제가 될 옛 코드 상당수는 이미 Scala 2.13이 "곧 없어질 기능(deprecation) 경고"로 미리 알려줌
 
-> - 즉 2.13에서 경고를 먼저 다 잡아두면, 3으로 넘어갈 때 고칠 거리가 크게 줄어듦 → 익숙한 버전에서 미리 청소를 끝내고 이사하는 셈
+> - 따라서 2.13에서 경고를 먼저 다 잡아두면, 3으로 넘어갈 때 고칠 거리가 크게 줄어듦
 
 - 1\. 준비: 프로젝트를 최신 Scala 2.13으로 먼저 업그레이드 → `-deprecation`/`-feature` 경고 해소(많은 Scala 3 비호환성이 Scala 2.13에서 Deprecation 경고로 미리 드러남)
 - 2\. 의존성 확인: 의존 라이브러리가 Scala 3(또는 TASTy 리더로 사용 가능한 형태)로 제공되는지 확인 → 아직 포팅되지 않은 라이브러리는 [`CrossVersion.for3Use2_13`](#41-scala-3-언피클러unpickler)로 Scala 2.13 아티팩트 사용 가능

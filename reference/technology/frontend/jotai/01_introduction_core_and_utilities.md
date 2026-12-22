@@ -95,7 +95,7 @@ Jotai는 Recoil에서 영감을 받은 atom 모델로 상향식(bottom-up) 접�
 
 ### React의 useContext와 무엇이 다른가
 
-Jotai 코어 API는 최소한이라 그 위에 유틸리티를 만들기 쉽다. Jotai를 `useContext`의 드롭인 대체재로 볼 수 있지만, 단순함과 최소 API를 지향하면서 `useContext`와 `useState`보다 훨씬 많은 일을 할 수 있다.
+Jotai 코어 API는 최소한이라 그 위에 유틸리티를 만들기 쉽다. `useContext`의 드롭인 대체재로 볼 수 있으며, 단순함과 최소 API를 지향하면서도 `useContext`와 `useState`보다 훨씬 많은 일을 할 수 있다.
 
 컨텍스트로 자식에게 데이터를 공유하던 방식은 상태가 늘어날수록 아래처럼 컨텍스트와 Provider가 같이 늘어난다.
 
@@ -167,7 +167,7 @@ const Component2 = () => {
 | 상태 구조 | atom의 조합(상향식) | 하나의 객체(하향식) |
 
 - 둘 다 모듈 수준이나 컨텍스트 수준에 존재할 수 있는 스토어를 가짐
-- 핵심 차이는 상태 모델임. Zustand는 단일 스토어(여러 스토어를 만들 수는 있음)이고, Jotai는 primitive atom을 조합함. 결국 프로그래밍 멘탈 모델의 문제임
+- 핵심 차이는 상태 모델, 즉 프로그래밍 멘탈 모델임. Zustand는 단일 스토어(여러 스토어를 만들 수는 있음)이고, Jotai는 primitive atom을 조합함
 - 선택 기준
   - `useState` + `useContext` 대체재가 필요하면 Jotai가 잘 맞음
   - 단순한 모듈 상태를 원하면 Zustand가 잘 맞음
@@ -212,7 +212,7 @@ const Component2 = () => {
 
 ### 예상 밖의 유사성
 
-getter 함수를 오래 보고 있으면 JavaScript의 어떤 문법과 닮았다는 것을 알 수 있다.
+getter 함수로 atom을 파생하는 코드는 JavaScript의 비동기 문법과 닮았다.
 
 ```tsx
 const nameAtom = atom('Visitor')
@@ -244,7 +244,7 @@ const greetingPromise = (async function () {
 })()
 ```
 
-우연이 아니다. atom과 Promise는 모두 함수형 프로그래밍의 모나드(Monad)이고, `greetingAtom`과 `greetingPromise`에 쓰인 문법은 더 평범한 모나드 인터페이스에 대한 문법 설탕인 do-notation에 해당한다.
+두 코드가 닮은 것은 atom과 Promise가 모두 함수형 프로그래밍의 모나드(Monad)이기 때문이다. `greetingAtom`과 `greetingPromise`에 쓰인 문법은 do-notation에 해당하며, do-notation은 더 평범한 모나드 인터페이스에 대한 문법 설탕이다.
 
 ### 모나드에 대해
 
@@ -294,7 +294,7 @@ function sequenceAtomArray<T>(atoms: Array<Atom<T>>): Atom<Array<T>> {
 
 ### 정리
 
-모나드는 수학자들에게는 60년, 프로그래머들에게는 40년 동안 관심 대상이었다. 원문은 참고 자료로 Stepan Parunashvili의 *Inventing Monads*, ThatsNoMoon의 *How Monads Solve Problems*, Haskell 위키의 모나드 튜토리얼 목록과 Typeclassopedia를 소개한다. Promise로 익힌 요령이 `Promise.all`과 `sequenceAtomArray`처럼 atom에도 그대로 옮겨질 수 있다.
+모나드는 수학자들에게는 60년, 프로그래머들에게는 40년 동안 관심 대상이었다. 원문은 참고 자료로 Stepan Parunashvili의 *Inventing Monads*, ThatsNoMoon의 *How Monads Solve Problems*, Haskell 위키의 모나드 튜토리얼 목록과 Typeclassopedia를 소개한다. `Promise.all`과 `sequenceAtomArray`의 관계처럼 Promise로 익힌 요령을 atom에도 그대로 적용할 수 있다.
 
 - 각주: ES6 Promise는 다른 Promise를 중첩할 수 없어(`Promise<Promise<number>>`가 `Promise<number>`와 의미상 같음) 완전한 모나드는 아님. 그래서 `.map`과 `.flatMap` 대신 `.then` 하나만 있고, "모나딕(monadic)"하다고 표현하는 편이 정확함
 - 반면 ES6 Array는 법칙을 모두 만족하는 모나드임
@@ -356,7 +356,7 @@ const readWriteAtom = atom(
 
 ### 렌더 함수 안에서 atom을 만들 때의 주의점
 
-atom config는 어디서든, 동적으로도 만들 수 있지만 참조 동일성이 중요하다. 렌더 함수 안에서 atom을 만들려면 `useMemo`나 `useRef`로 안정적인 참조를 확보해야 한다. 둘 중 무엇을 쓸지 애매하면 `useMemo`를 쓴다. 그렇지 않으면 `useAtom`과 함께 무한 루프가 생길 수 있다.
+atom config는 어디서든, 동적으로도 만들 수 있지만 참조 동일성이 중요하다. 렌더 함수 안에서 atom을 만들려면 `useMemo`나 `useRef`로 안정적인 참조를 확보해야 한다. 그렇지 않으면 `useAtom`과 함께 쓸 때 무한 루프가 생길 수 있다. 둘 중 무엇을 쓸지 애매하면 `useMemo`를 쓴다.
 
 ```tsx
 const Component = ({ value }) => {
@@ -580,7 +580,7 @@ const Component = () => {
 }
 ```
 
-컴포넌트 호출은 React가 책임지므로 컴포넌트는 여러 번 호출되어도 괜찮도록 멱등이어야 한다. props나 atom이 바뀌지 않았는데도 추가 리렌더링이 보이는 경우가 많은데, 커밋 없는 추가 리렌더링은 React 18 `useReducer`의 기본 동작이므로 예상된 것이다.
+컴포넌트 호출은 React가 책임지므로 컴포넌트는 여러 번 호출되어도 괜찮도록 멱등이어야 한다. props나 atom이 바뀌지 않았는데도 추가 리렌더링이 보이는 경우가 많다. 커밋 없는 추가 리렌더링은 React 18 `useReducer`의 기본 동작이므로 정상이다.
 
 ### 시그니처
 
@@ -774,7 +774,7 @@ const defaultStore = getDefaultStore()
 
 > 원문: https://jotai.org/docs/core/provider
 
-`Provider` 컴포넌트는 컴포넌트 서브트리에 상태를 제공한다. 여러 서브트리에 여러 Provider를 쓸 수 있고 중첩도 가능하다. React Context와 똑같이 동작한다. Provider 없이 atom을 쓰면 기본 상태를 쓰는데, 이것을 provider-less 모드라고 한다.
+`Provider` 컴포넌트는 컴포넌트 서브트리에 상태를 제공한다. 여러 서브트리에 여러 Provider를 쓸 수 있고 중첩도 가능하다. React Context와 똑같이 동작한다. Provider 없이 atom을 쓰면 기본 스토어의 상태를 쓰는데, 이것을 provider-less 모드라고 한다.
 
 Provider가 유용한 이유는 세 가지다.
 
@@ -798,7 +798,7 @@ const Provider: React.FC<{
 }>
 ```
 
-atom config는 값을 갖지 않고 atom 값은 별도의 스토어에 있다. Provider는 스토어를 담고 그 아래 컴포넌트 트리에 atom 값을 제공하는 컴포넌트로, React 컨텍스트 Provider처럼 동작한다. Provider를 쓰지 않으면 기본 스토어를 쓰는 provider-less 모드로 동작한다. 컴포넌트 트리마다 다른 atom 값을 가져야 하면 Provider가 필요하다.
+atom config는 값을 갖지 않고 atom 값은 별도의 스토어에 있다. Provider는 스토어를 담고 그 아래 컴포넌트 트리에 atom 값을 제공한다. 컴포넌트 트리마다 다른 atom 값을 가져야 하면 Provider가 필요하다.
 
 ```tsx
 const Root = () => (
@@ -1169,7 +1169,7 @@ useHydrateAtoms([
 
 ### unwrap
 
-비동기 atom을 동기 atom으로 바꿔, resolve된 값으로 다른 atom을 파생하기 쉽게 만든다. atom의 read 함수에서 `get`은 Promise를 resolve하지 않고 그대로 반환하므로 이 유틸이 유용하다.
+atom의 read 함수에서 `get`은 Promise를 resolve하지 않고 그대로 반환한다. `unwrap`은 비동기 atom을 동기 atom으로 바꿔, resolve된 값으로 다른 atom을 파생하기 쉽게 만든다.
 
 - Promise가 pending인 동안 `undefined`나 지정한 fallback을 반환함. fallback은 이전에 resolve된 값을 쓸 수 있음
 - 에러는 잡지 않고 atom을 읽을 때 던짐

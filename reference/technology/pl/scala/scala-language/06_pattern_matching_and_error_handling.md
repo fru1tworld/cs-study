@@ -7,7 +7,7 @@
 <a id="1-match-표현식-기초"></a>
 ### 1. match 표현식 기초
 
-Scala의 `match`는 단순히 값을 비교하는 데서 그치지 않고 값의 구조를 검사하고 분해한다. 먼저 정숫값에 따라 다른 문자열을 반환하는 예제를 보자.
+Scala의 `match`는 값을 비교할 뿐 아니라 값의 구조를 검사하고 분해한다. 다음 예제는 정숫값에 따라 다른 문자열을 반환한다.
 
 ```scala
 val n = 3
@@ -19,14 +19,13 @@ val result = n match
 println(result)   // "그 외"
 ```
 
-`match`는 `if`처럼 값을 반환하는 표현식이다. 위 코드에서는 선택된 분기의 문자열이 `result`에 담긴다. 같은 방식으로 함수의 반환값에도 사용할 수 있다. 이는 분기만 수행하는 전통적인 Java `switch` 문과 다른 점이다.
+분기만 수행하는 전통적인 Java `switch` 문과 달리, `match`는 `if`처럼 값을 반환하는 표현식이다. 위 코드에서는 선택된 분기의 문자열이 `result`에 담긴다. 같은 방식으로 함수의 반환값에도 사용할 수 있다.
 
 <a id="2-케이스-클래스-분해하기"></a>
 
 ### 2. 케이스 클래스 분해하기
 
-- `match`가 진가를 발휘하는 지점 → `case class` 분해
-- 필드에 이름을 붙여 한 번에 값을 꺼냄
+- `match`로 `case class`를 분해하면 필드에 이름을 붙여 한 번에 값을 꺼낼 수 있음
 
 ```scala
 sealed trait Notification
@@ -38,8 +37,8 @@ def describe(n: Notification): String = n match
   case SMS(caller, _)       => s"$caller 님의 문자"   // message는 관심 없으면 _
 ```
 
-- 각 `case` 패턴 = 해당 케이스 클래스의 생성자 형태를 그대로 흉내 낸 모양
-- 실제 동작 → 뒤에서 설명할 `unapply`를 통해 필드 분해
+- 각 `case` 패턴은 해당 케이스 클래스의 생성자와 같은 형태
+- 실제 필드 분해는 뒤에서 설명할 `unapply`가 수행
 
 <a id="3-와일드카드--타입-패턴--변수-바인딩"></a>
 
@@ -60,14 +59,14 @@ def handle(n: Notification): String = n match
   case p @ SMS(c, _)     => s"문자 전체 $p, 발신자만 $c"
 ```
 
-- 타입 패턴(`x: T`) → "이 값이 특정 하위 타입일 때만" 분기하고 싶을 때 사용
-- `@` 바인딩 → "필드도 꺼내고 싶고, 원본 객체 전체도 유지하고 싶을 때" 동시에 사용하는 절충안
+- 타입 패턴(`x: T`): 값이 특정 하위 타입일 때만 분기하려는 경우에 사용
+- `@` 바인딩: 필드를 꺼내면서 원본 객체 전체도 함께 쓰려는 경우에 사용
 
 <a id="4-패턴-가드guard"></a>
 
 ### 4. 패턴 가드(guard)
 
-- `case` 뒤에 `if 조건` → 패턴이 구조적으로 맞더라도 조건까지 참일 때만 해당 분기 선택
+- `case` 패턴 뒤에 `if 조건`을 붙이면, 패턴의 구조가 맞고 조건도 참일 때만 해당 분기 선택
 
 ```scala
 def classify(n: Int): String = n match
@@ -76,7 +75,7 @@ def classify(n: Int): String = n match
   case _           => "양수"
 ```
 
-- 가드 용도 → 패턴만으로는 표현할 수 없는 값 자체에 대한 조건(범위, 비교, 외부 변수 참조 등) 추가
+- 패턴만으로는 표현할 수 없는 값 자체에 대한 조건(범위, 비교, 외부 변수 참조 등)을 추가할 때 사용
 
 <a id="5-sealed와-총체성exhaustiveness-검사"></a>
 
@@ -94,22 +93,20 @@ def describe(n: Notification): String = n match
   // SMS 케이스가 빠짐 → 컴파일러가 "match may not be exhaustive" 경고
 ```
 
-- 짚고 넘어가기: 경고이지 항상 에러는 아님
-  - 기본 설정에서는 경고(warning)로 그침 → 빌드 설정에 따라 에러로 승격시켜 컴파일 차단 가능
-  - `sealed` + `case class`(ADT) 조합을 쓰는 가장 큰 이유 = 이 안전성
-  - `00_prerequisites_scala_basics.md`의 ADT 설명과 이어지는 내용
+- 기본 설정에서는 경고(warning)로 그치지만, 빌드 설정에 따라 에러로 승격해 컴파일을 막을 수 있음
+- 이 안전성이 `sealed` + `case class`(ADT) 조합을 쓰는 가장 큰 이유
+  - ADT 설명은 `00_prerequisites_scala_basics.md` 참고
 
 <a id="6-추출자-객체와-unapply"></a>
 
 ### 6. 추출자 객체와 unapply
 
-- 지금까지 본 `case class` 패턴 = 추출자(extractor)라는 더 일반적인 메커니즘의 한 사례
-- 추출자 = `unapply`라는 메서드를 가진 평범한 `object`
+- `case class` 패턴은 추출자(extractor)라는 더 일반적인 메커니즘의 한 사례
+- 추출자는 `unapply`라는 메서드를 가진 평범한 `object`
 
-- 처음 배우는 분께: apply의 반대 방향
-  - `object Foo { def apply(...) = ... }` → `Foo(...)`로 값을 만드는 규칙 정의
-  - `object Foo { def unapply(...) = ... }` → 반대로 `case Foo(...) =>` 패턴이 값을 분해하는 규칙 정의
-  - 이름 그대로 "apply의 반대(un-apply)"
+- `unapply`는 이름 그대로 `apply`의 반대(un-apply)
+  - `object Foo { def apply(...) = ... }`: `Foo(...)`로 값을 만드는 규칙 정의
+  - `object Foo { def unapply(...) = ... }`: `case Foo(...) =>` 패턴이 값을 분해하는 규칙 정의
 
 `case class`에서는 컴파일러가 `apply`와 `unapply`를 자동으로 만들어 준다. 같은 규칙에 따라 `unapply`를 직접 정의하면 다른 값도 패턴으로 분해할 수 있다. 아래 `CustomerID`는 문자열을 만들 때의 규칙과 분해할 때의 규칙을 함께 정의한다.
 
@@ -128,10 +125,10 @@ id match
   case _                => println("형식이 안 맞음")
 ```
 
-- `unapply`의 반환 타입 → "몇 개의 값을 뽑아내려 하는가"에 따라 결정
-- 없음, 참/거짓만 확인: `Boolean` 반환. 매치 실패는 `false`
-- 값 1개: `Option[T]` 반환. 매치 실패는 `None`
-- 값 여러 개(고정 개수): `Option[(T1, T2, ...)]`(튜플) 반환. 매치 실패는 `None`
+- `unapply`의 반환 타입은 뽑아낼 값의 개수에 따라 결정
+  - 없음, 참/거짓만 확인: `Boolean` 반환. 매치 실패는 `false`
+  - 값 1개: `Option[T]` 반환. 매치 실패는 `None`
+  - 값 여러 개(고정 개수): `Option[(T1, T2, ...)]`(튜플) 반환. 매치 실패는 `None`
 
 ```scala
 object Even:
@@ -146,8 +143,8 @@ object Even:
 
 ### 7. 여러 개/가변 개수를 뽑아내는 unapplySeq
 
-- 미리 개수를 정할 수 없는 경우(리스트, 정규식 그룹 등) → `unapply` 대신 `unapplySeq` 정의
-- 이때 반환 타입 = `Option[Seq[T]]`
+- 미리 개수를 정할 수 없는 경우(리스트, 정규식 그룹 등)에는 `unapply` 대신 `unapplySeq`를 정의
+- 이때 반환 타입은 `Option[Seq[T]]`
 
 ```scala
 object Words:
@@ -158,24 +155,21 @@ object Words:
   case Words(a, b, c) => println(s"$a / $b / $c")   // 개수가 맞을 때만 매치
 ```
 
-- `List(x, y, z)`처럼 컬렉션을 원소 개수와 함께 분해하는 패턴 → 이 방식으로 동작
+- `List(x, y, z)`처럼 컬렉션을 원소 개수에 맞춰 분해하는 패턴도 이 방식으로 동작
 
 <a id="8-val-정의에서-추출자-쓰기"></a>
 
 ### 8. val 정의에서 추출자 쓰기
 
-- 패턴 매칭 문법 → `match` 안뿐 아니라 값 정의에서도 사용 가능
+- 패턴 매칭 문법은 `match`뿐 아니라 값 정의에서도 사용 가능
 
 ```scala
 val CustomerID(name) = CustomerID("Kim"): @unchecked
 ```
 
-- 내부 동작 = `unapply` 결과에 `.get`을 호출하는 것과 동일
-- 매치 실패 시 `None.get` 예외 발생 가능 → 매치가 항상 성공한다고 확신할 수 있을 때만 사용
-
-- 짚고 넘어가기: 실패 가능성을 감수하는 문법
-  - `match`는 실패한 경우(`case _`)를 강제로 다루게 함
-  - `val 패턴 = 값` 형태 → 실패 시 그대로 런타임 예외로 이어짐
+- 내부 동작은 `unapply` 결과에 `.get`을 호출하는 것과 동일
+- 매치 실패 시 `None.get` 예외가 발생할 수 있으므로 매치가 항상 성공한다고 확신할 때만 사용
+  - `match`는 실패한 경우(`case _`)를 강제로 다루게 하지만, `val 패턴 = 값` 형태는 실패가 그대로 런타임 예외로 이어짐
   - 튜플 분해(`val (a, b) = pair`)처럼 절대 실패하지 않는 패턴에 주로 사용
 
 <a id="9-정리"></a>
@@ -192,8 +186,8 @@ val CustomerID(name) = CustomerID("Kim"): @unchecked
 
 > 원문: https://docs.scala-lang.org/overviews/scala-book/no-null-values.html
 
-- Scala가 기반을 두는 함수형 프로그래밍(대수학, algebra) → 애초에 "값이 없음"을 뜻하는 null 개념이 존재하지 않음
-- Java 스타일로 실패를 표현하려 하면 모호함 발생
+- Scala가 기반을 두는 함수형 프로그래밍(대수학, algebra)에는 애초에 "값이 없음"을 뜻하는 null 개념이 없음
+- Java 스타일로 실패를 표현하면 결과의 의미가 모호해짐
 
 ```java
 // Java 스타일: 실패 시 무엇을 반환해야 할지 애매하다
@@ -203,22 +197,19 @@ int toInt(String s) {
 }
 ```
 
-이 함수가 `0`을 반환하면 파싱에 실패했는지 입력이 실제로 0이었는지 구분할 수 없다. Scala에서는 성공과 실패를 타입으로 표현해 이 모호함을 없앤다. 그 첫 번째 도구가 `Option`이다.
+이 함수가 `0`을 반환하면 파싱에 실패했는지 입력이 실제로 0이었는지 구분할 수 없다. Scala에서는 `Option`처럼 성공과 실패를 표현하는 타입으로 이 모호함을 없앤다.
 
-- 왜 필요한가
-  - `null` = "참조는 있는데 가리키는 대상이 없다"는 상태를 타입 시스템 밖에서 몰래 허용
-  - 컴파일러는 어떤 값이 null일 수 있는지 알려주지 않음 → 실수로 null 사용 시 `NullPointerException`이 런타임에야 발생
-  - `Option` = "값이 없을 수 있다"는 사실 자체를 타입(`Option[A]`)에 새겨 넣어 컴파일 타임에 처리 강제
+- `null`은 "참조는 있는데 가리키는 대상이 없다"는 상태를 타입 시스템 밖에서 허용
+  - 컴파일러가 어떤 값이 null일 수 있는지 알려 주지 않으므로, 실수로 null을 사용하면 런타임에야 `NullPointerException`이 발생
+- `Option`은 "값이 없을 수 있다"는 사실을 타입(`Option[A]`)에 드러내 컴파일 타임에 처리를 강제
 
 <a id="2-option--값이-있을-수도-없을-수도"></a>
 
 ### 2. Option: 값이 있을 수도, 없을 수도
 
-- `Option[A]` = 값이 하나 있거나(`Some(a)`) 아예 없는(`None`) 두 가지 경우만 존재하는 컨테이너
-
-- `Option[A]`: `Some[A]`와 `None`의 부모 타입(sealed)
-- `Some(value)`: 값이 있는 경우
-- `None`: 값이 없는 경우
+- `Option[A]`: 값이 하나 있거나 아예 없는 두 가지 경우만 존재하는 컨테이너. `Some[A]`와 `None`의 부모 타입(sealed)
+  - `Some(value)`: 값이 있는 경우
+  - `None`: 값이 없는 경우
 
 ```scala
 def toInt(s: String): Option[Int] =
@@ -229,8 +220,7 @@ toInt("42")   // Some(42)
 toInt("foo")  // None
 ```
 
-- `Integer.parseInt` 같은 "실패할 수 있는 연산"을 감싸는 용도
-- → 반환 타입만 보고도 이 함수가 실패할 수 있다는 사실 파악 가능
+- `Integer.parseInt`처럼 실패할 수 있는 연산을 감싸면, 반환 타입만 보고도 함수가 실패할 수 있다는 사실을 알 수 있음
 
 #### 필드나 매개변수의 선택성 표현
 
@@ -243,12 +233,10 @@ Address("역삼로 1", None, "서울")             // 상세주소 없음
 Address("역삼로 1", Some("3층"), "서울")       // 상세주소 있음
 ```
 
-- `street2: String`이라고만 쓰면 → 나중에 이 필드가 null일 수 있는지 코드만 봐서 알 수 없음
-- `Option[String]`이라고 쓰면 → 타입 자체가 "없을 수도 있음"을 알려줌
+- `street2: String`이라고만 쓰면 나중에 이 필드가 null일 수 있는지 코드만 봐서는 알 수 없지만, `Option[String]`이라고 쓰면 값이 없을 수도 있음을 타입이 알려 줌
 
-- 짚고 넘어가기
-  - `Option` = "예외적인 실패"보다 "정상적으로 있을 수도 없을 수도 있는 값"을 표현하는 용도
-  - 실패 이유까지 남기고 싶으면 → 4장의 `Either`나 5장의 `Try` 사용
+- `Option`은 "예외적인 실패"보다 "정상적으로 있을 수도 없을 수도 있는 값"을 표현하는 용도
+  - 실패 이유까지 남기려면 4장의 `Either`나 5장의 `Try` 사용
 
 <a id="3-option-다루기-match-for-컴프리헨션-메서드"></a>
 
@@ -266,7 +254,7 @@ toInt("42") match
 
 #### 3.2 for-컴프리헨션으로 여러 개 연결
 
-- 값이 있을 때만 다음 단계로 넘어가는 연산이 여러 개일 때 → 매번 `match`를 쓰는 대신 `for`로 엮음
+- 값이 있을 때만 다음 단계로 넘어가는 연산이 여러 개라면, 매번 `match`를 쓰는 대신 `for`로 연결 가능
 
 ```scala
 val sum: Option[Int] =
@@ -279,15 +267,14 @@ val sum: Option[Int] =
 sum  // Some(6)
 ```
 
-- 셋 중 하나라도 `None`이면 → 전체 결과가 `None`
-- 내부적으로는 `flatMap`의 연쇄로 변환
+- 셋 중 하나라도 `None`이면 전체 결과가 `None`
+- `for`는 `map`/`flatMap` 호출을 대신 써 주는 문법 설탕(syntactic sugar)이며, 위 코드는 다음과 같은 `flatMap`의 연쇄로 변환
 
 ```scala
 toInt("1").flatMap(a => toInt("2").flatMap(b => toInt("3").map(c => a + b + c)))
 ```
 
-- 처음 배우는 분께: `for`는 실제로 `map`/`flatMap` 호출을 대신 써 주는 문법 설탕(syntactic sugar)
-  - "값이 있으면 다음으로, 없으면 그대로 멈춘다"는 동작을 `flatMap`이 담당
+- "값이 있으면 다음으로, 없으면 그대로 멈춘다"는 동작은 `flatMap`이 담당
 
 #### 3.3 자주 쓰는 메서드
 
@@ -305,7 +292,7 @@ toInt("42").foreach(println) // 42 출력
 toInt("foo").foreach(println) // 아무 것도 출력 안 함
 ```
 
-- 짚고 넘어가기: `Option.get`은 `None`일 때 예외를 던짐 → 되도록 쓰지 않고, `getOrElse`나 패턴 매칭으로 안전하게 값을 꺼냄
+- `Option.get`은 `None`일 때 예외를 던지므로 되도록 쓰지 않고, `getOrElse`나 패턴 매칭으로 안전하게 값을 꺼냄
 
 <a id="4-either--실패-이유까지-담기"></a>
 
@@ -322,7 +309,7 @@ toInt("42")  // Right(42)
 toInt("foo") // Left("'foo'는 숫자가 아닙니다")
 ```
 
-- `Either`도 `map`/`flatMap`이 오른쪽(Right) 기준으로 편향(right-biased) → `Option`처럼 for-컴프리헨션으로 엮을 수 있음
+- `Either`의 `map`/`flatMap`은 오른쪽(Right) 값을 기준으로 동작(right-biased)하므로 `Option`처럼 for-컴프리헨션으로 엮을 수 있음
 
 ```scala
 val sum: Either[String, Int] =
@@ -349,8 +336,8 @@ toInt("foo") match
 
 > 원문: https://docs.scala-lang.org/overviews/scala-book/functional-error-handling.html
 
-- `Try[A]` = "예외를 던질 수 있는 코드"를 감싸는 용도
-- `Success(value)` 또는 원본 예외를 그대로 담은 `Failure(exception)` 둘 중 하나
+- `Try[A]`는 예외를 던질 수 있는 코드를 감싸는 용도
+- 결과는 `Success(value)` 또는 원본 예외를 그대로 담은 `Failure(exception)` 둘 중 하나
 
 ```scala
 import scala.util.{Try, Success, Failure}
@@ -361,8 +348,8 @@ toInt("42")   // Success(42)
 toInt("foo")  // Failure(java.lang.NumberFormatException: ...)
 ```
 
-- `Try(...)` 블록 → 안에서 던져진 예외를 자동으로 잡아 `Failure`로 감쌈
-- 직접 `try`/`catch`를 쓸 필요 없음 → 기존에 예외를 던지는 Java API를 감쌀 때 특히 편리
+- `Try(...)`는 블록 안에서 발생한 예외를 자동으로 잡아 `Failure`로 감쌈
+- 직접 `try`/`catch`를 쓸 필요가 없어, 예외를 던지는 기존 Java API를 감쌀 때 특히 편리
 
 - `Option`과 마찬가지로 `map`/`flatMap`이 있고 for-컴프리헨션으로 엮을 수 있음
 
@@ -397,21 +384,17 @@ toInt("foo").getOrElse(-1)  // -1
 - `Option[A]`
   - 실패 표현: `None`
   - 실패 이유: 없음
-  - 주 용도: null 대신, "있을 수도 없을 수도" 값
+  - 주 용도: 예외가 아니라 있을 수도 없을 수도 있는 값을 null 대신 표현할 때
 - `Either[L, R]`
   - 실패 표현: `Left(L)`
   - 실패 이유: 임의 타입(보통 메시지/에러코드)
-  - 주 용도: 실패 이유를 직접 설계해서 남기고 싶을 때
+  - 주 용도: 실패 이유를 직접 정의한 타입(에러 코드, 검증 메시지 등)으로 남기고 싶을 때
 - `Try[A]`
   - 실패 표현: `Failure(Throwable)`
   - 실패 이유: 예외 객체 그대로
-  - 주 용도: 예외를 던지는 기존 코드(특히 Java API)를 감쌀 때
+  - 주 용도: `Integer.parseInt`처럼 예외를 던지는 기존 코드(특히 Java API)를 함수형으로 감쌀 때
 
-- 애초에 예외가 아니라 "값이 있을 수도 없을 수도"인 경우 → `Option`
-- 실패 이유를 직접 정의한 타입(에러 코드, 검증 메시지 등)으로 남기고 싶은 경우 → `Either`
-- `Integer.parseInt`처럼 이미 예외를 던지는 코드를 함수형으로 감싸고 싶은 경우 → `Try`
-
-- 세 타입 모두 `map`/`flatMap` 지원 → for-컴프리헨션으로 동일한 패턴 사용 가능, 서로 변환도 가능
+- 세 타입 모두 `map`/`flatMap`을 지원해 for-컴프리헨션에서 같은 패턴으로 사용 가능, 서로 변환도 가능
   - 예: `Option.toRight`, `Try.toEither`, `Either.toOption`
 
 <a id="7-option과-컬렉션의-관계"></a>
@@ -420,13 +403,12 @@ toInt("foo").getOrElse(-1)  // -1
 
 > 원문: https://docs.scala-lang.org/overviews/collections-2.13/conversion-between-option-and-the-collections.html
 
-- `Option` = 원소가 0개 또는 1개뿐인 최소 단위의 컬렉션처럼 동작
+- `Option`은 원소가 0개 또는 1개뿐인 컬렉션처럼 동작
 - 다만 Scala 2.13부터는 컬렉션 전체 인터페이스인 `Iterable`이 아니라 그보다 훨씬 좁은 `IterableOnce`만 구현
+  - `IterableOnce`는 "적어도 한 번은 순회할 수 있다"는 최소한의 능력만 보장하는 타입
+  - `Option`은 `fromSpecific`(여러 원소로부터 자기 자신을 재구성하는 기능)을 제대로 구현할 수 없어 이 최소 인터페이스만 구현하도록 설계됨
 
-- 처음 배우는 분께: `IterableOnce` = "적어도 한 번은 순회할 수 있다"는 최소한의 능력만 보장하는 타입
-  - `Option`이 `fromSpecific`(여러 원소로부터 자기 자신을 재구성하는 기능)을 제대로 구현할 수 없음 → 완전한 `Iterable`이 아니라 이 최소 인터페이스만 구현하도록 설계
-
-- 덕분에 `flatMap`처럼 `IterableOnce`를 받는 컬렉션 연산에 `Option`을 바로 섞어 사용 가능
+- `flatMap`처럼 `IterableOnce`를 받는 컬렉션 연산에는 `Option`을 바로 섞어 사용 가능
 
 ```scala
 for
@@ -436,7 +418,7 @@ yield a + b
 // Set(11, 12)
 ```
 
-- 리스트 안의 `Option`들을 값만 모으고 싶을 때 → `flatten` 활용
+- 리스트에 든 `Option`에서 값만 모으려면 `flatten` 사용
 
 ```scala
 val xs: List[Option[Int]] = List(Some(1), None, Some(3))
@@ -445,7 +427,7 @@ xs.flatten   // List(1, 3). None은 자동으로 걸러짐
 
 - 암시적 변환으로 `Option[A]`를 `Iterable[A]`처럼 다룰 수도 있음(예: `.drop(1)`)
   - 이 경우 결과 타입이 `Option`이 아니라 `Iterable`로 바뀜
-  - → `Option`은 `map`, `filter`처럼 자주 쓰는 메서드들을 자체적으로 다시 구현 → 컬렉션으로 자동 변환되지 않고도 `Option` 타입 유지
+  - `map`, `filter`처럼 자주 쓰는 메서드는 `Option`이 자체적으로 다시 구현하므로, 컬렉션으로 변환되지 않고 `Option` 타입을 유지
 
 <a id="8-참고-자료"></a>
 
@@ -462,13 +444,11 @@ xs.flatten   // List(1, 3). None은 자동으로 걸러짐
 <a id="1-개요"></a>
 ### 1. 개요
 
-- Scala의 `Future[T]` = 아직 존재하지 않을 수도 있는 값을 담는 그릇
-- 오래 걸리는 계산이나 I/O를 별도 스레드에 맡김 → 호출한 쪽은 결과를 기다리며 멈추지 않고 다음 일 계속 가능
+- Scala의 `Future[T]`는 아직 존재하지 않을 수도 있는 값을 담는 객체
+- 오래 걸리는 계산이나 I/O를 별도 스레드에 맡기면, 호출한 쪽은 결과를 기다리며 멈추지 않고 다음 일을 계속할 수 있음
 
-- 핵심 규칙
-- `Future[T]`는 성공(값 T) 아니면 실패(예외)로 딱 한 번만 완료
-- 한 번 완료되면 그 상태는 바뀌지 않음(불변)
-- Future 자체는 "결과를 읽기만 하는" 쪽이고, 결과를 채워 넣는 역할은 짝꿍인 `Promise`가 담당
+- `Future[T]`는 성공(값 T) 아니면 실패(예외)로 딱 한 번만 완료되며, 완료된 상태는 바뀌지 않음(불변)
+- Future는 결과를 읽는 쪽이고, 결과를 채워 넣는 역할은 `Promise`가 담당
 
 콜백 함수를 계속 중첩하면 실행 흐름을 읽거나 다른 비동기 작업과 조합하기 어려워진다. `Future`는 아직 도착하지 않은 결과를 값으로 다루므로, `map`과 `flatMap`을 이용해 비동기 코드를 동기 코드와 비슷한 형태로 연결할 수 있다.
 
@@ -493,15 +473,15 @@ val f: Future[Int] = Future {
 - Scala 3에서는 `given ExecutionContext = ...`로 컨텍스트를 스코프에 두는 것이 관용적(implicit → given 전환은 `02_contextual_givens_using.md` 참고)
 
 - VM 옵션으로 스레드 풀 크기 조절 가능
-- `scala.concurrent.context.minThreads`: 최소 스레드 수, 기본값 1
-- `scala.concurrent.context.numThreads`: 목표 스레드 수, 기본값 코어 수
-- `scala.concurrent.context.maxThreads`: 최대 스레드 수, 기본값 코어 수
+  - `scala.concurrent.context.minThreads`: 최소 스레드 수, 기본값 1
+  - `scala.concurrent.context.numThreads`: 목표 스레드 수, 기본값 코어 수
+  - `scala.concurrent.context.maxThreads`: 최대 스레드 수, 기본값 코어 수
 
 <a id="3-future-만들기와-상태-변화"></a>
 
 ### 3. Future 만들기와 상태 변화
 
-- `Future { 표현식 }` → 표현식을 (암시적으로 주어진) `ExecutionContext` 위에서 즉시 비동기로 실행 시작
+- `Future { 표현식 }`은 (암시적으로 주어진) `ExecutionContext` 위에서 표현식의 비동기 실행을 즉시 시작
 
 ```scala
 val price: Future[Int] = Future {
@@ -510,9 +490,9 @@ val price: Future[Int] = Future {
 ```
 
 - 상태는 다음 세 가지 중 하나
-- 미완료(not yet completed): 아직 실행 중
-- 성공적으로 완료(completed with a value)
-- 실패로 완료(completed with an exception)
+  - 미완료(not yet completed): 아직 실행 중
+  - 성공적으로 완료(completed with a value)
+  - 실패로 완료(completed with an exception)
 
 - 완료 상태는 되돌아가지 않으므로 성공한 Future가 나중에 실패로 바뀌는 일은 없다.
 
@@ -536,15 +516,14 @@ price.foreach(v => println(s"가격: $v"))   // 성공한 경우만 처리
 - `onComplete`: 성공/실패 양쪽 모두 다룸
 - `foreach`: 성공했을 때만 콜백 실행, 실패하면 조용히 무시
 
-- 짚고 넘어가기: 콜백 실행 순서는 보장되지 않음
-  - 같은 Future에 여러 콜백을 등록하면 언젠가 실행된다는 점만 보장되며, 순서나 실행 스레드는 정해져 있지 않다.
+- 같은 Future에 여러 콜백을 등록하면 언젠가 실행된다는 점만 보장되며, 순서나 실행 스레드는 정해져 있지 않다.
   - 순서가 필요하면 뒤에 나오는 `andThen` 사용
 
 <a id="5-함수형-조합-map-flatmap-for-filter"></a>
 
 ### 5. 함수형 조합: map, flatMap, for, filter
 
-- Future는 컬렉션처럼 `map`/`flatMap`으로 값 가공 가능 → 원본을 바꾸지 않고 새 Future 반환
+- Future의 값도 컬렉션처럼 `map`/`flatMap`으로 가공할 수 있으며, 원본을 바꾸지 않고 새 Future를 반환
 
 ```scala
 val doubled: Future[Int] = price.map(_ * 2)                  // 성공 값만 변환
@@ -555,7 +534,7 @@ val withTax: Future[Int] = price.flatMap { p =>
 ```
 
 - `map`: 성공 값을 다른 값으로 변환, 실패는 그대로 전파
-- `flatMap`: "이 값을 받아서 또 다른 Future를 만드는" 다음 단계와 연결, 여러 비동기 작업을 순서대로 이어붙일 때 사용
+- `flatMap`: 값을 받아 또 다른 Future를 만드는 다음 단계와 연결, 여러 비동기 작업을 순서대로 이어 붙일 때 사용
 - `filter`/`withFilter`: 조건을 만족하지 않으면 `NoSuchElementException`으로 실패
 
 - 여러 Future를 조합할 때는 for-컴프리헨션이 `flatMap` 체인보다 훨씬 읽기 쉬움
@@ -571,13 +550,13 @@ val total: Future[Int] = for {
 } yield p1 + p2
 ```
 
-위의 `usd`와 `eur`는 `for`에 들어가기 전에 생성했으므로 이미 병렬로 실행 중이다. `for`는 두 작업을 시작하는 대신 결과를 연결한다. 반대로 `for` 안에서 `Future(...)`를 생성하면 앞줄의 결과가 나온 뒤에야 다음 작업을 시작하므로 순차 실행된다. 병렬 실행이 필요하다면 생성 위치를 구분해야 한다.
+위의 `usd`와 `eur`는 `for`에 들어가기 전에 생성했으므로 이미 병렬로 실행 중이다. `for`는 두 작업을 시작하는 대신 결과를 연결한다. 반대로 `for` 안에서 `Future(...)`를 생성하면 앞줄의 결과가 나온 뒤에야 다음 작업을 시작하므로 순차 실행된다.
 
 <a id="6-실패-처리-recover-recoverwith-fallbackto-failed"></a>
 
 ### 6. 실패 처리: recover, recoverWith, fallbackTo, failed
 
-- `recover { case ... => 값 }`: 특정 예외를 성공 값으로 바꿔치기
+- `recover { case ... => 값 }`: 특정 예외를 성공 값으로 대체
 - `recoverWith { case ... => Future(...) }`: 특정 예외를 다른 Future로 대체
 - `fallbackTo(다른Future)`: 실패하면 인자로 준 Future의 결과를 대신 사용
 - `failed`: 성공/실패를 뒤집는 투영(projection), 원래 실패했을 때만 그 예외를 값으로 받음
@@ -591,14 +570,14 @@ val withBackup: Future[Int] = price.fallbackTo(cachedPrice)
 price.failed.foreach(ex => log(ex))   // price가 실패했을 때만 실행
 ```
 
-- `recover`는 동기 값을 반환(예외 → 값), `recoverWith`는 또 다른 Future를 반환(예외 → Future) → `map`/`flatMap`의 차이와 대응
+- `recover`는 동기 값을 반환(예외 → 값)하고 `recoverWith`는 또 다른 Future를 반환(예외 → Future)하므로, 둘의 차이는 `map`/`flatMap`의 차이와 대응
 
 <a id="7-andthen--순서가-보장된-부수효과"></a>
 
 ### 7. andThen: 순서가 보장된 부수효과
 
-- `andThen` → 콜백을 실행하지만 결과는 그대로 다음 `andThen`에 전달되도록 체이닝 가능, 실행 순서도 등록한 순서를 따름
-- 로깅처럼 "본 결과는 안 바꾸되 순서대로 뭔가 하고 싶을 때" 사용
+- `andThen`은 콜백을 실행한 뒤 원래 결과를 그대로 다음 `andThen`에 전달하므로 체이닝 가능
+- 로깅처럼 결과를 바꾸지 않는 작업을 순서대로 실행할 때 사용
 
 ```scala
 price
@@ -606,7 +585,7 @@ price
   .andThen { case _          => cleanupResources() }
 ```
 
-- 일반 `onComplete`를 여러 번 걸면 순서가 뒤섞일 수 있지만, `andThen` 체인은 등록한 순서대로 실행된다는 점이 차이
+- 일반 `onComplete`를 여러 번 걸면 순서가 뒤섞일 수 있지만, `andThen` 체인은 등록한 순서대로 실행
 
 <a id="8-여러-future-묶기-zip-firstcompletedof-sequencetraverse"></a>
 
@@ -628,14 +607,13 @@ val fastest: Future[Int] = Future.firstCompletedOf(Seq(f1, f2))
 val many: Future[List[Int]] = Future.sequence(List(f1, f2, f3))
 ```
 
-- `sequence`/`traverse` → 병렬로 실행 중인 여러 Future의 결과를 한꺼번에 모을 때 특히 유용
+- `sequence`/`traverse`는 병렬로 실행 중인 여러 Future의 결과를 한꺼번에 모을 때 유용
 
 <a id="9-블로킹-await와-blocking"></a>
 
 ### 9. 블로킹: Await와 blocking
 
-- Future는 원래 "기다리지 않는" 것이 목적이지만 → 프로그램의 진입점(`main`)이나 테스트 코드처럼 어딘가에서는 결과를 꺼내야 함
-  - 이때 `Await` 사용
+- Future는 기다리지 않는 것이 목적이지만, 프로그램의 진입점(`main`)이나 테스트 코드처럼 결과를 꺼내야 하는 곳에서는 `Await` 사용
 
 ```scala
 import scala.concurrent.Await
@@ -645,7 +623,7 @@ val value = Await.result(price, 3.seconds)   // 완료까지 블로킹, 실패�
 Await.ready(price, 3.seconds)                // 완료만 기다림(결과는 안 꺼냄), 실패해도 예외 안 던짐
 ```
 
-- Future 내부에서 어쩔 수 없이 블로킹 작업(락 대기, 동기 I/O 등)을 해야 한다면 → `blocking { ... }`으로 감싸 스레드 풀에 "지금 이 스레드가 막혀 있다"고 알림
+- Future 내부에서 어쩔 수 없이 블로킹 작업(락 대기, 동기 I/O 등)을 해야 한다면 `blocking { ... }`으로 감싸 스레드 풀에 현재 스레드가 막혀 있음을 알림
 - 실제 반응 방식은 `ExecutionContext` 구현에 의존
   - `ExecutionContext.global`: 이 신호를 받아 필요하면 스레드를 더 만들어 다른 작업이 굶지 않게 함
   - 스레드 풀을 고정 크기로 쓰는 다른 `ExecutionContext`: 아무 동작도 하지 않을 수 있음
@@ -658,7 +636,7 @@ Future {
 }
 ```
 
-- 짚고 넘어가기: 블로킹은 최후의 수단
+- 블로킹은 최후의 수단
   - `Await`이나 `blocking`을 남발하면 애초에 Future를 쓰는 이유(스레드를 놀리지 않기)가 사라짐
   - 스레드 풀이 고갈되어 데드락처럼 보이는 현상도 발생 가능
   - 가능하면 `map`/`flatMap`/콜백으로 끝까지 비동기 처리, `Await`은 프로그램의 최상단이나 테스트에서만 사용
@@ -686,8 +664,7 @@ p.failure(new RuntimeException("실패"))
 - `trySuccess` / `tryFailure` / `tryComplete`: 이미 완료돼 있어도 예외 대신 `Boolean`으로 성공 여부만 알려줌
 - `completeWith(다른Future)`: 다른 Future가 끝나는 대로 그 결과를 그대로 이어받아 완료
 
-- `Promise` = "Future를 만드는 공장의 스위치"
-  - 콜백 기반 라이브러리(예: 네트워크 클라이언트의 `onResult` 콜백)를 Future 기반 API로 감쌀 때 전형적으로 사용
+- `Promise`는 콜백 기반 라이브러리(예: 네트워크 클라이언트의 `onResult` 콜백)를 Future 기반 API로 감쌀 때 전형적으로 사용
 
 ```scala
 def legacyAsyncCall(onResult: Try[Int] => Unit): Unit = ???
@@ -702,12 +679,10 @@ def toFuture: Future[Int] =
 
 ### 11. 예외 처리 규칙
 
-- `Future { ... }` 블록 안에서 예외 발생 → 기본적으로 그 예외가 Future의 실패 값으로 담김
-  - 다만 몇 가지는 특별 취급
-
-- `scala.runtime.NonLocalReturnControl`(함수 안에서 `return`을 쓸 때 내부적으로 쓰이는 제어 예외) → 그 안에 담긴 반환값을 그대로 꺼내 성공 값으로 처리
-- `InterruptedException`, `Error`, `ControlThrowable` → `ExecutionException`으로 한 번 감싸서 전달
-- `NonFatal`로 분류되지 않는 치명적(fatal) 예외(예: `OutOfMemoryError`) → Future 안에 담기지 않고 실행 중이던 스레드에서 그대로 다시 던져짐
+- `Future { ... }` 블록 안에서 예외가 발생하면 기본적으로 그 예외가 Future의 실패 값으로 담기지만, 다음 예외는 다르게 처리
+  - `scala.runtime.NonLocalReturnControl`(함수 안에서 `return`을 쓸 때 내부적으로 쓰이는 제어 예외): 그 안에 담긴 반환값을 그대로 꺼내 성공 값으로 처리
+  - `InterruptedException`, `Error`, `ControlThrowable`: `ExecutionException`으로 한 번 감싸서 전달
+  - `NonFatal`로 분류되지 않는 치명적(fatal) 예외(예: `OutOfMemoryError`): Future 안에 담기지 않고 실행 중이던 스레드에서 그대로 다시 던져짐
 
 - 치명적인 오류는 여전히 프로세스에 영향을 줄 수 있으므로, 모든 예외가 Future의 실패 값에 담긴다고 가정해서는 안 된다.
 
@@ -715,7 +690,7 @@ def toFuture: Future[Int] =
 
 ### 12. Duration 간단히
 
-- `Await`이나 타임아웃 API에서 쓰는 시간 단위 = `scala.concurrent.duration.Duration`.
+- `Await`이나 타임아웃 API에서는 시간을 `scala.concurrent.duration.Duration`으로 표현
 
 ```scala
 import scala.concurrent.duration._
@@ -727,7 +702,7 @@ val d3 = 1.2.seconds
 val Duration(length, unit) = d2   // 패턴 매칭으로 분해도 가능
 ```
 
-- 덧셈, 비교 같은 산술 연산과 단위 변환 지원 → 타임아웃 값을 조합하거나 로깅할 때 편리
+- 덧셈, 비교 같은 산술 연산과 단위 변환을 지원해 타임아웃 값을 조합하거나 로깅할 때 편리
 
 <a id="13-정리"></a>
 

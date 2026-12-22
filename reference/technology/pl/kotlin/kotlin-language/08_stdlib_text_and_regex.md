@@ -13,8 +13,6 @@
 - 문자 분류 타입: `CharCategory`, `CharDirectionality` 등 유니코드 문자를 범주화하는 열거형
 - 변형, 빌드 함수: `trim`, `padStart`, `buildString` 등 문자열을 가공하거나 새로 만드는 함수들
 
-먼저 판별 함수와 파싱 함수를 살펴보고, 문자 분류의 기반이 되는 `CharCategory`로 이어간다.
-
 ### 판별 함수
 
 - `isEmpty()`: 길이가 0인지 확인
@@ -41,7 +39,7 @@
 - `digitToInt()` / `digitToIntOrNull()`: 문자 하나를 숫자값으로 변환 (진법 지정 가능)
 - `digitToChar()`: 숫자값을 문자로 변환
 
-- 이름 규칙 일관: `toXxx()`는 실패 시 예외, `toXxxOrNull()`은 실패 시 `null` 반환
+- 이름 규칙: `toXxx()`는 실패 시 예외, `toXxxOrNull()`은 실패 시 `null` 반환
 - 사용자 입력처럼 형식이 보장되지 않는 문자열 처리 시 → `OrNull` 계열을 안전 호출, 엘비스 연산자와 조합하는 것이 관용적 패턴
 
 ## isBlank / isNotBlank / isNullOrBlank
@@ -123,7 +121,7 @@ fun String.toIntOrNull(radix: Int): Int?
 
 ### 실전 패턴
 
-- `toIntOrNull()`: 엘비스 연산자와 짝을 이뤄 기본값 처리, 조기 반환에 자주 사용
+- `toIntOrNull()`: 엘비스 연산자와 함께 기본값 처리, 조기 반환에 자주 사용
 
 ```kotlin
 fun parsePage(query: String?): Int {
@@ -136,7 +134,7 @@ fun readAge(input: String): Int? {
 }
 ```
 
-- 같은 규칙이 `toLongOrNull`, `toDoubleOrNull`, `toFloatOrNull`, `toByteOrNull`, `toShortOrNull`에도 동일 적용(부동소수점 계열은 `radix` 매개변수 없음).
+- 같은 규칙이 `toLongOrNull`, `toDoubleOrNull`, `toFloatOrNull`, `toByteOrNull`, `toShortOrNull`에도 적용(부동소수점 계열은 `radix` 매개변수 없음).
 
 ## CharCategory: 유니코드 문자 분류
 
@@ -200,7 +198,7 @@ CharCategory.DECIMAL_DIGIT_NUMBER.contains('7')  // true
 ### Char 확장 함수와의 관계
 
 - `Char.isLetter()`, `Char.isDigit()`, `Char.isWhitespace()` 같은 확장 함수들: 내부적으로 `CharCategory` 분류를 활용해 구현
-- 카테고리를 직접 다뤄야 하는 경우는 흔치 않음 → 다만 유니코드 기반의 세밀한 문자 분류(예: 통화 기호만 걸러내기, 특정 문장부호 범주만 허용하기)가 필요할 때 유용
+- 카테고리를 직접 다루는 경우는 흔치 않지만, 유니코드 기반의 세밀한 문자 분류(예: 통화 기호만 걸러내기, 특정 문장부호 범주만 허용하기)가 필요할 때 유용
 
 ```kotlin
 fun isCurrencySymbol(c: Char): Boolean =
@@ -254,7 +252,7 @@ fun CharSequence.split(regex: Regex, limit: Int = 0): List<String>
 ### 관련 함수
 
 - 여러 줄 문자열 처리 시: `lines()`(즉시 리스트 반환), `lineSequence()`(지연 시퀀스 반환) 사용
-- 내부적으로 개행 문자(`\r\n`, `\n`, `\r`) 기준 `split` 수행과 동일
+- 개행 문자(`\r\n`, `\n`, `\r`)를 기준으로 `split`한 것과 동일
 
 ## trim - 앞뒤 문자 제거
 
@@ -351,7 +349,7 @@ sb.deleteRange(sb.length - 2, sb.length)  // 마지막 ", " 제거
 println(sb.toString())  // "1, 2, 3"
 ```
 
-- `append` 체이닝 시 자기 자신(`StringBuilder`)을 반환 → 메서드 호출을 이어 붙일 수 있음
+- `append`는 자기 자신(`StringBuilder`)을 반환 → 메서드 호출을 이어 붙일 수 있음
 
 ## replace - 치환
 
@@ -559,7 +557,7 @@ println("$user / $domain") // "kim / example"
 
 ### next()로 다음 매치 순회
 
-- `find()`로 얻은 `MatchResult`는 `next()` 호출로 다음 매치로 이어갈 수 있음(내부적으로 `findAll`이 이 방식을 활용).
+- `find()`로 얻은 `MatchResult`에서 `next()`를 호출하면 다음 매치를 얻음(내부적으로 `findAll`이 이 방식을 활용).
 
 ```kotlin
 var m = Regex("\\d+").find("1 22 333")

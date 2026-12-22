@@ -136,7 +136,7 @@ routing {
 
 ### ApplicationCall
 
-- 핸들러 안에서 사용하는 `call`은 `ApplicationCall` 타입으로, 두 핵심 객체를 포함함
+- 핸들러 안에서 사용하는 `call`은 `ApplicationCall` 타입으로, 다음 두 객체를 포함함
 
 - `call.request`: 들어온 요청
 - `call.response`: 나갈 응답
@@ -165,7 +165,7 @@ call.request.uri             // 풀 경로(쿼리 포함)
 
 #### 필수값 강제
 
-- 값이 없으면 `MissingRequestParameterException`을 던지는 검증 헬퍼임
+- 다음 검증 헬퍼는 값이 없으면 `MissingRequestParameterException`을 던짐
 
 ```kotlin
 val id    = call.requirePathParameter("id")

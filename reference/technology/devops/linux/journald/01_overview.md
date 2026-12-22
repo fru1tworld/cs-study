@@ -132,7 +132,7 @@ sudo systemctl restart systemd-journald
 
 ## 구조화된 로그
 
-journal은 로그 엔트리를 여러 필드(key=value)의 묶음으로 저장한다. 메시지 본문뿐 아니라 프로세스와 서비스 정보도 필드로 구분해 다룰 수 있다는 점이 특징이다.
+journal은 로그 엔트리를 여러 필드(key=value)의 묶음으로 저장한다. 메시지 본문뿐 아니라 프로세스와 서비스 정보도 필드로 구분해 다룰 수 있다.
 
 ```
 $ journalctl -o json-pretty -n 1
@@ -164,7 +164,7 @@ $ journalctl -o json-pretty -n 1
 
 ## 신뢰할 수 있는 메타데이터
 
-- `_`로 시작하는 필드는 journald가 커널과 검증한 신뢰 가능한 메타데이터임
+- `_`로 시작하는 필드는 journald가 커널을 통해 검증한 신뢰 가능한 메타데이터임
   - 애플리케이션이 위조 불가
 
 ### 신뢰 메타데이터

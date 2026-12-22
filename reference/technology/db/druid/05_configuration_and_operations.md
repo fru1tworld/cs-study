@@ -96,7 +96,8 @@ conf/druid/
 - `druid.metadata.storage.connector.createTables`: 테이블이 없으면 자동 생성 (기본값 `true`)
 - `druid.metadata.storage.tables.base`: 테이블 이름 접두사 (기본값 `druid`)
 
-- 주요 메타데이터 테이블은 `druid_segments`(세그먼트 메타데이터), `druid_dataSource`(데이터소스 정의), `druid_tasks`(태스크), `druid_audit`(설정 변경 감사 로그). Derby는 단일 노드 실험용이며, 클러스터에서는 MySQL 또는 PostgreSQL 사용
+- 주요 메타데이터 테이블은 `druid_segments`(세그먼트 메타데이터), `druid_dataSource`(데이터소스 정의), `druid_tasks`(태스크), `druid_audit`(설정 변경 감사 로그)
+- Derby는 단일 노드 실험용이며, 클러스터에서는 MySQL 또는 PostgreSQL 사용
 
 #### 딥 스토리지
 
@@ -312,10 +313,11 @@ conf/druid/
 
 ### Router 설정
 
-- Router는 쿼리를 여러 Broker 그룹으로 분배해 중요한 데이터에 대한 쿼리가 덜 중요한 데이터 쿼리의 영향을 받지 않도록 격리하며, 웹 콘솔도 호스팅
+- Router는 쿼리를 여러 Broker 그룹으로 분배해, 중요한 데이터에 대한 쿼리를 덜 중요한 데이터에 대한 쿼리로부터 격리
+  - 웹 콘솔도 호스팅
 
-- `druid.router.defaultBrokerServiceName`: 예: `druid:broker-cold`: 매칭 규칙이 없을 때 사용할 기본 Broker 서비스
-- `druid.router.tierToBrokerMap`: 예: `{"hot":"druid:broker-hot","_default_tier":"druid:broker-cold"}`: 데이터 티어와 Broker 서비스 매핑
+- `druid.router.defaultBrokerServiceName`: 매칭 규칙이 없을 때 사용할 기본 Broker 서비스 (예: `druid:broker-cold`)
+- `druid.router.tierToBrokerMap`: 데이터 티어와 Broker 서비스 매핑 (예: `{"hot":"druid:broker-hot","_default_tier":"druid:broker-cold"}`)
 - `druid.router.sql.enable`: SQL 쿼리도 라우팅 전략으로 분배 (기본값 `false`)
 - `druid.router.managementProxy.enabled`: Coordinator/Overlord API 프록시(웹 콘솔에 필요) (기본값 `false`)
 - `druid.router.http.numConnections`: Broker로의 커넥션 수 (기본값 `50`)
@@ -524,7 +526,7 @@ druid.indexer.fork.property.druid.processing.buffer.sizeBytes=100000000
 
 > 원본: https://druid.apache.org/docs/latest/operations/clean-metadata-store
 
-클러스터 설정을 마쳤다면 실행 상태를 확인하고, 서비스를 업데이트하며, 오래된 데이터를 정리할 방법이 필요하다. 이 절에서는 웹 콘솔에서 시작해 롤링 업데이트와 고가용성 구성, retention 규칙, 메트릭과 알림, 메타데이터 스토리지 정리를 살펴본다.
+- 웹 콘솔, 롤링 업데이트, 고가용성 구성, retention 규칙, 메트릭과 알림, 메타데이터 스토리지 정리 방법을 정리
 
 <a id="웹-콘솔"></a>
 ### 웹 콘솔
@@ -538,7 +540,7 @@ druid.indexer.fork.property.druid.processing.buffer.sizeBytes=100000000
 - 다음 두 설정 필요(기본적으로 활성화됨)
   - Router의 management proxy 활성화
   - Broker 프로세스에서 Druid SQL 활성화
-- 보안 참고: 사용자 권한을 적절히 구성해야 하며, Druid를 root 사용자로 실행하면 금지
+- 보안 참고: 사용자 권한을 적절히 구성해야 하며, Druid를 root 사용자로 실행하는 것은 금지
 
 #### 주요 뷰
 
@@ -611,7 +613,7 @@ GET http://<MM_IP>:<PORT>/druid/worker/v1/tasks
 - 재시작하면 자동으로 다시 활성화됨
 
 - 3\. Autoscaling 기반 교체
-  - autoscaling을 사용하는 환경에서는 다음 두 속성의 버전 값을 올리면, 새 버전의 Middle Manager가 대량으로 기동되고 기존 프로세스는 우아하게 종료됨
+  - autoscaling을 사용하는 환경에서는 다음 두 속성의 버전 값을 올리면, 새 버전의 Middle Manager가 대량으로 기동되고 기존 프로세스는 정상 종료(graceful termination)됨
 
 ```properties
 druid.indexer.runner.minWorkerVersion=#{VERSION}
@@ -661,7 +663,7 @@ Retention 규칙은 Druid가 어떤 데이터를 유지하고 어떤 데이터�
 
 #### 규칙 평가 순서
 
-Coordinator는 목록 순서대로 규칙을 읽고, 각 세그먼트에 처음으로 매칭되는 규칙 하나만 적용한다. 따라서 같은 세그먼트에 여러 규칙이 매칭되더라도 앞에 둔 규칙이 적용되므로 순서를 의도에 맞게 정해야 한다.
+Coordinator는 목록 순서대로 규칙을 읽고, 각 세그먼트에 처음으로 매칭되는 규칙 하나만 적용한다. 따라서 규칙 순서를 의도에 맞게 정해야 한다.
 
 #### 규칙 설정 방법
 
@@ -680,7 +682,7 @@ POST /druid/coordinator/v1/rules/{datasourceName}
 GET /druid/coordinator/v1/rules
 ```
 
-- API 요청마다 원하는 순서로 정렬한 규칙 배열 전체를 전달 필요
+- API 요청마다 규칙 배열 전체를 원하는 순서로 정렬해 전달해야 함
 
 #### 로드(load) 규칙
 
@@ -873,8 +875,6 @@ GET /druid/coordinator/v1/rules
   - 예: `anomaly`, `component-failure`, `service-failure`
 - `description`: 알림에 대한 맥락 정보
 - `data`: 예외의 경우 `exceptionType`, `exceptionMessage`, `exceptionStackTrace`를 담은 JSON 객체
-
-- 알림은 요청 로깅(request logging), 메트릭 수집과 함께 Druid 운영 모니터링을 구성하는 요소 중 하나
 
 <a id="메타데이터-스토리지-정리"></a>
 

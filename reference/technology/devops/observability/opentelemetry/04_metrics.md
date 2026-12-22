@@ -143,7 +143,7 @@ meter.create_observable_counter("runtime.gc.count", callbacks=[gc_count_callback
   - 동기 (Sync): `Gauge` (값 직접 기록)
   - 비동기 (Async / Observable): `ObservableGauge` (콜백으로 현재 상태)
 
-- 핵심 차이: 동기 instrument는 델타를 SDK에 누적하고, 비동기 instrument는 콜백이 현재 절대값을 보고함 (ObservableCounter는 누적값).
+- 차이: 동기 instrument는 델타를 SDK에 누적하고, 비동기 instrument는 콜백이 현재 절대값을 보고함 (ObservableCounter는 누적값).
 
 <a id="aggregation-temporality"></a>
 
@@ -208,7 +208,7 @@ exporter = OTLPMetricExporter(
 
 ## Views: Instrument을 재구성하기
 
-`View`는 SDK 단계에서 Instrument의 동작을 바꾸는 메커니즘이다. 계측 코드를 수정하지 않고 다음 사항을 조정할 수 있다.
+`View`는 SDK 단계에서 Instrument의 동작을 바꾸는 메커니즘이다. 계측 코드를 수정하지 않고 운영 환경별로 다음 사항을 조정할 수 있다.
 
 - 이름, 설명 변경
 - 특정 attribute만 남기기 (카디널리티 제어)
@@ -249,8 +249,6 @@ view = View(
 )
 ```
 
-- Views를 사용하면 계측 코드를 수정하지 않고 운영 환경별로 메트릭을 재구성할 수 있음
-
 <a id="exemplars"></a>
 
 ## Exemplars
@@ -262,7 +260,7 @@ http_request_duration_seconds_bucket{le="0.5"} 1234
 exemplar { trace_id: "abc...", span_id: "def...", value: 0.487, time: t }
 ```
 
-지연 메트릭을 보다가 실제 요청을 살펴보고 싶다면 exemplar를 클릭해 trace 화면으로 이동한다. 메트릭에서 발견한 현상을 개별 요청의 실행 과정과 연결하는 용도다.
+지연 메트릭에서 발견한 현상을 실제 요청으로 살펴보고 싶다면 exemplar를 클릭해 trace 화면에서 개별 요청의 실행 과정을 확인한다.
 
 ### 동작
 

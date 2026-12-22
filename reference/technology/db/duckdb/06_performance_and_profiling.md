@@ -49,7 +49,7 @@ SELECT current_setting('threads') AS threads,
        current_setting('temp_directory') AS temp_directory;
 ```
 
-아래는 병렬 작업 수와 메모리 한도를 조정하는 예다. 수치는 실행 환경에 맞춰 정하고 임시 파일 경로에는 쓰기 권한과 여유 공간이 있어야 한다.
+아래는 병렬 작업 수와 메모리 한도를 조정하는 예다. 수치는 실행 환경에 맞춰 정한다. 임시 파일 경로에는 쓰기 권한과 여유 공간이 있어야 한다.
 
 ```sql
 SET threads = 2;

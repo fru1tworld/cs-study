@@ -6,7 +6,7 @@
 
 > 원문: https://kotlinlang.org/docs/java-interop.html
 
-Kotlin은 Java와 원활하게 상호운용하도록 설계됐다. Kotlin에서 Java 코드를 자연스럽게 호출할 수 있고, Java에서도 Kotlin 코드를 호출할 수 있다.
+Kotlin은 Java와의 상호운용을 염두에 두고 설계되어, Kotlin에서 Java 코드를, Java에서 Kotlin 코드를 호출할 수 있다.
 
 ### 기본 Java 사용
 
@@ -82,7 +82,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>()
 
 ### Kotlin 키워드 이스케이프
 
-- 백틱 사용 → Kotlin 키워드와 동일한 이름의 메서드 호출:
+- Kotlin 키워드와 이름이 같은 메서드는 백틱으로 감싸 호출:
 
 ```kotlin
 foo.`is`(bar)
@@ -108,7 +108,7 @@ item.substring(1)  // 허용됨, item == null이면 예외 발생
 
 #### 플랫폼 타입의 타입 안전성
 
-- 플랫폼 값 할당 시 예상 타입 선택 가능:
+- 플랫폼 타입의 값을 할당할 때 nullable과 non-null 중 원하는 타입 선택 가능:
 
 ```kotlin
 val nullable: String? = item   // 허용됨, 항상 작동
@@ -251,7 +251,7 @@ javaObj.removeIndicesVarArg(*array)    // 스프레드 연산자를 사용한 va
 
 ### Java Varargs
 
-- 스프레드 연산자 `*` 사용 → vararg 매개변수에 배열 전달:
+- vararg 매개변수에 배열을 전달할 때 스프레드 연산자 `*` 사용:
 
 ```kotlin
 val array = intArrayOf(0, 1, 2, 3)
@@ -333,12 +333,12 @@ class C {
 
 ### Java 클래스 상속
 
-- 최대 하나의 Java 클래스만 상위 타입 가능
-- 여러 Java 인터페이스가 상위 타입 가능
+- Java 클래스는 최대 하나만 상위 타입으로 지정 가능
+- Java 인터페이스는 여러 개를 상위 타입으로 지정 가능
 
 ### 정적 멤버 접근
 
-- 전체 한정 이름 사용 → 접근:
+- 전체 한정 이름으로 접근:
 
 ```kotlin
 if (Character.isLetter(a)) { }
@@ -398,7 +398,7 @@ Lombok이 생성한 선언도 Kotlin에서 사용할 수 있다. Java와 Kotlin�
 
 > 원문: https://kotlinlang.org/docs/java-to-kotlin-interop.html
 
-- Java에서 Kotlin 코드를 원활하게 호출하는 방법, 상호운용성 기능과 모범 사례 정리
+- Java에서 Kotlin 코드를 호출하는 방법, 상호운용성 기능과 모범 사례 정리
 
 ### 프로퍼티
 
@@ -606,7 +606,7 @@ var x: Int = 23
 
 ### 오버로드 생성
 
-- `@JvmOverloads` 사용 → 기본 매개변수에서 여러 오버로드 생성:
+- 기본값이 있는 매개변수마다 오버로드를 생성하려면 `@JvmOverloads` 사용:
 
 ```kotlin
 class Circle @JvmOverloads constructor(
@@ -639,7 +639,7 @@ fun writeToFile() {
 }
 ```
 
-- Java 코드에서 이제 catch 가능:
+- Java 코드에서 catch 가능:
 
 ```java
 try {
@@ -703,7 +703,7 @@ fun emptyList(): List<Nothing> = listOf()
 value class MyInt(val value: Int)
 ```
 
-- Java에서 이제 호출 가능:
+- Java에서 호출 가능:
 
 ```java
 MyInt input = new MyInt(5);
@@ -736,8 +736,6 @@ class DefaultTransformer : IdTransformer {
 ## Java와의 비교
 
 > 원문: https://kotlinlang.org/docs/comparison-to-java.html
-
-- Kotlin과 Java를 종합적으로 비교 → 각각의 강점과 차이점 정리
 
 ### Kotlin에서 해결된 Java의 일부 문제점
 
@@ -801,7 +799,7 @@ class DefaultTransformer : IdTransformer {
 
 > 원문: https://kotlinlang.org/docs/mixing-java-kotlin-intellij.html
 
-- 두 언어 간의 완전한 상호운용성을 활용하면서 기존 Java 프로젝트에 Kotlin을 점진적으로 도입하는 방법
+- 두 언어의 상호운용성을 활용해 기존 Java 프로젝트에 Kotlin을 점진적으로 도입하는 방법
 
 ### 프로젝트 구성
 
@@ -910,7 +908,7 @@ src/
 
 ### Java 파일을 Kotlin으로 변환
 
-- IntelliJ IDEA에는 Java에서 Kotlin으로 변환기(J2K) 포함:
+- IntelliJ IDEA에는 Java 코드를 Kotlin으로 바꾸는 변환기(J2K) 포함:
 
 - 1\. Java 파일 우클릭
 - 2\. 컨텍스트 메뉴에서 Convert Java File to Kotlin File 선택(또는 Code 메뉴)
@@ -923,9 +921,9 @@ src/
 
 ### 주요 구성 이점
 
-- 원활한 상호운용성: Java와 Kotlin 코드가 장벽 없이 서로 참조
-- Gradle/Maven 통합: 두 빌드 도구 모두 두 언어를 적절히 컴파일, 연결
-- 단계적 마이그레이션: 자신의 속도에 맞춰 점진적으로 Java 파일을 Kotlin으로 변환
+- 상호운용성: Java와 Kotlin 코드가 서로 참조
+- Gradle/Maven 통합: 두 빌드 도구 모두 두 언어를 함께 컴파일, 연결
+- 단계적 마이그레이션: 원하는 속도로 Java 파일을 Kotlin으로 변환
 
 ## 코틀린/JS
 
@@ -939,7 +937,7 @@ src/
   - 두 가지 접근 방식 가능:
 
 - 1\. IntelliJ IDEA: 버전 관리에서 프로젝트 템플릿 복제
-- 2\. Gradle: 더 나은 이해를 위해 빌드 파일을 수동으로 생성
+- 2\. Gradle: 내부 구성을 이해할 수 있도록 빌드 파일을 수동으로 생성
 
 ### 방법 1: IntelliJ IDEA에서 애플리케이션 생성
 
@@ -1218,17 +1216,17 @@ Kotlin/JavaScript(Kotlin/JS)는 Kotlin 코드와 표준 라이브러리, 호환 
 
 - [Spring & Angular를 사용한 Petclinic](https://github.com/Kotlin/kmp-spring-petclinic/#readme): DTO와 유효성 검사를 공유하는 Spring Boot 백엔드 + Angular 프론트엔드
 - [풀스택 컨퍼런스 CMS](https://github.com/Kotlin/kmp-fullstack-conference-cms/#readme): Ktor, Jetpack Compose, Vue.js 코드 공유 접근 방식
-- [Kobweb의 Todo 앱](https://github.com/varabyte/kobweb-templates/tree/main/examples/todo/#readme): Kobweb를 사용한 Android 익숙한 웹 UI 접근 방식
+- [Kobweb의 Todo 앱](https://github.com/varabyte/kobweb-templates/tree/main/examples/todo/#readme): Kobweb로 Android 개발자에게 익숙한 방식의 웹 UI 구성
 - [로직 공유: Android/iOS/Web](https://github.com/Kotlin/kmp-logic-sharing-simple-example/#readme): 각 플랫폼의 네이티브 UI와 공통 로직
 - [풀스택 Todo 리스트](https://github.com/kotlin-hands-on/jvm-js-fullstack/#readme): Ktor 백엔드 + React 프론트엔드 협업
 
 ### Kotlin/JS 프레임워크
 
-- 내장 컴포넌트, 라우팅, 상태 관리로 웹 개발을 단순화하는 다양한 저자들이 작성한 [사용 가능한 프레임워크](https://kotlinlang.org/docs/js-frameworks.html) 참고
+- 여러 저자가 만든 프레임워크가 내장 컴포넌트, 라우팅, 상태 관리를 제공 → [사용 가능한 프레임워크](https://kotlinlang.org/docs/js-frameworks.html) 참고
 
 ### 커뮤니티 및 지원
 
-- 커뮤니티 및 Kotlin/JS 팀과 연결하려면 공식 [Kotlin Slack](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)의 [#javascript 채널](https://kotlinlang.slack.com/archives/C0B8L3U69) 참여
+- 커뮤니티나 Kotlin/JS 팀과 소통하려면 공식 [Kotlin Slack](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up)의 [#javascript 채널](https://kotlinlang.slack.com/archives/C0B8L3U69) 참여
 
 ## Kotlin/JS 프로젝트 설정
 
@@ -1289,7 +1287,7 @@ kotlin {
 - Kotlin이 실험적으로 지원하는 기능:
 - 모듈: 유지보수성 향상
 - 클래스: 더 깔끔한 OOP 코드
-- 제너레이터: suspend 함수에 대해 더 나은 번들 크기와 디버깅
+- 제너레이터: suspend 함수의 번들 크기와 디버깅 개선
 
 - ES2015 기능 활성화:
 
@@ -1764,15 +1762,15 @@ val dyn: dynamic = ...
 
 ### 타입 검사 동작
 
-- `dynamic` 타입은 본질적으로 Kotlin의 타입 검사기를 끔:
+- `dynamic` 타입은 사실상 Kotlin의 타입 검사기를 끔:
 
 - `dynamic` 값은 모든 변수에 할당하거나 어디서든 매개변수로 전달 가능
 - 모든 값을 `dynamic` 변수에 할당하거나 `dynamic`을 받는 함수에 전달 가능
-- `dynamic` 값의 null 검사가 비활성화됨
+- `dynamic` 값의 null 검사를 하지 않음
 
 ### Dynamic 함수 및 프로퍼티 호출
 
-- `dynamic` 변수에서 모든 매개변수로 모든 프로퍼티나 함수 호출 가능:
+- `dynamic` 변수에서는 어떤 프로퍼티나 함수든 임의의 매개변수로 호출 가능:
 
 ```kotlin
 dyn.whatever(1, "foo", dyn)           // 'whatever'는 어디에도 정의되어 있지 않음
@@ -1783,8 +1781,8 @@ dyn.whatever(*arrayOf(1, 2, 3))       // 스프레드 연산자와 함께 작동
 
 ### 중요 고려사항
 
-- `dynamic` 값에서 Kotlin 함수 호출 시 Kotlin-to-JavaScript 컴파일러의 이름 맹글링 주의 필요
-  - 잘 정의된 이름을 할당하려면 `@JsName` 어노테이션 사용:
+- `dynamic` 값에서 Kotlin 함수를 호출할 때는 Kotlin-to-JavaScript 컴파일러의 이름 맹글링에 주의
+  - 정해진 이름을 할당하려면 `@JsName` 어노테이션 사용:
 
 ```kotlin
 @JsName("myFunction")
@@ -1793,7 +1791,7 @@ fun myFunction() { ... }
 
 ### Dynamic 호출 체이닝
 
-- dynamic 호출은 `dynamic` 반환 → 자유로운 체이닝 허용:
+- dynamic 호출은 `dynamic`을 반환하므로 이어서 호출 가능:
 
 ```kotlin
 dyn.foo().bar.baz()
@@ -2074,7 +2072,7 @@ Kotlin/Native는 Kotlin 코드를 가상 머신 없이 실행할 수 있는 네�
 - Kotlin/Native는 다음을 위해 설계됨:
 - VM이 없는 플랫폼: 임베디드 장치, iOS 및 기타 제한된 환경
 - 자체 포함 프로그램: 추가 런타임이나 VM 불필요
-- 쉬운 통합: C, C++, Swift, Objective-C 및 기타 언어의 기존 프로젝트와 원활하게 작동
+- 쉬운 통합: C, C++, Swift, Objective-C 및 기타 언어의 기존 프로젝트에 포함 가능
 
 ### 지원되는 타겟 플랫폼
 
@@ -2149,7 +2147,7 @@ cinterop은 C 헤더를 분석해 Kotlin에서 호출할 바인딩을 생성한�
 - 2\. cinterop을 포함하도록 Gradle 빌드 파일 구성
 - 3\. 실행 파일 생성을 위해 컴파일 및 실행
 
-- 실습 경험은 [C 상호운용을 사용한 앱 만들기](https://kotlinlang.org/docs/native-app-with-c-and-libcurl.html) 튜토리얼 참고
+- 실습은 [C 상호운용을 사용한 앱 만들기](https://kotlinlang.org/docs/native-app-with-c-and-libcurl.html) 튜토리얼 참고
 
 - 참고: 플랫폼 라이브러리(POSIX, Win32, Apple 프레임워크)는 사용자 정의 구성 불필요
 
@@ -2352,7 +2350,7 @@ fun test() {
 
 ### 개요
 
-Kotlin/Native는 Objective-C를 거쳐 Swift와 연동한다. Kotlin 모듈을 프레임워크로 내보내 Swift/Objective-C에서 호출하거나, 반대로 Objective-C 라이브러리를 Kotlin에 가져오는 두 방향의 사용법을 살펴본다.
+Kotlin/Native는 Objective-C를 거쳐 Swift와 연동한다. Kotlin 모듈을 프레임워크로 내보내 Swift/Objective-C에서 호출할 수도 있고, 반대로 Objective-C 라이브러리를 Kotlin에 가져올 수도 있다.
 
 - 참고: Objective-C 라이브러리 임포트는 베타 상태
   - Objective-C 라이브러리에서 cinterop으로 생성된 모든 Kotlin 선언은 `@ExperimentalForeignApi` 어노테이션 필요
@@ -2470,7 +2468,7 @@ kotlin {
 
 #### 클래스
 
-- 이름 변환: Objective-C 프로토콜은 `Protocol` 접미사가 있는 인터페이스로 임포트됨(예: `@protocol Foo` → `interface FooProtocol`). Kotlin 클래스 이름은 프레임워크 이름에 따라 Objective-C로 임포트될 때 접두사가 붙음
+- 이름 변환: Objective-C 프로토콜은 `Protocol` 접미사가 있는 인터페이스로 임포트됨(예: `@protocol Foo` → `interface FooProtocol`). Kotlin 클래스 이름은 Objective-C로 임포트될 때 프레임워크 이름에 따른 접두사가 붙음
 
 - 강한 링킹: Kotlin에서 사용되는 Objective-C 클래스는 강하게 링크됨 → Swift/Objective-C 래퍼로 클래스 가용성을 확인하고 "Symbol not found" 충돌 방지
 
@@ -2519,7 +2517,7 @@ fun readFile(path: String): String { }
 - `@Throws`가 있는 비-`suspend` 함수: Objective-C에서 `NSError*` 생성 메서드로, Swift에서 `throws`로 매핑
 - `suspend` 함수: 항상 완료 핸들러에 `NSError*/Error` 매개변수 있음
 - `@Throws` 클래스와 일치하는 예외는 `NSError`로 전파, 그 외는 프로그램 종료
-- Swift/Objective-C 오류 메서드는 아직 예외 던지기로 Kotlin에 임포트 안 됨
+- 오류를 던지는 Swift/Objective-C 메서드는 아직 예외를 던지는 메서드로 Kotlin에 임포트되지 않음
 
 #### 열거형
 
@@ -2590,7 +2588,7 @@ MyClass.Companion.shared
 
 #### 원시 타입
 
-- Kotlin 원시 타입 박스 → 특수 Swift/Objective-C 클래스로 매핑됨(예: `kotlin.Int` → Swift에서 `KotlinInt`, Objective-C에서 `${prefix}Int`). `NSNumber`에서 파생되지만 `NSNumber`로/에서 수동 캐스팅 필요
+- Kotlin 원시 타입 박스 → 특수 Swift/Objective-C 클래스로 매핑됨(예: `kotlin.Int` → Swift에서 `KotlinInt`, Objective-C에서 `${prefix}Int`). `NSNumber`에서 파생되지만 `NSNumber`와 서로 변환하려면 수동 캐스팅 필요
 
 #### 문자열
 
@@ -2606,7 +2604,7 @@ let nsString = map as NSString
 
 - Kotlin → Objective-C → Swift:
 
-- Swift는 Objective-C 동등물을 통해 Kotlin 컬렉션을 암묵적으로 변환(성능 비용 있음). Objective-C 타입으로 명시적 캐스팅:
+- Swift는 대응하는 Objective-C 타입을 거쳐 Kotlin 컬렉션을 암묵적으로 변환(성능 비용 있음). 이를 피하려면 Objective-C 타입으로 명시적 캐스팅:
 
 ```kotlin
 val map: Map<String, String>
@@ -2655,8 +2653,8 @@ foo { bar($0 as! Int32)
   - 제네릭 정보는 변환 중 손실될 수 있음
 
 - 제한 사항:
-- 클래스에만 제네릭, 프로토콜이나 함수에는 없음
-- Null 가능성: 제네릭 타입 매개변수는 Objective-C에서 기본적으로 nullable. 상한으로 non-nullable 강제:
+- 제네릭은 클래스에만 지원, 프로토콜이나 함수에는 지원 안 됨
+- Null 가능성: 제네릭 타입 매개변수는 Objective-C에서 기본적으로 nullable. non-nullable로 강제하려면 상한 지정:
 
 ```kotlin
 class Sample<T : Any>() {  // Objective-C에서 non-nullable 강제
@@ -2764,7 +2762,7 @@ Kotlin/Native는 JVM이나 Go처럼 자동 메모리 관리자를 사용한다. 
 
 #### 작동 방식
 
-- GC는 stop-the-world 마크 및 동시 스윕 컬렉터로 동작, 특성:
+- GC는 stop-the-world 마크 및 동시 스윕 컬렉터로 동작하며 특성은 다음과 같음:
 
 - 별도의 스레드에서 실행 → 메모리 압박 휴리스틱 또는 타이머가 트리거
 - 여러 스레드(애플리케이션 스레드, GC 스레드, 선택적 마커 스레드)에서 마크 큐를 병렬로 처리
@@ -2882,7 +2880,7 @@ fun test() {
 
 - 3. Latin-1 문자열 인코딩 활성화
 
-  - 기본적으로 문자열은 UTF-16 사용(문자당 2바이트). ASCII 문자는 Latin-1 활성화(1바이트):
+  - 기본적으로 문자열은 UTF-16 사용(문자당 2바이트). ASCII 문자를 1바이트로 저장하려면 Latin-1 활성화:
 
   ```
   kotlin.native.binary.latin1Strings=true
@@ -3010,8 +3008,6 @@ Kotlin Multiplatform(KMP)은 Android, iOS, 데스크톱, 웹, 서버 사이에�
 
 ### 지원 플랫폼
 
-- Kotlin Multiplatform의 주요 장점 중 하나는 다양한 플랫폼에 대한 광범위한 지원:
-
 - Android
 - iOS
 - 데스크톱(Windows, macOS, Linux)
@@ -3042,10 +3038,10 @@ Kotlin Multiplatform(KMP)은 Android, iOS, 데스크톱, 웹, 서버 사이에�
 
 ### 안정성 및 도입
 
-- 2023년 11월, JetBrains는 Kotlin Multiplatform이 이제 Stable임을 발표
-  - Google I/O 2024에서 Google은 Android와 iOS 간 비즈니스 로직 공유를 위한 Kotlin Multiplatform 사용에 대한 공식 지원 발표
+- 2023년 11월, JetBrains는 Kotlin Multiplatform이 Stable 단계가 되었다고 발표
+  - Google I/O 2024에서 Google은 Android와 iOS 간 비즈니스 로직 공유에 Kotlin Multiplatform을 사용하는 방식을 공식 지원한다고 발표
 
-- Kotlin Multiplatform 사용량은 단 1년 만에 두 배 이상 증가 → 2024년 7%에서 2025년 18%로 증가해 이 기술의 증가하는 모멘텀 강조
+- Kotlin Multiplatform 사용량은 2024년 7%에서 2025년 18%로, 1년 만에 두 배 이상 증가
 
 ### 시작하기
 

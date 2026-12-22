@@ -203,8 +203,6 @@ Lean compiler는 source definition을 intermediate representation으로 변환�
 unsafe def loop : Nat := loop
 ```
 
-- 논리적 계산에는 사용할 수 없지만 compiled execution에서는 호출 가능
-
 ## 외부 구현과 FFI
 
 - `@[extern "symbol"]`

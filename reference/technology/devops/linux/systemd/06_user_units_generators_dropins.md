@@ -81,7 +81,7 @@ loginctl show-user alice | grep Linger
 - 로그아웃해도 매니저 유지
 - `~/.config/systemd/user/default.target.wants/` 의 unit이 부팅 시 시작
 
-- 홈 서버에서 사용자 권한으로 백그라운드 작업을 돌릴 때 필수 사항
+- 홈 서버에서 사용자 권한으로 백그라운드 작업을 돌릴 때 필수
 
 <a id="환경-변수"></a>
 

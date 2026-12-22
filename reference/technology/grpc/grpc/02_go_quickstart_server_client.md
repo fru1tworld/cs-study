@@ -158,7 +158,7 @@ Greeting: Hello again Alice
 <a id="서비스-정의"></a>
 ### 서비스 정의
 
-앞의 `Greeter`는 요청 하나에 응답 하나를 반환하는 서비스였다. 스트리밍까지 살펴보려면 `.proto` 파일에서 네 가지 RPC 타입을 모두 정의한 공식 튜토리얼의 `RouteGuide` 서비스를 보면 된다.
+앞의 `Greeter`는 요청 하나에 응답 하나를 반환하는 서비스였다. 스트리밍까지 다루기 위해, 여기서는 `.proto` 파일에서 네 가지 RPC 타입을 모두 정의한 공식 튜토리얼의 `RouteGuide` 서비스를 사용한다.
 
 ```proto
 syntax = "proto3";

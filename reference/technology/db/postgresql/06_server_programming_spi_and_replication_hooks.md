@@ -12,8 +12,8 @@
 #### SPI의 주요 목적
 
 - SQL 실행: C 함수 내에서 SQL 명령을 실행
-- 파서, 플래너, 실행기 접근: Parser, Planner, Executor에 대한 간편한 접근 제공
-- 메모리 관리: 메모리 할당 및 해제의 단순화
+- 파서(Parser), 플래너(Planner), 실행기(Executor) 접근: 간편한 접근 방법 제공
+- 메모리 관리: 메모리 할당과 해제를 단순화
 
 #### 사용을 위한 필수 조건
 
@@ -42,7 +42,7 @@
 
 #### 연결 관리
 
-SPI로 SQL을 실행하려면 먼저 SPI 관리자에 연결한다. 실행 결과를 처리한 뒤에는 연결을 해제한다. 아래의 `SPI_connect`와 `SPI_finish`가 이 작업의 시작과 끝을 맡는다.
+SPI로 SQL을 실행하려면 먼저 `SPI_connect`로 SPI 관리자에 연결하고, 실행 결과를 처리한 뒤 `SPI_finish`로 연결을 해제한다.
 
 - SPI_connect / SPI_connect_ext
 
@@ -180,8 +180,7 @@ SPI로 SQL을 실행하려면 먼저 SPI 관리자에 연결한다. 실행 결�
   ```
 
   - 설명:
-  - `SPI_execute(command, false, count)`와 동일함
-  - `read_only` 매개변수가 항상 `false`로 설정됨
+  - `read_only`를 항상 `false`로 두는 `SPI_execute(command, false, count)`와 동일함
 
   - 매개변수:
   - `command`(`const char *`): 실행할 명령 문자열
@@ -282,7 +281,7 @@ SPI로 SQL을 실행하려면 먼저 SPI 관리자에 연결한다. 실행 결�
 
 #### 커서 관리
 
-결과가 많을 때는 커서를 열어 행을 나눠 가져올 수 있다. 한 번에 처리할 행 수를 정하고, 가져온 결과를 처리한 뒤 해제하면 대량의 결과 집합도 메모리를 효율적으로 사용하며 다룰 수 있다.
+결과가 많을 때는 커서를 열어 행을 나눠 가져올 수 있다. 정해 둔 행 수만큼 가져와 처리하고 해제하기를 반복하면 대량의 결과 집합도 메모리를 적게 쓰며 다룰 수 있다.
 
 - SPI_cursor_open
 
@@ -482,7 +481,7 @@ C 함수 컨텍스트의 모든 메모리 해제
 void *SPI_palloc(Size size)
 ```
 
-C 함수가 반환할 객체를 `palloc`으로 할당하면 `SPI_finish`에서 메모리가 해제되어 반환에 사용할 수 없다. 이때는 `SPI_palloc`으로 상위 실행자 컨텍스트에 할당한다. 그곳에 할당한 메모리는 C 함수가 반환한 후에도 유지된다.
+C 함수가 반환할 객체를 `palloc`으로 할당하면 `SPI_finish`에서 메모리가 해제되어 반환에 사용할 수 없다. 이때는 `SPI_palloc`으로 상위 실행자 컨텍스트에 할당해야 C 함수가 반환한 후에도 메모리가 유지된다.
 
 - 예제:
 
@@ -516,8 +515,6 @@ SPI_freetuptable(SPI_tuptable);
 <a id="트랜잭션-관리"></a>
 
 ### 트랜잭션 관리
-
-- SPI를 통한 트랜잭션 관리 함수들
 
 #### 제한사항
 
@@ -561,8 +558,6 @@ void SPI_rollback_and_chain(void)
 <a id="데이터-변경의-가시성"></a>
 
 ### 데이터 변경의 가시성
-
-- SPI를 사용하는 함수에서 데이터 변경의 가시성을 관리하는 규칙
 
 #### 핵심 규칙
 
@@ -854,7 +849,7 @@ PostgreSQL은 사용자 코드를 별도의 프로세스에서 실행하도록 �
 
 ### 보안 경고
 
-> 주의: 백그라운드 워커 프로세스는 C 언어를 통해 데이터에 무제한으로 접근 가능하므로 상당한 견고성(robustness) 및 보안 위험 초래. 신중하게 감사(audit)된 모듈만 백그라운드 워커 프로세스 실행을 허용해야 함.
+> 주의: 백그라운드 워커 프로세스는 C 언어로 데이터에 제한 없이 접근할 수 있어 견고성(robustness)과 보안 위험이 상당함. 신중하게 감사(audit)한 모듈에만 백그라운드 워커 프로세스 실행을 허용해야 함.
 
 <a id="백그라운드-워커-등록"></a>
 
@@ -930,7 +925,7 @@ if (!RegisterDynamicBackgroundWorker(&worker, &handle))
 
 ### BackgroundWorker 구조체
 
-- 백그라운드 워커는 `BackgroundWorker` 구조체를 통해 정의됨
+- 백그라운드 워커는 `BackgroundWorker` 구조체로 정의함
 
 ```c
 typedef void (*bgworker_main_type)(Datum main_arg);
@@ -955,7 +950,7 @@ typedef struct BackgroundWorker
 - `bgw_name`: 로그 메시지와 프로세스 목록에 표시되는 문자열, 프로세스별 고유 정보 포함 필요
 - `bgw_type`: 로그 메시지에 표시되는 문자열, 같은 유형의 모든 워커는 동일한 값을 사용하여 그룹화
 - `bgw_flags`: 비트 OR 연산으로 결합된 기능 마스크
-- `bgw_start_time`: 프로세스가 시작되어야 하는 서버 상태
+- `bgw_start_time`: 프로세스를 시작할 서버 상태
 - `bgw_restart_time`: 크래시 후 재시작까지 대기 시간(초), 양수 값 또는 `BGW_NEVER_RESTART`
 - `bgw_library_name`: 진입점을 포함하는 라이브러리 이름, 코어 코드인 경우 `"postgres"` 사용
 - `bgw_function_name`: 초기 진입점 함수 이름, 동적 라이브러리인 경우 `PGDLLEXPORT`로 표시 필요
@@ -988,7 +983,7 @@ BGWORKER_BACKEND_DATABASE_CONNECTION
 
 ### 시작 시점 옵션 (bgw_start_time)
 
-- `bgw_start_time`은 백그라운드 워커가 시작되어야 하는 서버 상태를 지정
+- `bgw_start_time`은 백그라운드 워커를 시작할 서버 상태를 지정
 
 - `BgWorkerStart_PostmasterStart`: `postgres` 초기화 직후 시작, 데이터베이스 연결 불가
 - `BgWorkerStart_ConsistentState`: 핫 스탠바이(hot standby)에서 일관된 상태 도달 후 시작, 읽기 전용 쿼리 가능
@@ -1175,8 +1170,6 @@ if (rc & WL_POSTMASTER_DEATH)
 
 ### 동적 워커 관리 함수
 
-- 동적으로 등록된 백그라운드 워커를 관리하기 위한 함수들
-
 #### 워커 상태 조회
 
 ```c
@@ -1288,7 +1281,7 @@ SPI_finish();
 Async_Notify("my_channel", "payload");
 ```
 
-> 제한사항: 백그라운드 워커는 `LISTEN` 명령 사용 금지. 알림을 소비하기 위한 인프라가 없음.
+> 제한사항: 백그라운드 워커에는 알림을 소비할 인프라가 없으므로 `LISTEN` 명령 사용 금지.
 
 <a id="공유-메모리-접근"></a>
 
@@ -1417,7 +1410,7 @@ void my_worker_main(Datum main_arg)
 
 #### 완전한 백그라운드 워커 예제
 
-앞에서 살펴본 등록, 시그널 처리, SPI 실행을 하나의 워커로 연결한 예제다. 워커는 설정한 주기마다 `pg_stat_user_tables`를 조회하고, `n_live_tup`이 큰 테이블 5개의 값을 로그에 기록한다. `SIGHUP`을 받으면 설정을 다시 읽고, `SIGTERM`을 받으면 루프를 끝낸다.
+앞의 등록, 시그널 처리, SPI 실행을 하나의 워커로 연결한 예제다. 워커는 설정한 주기마다 `pg_stat_user_tables`를 조회하고, `n_live_tup`이 큰 테이블 5개의 값을 로그에 기록한다. `SIGHUP`을 받으면 설정을 다시 읽고, `SIGTERM`을 받으면 루프를 끝낸다.
 
 ```c
 /* my_worker.c */
@@ -1680,7 +1673,7 @@ worker.bgw_main_arg = Int32GetDatum(shared_array_index);
 
 #### 참고 예제
 
-- PostgreSQL 소스 코드의 `src/test/modules/worker_spi`에서 유용한 기법을 보여주는 작동 예제 확인 가능
+- PostgreSQL 소스 코드의 `src/test/modules/worker_spi`에서 유용한 기법을 담은 실제 동작 예제를 확인할 수 있음
 
 ### 관련 문서
 
@@ -1725,7 +1718,7 @@ worker.bgw_main_arg = Int32GetDatum(shared_array_index);
 
 ### 49.1. 논리적 디코딩 예제
 
-- 이 섹션은 SQL 인터페이스와 스트리밍 복제 프로토콜을 사용해 논리적 디코딩을 제어하는 방법을 설명
+- SQL 인터페이스와 스트리밍 복제 프로토콜로 논리적 디코딩을 제어하는 예제
 
 #### 사전 요구 사항
 
@@ -1955,7 +1948,7 @@ $ pg_recvlogical -d postgres --slot=test --drop-slot
   - 프라이머리와 스탠바이 간 물리적 슬롯 권장
   - 프라이머리에서 `wal_level`을 `logical`로 설정
 
-  > 주의: 복제 슬롯은 필요한 WAL과 시스템 카탈로그 행의 제거를 방지함. 이로 인해 상당한 저장 공간이 소비될 수 있으며, 극단적인 경우 트랜잭션 ID 랩어라운드 방지를 위해 데이터베이스가 종료될 수 있음. 더 이상 필요하지 않은 슬롯은 반드시 삭제 필요.
+  > 주의: 복제 슬롯은 필요한 WAL과 시스템 카탈로그 행이 제거되지 않게 막음. 그만큼 저장 공간을 상당히 차지할 수 있으며, 극단적인 경우 트랜잭션 ID 랩어라운드 방지를 위해 데이터베이스가 종료될 수 있음. 더 이상 필요하지 않은 슬롯은 반드시 삭제 필요.
 
 <a id="4923-복제-슬롯-동기화"></a>
 
@@ -2004,7 +1997,8 @@ $ pg_recvlogical -d postgres --slot=test --drop-slot
 
 #### 49.2.5. 내보낸 스냅샷 (Exported Snapshots)
 
-- 스트리밍 복제 인터페이스를 사용해 새 복제 슬롯을 생성하면, 이후의 모든 변경 사항이 포함되는 시점의 정확한 데이터베이스 상태를 보여주는 스냅샷이 내보내짐
+- 스트리밍 복제 인터페이스를 사용해 새 복제 슬롯을 생성하면 스냅샷을 내보냄
+  - 스냅샷은 이후의 모든 변경 사항이 변경 스트림에 포함되기 시작하는 시점의 데이터베이스 상태를 정확히 보여줌
 
 - 사용법
 
@@ -2013,10 +2007,10 @@ $ pg_recvlogical -d postgres --slot=test --drop-slot
   SET TRANSACTION SNAPSHOT 'exported_snapshot_id';
   ```
 
-  - 이를 통해 가능한 작업:
+  - 가능한 작업:
 
   - 해당 시점의 데이터베이스 상태 덤프
-  - 변경 사항 손실 없이 슬롯 내용을 사용한 상태 업데이트
+  - 덤프한 상태를 슬롯 내용으로 변경 사항 손실 없이 업데이트
 
 - 스냅샷 내보내기 억제
 
@@ -2059,8 +2053,7 @@ $ pg_recvlogical -d postgres --slot=test --drop-slot
   START_REPLICATION SLOT slot_name LOGICAL ...
   ```
 
-  - 복제 슬롯에서 변경 사항 스트리밍 시작
-    - 디코딩된 논리적 변경 사항을 클라이언트로 스트리밍
+  - 복제 슬롯의 디코딩된 논리적 변경 사항을 클라이언트로 스트리밍하기 시작
 
 #### pg_recvlogical 유틸리티
 
@@ -2079,7 +2072,7 @@ pg_recvlogical -d database --slot=slot_name --drop-slot
 
 ### 49.4. SQL 인터페이스
 
-- PostgreSQL은 논리적 디코딩과 상호작용하기 위한 SQL 수준 API 제공
+- PostgreSQL은 논리적 디코딩을 다루는 SQL 수준 API 제공
   - 자세한 함수 정보는 9.28.6 "복제 관리 함수" 참고
 
 #### 주요 함수
@@ -2111,7 +2104,7 @@ pg_replication_slot_advance(slot_name, upto_lsn)
 
 #### 제한 사항
 
-> 중요: 동기식 복제(26.2.8 참고)는 스트리밍 복제 인터페이스를 통해 사용되는 복제 슬롯에서만 지원. 함수 인터페이스 및 추가 비코어 인터페이스는 동기식 복제를 지원하지 않음.
+> 중요: 동기식 복제(26.2.8 참고)는 스트리밍 복제 인터페이스로 사용하는 복제 슬롯에서만 지원. 함수 인터페이스 및 추가 비코어 인터페이스는 동기식 복제를 지원하지 않음.
 
 <a id="495-시스템-카탈로그"></a>
 
@@ -2303,7 +2296,7 @@ appendStringInfo(ctx->out, "BEGIN %u", txn->xid);
 OutputPluginWrite(ctx, last_write);
 ```
 
-- `last_write` 매개변수는 이것이 콜백의 마지막 쓰기인지 나타냄
+- `last_write` 매개변수는 이번 쓰기가 콜백의 마지막 쓰기인지 나타냄
 
 #### 플러그인 기능 및 제한
 
@@ -2365,7 +2358,7 @@ OutputPluginWrite(ctx, last_write);
 
 - 피해야 할 작업
 
-  - 데드락 방지를 위해 다음을 통해 사용자 카탈로그 테이블에 배타적 잠금 설정 금지:
+  - 데드락을 막으려면 다음 방법으로 사용자 카탈로그 테이블에 배타적 잠금을 걸지 않아야 함:
 
   - `LOCK`: 트랜잭션에서 `pg_class`에 대한 `LOCK` 발행
   - `CLUSTER`: 트랜잭션에서 `pg_class`에 대한 `CLUSTER` 수행
@@ -2433,12 +2426,11 @@ commit_prepared_cb(...);      // 2단계 커밋 완료
 
 진행 중인 모든 트랜잭션에서 디코딩한 변경 사항의 총량이 `logical_decoding_work_mem`을 넘으면 스트리밍을 시작한다. 이 설정의 기본값은 `64MB`다. 한도를 넘으면 가장 큰 최상위 트랜잭션을 골라 전송한다.
 
-> 참고: 스트리밍이 활성화되어 있어도 불완전한 튜플(예: 해당 메인 테이블 삽입 없이 TOAST 테이블 삽입)이 발생하면 디스크로의 스필이 여전히 발생할 수 있음.
+> 참고: 스트리밍이 활성화되어 있어도 불완전한 튜플(예: 해당 메인 테이블 삽입 없이 TOAST 테이블 삽입)이 발생하면 여전히 디스크로 스필될 수 있음.
 
 #### 주요 보장 사항
 
 - 변경 사항은 커밋 순서로 적용되어 비스트리밍 모드와 동일한 보장 유지
-- 일관성을 희생하지 않고 대규모 트랜잭션의 적용 지연 감소
 
 <a id="4910-2단계-커밋-지원"></a>
 
@@ -2457,7 +2449,7 @@ commit_prepared_cb(...);      // 2단계 커밋 완료
 - 2단계 지원 포함
 
   - 변경 사항은 `PREPARE TRANSACTION` 시점에 디코딩되어 출력 플러그인에 전달됨
-  - 이는 트랜잭션이 커밋될 때만 변경 사항이 전달되는 기본 디코딩과 다름
+  - 반면 기본 디코딩은 트랜잭션이 커밋될 때만 변경 사항을 전달함
 
 #### 필수 콜백
 
@@ -2509,8 +2501,8 @@ commit_prepared_cb(...);      // 2단계 커밋 완료
 
 - 복제 원본 인프라를 사용하면:
 
-- 충돌 안전한 진행 추적: 복제 진행 상태가 충돌에 안전한 방식으로 지속됨
-- 오버헤드 최소화: 단순한 솔루션(각 트랜잭션마다 행을 업데이트하는 방식)의 런타임 오버헤드와 데이터베이스 비대화 문제 제거
+- 충돌 안전한 진행 추적: 복제 진행 상태를 충돌에 안전하게 보존함
+- 오버헤드 최소화: 트랜잭션마다 행을 업데이트할 때 생기는 런타임 오버헤드와 데이터베이스 비대화 문제 제거
 - 복구 용이성: 적용 프로세스 또는 클러스터 장애 시 복구 지점을 쉽게 결정 가능
 
 <a id="복제-원본의-개념"></a>
@@ -2662,7 +2654,7 @@ SELECT pg_replication_origin_advance('pg_cluster_node1', '0/2B5C9D1');
 pg_replication_origin_session_setup(node_name text) → void
 ```
 
-- 현재 세션을 지정된 원본에서 재생 중으로 표시하여 재생 진행 상태를 추적 가능하게 함
+- 현재 세션을 지정된 원본에서 재생 중으로 표시해 재생 진행 상태를 추적할 수 있게 함
   - 이미 원본이 선택된 경우에는 사용 불가
 
 - 권한: 기본적으로 슈퍼유저만 사용 가능
@@ -2730,7 +2722,7 @@ SELECT pg_replication_origin_session_progress(true);
 pg_replication_origin_xact_setup(origin_lsn pg_lsn, origin_timestamp timestamp with time zone) → void
 ```
 
-- 현재 트랜잭션을 지정된 LSN과 타임스탬프에서 커밋된 트랜잭션을 재생 중으로 표시함
+- 현재 트랜잭션이 지정된 LSN과 타임스탬프에 커밋된 트랜잭션을 재생하고 있다고 표시함
   - `pg_replication_origin_session_setup()`으로 복제 원본이 선택된 경우에만 호출 가능
 
 - 매개변수:
@@ -2771,7 +2763,7 @@ SELECT pg_replication_origin_xact_reset();
 #### pg_replication_origin 시스템 카탈로그
 
 - `pg_replication_origin` 카탈로그는 클러스터에 생성된 모든 복제 원본을 포함함
-  - 이것은 공유 시스템 카탈로그로, 대부분의 다른 시스템 카탈로그와 달리 데이터베이스별이 아닌 클러스터 전체에 하나만 존재함
+  - 공유 시스템 카탈로그로, 대부분의 다른 시스템 카탈로그와 달리 데이터베이스마다 있지 않고 클러스터 전체에 하나만 존재함
 
 - `roident` (`oid`): 복제 원본의 고유한 클러스터 전체 식별자
   - 시스템 외부로 노출되지 않아야 함
@@ -2919,11 +2911,11 @@ SELECT pg_replication_origin_session_reset();
 #### 복잡한 복제 토폴로지에서의 원본 필터링
 
 - 복잡한 복제 시나리오에서 변경 사항은 생성 세션의 복제 원본으로 태그됨
-  - 이를 통해:
+  - 이 태그로 가능한 작업:
 
 - 1\. 출력 플러그인이 원본에 따라 변경 사항을 다르게 처리 가능
-- 2\. `filter_by_origin_cb` 콜백을 통해 논리적 디코딩 변경 스트림을 원본별로 효율적으로 필터링 가능
-- 3\. 출력 플러그인 내에서 직접 필터링하는 것보다 더 효율적
+- 2\. `filter_by_origin_cb` 콜백으로 논리적 디코딩 변경 스트림을 원본별로 필터링 가능
+  - 출력 플러그인 내에서 직접 필터링하는 것보다 더 효율적
 
 #### 충돌 안전한 진행 추적 구현
 
@@ -3010,7 +3002,7 @@ SELECT * FROM replication_origin_summary;
 ## Chapter 51. 아카이브 모듈 (Archive Modules)
 
 - PostgreSQL은 연속 아카이빙(Continuous Archiving)을 위한 커스텀 모듈을 생성할 수 있는 인프라를 제공함
-  - 아카이브 모듈은 셸 명령 기반 아카이빙(`archive_command` 사용)보다 더 강력하고 성능이 뛰어난 대안
+  - 아카이브 모듈은 셸 명령 기반 아카이빙(`archive_command` 사용)보다 더 견고하고 성능이 좋은 대안
 
 ### 51.1. 아카이브 모듈 개요 (Overview)
 
@@ -3120,7 +3112,7 @@ _PG_archive_module_init(void)
 ### 51.3. 아카이브 모듈 콜백 (Archive Module Callbacks)
 
 - 아카이브 모듈 콜백은 모듈의 실제 아카이빙 동작을 정의함
-  - 서버는 각 개별 WAL 파일을 처리하기 위해 필요에 따라 이들을 호출
+  - 서버는 개별 WAL 파일을 처리할 때 필요에 따라 콜백을 호출
 
 #### 51.3.1. 시작 콜백 (Startup Callback)
 
@@ -3129,8 +3121,8 @@ typedef void (*ArchiveStartupCB) (ArchiveModuleState *state);
 ```
 
 - `startup_cb` 콜백은 모듈이 로드된 직후에 호출됨
-  - 이 콜백은 필요한 추가 초기화를 수행하는 데 사용 가능
-  - 아카이브 모듈에 상태가 있는 경우 `state->private_data`를 사용하여 저장 가능
+  - 추가 초기화가 필요하면 이 콜백에서 수행 가능
+  - 아카이브 모듈에 상태가 있으면 `state->private_data`에 저장 가능
 
 - 시작 콜백 예제
 
@@ -3228,7 +3220,7 @@ typedef bool (*ArchiveFileCB) (ArchiveModuleState *state,
 ```
 
 - `archive_file_cb` 콜백은 단일 WAL 파일을 아카이브
-  - 이것은 필수 콜백
+  - 필수 콜백
 
 - 매개변수
 
@@ -3312,8 +3304,8 @@ typedef void (*ArchiveShutdownCB) (ArchiveModuleState *state);
 
 - `shutdown_cb` 콜백은 아카이버 프로세스가 종료될 때 (예: 오류 발생 후) 또는 `archive_library` 값이 변경될 때 호출됨
 
-- `shutdown_cb`가 정의되지 않으면 특별한 동작이 수행되지 않음
-  - 아카이브 모듈에 상태가 있는 경우 → 메모리 누수를 방지하기 위해 이 콜백에서 해당 상태를 해제해야 함
+- `shutdown_cb`를 정의하지 않으면 특별한 동작을 하지 않음
+  - 아카이브 모듈에 상태가 있으면 메모리 누수를 막기 위해 이 콜백에서 상태를 해제해야 함
 
 - 종료 콜백 예제
 
@@ -3341,7 +3333,7 @@ typedef void (*ArchiveShutdownCB) (ArchiveModuleState *state);
 
 ### 51.4. 완전한 아카이브 모듈 예제
 
-- 다음은 WAL 파일을 지정된 디렉토리에 복사하는 간단하지만 완전한 아카이브 모듈의 예제
+- WAL 파일을 지정된 디렉토리에 복사하는 간단한 아카이브 모듈의 전체 코드
 
 ```c
 /*
@@ -3661,7 +3653,7 @@ simple_archive.directory = '/var/lib/postgresql/archive'
 
 ### 51.6. 기본 제공 예제: basic_archive
 
-- PostgreSQL 소스 코드의 `contrib/basic_archive` 모듈은 유용한 구현 기술을 보여주는 작동하는 예제를 제공
+- PostgreSQL 소스 코드의 `contrib/basic_archive` 모듈은 유용한 구현 기법을 담은 실제 동작 예제를 제공
 
 #### basic_archive 설치
 
@@ -3696,7 +3688,7 @@ if (file_already_archived(destination, source_size))
 
 #### 원자적 쓰기 (Atomic Writes)
 
-- 임시 파일에 쓴 후 이름 변경을 사용하여 원자적 쓰기를 보장
+- 임시 파일에 쓴 뒤 이름을 변경해 원자적 쓰기를 보장
 
 ```c
 /* 임시 파일에 쓰기 */
@@ -3711,7 +3703,7 @@ rename(temp_path, final_path);
 
 #### 오류 처리
 
-- 적절한 오류 보고로 문제 진단을 용이하게 함
+- 오류를 적절히 보고해 문제를 진단하기 쉽게 함
 
 ```c
 ereport(WARNING,

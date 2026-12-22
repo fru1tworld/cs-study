@@ -78,7 +78,7 @@ type Artist struct { /* 필드들 */ }
 func (m *Artist) GetBirthYear() int32 { /* 값 또는 기본값 반환 */ }
 ```
 
-- 메시지 필드 getter는 수신자가 `nil`이어도 안전하게 동작함 → 중간에 nil 검사 없이 체이닝(chaining) 가능
+- 메시지 필드 getter도 nil-safe하므로 중간에 nil 검사 없이 체이닝(chaining) 가능
 
 <a id="optional--메시지--repeated--map-필드"></a>
 
@@ -278,7 +278,7 @@ p := &pb.Person{
 
 ## 서비스
 
-`protoc-gen-go`는 앞에서 살펴본 메시지 코드를 생성하며, 서비스(rpc) 코드는 생성하지 않는다. gRPC 서비스 코드까지 필요하면 다음처럼 `protoc-gen-go-grpc` 플러그인도 함께 실행한다.
+`protoc-gen-go`는 서비스(rpc) 코드를 생성하지 않는다. gRPC 서비스 코드까지 필요하면 다음처럼 `protoc-gen-go-grpc` 플러그인도 함께 실행한다.
 
 ```bash
 protoc --go_out=. --go_opt=paths=source_relative \

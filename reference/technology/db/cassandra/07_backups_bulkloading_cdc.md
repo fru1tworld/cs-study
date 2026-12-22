@@ -34,9 +34,9 @@ Apache Cassandra는 데이터를 불변(immutable) SSTable 파일에 저장한�
 - 증분 백업(Incremental Backups)
 
   - 증분 백업(incremental backup)은 멤테이블(memtable)이 SSTable로서 디스크에 플러시(flush)될 때 하드 링크로 생성되는 테이블 SSTable 파일의 복사본
-    - 증분 백업은 스냅샷과 함께 사용하여 백업 소요 시간과 저장 공간 사용량을 최소화하는 용도로 일반적으로 활용됨
+    - 일반적으로 스냅샷과 함께 사용해 백업 소요 시간과 저장 공간 사용량을 최소화함
 
-  - 증분 백업은 기본적으로 비활성화되어 있으며, cassandra.yaml의 `incremental_backups` 설정 또는 nodetool 명령을 통해 명시적으로 활성화 필요
+  - 증분 백업은 기본적으로 비활성화되어 있으므로, cassandra.yaml의 `incremental_backups` 설정이나 nodetool 명령으로 직접 활성화해야 함
     - 활성화되면 Cassandra는 로컬에서 플러시되거나 스트리밍되는 각 SSTable에 대해 해당 키스페이스 데이터 디렉터리 내의 `backups/` 하위 디렉터리에 하드 링크를 생성함
 
 <a id="13-데이터-디렉터리-구조"></a>
@@ -378,7 +378,7 @@ INSERT INTO magazine (id, name, publisher) VALUES (1, 'Couchbase Magazine', 'Cou
   -rw-rw-r--. 1 ec2-user ec2-user  814 Aug 19 02:44 schema.cql
   ```
 
-  - 각 스냅샷에는 복원 시 CQL로 테이블을 다시 생성하기 위한 DDL을 담고 있는 `schema.cql` 파일이 포함됨
+  - 각 스냅샷에는 복원할 때 CQL로 테이블을 다시 생성하는 DDL이 `schema.cql` 파일로 포함됨
 
 - 1.5.6 스냅샷 삭제
 
@@ -409,7 +409,7 @@ INSERT INTO magazine (id, name, publisher) VALUES (1, 'Couchbase Magazine', 'Cou
   incremental_backups: true
   ```
 
-  증분 백업은 데이터가 플러시될 때마다 새로 생성된 SSTable을 보존하므로 상당한 저장 공간을 사용할 수 있다. 이 때문에 기본적으로 비활성화되어 있다. cassandra.yaml을 수정하는 대신 nodetool로 활성화 여부를 관리할 수도 있다.
+  증분 백업은 데이터가 플러시될 때마다 새로 생성된 SSTable을 보존하므로 상당한 저장 공간을 사용할 수 있어 기본적으로 비활성화되어 있다. cassandra.yaml을 수정하는 대신 nodetool로 활성화 여부를 관리할 수도 있다.
 
   - 활성화: `nodetool enablebackup`
   - 비활성화: `nodetool disablebackup`
@@ -483,7 +483,7 @@ INSERT INTO magazine (id, name, publisher) VALUES (1, 'Couchbase Magazine', 'Cou
   -rw-rw-r--. 2 ec2-user ec2-user   92 Aug 19 00:32 na-1-big-TOC.txt
   ```
 
-  - 추가로 플러시를 수행하면, 타임스탬프가 다른 SSTable 파일들이 연속적인 백업을 구분함
+  - 플러시를 추가로 수행하면 새 SSTable 파일이 생기며, 연속된 백업은 파일의 타임스탬프로 구분됨
 
   ```
   total 72
@@ -524,14 +524,14 @@ INSERT INTO magazine (id, name, publisher) VALUES (1, 'Couchbase Magazine', 'Cou
 
 #### 2.1 개요
 
-- Apache Cassandra는 SSTable을 통해 벌크 로딩(bulk loading)을 지원하며, SSTable이 유일하게 지원되는 형식
+- Apache Cassandra의 벌크 로딩(bulk loading)이 지원하는 형식은 SSTable뿐임
   - 공식 문서는 다음과 같이 명시함: "Cassandra는 CSV, JSON, XML과 같은 다른 형식의 데이터를 직접 로드하는 것을 지원하지 않습니다."
 
 - 벌크 로딩의 주요 목적 세 가지:
 
-- 증분 백업과 스냅샷 복원: 이미 SSTable 형식인 증분 백업과 스냅샷을 복원
-- 기존 SSTable을 다른 클러스터로 로드: 노드 수나 복제 전략(replication strategy)이 다른 클러스터로 기존 SSTable을 로드
-- 외부 데이터 가져오기(import): 외부 데이터를 클러스터로 가져옴
+- 증분 백업과 스냅샷 복원: 둘 다 이미 SSTable 형식임
+- 기존 SSTable을 다른 클러스터로 로드: 노드 수나 복제 전략(replication strategy)이 다른 클러스터도 가능
+- 외부 데이터를 클러스터로 가져오기(import)
 
 <a id="22-주요-도구"></a>
 
@@ -572,9 +572,9 @@ sstableloader [options] <dir_path>
 
 - 2.3.3 추가 SSL/인증 옵션
 
-  - 이 도구는 키스토어 경로(keystore path), 인증 자격 증명(authentication credentials), 알고리즘 지정(algorithm specification), 암호 스위트 선택(cipher suite selection)을 포함한 포괄적인 보안 설정을 지원함
+  - 키스토어 경로(keystore path), 인증 자격 증명(authentication credentials), 알고리즘 지정(algorithm specification), 암호 스위트 선택(cipher suite selection) 등의 보안 설정을 지원함
 
-  > 참고: `sstableloader`는 노드 간 통신을 위해 포트 7000을 사용함. 또한 로드하려는 SSTable은 로드 대상이 되는 Cassandra 버전과 호환되어야 함.
+  > 참고: `sstableloader`는 노드 간 통신을 위해 포트 7000을 사용함. 또한 로드하려는 SSTable은 대상 Cassandra 버전과 호환되어야 함.
 
 <a id="24-nodetool-import"></a>
 
@@ -654,10 +654,10 @@ nodetool [(-h <host> | --host <host>)] [(-p <port> | --port <port>)]
 
 #### 2.7 외부 데이터 벌크 로딩
 
-외부 데이터가 CSV, JSON, XML 형식이면 벌크 로딩 도구에 바로 넘길 수 없다. 먼저 SSTable로 변환한 뒤 앞에서 살펴본 도구로 읽어 들인다.
+외부 데이터가 CSV, JSON, XML 형식이면 벌크 로딩 도구에 바로 넘길 수 없다. 다음 순서로 SSTable로 변환한 뒤 읽어 들인다.
 
-- 1\. `CQLSSTableWriter` Java API를 사용하여 SSTable을 생성
-- 2\. 그런 다음 `sstableloader` 또는 `nodetool import`를 사용하여 벌크 로딩을 수행
+- 1\. `CQLSSTableWriter` Java API로 SSTable을 생성
+- 2\. `sstableloader` 또는 `nodetool import`로 벌크 로딩을 수행
 
 - 2.7.1 CQLSSTableWriter 요구 사항
 
@@ -710,7 +710,7 @@ nodetool [(-h <host> | --host <host>)] [(-p <port> | --port <port>)]
   - `using(String insert)`: 필수, 바인드 변수(bind variable)가 포함된 `INSERT` 구문을 지정
   - `withBufferSizeInMiB(int)`: 버퍼 크기를 설정(기본값 128MB)
   - `withPartitioner(IPartitioner)`: 기본 `Murmur3Partitioner`를 재정의
-  - `sorted()`: 입력이 파티션 키 순서로 미리 정렬되어 있을 것을 기대
+  - `sorted()`: 입력이 파티션 키 순서로 미리 정렬되어 있다고 가정
   - `build()`: `CQLSSTableWriter` 인스턴스를 생성
 
 <a id="28-주의사항"></a>
@@ -739,16 +739,14 @@ nodetool [(-h <host> | --host <host>)] [(-p <port> | --port <port>)]
 
 #### 3.2 CDC 동작 방식
 
-- CDC는 일련의 파일 기반 메커니즘을 통해 동작함
-
 - 3.2.1 CommitLogSegment 처리
 
-  - 테이블에 CDC가 활성화되어 있으면, "cassandra.yaml에 지정된 디렉터리에 해당 세그먼트에 대한 하드 링크가 생성됩니다." 세그먼트가 디스크에 fsync될 때, 만약 해당 세그먼트에 CDC 데이터가 존재하면 `<segment_name>_cdc.idx` 파일이 생성되며, 이 파일에는 "원본 세그먼트의 데이터 중 얼마만큼이 디스크에 영속화되었는지를 나타내는 정수 오프셋"이 담김
+  - 테이블에 CDC가 활성화되어 있으면, "cassandra.yaml에 지정된 디렉터리에 해당 세그먼트에 대한 하드 링크가 생성됩니다." 세그먼트가 디스크에 fsync될 때 CDC 데이터가 들어 있으면 `<segment_name>_cdc.idx` 파일이 생성됨. 이 파일에는 "원본 세그먼트의 데이터 중 얼마만큼이 디스크에 영속화되었는지를 나타내는 정수 오프셋"이 담김
 
 - 3.2.2 인덱스 파일 메커니즘
 
   - 메모리 매핑된(memory-mapped) 핸들에서 로그를 실시간으로 파싱하지 않고 인덱스 파일을 사용하는 이유는, 데이터가 아직 영속화되지 않고 커널 버퍼(kernel buffer)에 존재할 수 있기 때문
-    - 소비자(consumer)가 `_cdc.idx` 파일에 명시된 오프셋까지만 읽도록 함으로써, 내구성이 보장된(durable) CDC 데이터만 파싱하도록 보장함
+    - 소비자(consumer)가 `_cdc.idx` 파일에 명시된 오프셋까지만 읽으면 내구성이 보장된(durable) CDC 데이터만 파싱하게 됨
 
 - 3.2.3 완료 마커(Completion Marker)
 
@@ -823,8 +821,6 @@ ALTER TABLE foo WITH cdc=false;
 - "어떤 형태든 소비 프로세스(consumption process)가 마련되어 있지 않은 상태에서 CDC를 활성화하지 마십시오."
 
 - "노드에서 CDC가 활성화되고 이어서 테이블에서도 CDC가 활성화되면, `cdc_free_space_in_mb`가 가득 차게 되며, 소비 프로세스가 마련되어 있지 않으면 CDC가 활성화된 테이블에 대한 쓰기가 거부됩니다."
-
-- 소비 프로세스가 없으면 디스크 공간이 빠르게 가득 차고, CDC가 활성화된 테이블에 대한 쓰기가 거부됨
 
 - 더 읽어보기
 

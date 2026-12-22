@@ -15,7 +15,7 @@ libbpf는 BPF 프로그램을 로드하고 관리하는 표준 C 라이브러리
 - CO-RE 재배치 처리
 - BPF FS 핀
 - 다양한 attach 방식 지원
-- Skeleton 자동 생성으로 매우 깔끔한 사용자 코드
+- Skeleton 자동 생성으로 사용자 코드 간소화
 
 <a id="bcc-vs-libbpf"></a>
 

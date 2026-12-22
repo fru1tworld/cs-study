@@ -25,12 +25,7 @@ CSS 픽셀 좌표 × devicePixelRatio = 물리 픽셀 좌표
 
 ## 3. CDP Input/DOM에서 사용하는 기준
 
-[CDP Input 도메인](../cdp/05_input.md)의 `dispatchMouseEvent`와 [DOM 도메인](../cdp/04_dom.md)의 `getBoxModel`은 모두 CSS 픽셀 기준 뷰포트 좌표를 사용한다. 따라서 `devicePixelRatio`가 2인 Retina 디스플레이에서도 좌표값을 물리 픽셀로 변환할 필요가 없다. 반면 `Page.captureScreenshot`으로 얻은 이미지의 픽셀 좌표는 물리 픽셀 기준이므로, 스크린샷에서 좌표를 역산해 클릭 위치를 계산할 때는 배율을 보정해야 한다.
-
-- `Input.dispatchMouseEvent`: CSS 픽셀(뷰포트) 사용
-- `DOM.getBoxModel`: CSS 픽셀(뷰포트) 사용
-- `Page.captureScreenshot` 결과 이미지: 물리 픽셀(devicePixelRatio 반영) 사용
-- `window.devicePixelRatio`: 두 좌표계 간 변환 비율 제공([MDN 참고](./07_mdn-input-events-reference.md))
+[CDP Input 도메인](../cdp/05_input.md)의 `dispatchMouseEvent`와 [DOM 도메인](../cdp/04_dom.md)의 `getBoxModel`은 모두 CSS 픽셀 기준 뷰포트 좌표를 사용한다. 따라서 `devicePixelRatio`가 2인 Retina 디스플레이에서도 좌표값을 물리 픽셀로 변환할 필요가 없다. 반면 `Page.captureScreenshot`으로 얻은 이미지의 픽셀 좌표는 물리 픽셀 기준이므로, 스크린샷에서 좌표를 역산해 클릭 위치를 계산할 때는 배율을 보정해야 한다. 두 좌표계 간 변환 비율은 `window.devicePixelRatio`로 얻는다([MDN 참고](./07_mdn-input-events-reference.md)).
 
 ## 4. iframe 중첩과 좌표 변환
 

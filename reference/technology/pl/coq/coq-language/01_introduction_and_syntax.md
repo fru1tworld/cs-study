@@ -41,7 +41,7 @@ tactic이나 자동화 도구, 외부 plugin이 잘못된 proof term을 만들�
   - 환경 갱신 또는 proof mode 진입
   - 완성된 선언의 kernel 검사
 
-다음 예제에서는 뒤의 두 명령이 첫 명령에서 정의한 `double`을 사용한다는 점을 보면 된다.
+앞선 명령이 만든 환경은 뒤 명령에 적용된다. 다음 예제의 뒤 두 명령은 첫 명령에서 정의한 `double`을 사용한다.
 
 ```coq
 Definition double (n : nat) : nat := n + n.
@@ -53,8 +53,6 @@ Check double.
 - `Definition`: 전역 상수 정의
 - `Compute`: 식을 계산해 출력
 - `Check`: 항의 타입 확인
-
-이처럼 파일의 앞선 명령이 만든 환경은 뒤 명령에 적용된다.
 
 ## 주석
 
@@ -116,7 +114,7 @@ locality는 설정이나 선언이 영향을 미치는 범위를 제어한다. �
 - `Global`: import한 사용자에게도 효과가 전달될 수 있음
 - `Export`: module을 export할 때 효과 전달
 
-지원하는 locality attribute는 command마다 다르다. library를 작성할 때는 설정이 어디까지 영향을 미치는지 드러나도록 암묵적인 기본 범위에 의존하기보다 locality를 명시하는 것을 권장한다.
+지원하는 locality attribute는 command마다 다르다. library를 작성할 때는 암묵적인 기본 범위에 의존하기보다 locality를 명시해 설정이 어디까지 영향을 미치는지 드러내는 것을 권장한다.
 
 ## 환경 조회 명령
 

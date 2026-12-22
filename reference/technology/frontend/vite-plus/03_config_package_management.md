@@ -4,7 +4,7 @@
 
 > 원문: https://viteplus.dev/config/
 
-Vite+는 프로젝트 설정을 `vite.config.ts` 한 곳에 모은다. 여러 최상위 설정 파일로 흩어져 있던 내용을 하나로 합칠 수 있고, `server`나 `build` 같은 기존 Vite 설정은 그대로 쓰면서 나머지 워크플로를 위한 Vite+ 블록을 추가하는 방식이다.
+Vite+에서는 여러 최상위 설정 파일로 흩어져 있던 프로젝트 설정을 `vite.config.ts` 한 곳에 모을 수 있다. `server`나 `build` 같은 기존 Vite 설정은 그대로 쓰고, 나머지 워크플로를 위한 Vite+ 블록을 추가한다.
 
 ```ts
 // vite.config.ts
@@ -620,7 +620,7 @@ tasks: {
 
 `vp check`는 포맷, 린트, 타입 검사를 함께 실행한다. `vite.config.ts`의 `check` 블록은 이 복합 명령의 기본값을 정하며, CLI의 `--no-fmt`, `--no-lint` 플래그에 대응한다. 실행 순서와 실패 후 포맷을 건너뛰는 방법은 Check 가이드에서 다룬다.
 
-툴체인 대부분은 쓰되 한 단계만 기본으로 건너뛰고 싶을 때 유용하다. 예를 들어 린트는 하지만 포맷은 하지 않는 팀이라면 `check.fmt`를 꺼 두면, 에이전트와 기여자가 가장 자주 실행하는 `vp check`가 `--no-fmt`를 기억하지 않아도 린트만 실행한다.
+툴체인 대부분은 쓰되 한 단계만 기본으로 건너뛰고 싶을 때 유용하다. 예를 들어 린트는 하지만 포맷은 하지 않는 팀은 `check.fmt`를 꺼 둘 수 있다. 그러면 에이전트와 기여자가 `--no-fmt`를 기억하지 않아도, 가장 자주 실행하는 `vp check`가 린트만 실행한다.
 
 - `check`, `lint`, `fmt`는 내보내는 설정에 선언하거나 설정 함수에서 반환해야 함
 - `vp check`가 실행할 단계와 각 도구에 넘길 설정 파일을 정할 때 Vite 플러그인 훅의 변경은 무시함
@@ -663,8 +663,7 @@ pass: Found no warnings or lint errors in 1 file (12ms, 8 threads)
 
 `vp lint`는 작업 디렉터리에서 Oxlint의 기본 설정 탐색을 사용한다. 다른 설정 파일은 `vp lint -c <path>` 또는 `vp lint --config <path>`로 지정한다. 세부 옵션은 Oxlint 설정 문서(https://oxc.rs/docs/guide/usage/linter/config.html)를 따른다.
 
-- `vp check`는 워크스페이스 루트의 `lint` 블록이 있으면 패키지 디렉터리에서 실행하더라도 그것을 사용함
-- 패키지 설정이 `vp check`의 lint 설정을 대체하지 않음
+- `vp check`는 워크스페이스 루트의 `lint` 블록이 있으면 패키지 디렉터리에서 실행하더라도 그것을 사용하고, 패키지 설정이 이를 대체하지 않음
 
 ```ts
 // vite.config.ts

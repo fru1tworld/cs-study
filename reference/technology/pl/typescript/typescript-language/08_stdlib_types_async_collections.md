@@ -13,13 +13,13 @@ TypeScript는 `Array`, `Promise`, `Map`, `Math`, `JSON` 같은 자바스크립�
 ### target과 lib의 관계
 
 - `lib`을 명시하지 않으면 TypeScript는 `target` 값에 맞춰 기본 라이브러리 세트를 자동으로 선택함
-- 이때 단순히 같은 버전의 ECMAScript 타입만 들어가는 게 아니라, 브라우저 환경을 가정해 `DOM`, `DOM.Iterable`, `ScriptHost`가 함께 따라붙음
+- 이때 같은 버전의 ECMAScript 타입과 함께, 브라우저 환경을 가정해 `DOM`, `DOM.Iterable`, `ScriptHost`도 포함됨
 - target별 기본 lib
   - `ES5`: `DOM`, `DOM.Iterable`, `ScriptHost`, `ES5`
   - `ES6` / `ES2015`: `DOM`, `DOM.Iterable`, `ScriptHost`, `ES2015`
   - `ES2017`: `DOM`, `DOM.Iterable`, `ScriptHost`, `ES2017`
   - `ESNext`: `DOM`, `DOM.Iterable`, `ScriptHost`, `ESNext`
-- `lib`을 직접 지정하면 이 기본값은 완전히 무시되고 지정한 목록만 로드됨 → 필요한 항목을 빠짐없이 나열 필요
+- `lib`을 직접 지정하면 이 기본값은 완전히 무시되고 지정한 목록만 로드됨 → 필요한 항목을 빠짐없이 나열해야 함
 
 ```json
 {
@@ -37,7 +37,7 @@ TypeScript는 `Array`, `Promise`, `Map`, `Math`, `JSON` 같은 자바스크립�
 - ECMAScript 버전: `ES5`, `ES6`(=`ES2015`), `ES2016` ~ `ES2024`, `ESNext`
 - 환경별 API: `DOM`, `DOM.Iterable`, `WebWorker`, `ScriptHost`
 - 세분화된 ES2015 조각: `ES2015.Core`, `ES2015.Collection`, `ES2015.Promise`, `ES2015.Proxy`, `ES2015.Symbol` 등
-- 예: Node.js 서버 코드처럼 브라우저 API가 필요 없는 환경이면 `DOM`을 아예 빼서 `document`, `window` 같은 이름이 실수로 쓰이는 것을 방지 가능
+- 예: Node.js 서버 코드처럼 브라우저 API가 필요 없는 환경이면 `DOM`을 빼서 `document`, `window` 같은 이름이 실수로 쓰이는 것을 방지 가능
 
 ```json
 {
@@ -67,14 +67,14 @@ tsc --target es5 --lib es5,es2015.promise
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/declaration-files/templates/global-d-ts.html
 
-- `lib.d.ts`도 결국 하나의 거대한 전역(global) 선언 파일임
-- 이 방식이 어떻게 동작하는지 이해하면 `lib.d.ts` 자체를 읽거나, 전역으로 노출되는 라이브러리(jQuery의 `$`처럼 `import` 없이 바로 쓰는 것들)의 타입을 직접 작성할 때 도움이 됨
+- `lib.d.ts`도 하나의 큰 전역(global) 선언 파일임
+- 전역 선언 파일의 동작 방식을 이해하면 `lib.d.ts` 자체를 읽거나, 전역으로 노출되는 라이브러리(jQuery의 `$`처럼 `import` 없이 바로 쓰는 것들)의 타입을 직접 작성할 때 도움이 됨
 
 #### 전역 스크립트 vs 모듈
 
-- 어떤 파일이든 최상단에 `import`나 `export`가 하나라도 있으면 TypeScript는 그 파일을 모듈로 취급 → 안의 선언은 해당 모듈 스코프에만 갇힘
-- 반대로 `import`/`export`가 전혀 없는 `.d.ts` 파일은 전역 스크립트로 취급됨 → 안에 있는 `declare` 선언이 프로젝트 전체에서 아무 `import` 없이 바로 보임
-- `lib.dom.d.ts`를 보면 `export` 없이 `declare var document: Document;` 같은 형태로만 되어 있음 → 어느 파일에서든 `import`를 쓰지 않고도 그냥 `document`를 쓸 수 있는 이유
+- 어떤 파일이든 최상단에 `import`나 `export`가 하나라도 있으면 TypeScript는 그 파일을 모듈로 취급 → 안의 선언은 해당 모듈 스코프에서만 유효
+- 반대로 `import`/`export`가 전혀 없는 `.d.ts` 파일은 전역 스크립트로 취급됨 → 안에 있는 `declare` 선언을 프로젝트 전체에서 `import` 없이 바로 사용 가능
+- `lib.dom.d.ts`는 `export` 없이 `declare var document: Document;` 같은 형태로만 되어 있음 → 어느 파일에서든 `import` 없이 `document`를 쓸 수 있는 이유
 
 ```ts
 // 전역 스크립트로 인식되는 my-global.d.ts
@@ -86,7 +86,7 @@ declare namespace myLib {
 }
 ```
 
-- 이렇게 선언해두면 다른 어떤 `.ts` 파일에서도 `import` 없이 `myLib("x")`나 `myLib.version`을 바로 참조 가능
+- 다른 `.ts` 파일에서 `import` 없이 `myLib("x")`나 `myLib.version`을 바로 참조 가능
 
 #### 함수 오버로드와 네임스페이스 병합
 
@@ -131,16 +131,16 @@ type TodoMap = Record<string, Todo>;
 
 ## Promise와 비동기 코드의 타입
 
-`Promise`, `async`/`await`, 비동기 이터레이터는 JavaScript(ECMAScript)가 정의한다. TypeScript는 버전을 거치며 이 동작을 타입 시스템으로 더 정확하게 표현해 왔다. 여기서는 다운레벨 컴파일부터 `Awaited<T>`까지 비동기 코드의 타입 지원이 어떻게 달라졌는지 살펴본다.
+`Promise`, `async`/`await`, 비동기 이터레이터는 JavaScript(ECMAScript)가 정의한다. TypeScript는 다운레벨 컴파일부터 `Awaited<T>`까지, 버전을 거치며 이 동작을 타입 시스템으로 더 정확하게 표현해 왔다.
 
 ### 구버전 타겟에서의 async/await 컴파일
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-1.html
 
 - `async`/`await`는 원래 ES2015(ES6) 이상을 타겟으로 할 때만 쓸 수 있었음 → TypeScript 2.1부터는 ES3, ES5 타겟에서도 사용 가능
-- 컴파일러가 `async` 함수를 상태 기계(state machine) 형태의 일반 함수로 변환해 주기 때문에 가능한 일
+- 컴파일러가 `async` 함수를 상태 기계(state machine) 형태의 일반 함수로 변환하기 때문에 가능
 - 다만 변환된 코드가 내부적으로 `Promise`를 사용하므로, 실행 환경에 표준을 만족하는 `Promise` 구현체가 필요(없으면 폴리필 필요)
-- 타입 체크를 위해서는 `lib` 옵션에 `Promise` 타입 정의를 포함 필요
+- 타입 체크를 위해서는 `lib` 옵션에 `Promise` 타입 정의를 포함해야 함
 
 ```json
 // tsconfig.json
@@ -197,7 +197,7 @@ interface AsyncIterator<T> {
 }
 ```
 
-- 어떤 객체가 비동기 반복을 지원한다는 것은 `Symbol.asyncIterator` 메서드를 구현해서 위 `AsyncIterator`를 반환한다는 의미
+- 비동기 반복을 지원하는 객체는 위 `AsyncIterator`를 반환하는 `Symbol.asyncIterator` 메서드를 구현
 
 #### 비동기 제너레이터
 
@@ -232,14 +232,14 @@ async function main() {
 
 #### 실행 환경 요구 사항
 
-- 런타임에 `Symbol.asyncIterator`가 없으면 직접 채워 넣을 필요
+- 런타임에 `Symbol.asyncIterator`가 없으면 직접 채워 넣어야 함
 
   ```ts
   (Symbol as any).asyncIterator =
     Symbol.asyncIterator || Symbol.for("Symbol.asyncIterator");
   ```
 
-- `AsyncIterator` 등의 타입 선언을 쓰려면 `lib`에 `esnext`를 포함 필요
+- `AsyncIterator` 등의 타입 선언을 쓰려면 `lib`에 `esnext`를 포함해야 함
 - ES5/ES3 타겟에서는 `--downlevelIterators` 플래그도 함께 켜야 함
 
 ### Awaited\<T\>: Promise 중첩을 풀어내는 타입
@@ -249,7 +249,7 @@ async function main() {
 #### 왜 필요했나
 
 - `await`나 `Promise.prototype.then`은 값이 `Promise`이면 그 안의 값을 꺼내고, `Promise`가 아니면 값을 그대로 반환
-- 문제: `PromiseLike<T>`처럼 프로미스와 유사하지만 `Promise`는 아닌 값, 혹은 프로미스 안에 프로미스가 중첩된 경우(`Promise<Promise<T>>`)까지 고려하면 이 "풀어내기" 동작을 타입 수준에서 정확히 표현하기 어려웠음
+- `PromiseLike<T>`처럼 프로미스와 유사하지만 `Promise`는 아닌 값이나 프로미스가 중첩된 경우(`Promise<Promise<T>>`)까지 고려하면, 이 "풀어내기" 동작을 타입 수준에서 정확히 표현하기 어려웠음
 - 특히 `Promise.all`처럼 여러 값을 한꺼번에 다루는 API에서 타입 추론이 어긋나는 문제가 자주 발생
 
 #### 동작 방식
@@ -312,8 +312,8 @@ objKeyMap.get(key);          // "value"
 const value = userAge.get("bora") ?? 0; // number로 좁혀짐
 ```
 
-- `Map`은 이터러블 프로토콜을 구현하므로 `for...of`, 스프레드, `Array.from`과 자연스럽게 어울림
-- TypeScript는 이 순회 결과의 타입까지 추론 가능
+- `Map`은 이터러블 프로토콜을 구현하므로 `for...of`, 스프레드, `Array.from`에 바로 사용 가능
+- TypeScript는 순회 결과의 타입도 추론
 
 ```ts
 for (const [name, age] of userAge) {
@@ -353,8 +353,8 @@ function unique<T>(arr: T[]): T[] {
 
 > **원문:** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap
 
-- `WeakMap<K, V>`은 `Map<K, V>`과 겉보기엔 비슷하지만 키를 다루는 방식이 근본적으로 다름
-- 키로 객체(또는 등록되지 않은 심벌)만 허용 → 원시값은 가비지 컬렉션 대상이 될 수 없어서 애초에 "약한 참조" 개념이 성립하지 않기 때문
+- `WeakMap<K, V>`은 `Map<K, V>`과 비슷해 보이지만 키를 다루는 방식이 다름
+- 키로 객체(또는 등록되지 않은 심벌)만 허용 → 원시값은 가비지 컬렉션 대상이 될 수 없어 "약한 참조" 개념이 성립하지 않기 때문
 
 키를 약한 참조(weak reference)로 보관하므로 다른 곳에서 그 객체를 참조하지 않으면 GC가 회수할 수 있다. 객체가 회수되면 `WeakMap`의 해당 엔트리도 사라진다. 회수 시점에 따라 크기나 순회 결과가 달라지는 것을 막기 위해 `size`, `keys()`, `values()`, `entries()`, `forEach()`는 제공하지 않고 `get`, `set`, `has`, `delete`만 제공한다.
 
@@ -370,8 +370,7 @@ function reveal(w: Widget) {
 }
 ```
 
-- TypeScript 타입 선언에서도 이 제약이 그대로 드러남
-- `WeakMap`의 키 타입 매개변수는 `object` 계열로 한정 → 문자열이나 숫자를 키로 넣으려 하면 컴파일 타임에 바로 오류 발생
+- TypeScript 타입 선언도 `WeakMap`의 키 타입 매개변수를 `object` 계열로 한정 → 문자열이나 숫자를 키로 넣으면 컴파일 타임에 오류 발생
 
 ```ts
 const wm = new WeakMap<object, number>();
@@ -390,7 +389,7 @@ const wm = new WeakMap<object, number>();
 - `WeakSet<T>`은 `WeakMap`의 값 없는 버전 → "이 객체를 봤는지 여부"만 기억하고 싶을 때 쓰는 컬렉션
 - 저장할 수 있는 값은 `WeakMap`의 키와 동일하게 객체(또는 등록되지 않은 심벌)로 한정
 - 참조는 약하며, `size`나 순회 메서드가 없음 → `add`/`has`/`delete`만 제공
-- 대표 용도: 객체 그래프를 재귀적으로 순회할 때 순환 참조를 탐지 → 이미 방문한 객체를 `WeakSet`에 표시해 두고, 순회가 끝나면 특별히 정리하지 않아도 GC가 알아서 처리
+- 대표 용도: 객체 그래프를 재귀적으로 순회할 때 순환 참조를 탐지 → 이미 방문한 객체를 `WeakSet`에 표시해 두고, 순회가 끝나면 따로 정리하지 않아도 GC가 회수
 
 ```ts
 function walk(obj: object, seen = new WeakSet<object>()): void {
@@ -408,11 +407,11 @@ function walk(obj: object, seen = new WeakSet<object>()): void {
 
 > **원문:** https://www.typescriptlang.org/tsconfig/#lib
 
-- `Map`, `Set`, `WeakMap`, `WeakSet`의 타입 선언은 코드가 아니라 `lib` 옵션이 어떤 선언 파일을 프로젝트에 포함시키는지에 달려 있음
+- `Map`, `Set`, `WeakMap`, `WeakSet`의 타입을 쓸 수 있는지는 `lib` 옵션이 어떤 선언 파일을 프로젝트에 포함하는지에 달려 있음
 - `target`은 코드가 컴파일될 자바스크립트 버전을 정하고, `lib`은 타입 검사에 쓸 전역 타입 선언 목록을 정함 → 둘은 독립적
   - 예: `target: "es5"`로 낮게 컴파일하면서도 `lib`에 `es2015`를 넣으면 `Promise`, `Map`, `Set` 같은 타입을 타입 체크에서만 사용 가능(런타임에 실제로 존재하는지는 별개 문제)
 - `lib`을 명시하지 않으면 TypeScript가 `target` 값에 맞춰 적절한 기본 라이브러리 집합을 자동으로 선택 → `target`이 `es2015` 이상이면 `Map`/`Set`/`WeakMap`/`WeakSet` 타입은 기본으로 포함됨
-- `lib`을 한 번이라도 직접 지정하면 TypeScript는 자동 추가를 멈추고 명시한 목록만 사용 → 구버전 `target`에서 이 컬렉션 타입을 쓰려면 `es2015.collection`을 직접 추가 필요
+- `lib`을 직접 지정하면 TypeScript는 기본값을 추가하지 않고 명시한 목록만 사용 → 구버전 `target`에서 이 컬렉션 타입을 쓰려면 `es2015.collection`을 직접 추가해야 함
 
 ```json
 {
@@ -425,7 +424,7 @@ function walk(obj: object, seen = new WeakSet<object>()): void {
 
 - `es2015.collection`이 빠지면 `new Map()`이나 `new Set()`을 쓰는 순간 "`Map` 이름을 찾을 수 없습니다" 같은 컴파일 오류 발생
 - 이터레이터로 순회(`for...of`, 스프레드)까지 하려면 `es2015.iterable`도 함께 필요
-- `lib`은 타입 검사 전용 설정 → 이 값을 바꿔도 실제로 번들에 폴리필이 추가되거나 런타임 동작이 바뀌지는 않음, 대상 런타임에 해당 API가 실제로 존재하는지는 여전히 별도로 챙길 필요
+- `lib`은 타입 검사 전용 설정 → 이 값을 바꿔도 번들에 폴리필이 추가되거나 런타임 동작이 바뀌지는 않으므로, 대상 런타임에 해당 API가 있는지는 별도로 확인해야 함
 
 ## 이터레이터, 제너레이터 타입 심화와 다운레벨 반복
 
@@ -435,13 +434,13 @@ function walk(obj: object, seen = new WeakSet<object>()): void {
 - `--downlevelIteration` 플래그를 켜면 ES5/ES3로 컴파일할 때도 다음이 가능
   - 순회 대상 객체에 `[Symbol.iterator]()`가 있으면 그것을 호출해서 순회
   - `Symbol.iterator`가 없는 유사 배열 객체는 합성 배열 이터레이터로 대체 순회
-- 단, 이 옵션은 런타임에 네이티브 혹은 폴리필된 `Symbol.iterator`가 존재해야만 의미가 있음 → 런타임 지원이 없으면 컴파일러는 그냥 인덱스 기반 순회로 되돌아가며 플래그 자체는 아무 이득도 주지 못함
+- 단, 이 옵션은 런타임에 네이티브 혹은 폴리필된 `Symbol.iterator`가 존재해야만 효과가 있음 → 런타임 지원이 없으면 인덱스 기반 순회로 되돌아감
 
 > **원문:** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-2-3.html
 
 ### 2.3: 비동기 반복 (`AsyncIterator`, 비동기 제너레이터, `for await...of`)
 
-- `Iterator`가 동기적으로 `{ value, done }`을 반환한다면, `AsyncIterator`는 매 스텝마다 `Promise<IteratorResult<T>>`를 반환
+- `Iterator`는 동기적으로 `{ value, done }`을 반환하고, `AsyncIterator`는 매 스텝마다 `Promise<IteratorResult<T>>`를 반환
 
 ```ts
 interface AsyncIterator<T> {
@@ -572,8 +571,8 @@ const spread = [...withHole];
 // downlevelIteration 적용 시: ES6 스펙대로 구멍을 undefined로 채움
 ```
 
-- 이 옵션이 손대는 대상: `for...of` 루프, 배열 스프레드(`[...arr]`), 함수 호출 인자 스프레드(`fn(...args)`), 그리고 이들이 기대는 `Symbol.iterator` 구현
-- 주의: 이 옵션은 컴파일 타임 변환일 뿐임 → 대상 런타임에 `Symbol.iterator`가 네이티브로 있거나 폴리필돼 있지 않으면 아무리 플래그를 켜도 실제로는 이전과 동일하게 인덱스 기반으로 되돌아감
-- 함께 자주 쓰는 옵션: `importHelpers` → 매 파일마다 `__values` 같은 헬퍼 코드를 인라인으로 반복해서 넣는 대신 `tslib`에서 가져오도록 해서 번들 크기 감소
+- 이 옵션이 영향을 주는 대상: `for...of` 루프, 배열 스프레드(`[...arr]`), 함수 호출 인자 스프레드(`fn(...args)`), 그리고 이들이 의존하는 `Symbol.iterator` 구현
+- 주의: 이 옵션은 컴파일 타임 변환만 수행 → 대상 런타임에 `Symbol.iterator`가 네이티브로 있거나 폴리필돼 있지 않으면 플래그를 켜도 이전과 동일하게 인덱스 기반으로 되돌아감
+- 함께 자주 쓰는 옵션: `importHelpers` → 파일마다 `__values` 같은 헬퍼 코드를 인라인으로 반복해서 넣지 않고 `tslib`에서 가져오므로 번들 크기 감소
 
 > **원문:** https://www.typescriptlang.org/tsconfig/#downlevelIteration

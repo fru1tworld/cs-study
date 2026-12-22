@@ -18,8 +18,8 @@ sbt 공식 문서는 빌드 정의의 재사용성, 이식성, 예측 가능성�
 
 #### 1.2 로컬 설정 관리 방법 두 가지
 
-- 전역 설정 파일: `$HOME/.sbt/1.0/global.sbt`에 배치 → 머신에 있는 모든 프로젝트에 공통 적용
-- 프로젝트별 로컬 설정: 프로젝트 루트에 `local.sbt` 같은 파일을 추가하고 버전 관리에서 제외(`.gitignore`) → `build.sbt`와 별개 파일로 두면 여러 설정을 조합해서 로드 가능
+- 전역 설정 파일: `$HOME/.sbt/1.0/global.sbt`에 배치. 머신에 있는 모든 프로젝트에 공통 적용
+- 프로젝트별 로컬 설정: 프로젝트 루트에 `local.sbt` 같은 파일을 추가하고 버전 관리에서 제외(`.gitignore`). `build.sbt`와 별개 파일로 두면 여러 설정을 조합해서 로드 가능
 
 ```scala
 // local.sbt (버전 관리 제외 대상)
@@ -31,7 +31,7 @@ resolvers := {
 
 #### 1.3 `.sbtrc` 파일
 
-- sbt 시작 시 자동으로 읽어 실행하는 커맨드 파일 → 다음 순서로 탐색
+- sbt가 시작할 때 자동으로 읽어 실행하는 커맨드 파일. 다음 순서로 탐색
 
 - 1\. `$HOME/.sbtrc`
 - 2\. `<project>/.sbtrc`
@@ -52,7 +52,8 @@ myDirectory := "target/sub-directory"
 myDirectory := target.value / "sub-directory"
 ```
 
-- 경로 문자열을 직접 적으면 사용자가 `target` 설정을 다른 값으로 바꿨을 때 플러그인이 엉뚱한 위치를 가리키게 됨 → 항상 관련 설정 키를 참조해 값을 조합해야 재사용 가능한 플러그인이 됨
+- 경로 문자열을 직접 적으면 사용자가 `target` 설정을 다른 값으로 바꿨을 때 플러그인이 엉뚱한 위치를 가리키게 됨
+- 재사용할 수 있는 플러그인을 만들려면 항상 관련 설정 키를 참조해 값을 조합해야 함
 
 #### 1.6 파일을 여러 태스크에서 변경(mutate)하지 않는다
 
@@ -68,7 +69,7 @@ makeFile := {
 useFile := doSomething(makeFile.value)
 ```
 
-여러 태스크가 같은 파일을 고쳐 쓰면 실행 순서에 따라 결과가 달라지는 비결정적 빌드가 되기 쉽다. 그래서 각 파일은 정확히 한 태스크에서만 작성하도록 책임을 나눈다. 이처럼 작성 주체를 하나로 정해두면 캐싱과 증분 빌드에도 유리하다.
+여러 태스크가 같은 파일을 고쳐 쓰면 실행 순서에 따라 결과가 달라지는 비결정적 빌드가 되기 쉽다. 그래서 각 파일은 정확히 한 태스크에서만 작성한다. 이렇게 하면 캐싱과 증분 빌드에도 유리하다.
 
 #### 1.7 절대 경로를 사용함
 
@@ -106,8 +107,8 @@ lazy val parser: Parser[Int] =
 
 #### 2.1 플러그인이란
 
-- sbt 플러그인: 외부 코드를 빌드 정의 안으로 끌어들이는 수단
-- 태스크 구현에 쓰이는 단순한 라이브러리일 수도, 모든 프로젝트에 설정을 자동으로 주입하는 확장일 수도 있음
+- sbt 플러그인: 외부 코드를 빌드 정의에서 사용하는 수단
+- 태스크 구현에 쓰는 라이브러리일 수도, 모든 프로젝트에 설정을 자동으로 주입하는 확장일 수도 있음
 
 #### 2.2 플러그인 추가하기
 
@@ -166,7 +167,7 @@ object HelloPlugin extends AutoPlugin {
 #### 2.5 `trigger`: 자동 활성화 조건
 
 - `allRequirements`: `requires`로 지정한 의존 플러그인 조건이 충족되면 자동으로 활성화됨
-- 지정하지 않으면 기본값은 루트 플러그인 취급 → 사용자가 `enablePlugins`로 명시적으로 활성화 필요
+- 지정하지 않으면 루트 플러그인으로 취급되어 사용자가 `enablePlugins`로 명시적으로 활성화해야 함
 
 #### 2.6 `requires`: 플러그인 간 의존 관계
 
@@ -226,7 +227,7 @@ lazy val root = (project in file("."))
   )
 ```
 
-- `SbtPlugin`을 활성화하면 해당 프로젝트가 sbt 플러그인 프로젝트로 취급됨 → `scripted` 태스크 등 플러그인 개발 전용 설정이 함께 포함됨
+- `SbtPlugin`을 활성화하면 해당 프로젝트가 sbt 플러그인 프로젝트로 취급되고, `scripted` 태스크 등 플러그인 개발 전용 설정이 함께 포함됨
 
 #### 2.10 완전한 예제: 난독화 플러그인
 
@@ -516,11 +517,11 @@ object ObfuscatePlugin extends AutoPlugin {
 }
 ```
 
-- 이렇게 raw 설정 시퀀스를 공개해두면 사용자가 원하는 Configuration에 직접 적용 가능 → 유연성 확대
+- raw 설정 시퀀스를 공개해두면 사용자가 원하는 Configuration에 직접 적용 가능
 
 #### 3.10 플러그인 공지
 
-- 플러그인을 만들었다면 다른 사용자가 발견할 수 있도록 공지 필요
+- 다른 사용자가 플러그인을 발견할 수 있도록 다음 방법으로 공지
 
 - Twitter에서 `@scala_sbt`를 태그해 공지
 - GitHub의 `sbt/website` 저장소에 있는 Community Plugins 목록에 추가
@@ -531,7 +532,7 @@ object ObfuscatePlugin extends AutoPlugin {
 
 #### 4.1 sbt 버전 고정
 
-- `project/build.properties`에 사용할 sbt 버전을 명시 → CI 환경에서도 로컬과 동일한 버전 사용
+- `project/build.properties`에 sbt 버전을 명시하면 CI 환경에서도 로컬과 동일한 버전 사용
 
 ```
 sbt.version=1.10.10
@@ -574,7 +575,7 @@ env:
 
 #### 4.4 의존성 캐싱
 
-- `setup-java`의 `cache: sbt` 옵션 하나로 ivy/coursier 캐시를 재사용해 빌드 속도 향상 가능
+- `setup-java`의 `cache: sbt` 옵션을 켜면 ivy/coursier 캐시를 재사용해 빌드 시간을 줄일 수 있음
 
 ```yaml
 - uses: actions/setup-java@v4
@@ -602,13 +603,13 @@ strategy:
 runs-on: ${{ matrix.os }}
 ```
 
-- `fail-fast: false` 지정 시 한 조합이 실패해도 나머지 조합을 계속 실행 → 전체 매트릭스의 결과 확인 가능
+- `fail-fast: false` 지정 시 한 조합이 실패해도 나머지 조합을 계속 실행하므로 전체 매트릭스의 결과 확인 가능
 
 <a id="5-travis-ci-연동"></a>
 
 ### 5. Travis CI 연동
 
-- Travis CI는 과거 sbt 프로젝트에서 널리 쓰인 CI 서비스 → GitHub Actions로 이전 권장되나 레거시 설정 이해를 위해 함께 정리
+- Travis CI는 과거 sbt 프로젝트에서 널리 쓰인 CI 서비스. GitHub Actions로 이전이 권장되며, 아래 내용은 레거시 설정을 이해하기 위한 것
 
 #### 5.1 sbt 버전 고정
 
@@ -665,7 +666,7 @@ script:
 
 #### 5.5 캐싱
 
-- 의존성 캐시 디렉터리를 지정 → 캐시 저장 전에 잠금 파일과 타임스탬프 메타데이터를 정리해 캐시 오염 방지
+- 의존성 캐시 디렉터리를 지정하고, 캐시 저장 전에 잠금 파일과 타임스탬프 메타데이터를 정리해 캐시 오염 방지
 
 ```yaml
 cache:
@@ -741,7 +742,8 @@ scripted는 빌드 시나리오를 스크립트로 기술해 플러그인을 테
 
 #### 6.2 설정 준비
 
-- 프로젝트 버전을 SNAPSHOT으로 지정 필요 → scripted-plugin이 테스트 대상 플러그인을 로컬 저장소에 퍼블리시한 뒤 그 버전을 참조해 테스트 프로젝트를 실행하는 구조이기 때문, SNAPSHOT이 아니면 버전 불일치 문제 발생
+- 프로젝트 버전을 SNAPSHOT으로 지정 필요
+  - scripted-plugin은 테스트 대상 플러그인을 로컬 저장소에 퍼블리시한 뒤 그 버전을 참조해 테스트 프로젝트를 실행하므로, SNAPSHOT이 아니면 버전 불일치 문제 발생
 - `SbtPlugin` 활성화 필요
 
 ```scala
@@ -853,7 +855,7 @@ TaskKey[Unit]("check") := {
 ```
 
 - 테스트 스크립트 안에 `pause`를 넣어 중간에 실행을 멈추고 상태를 직접 들여다보는 것도 가능
-- 테스트는 원본 디렉터리가 아니라 임시로 복사된 위치에서 실행 → 실패 시 로그에 나오는 임시 경로를 확인해 디버깅
+- 테스트는 원본 디렉터리가 아니라 임시로 복사된 위치에서 실행되므로, 실패 시 로그에 나오는 임시 경로를 확인해 디버깅
 
 <a id="7-sbt-new와-giter8-템플릿"></a>
 
@@ -895,7 +897,7 @@ $ sbt new scala/scala-seed.g8 --branch myBranch
 #### 7.4 giter8이란
 
 - giter8: GitHub을 호스팅으로 사용하는 템플릿 프로젝트, 누구나 템플릿을 만들어 공유 가능
-- Nathan Hamblen이 2010년에 시작 → 현재는 foundweekends 조직이 관리
+- Nathan Hamblen이 2010년에 시작했고, 현재는 foundweekends 조직이 관리
 
 #### 7.5 커스텀 템플릿 만들기
 
@@ -909,7 +911,7 @@ $ sbt new foundweekends/giter8.g8
 
 - 라이선스 권장: 템플릿에는 CC0 1.0 라이선스 권장
 - CC0 1.0은 저작권과 관련 권리를 모두 포기해 퍼블릭 도메인과 유사한 효과
-- MIT, Apache 라이선스와 달리 템플릿을 사용해 만든 결과물에 출처 표기 의무를 지우지 않음 → 프로젝트 뼈대로 쓰기에 적합
+- MIT, Apache 라이선스와 달리 템플릿을 사용해 만든 결과물에 출처 표기 의무를 지우지 않으므로 프로젝트 뼈대로 쓰기에 적합
 
 #### 7.6 `sbt new` 확장하기: 템플릿 리졸버
 
@@ -950,7 +952,7 @@ templateResolverInfos +=
 - 2\. 그 인자가 GitHub 저장소 패턴(`owner/repo`) 또는 `.g8`로 끝나는 git 저장소 패턴과 일치하는지 검사
 - 3\. 일치하면 해당 인자를 giter8 엔진에 넘겨 템플릿을 처리
 
-- 이 구조 덕분에 `sbt new`는 여러 종류의 템플릿 소스를 리졸버 체인으로 확장해서 지원 가능
+- 리졸버를 체인으로 추가하면 `sbt new`가 다른 종류의 템플릿 소스도 지원 가능
 
 <a id="8-플러그인의-크로스-빌드"></a>
 
@@ -974,7 +976,7 @@ crossSbtVersions := Vector("1.2.8", "0.13.18")
 ^^ 0.13.18
 ```
 
-- 이 커맨드를 실행하면 다음과 같은 로그가 출력되며 `pluginCrossBuild / sbtVersion` 전환됨
+- 이 커맨드를 실행하면 `pluginCrossBuild / sbtVersion`이 전환되고 다음 로그가 출력됨
 
 ```
 [info] Setting `sbtVersion in pluginCrossBuild` to 0.13.18
@@ -1018,4 +1020,4 @@ lazy val plugin = (project in file("sbt-something"))
   )
 ```
 
-- 이렇게 매핑해두면 `+compile`, `+publish`처럼 이미 익숙한 Scala 크로스 빌드 커맨드를 그대로 실행하는 것만으로 내부적으로 각 Scala 버전에 맞는 sbt 버전이 자동 선택되어 빌드, 퍼블리시가 이뤄짐
+- 이렇게 매핑해두면 `+compile`, `+publish` 같은 Scala 크로스 빌드 커맨드를 실행할 때 각 Scala 버전에 맞는 sbt 버전이 자동으로 선택됨

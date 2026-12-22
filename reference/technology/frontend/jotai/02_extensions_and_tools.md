@@ -14,7 +14,7 @@ npm install jotai-tanstack-query @tanstack/query-core
 
 ### 점진적 도입
 
-전부 바꿀 필요 없이 점진적으로 도입할 수 있다. 같은 `QueryClient` 인스턴스를 쓰도록 보장하기만 하면 된다.
+같은 `QueryClient` 인스턴스를 쓰도록 보장하면, 한 번에 전부 바꾸지 않고 점진적으로 도입할 수 있다.
 
 ```tsx
 // 기존 useQuery 훅
@@ -531,7 +531,7 @@ export const App = () => {
 
 ### 헬퍼 훅 useQueryAtomData
 
-`@tanstack/react-query`의 기본 동작처럼 에러(Promise reject)를 에러로 취급해 가까운 ErrorBoundary에서 처리하도록 만드는 헬퍼다. suspend 버전에서만 유효하다. resolve 후 `data`를 깔끔하게 반환하고 에러 throw, 재실행 등 코너 케이스를 처리한다. 반환 타입은 `data`가 `undefined`나 `null`이 아니도록 재정의된다(쿼리 자체가 그런 타입을 반환하는 경우는 제외).
+`@tanstack/react-query`의 기본 동작처럼 에러(Promise reject)를 에러로 취급해 가까운 ErrorBoundary에서 처리하도록 만드는 헬퍼다. suspend 버전에서만 유효하다. resolve된 뒤 `data`를 반환하고, 에러 throw와 재실행 같은 코너 케이스를 처리한다. 반환 타입은 `data`가 `undefined`나 `null`이 아니도록 재정의된다(쿼리 자체가 그런 타입을 반환하는 경우는 제외).
 
 ```tsx
 import type { AnyVariables, OperationResult } from '@urql/core'
@@ -1232,7 +1232,7 @@ React에서 Jotai의 쓰임을 넓혀 주는 라이브러리들이다.
 
 ### jotai-scope
 
-Provider는 스토어를 서브트리로 한정하지만, 서브트리 안에서 그 위 트리의 스토어를 쓸 수 없다. 우회책은 훅에 `store` 옵션을 넘기는 것이다. `<ScopeProvider>`는 `store` 옵션 없이도 같은 atom을 React 트리의 여러 곳에서 상태를 공유하지 않고 재사용하면서, 부모 스토어의 다른 atom은 계속 읽을 수 있게 한다.
+Provider는 스토어를 서브트리로 한정하지만, 서브트리 안에서 그 위 트리의 스토어를 쓸 수 없다. 우회책은 훅에 `store` 옵션을 넘기는 것이다. `<ScopeProvider>`를 쓰면 `store` 옵션 없이도 같은 atom을 상태 공유 없이 React 트리의 여러 곳에서 재사용할 수 있고, 부모 스토어의 다른 atom도 계속 읽을 수 있다.
 
 ```bash
 npm install jotai-scope
@@ -1366,7 +1366,6 @@ const derivedAtom = focusAtom(baseAtom, (optic) => optic.prop('a')) // Primitive
 ```
 
 - getter와 setter를 가진 `PrimitiveAtom<{a: number}>`에서 `a` 속성에 초점을 맞춰 `PrimitiveAtom<number>`를 얻음
-- `derivedAtom`은 getter이자 setter이며, 갱신하면 `baseAtom`에도 같은 갱신이 일어남
 - `Lens`, `Prism`, `Isomorphism` 등 여러 optic을 지원함
 
 ```tsx
@@ -1395,7 +1394,7 @@ const Controls = () => {
 
 > 원문: https://jotai.org/docs/extensions/redux, https://jotai.org/docs/extensions/valtio, https://jotai.org/docs/extensions/zustand, https://jotai.org/docs/extensions/relay
 
-Jotai 상태는 React 안에 있지만 React 밖 세계와 상호작용하고 싶을 때가 있다. 아래 확장은 외부 스토어와 atom을 동기화한다. 사이트 내비게이션에서는 숨겨진 문서들이다.
+Jotai 상태는 React 안에 있다. React 밖의 상태와 상호작용해야 할 때 아래 확장으로 외부 스토어와 atom을 동기화한다. 사이트 내비게이션에서는 숨겨진 문서들이다.
 
 ### Redux: atomWithStore
 
@@ -1633,7 +1632,7 @@ npm install jotai-eager
 
 ### 동기
 
-Jotai는 React 같은 프레임워크 밖에서 비동기 데이터를 다루는 강력한 primitive를 제공한다. 많은 데이터 페칭 통합이 atom으로 클라이언트 캐시를 들여다볼 수 있게 하는데, 캐시가 비어 있으면 atom은 Promise로 resolve되어야 한다. 그런데 값이 이미 캐시에 있고 낙관적 업데이트를 했다면 그 값을 하류에서 즉시 쓸 수 있다. 이렇게 때로는 비동기, 때로는 동기인 atom을 기반으로 그래프를 만들면 주의하지 않을 경우 불필요한 리렌더링, 오래된 값, 미세한 suspend가 생긴다.
+Jotai는 React 같은 프레임워크 밖에서 비동기 데이터를 다루는 primitive를 제공한다. 많은 데이터 페칭 통합이 atom으로 클라이언트 캐시를 들여다볼 수 있게 하는데, 캐시가 비어 있으면 atom은 Promise로 resolve되어야 한다. 그런데 값이 이미 캐시에 있고 낙관적 업데이트를 했다면 그 값을 하류에서 즉시 쓸 수 있다. 이렇게 때로는 비동기, 때로는 동기인 atom을 기반으로 그래프를 만들면 주의하지 않을 경우 불필요한 리렌더링, 오래된 값, 미세한 suspend가 생긴다.
 
 ### eagerAtom
 
@@ -1943,7 +1942,7 @@ function Modal() {
 }
 ```
 
-- `pageBunja`를 직접 `useBunja`하지 않아도 이를 의존하는 `childBunja`나 `modalBunja`를 쓰면 `pageBunja`도 쓰는 것과 같은 효과임
+- `pageBunja`를 직접 `useBunja`하지 않아도 여기에 의존하는 `childBunja`나 `modalBunja`를 쓰면 `pageBunja`도 쓰는 것과 같은 효과임
 - 모달이 언마운트되면 `useBunja(modalBunja)`를 쓰는 곳이 없어져 `modalBunja` 인스턴스가 자동 파괴됨
 
 ### Scope를 이용한 의존성 주입
@@ -2235,7 +2234,7 @@ npm install jotai-devtools
 
 ### UI DevTools
 
-UI 기반 DevTools를 쓰려면 `jotai-babel` 플러그인을 함께 쓰는 것이 강력히 권장된다(선택 사항). 프리셋에는 atom 핫 리로드를 위한 `plugin-react-refresh`와 debugLabel 자동 추가를 위한 `plugin-debug-label`이 들어 있다.
+UI 기반 DevTools를 쓰려면 `jotai-babel` 플러그인을 함께 쓰기를 강력히 권장한다(선택 사항). 프리셋에는 atom 핫 리로드를 위한 `plugin-react-refresh`와 debugLabel 자동 추가를 위한 `plugin-debug-label`이 들어 있다.
 
 ```ts
 {

@@ -23,7 +23,6 @@
   - 2\. 동시성(Concurrent): 전역(global) 상태 관리와 파이버 로컬(fiber-local) 상태 관리 두 가지 변형 존재
     - 전역 공유 상태(Global Shared State): ZIO의 `Ref` 데이터 타입은 가변 참조(mutable reference)에 대한 서술(description) → 생산자(producer), 소비자(consumer) 구성 요소처럼 여러 파이버 사이에서 상태 공유 가능
     - 파이버 로컬 상태(Fiber-local State): ZIO는 `FiberRef`와 `ZState` 두 데이터 타입 제공 → 동시성 환경에서 상태 유지에 사용 가능하며 각 파이버가 자기 자신의 상태를 가짐 → 다른 파이버와 공유되지 않음 → 서로의 상태를 덮어써서(clobber) 망가뜨리는 일을 방지
-- 이 섹션에서 위 접근 방식들을 다룸
 
 <a id="2-재귀를-통한-상태-관리state-management-using-recursion"></a>
 
@@ -39,7 +38,7 @@ def length[T](list: List[T]): Int = {
 }
 ```
 
-함수형 프로그래밍에서는 변수를 제자리에서 바꾸는 대신 새 상태를 다음 함수의 인자로 전달할 수 있다. 이 과정을 최종 상태에 도달할 때까지 반복한다. 먼저 변수로 상태를 갱신하는 코드를 보자.
+함수형 프로그래밍에서는 변수를 제자리에서 바꾸는 대신 새 상태를 다음 함수의 인자로 전달할 수 있다. 이 과정을 최종 상태에 도달할 때까지 반복한다. 다음은 변수로 상태를 갱신하는 코드다.
 
 ```scala
 var state = 5
@@ -169,9 +168,7 @@ def inputNames: ZIO[Any, String, List[String]] = {
 }
 ```
 
-- 재귀를 사용해 상태를 가진 계산(stateful computation)을 수행하는 방법을 살펴봄
-  - 여러 파이버가 프로그램의 상태를 동시에 변경하려는 동시성 프로그램에는 부적합
-
+- 재귀를 사용한 상태 기반 계산(stateful computation)은 여러 파이버가 프로그램의 상태를 동시에 변경하는 동시성 프로그램에는 부적합
 
 <a id="3-ref를-통한-전역-공유-상태global-shared-state-using-ref"></a>
 
@@ -179,7 +176,7 @@ def inputNames: ZIO[Any, String, List[String]] = {
 
 앞 절에서는 상태를 재귀 호출의 인자로 넘겼다. 이 방식은 여러 파이버가 같은 상태를 공유하기 어렵고, 애플리케이션 로직마다 상태를 전달하는 코드가 필요하다. `Ref`는 가변 참조를 순수 함수적으로 기술해 이런 상태를 관리하는 타입이다. 동시성 환경에서 주로 쓰지만 순차적인 로직에도 사용할 수 있다.
 
-앞서 작성한 이름 입력 예제를 다시 보자.
+다음은 앞에서 재귀로 작성한 이름 입력 예제다.
 
 ```scala
 import zio._
@@ -198,7 +195,7 @@ def inputNames: ZIO[Any, String, List[String]] = {
 }
 ```
 
-- 이 코드는 더 간단한 `Ref` 타입을 사용해 다시 작성 가능
+- `Ref` 타입을 사용하면 이 코드를 더 간단하게 작성 가능
 
 ```scala
 import zio._
@@ -220,7 +217,7 @@ def getNames: ZIO[Any, String, List[String]] =
 
 > 참고: `Ref` 데이터 타입의 모든 연산은 효과적(effectful)임 → `Ref`에서 읽거나 쓸 때 효과적 연산을 수행하는 것
 
-이제 같은 `Ref`를 두 파이버에 전달하면 상태를 함께 갱신할 수 있다. 아래에서는 한 파이버가 콘솔 입력을 읽는 동안 다른 파이버가 정해진 이름을 추가한다.
+같은 `Ref`를 두 파이버에 전달하면 상태를 함께 갱신할 수 있다. 아래에서는 한 파이버가 콘솔 입력을 읽는 동안 다른 파이버가 정해진 이름을 추가한다.
 
 ```scala
 import zio._
@@ -316,7 +313,7 @@ object MainApp extends ZIOAppDefault {
 
 #### 4.2 연산(Operations)
 
-- `Ref`에는 많은 연산이 있으나 여기서는 가장 흔하고 중요한 것들만 소개
+- `Ref`의 많은 연산 중 자주 쓰는 연산은 다음과 같음
 
 - make
 
@@ -422,7 +419,7 @@ object MainApp extends ZIOAppDefault {
   } yield assert(value == 1)
   ```
 
-  > 주의: `update`는 `get`과 `set`의 합성(composition)이 아님. 이 합성은 동시성 안전하지 않음. 상태를 갱신해야 할 때마다 `Ref`를 원자적으로 수정하는 `update` 연산 사용 필요
+  > 주의: `update`는 `get`과 `set`의 합성(composition)이 아님. 둘을 합성한 연산은 동시성 안전하지 않으므로, 상태를 갱신할 때는 `Ref`를 원자적으로 수정하는 `update` 연산 사용 필요
 
   - 다음 스니펫은 동시성 안전하지 않은 예
 
@@ -541,18 +538,18 @@ object MainApp extends ZIOAppDefault {
   - State 모나드는 상태만 포함하는 효과 시스템(effect system) → 순수한 상태 기반 계산(pure stateful computation)만 가능
     - 상태를 get, set, update(및 관련 계산)만 가능
     - 일련의 상태 기반 계산을 순차적으로 갱신 → 비동기(async)나 동시(concurrent) 계산에는 사용 불가
-  - `Ref`는 동시성 및 비동기 프로그래밍에 대한 훌륭한 지원 보유
+  - `Ref`는 동시성 및 비동기 프로그래밍을 지원
 
 - 에러 처리(Error Handling)
 
   - 대부분의 실제 상태 기반 애플리케이션은 데이터베이스 IO, API 호출 등 다양한 방식으로 실패할 수 있는 동시, 동기 연산 관여 → 상태 관리 외에 에러를 처리할 방법 필요
   - State 모나드는 에러 관리를 모델링하는 능력이 없음
-    - StateT 모나드 변환기(monad transformer)로 State 모나드와 Either 모나드를 결합할 수 있으나 막대한 성능 오버헤드(performance overhead) 발생 → `Ref`로 할 수 없는 것을 가져다주지도 않으므로 안티패턴(anti-pattern)
+    - StateT 모나드 변환기(monad transformer)로 State 모나드와 Either 모나드를 결합할 수 있으나 막대한 성능 오버헤드(performance overhead) 발생 → `Ref`로 할 수 없는 일이 새로 가능해지는 것도 아니므로 안티패턴(anti-pattern)
   - ZIO 모델에서는 에러가 효과에 인코딩(encode)되어 있고 `Ref`는 이를 그대로 활용 → 상태 관리에 더해 추가 작업 없이 에러 처리 가능
 
 #### 4.5 상태 변환기(State Transformers)
 
-- 변이(mutation)에 익숙한 이들에게는 어디에나 상태를 추가하는 것이 편하게 느껴짐
+- 변이(mutation)에 익숙한 개발자는 다음처럼 필요한 곳마다 상태를 추가하는 방식을 편하게 느낌
 
 ```scala
 var idCounter = 0
@@ -633,7 +630,7 @@ val party = for {
 } yield ()
 ```
 
-- ZIO 자체의 `Semaphore`를 살펴보는 편이 좋음
+- 실제로는 ZIO가 제공하는 `Semaphore`를 사용하는 편이 좋음
   - `Semaphore`는 대기하는 동안 CPU 사이클을 낭비하지 않으면서 위 기능을 더 정교하게 제공
 
 #### 4.7 연속(continuation)을 동반한 원자적 수정(Atomic Modify with Continuation)
@@ -656,15 +653,13 @@ ref.modify { state =>
 
 ### 5. Ref.Synchronized: 효과적인 원자적 갱신(Ref.Synchronized)
 
-- `Ref.Synchronized[A]`는 타입 `A`의 값에 대한 가변 참조를 모델링하며 그 안에 불변 데이터를 저장하고 원자적이면서 효과적으로(effectfully) 갱신 가능
+- `Ref.Synchronized[A]`는 타입 `A`의 불변 데이터를 담는 가변 참조를 모델링하며, 효과를 실행하면서(effectfully) 값을 원자적으로 갱신 가능
 
 > 참고: `Ref.Synchronized`의 연산 대부분은 `Ref`와 동일함. `Ref`에 익숙하지 않다면 먼저 `Ref`(4절)를 읽어 보는 것을 권장
 
-- `Ref.Synchronized`로 공유 상태를 효과적으로 갱신하는 방법
-  - `update` 메서드를 비롯한 관련 메서드들은 효과적 연산을 받아 그 효과를 실행한 후 공유 상태를 변경
-  - 이것이 `Ref.Synchronized`와 `Ref`의 주요 차이점
+- `Ref`와의 주요 차이점: `update` 메서드를 비롯한 `Ref.Synchronized`의 관련 메서드들은 효과적 연산을 받아 그 효과를 실행한 후 공유 상태를 변경
 
-- 다음 예시에서는 갱신 연산의 서술인 `updateEffect`를 전달 필요
+- 다음 예시에서는 갱신 연산을 서술한 `updateEffect`를 전달
   - `Ref.Synchronized`는 `updateEffect`를 실행하여 `ref`를 갱신
 
 ```scala
@@ -677,9 +672,9 @@ for {
 } yield assert(value == "update")
 ```
 
-- 실제 애플리케이션에서는 효과(예: 데이터베이스 질의)를 실행한 다음 공유 상태를 갱신하려는 경우 존재
-  - `Ref.Synchronized`가 액터 모델(actor model)에 가까운 방식으로 공유 상태를 갱신하도록 지원
-  - 공유된 가변 상태가 있지만 서로 다른 명령(command)이나 메시지(message)마다 효과를 실행하고 상태를 갱신하려는 경우에 유용
+- 효과(예: 데이터베이스 질의)를 실행한 다음 공유 상태를 갱신해야 할 때 사용
+  - 액터 모델(actor model)에 가까운 방식으로 공유 상태를 갱신하도록 지원
+  - 공유된 가변 상태를 두고 서로 다른 명령(command)이나 메시지(message)마다 효과를 실행해 상태를 갱신하려는 경우에 유용
 
 - 각 갱신마다 효과적 프로그램을 전달 가능
   - 모든 갱신은 병렬(parallel)로 수행되지만, 그 결과는 서로 다른 시점에 상태를 순서대로 반영(sequence) → 결국 일관된(consistent) 최종 상태 보장
@@ -703,9 +698,8 @@ val meanAge =
 
 ### 6. 파이버 로컬 상태(Fiber-local State)
 
-- `FiberRef`와 `ZState` 데이터 타입은 모두 특정 파이버에 한정(scoped)된 상태 관리 도구
+- `FiberRef`와 `ZState` 데이터 타입은 모두 특정 파이버에 한정(scoped)된 상태 관리 도구(사용법은 각각 7절, 8절 참고)
   - 그 값들은 해당 파이버 안에서만 접근 가능
-- `FiberRef`와 `ZState` 데이터 타입은 각각 별도의 절(7절, 8절)에서 사용법을 설명
 
 <a id="7-fiberref-파이버-로컬-저장소fiberref"></a>
 
@@ -717,20 +711,16 @@ val meanAge =
 
 - `FiberRef` 데이터 구조로 가능한 연산
   - 파이버 내에서 현재 값을 읽거나, 값을 갱신하거나, 값을 원자적으로 수정
-  - 서로 다른 파이버 사이에서 스레드 안전성과 격리(isolation) 보장 → 각 파이버가 `FiberRef`에 대한 자기 자신의 독립적인 값을 가짐
-  - 각 파이버는 파이버 고유의 변수에 대한 자기 자신의 복사본(copy) 유지 → 한 파이버가 변수에 가한 수정이 다른 파이버가 보는 값에 영향을 주지 않음
+  - 서로 다른 파이버 사이에서 스레드 안전성과 격리(isolation) 보장 → 각 파이버가 자기 자신의 복사본(copy)을 유지하므로, 한 파이버의 수정이 다른 파이버가 보는 값에 영향을 주지 않음
 
 - `FiberRef`를 사용하면 파이버별(per-fiber) 컨텍스트나 상태 정보 유지 가능
   - 리소스 관리, 애플리케이션 고유 정보 추적, 파이버 실행 전반에 걸친 컨텍스트 데이터 전달 등 다양한 시나리오에서 유용
 
-- `FiberRef`는 기능이 강화된(on steroids) Java의 `ThreadLocal`로 볼 수 있음
-  - Java에 `ThreadLocal`이 있듯 ZIO에는 `FiberRef`가 있음
-  - 서로 다른 스레드가 서로 다른 `ThreadLocal`을 가지듯, 서로 다른 파이버는 서로 다른 `FiberRef` 값을 가지며 서로 교차하거나 겹치지 않음
-  - `FiberRef`는 의미론(semantics) 면에서 상당히 개선된 `ThreadLocal`의 파이버 버전
-    - `ThreadLocal`은 각 스레드가 자기 자신의 복사본에 접근하는 가변 상태만 제공 → 스레드는 자신의 상태를 자식(children)에게 전파하지 않음
+- `FiberRef`는 Java `ThreadLocal`의 의미론(semantics)을 개선한(on steroids) 파이버 버전으로 볼 수 있음
+  - 서로 다른 스레드가 서로 다른 `ThreadLocal` 값을 가지듯, 서로 다른 파이버는 서로 다른 `FiberRef` 값을 가짐
+  - `ThreadLocal`은 각 스레드가 자기 자신의 복사본에 접근하는 가변 상태만 제공 → 스레드는 자신의 상태를 자식(children)에게 전파하지 않음
 
-- `Ref[A]`와 달리 `FiberRef[A]`의 값은 실행 중인 파이버에 묶여(bound) 있음
-  - 동일한 `FiberRef[A]`를 가진 서로 다른 파이버는 충돌 없이 독립적으로 참조의 값을 설정하고 조회 가능
+- `Ref[A]`와 달리 `FiberRef[A]`의 값은 실행 중인 파이버에 묶여(bound) 있음 → 서로 다른 파이버가 동일한 `FiberRef[A]`의 값을 충돌 없이 독립적으로 설정하고 조회 가능
 
 ```scala
 import zio._
@@ -746,8 +736,8 @@ for {
 
 - 한정된(scoped) 정보나 컨텍스트가 있고 이를 ZIO 환경(environment)에 저장하고 싶지 않을 때마다 `FiberRef` 사용 가능
 
-- 이를 설명하기 위해 구조화된 로깅(Structured Logging) 문제의 해결책을 찾아봄
-  - 구조화된 로깅에서는 사용자 ID, 상관 ID(correlation id), 로그 레벨(log level) 등 컨텍스트 정보를 로그 메시지에 첨부하려는 경향 존재
+- 예: 구조화된 로깅(Structured Logging)
+  - 구조화된 로깅에서는 사용자 ID, 상관 ID(correlation id), 로그 레벨(log level) 등 컨텍스트 정보를 로그 메시지에 첨부하는 경우가 많음
 
 - 다음과 같은 코드를 작성했다고 가정
 
@@ -791,13 +781,13 @@ All requests processed
 
 #### 7.2 해결책(Solution)
 
-먼저 ZIO 환경으로 구현한 뒤, 이 방식의 제약을 확인하고 `FiberRef`로 바꿔 본다.
+ZIO 환경으로 구현할 수도 있지만 타입 시그니처가 복잡해지는 제약이 있으며, `FiberRef`를 쓰면 이를 피할 수 있다.
 
 - 해결책 1: ZIO 환경(ZIO Environment)
 
   - ZIO 환경을 사용해 상태를 저장하는 방법
-    - 첫 번째 요구 사항을 매우 잘 다룸 → ZIO 환경은 컨텍스트 상태를 저장하기 좋은 장소
-    - 상태를 파이버 사이에서 격리하기 위해, 환경을 전역적으로 갱신하는 대신 새 상태를 환경에 다시 도입(reintroduce) 가능
+    - ZIO 환경은 컨텍스트 상태를 저장하기에 적합 → 첫 번째 요구 사항을 충족
+    - 환경을 전역적으로 갱신하는 대신 새 상태를 환경에 다시 도입(reintroduce)하면 파이버 사이에서 상태를 격리 가능
 
   ```scala
   // 해결책 1: 컨텍스트 상태를 저장하기 위해 ZIO 환경 사용
@@ -830,17 +820,17 @@ All requests processed
 
   - ZIO 환경 해결책의 특징
     - 컨텍스트 데이터 타입을 다룰 때 타입 안전성(type-safety)을 명시적으로 보장
-    - 이렇게 높아진 타입 안전성이 특정 시나리오에서 유연성을 제한할 수 있음
+    - 다만 높아진 타입 안전성 때문에 특정 시나리오에서는 유연성이 제한될 수 있음
       - 예: 워크플로우(workflow)가 `Logging`, `Config`, `Metrics` 같은 여러 횡단 관심사 서비스(cross-cutting service)를 요구하는 상황
       - 이 경우 모든 애플리케이션 로직이 `ZIO[Logging & Config & Metrics & ..., IOException, Any]` 같은 타입 시그니처(type signature)를 가짐
       - 이런 방대한 타입 선언은 리팩터링과 유지보수를 어렵게 만들고 핵심 비즈니스 로직에서 주의를 분산시킴
       - 컨텍스트 데이터 타입을 수정할 때마다 프로그램 전체를 수정해야 함
 
-  - 이전 예시에서 ZIO 환경을 사용해 상태를 저장하는 데 성공했으나 관용적(idiomatic) 해결책으로 여겨지지는 않음
+  - ZIO 환경에 이렇게 상태를 저장하는 방식은 관용적(idiomatic) 해결책으로 여겨지지 않음
     - 환경에 상태 타입(이 경우 `Annotation`)을 명시적으로 노출하지 않는 편이 바람직
 
   - 이 해결책이 특히 유익한 경우
-    - 컨텍스트 서비스가 워크플로우 로직에서 핵심적인 역할을 할 때
+    - 컨텍스트 서비스가 워크플로우 로직의 핵심일 때
     - ZIO 환경 내에서 서비스 타입에 대한 타입 안전성을 보장해야 할 때
     - 그러한 서비스에 대한 합리적인 기본값(default value)이 없을 때
 
@@ -924,7 +914,7 @@ All requests processed
 
   > 참고: 위 해결책에서 `FiberRef`를 `Ref`로 교체하면 프로그램이 제대로 동작하지 않음. `Ref`는 격리되지 않기 때문. `Ref`는 모든 파이버 사이에서 공유되므로 각 파이버가 다른 파이버의 상태를 덮어씀
 
-  - 한 걸음 더 나아가, 사용자가 기저(underlying) 로깅 서비스를 변경할 수 있도록 이전 예시 수정
+  - 사용자가 기저(underlying) 로깅 서비스를 변경할 수 있도록 이전 예시 수정
 
   ```scala
   import zio._
@@ -1032,22 +1022,20 @@ All requests processed
     - 환경 타입의 중복을 줄이는 데 도움
     - 예: `Logging`과 `Metrics` 서비스를 `FiberRef`로 인코딩하면 ZIO 워크플로우의 환경 타입에 이 타입들을 포함할 필요 없음
       - `ZIO[Logging & Metrics & UserRepo & DocsRepo, IOException, Unit]` → `ZIO[UserRepo & DocsRepo, IOException, Unit]`로 단순화 가능
-    - 워크플로우의 상용구(boilerplate) 코드를 크게 줄여 핵심 애플리케이션 로직에 집중 가능
+    - 워크플로우의 상용구(boilerplate) 코드도 크게 줄어듦
 
   - `FiberRef`는 컨텍스트 서비스나 데이터에 기본값이 있을 때 유용한 해결책
     - 기본값으로 애플리케이션을 시작 → 필요할 때마다 `FiberRef#locallyWith`, `FiberRef#update`로 기저 서비스나 데이터를 로컬 또는 전역적으로 변경 가능
 
 #### 7.3 사용 사례(Use Cases)
 
-- 어떤 종류의 한정된 정보나 컨텍스트가 있을 때마다 그 정보를 저장하는 방법으로 `FiberRef` 고려 가능
-
 - 애플리케이션 개발 시 `FiberRef`의 여러 사용 사례
   - 리소스 관리(Resource management): 특정 파이버에 고유한 리소스(예: 데이터베이스, 네트워크 리소스에 대한 커넥션) 저장, 접근에 활용 → 각 파이버가 자기 전용 리소스를 가짐 → 격리 보장, 서로 다른 파이버 간 경합(contention) 회피
   - 구성 설정(Configuration Settings): 파이버에 고유한 구성 설정 저장 → 서로 다른 파이버가 자기 자신의 구성 값을 가짐 → 세밀한 제어와 커스터마이즈 가능
   - 동기화 회피(Avoiding Synchronization): 파이버별 데이터 접근 시 락, 원자적 연산 같은 동기화 메커니즘 불필요 → 각 파이버가 자기 자신의 비공개 복사본에서 동작 → 다른 파이버와의 경합 회피
-  - 분산 추적(Distributed Tracing): 고도로 동시적인 워크플로우, 분산 서비스 아키텍처에서 요청이 서비스들을 통과하며 전파되는 것을 추적할 필요 → `FiberRef`로 요청 범위(request-scoped) 정보를 자동으로 전파하도록 시스템 설계 가능
-  - 컨텍스트 로깅(Contextual Logging): 로그가 독립적인 정보 조각이 아니라 더 큰 컨텍스트의 일부인 경우가 많음 → 메시지 로깅 외에 요청 ID, 사용자 ID, 세션 ID 등 추가 정보도 로깅 필요 → 로그 수집 시 공통 데이터 포인트를 기반으로 상호 연관(correlate) 가능 → 이 컨텍스트 정보를 명시적으로 전달하는 대신 `FiberRef` 사용 가능
-  - 실행 범위 구성(Execution Scoped Configuration): 애플리케이션을 구성 가능하게 만들어 한 번 구성한 뒤 전체 구성 요소에 걸쳐 사용 → 모든 구성이 전역적인 것은 아님 → 전역적이지 않거나, 전역 기본값은 있지만 특정 영역에서 동적으로 변경해야 하는 구성 존재 → `FiberRef`가 이런 종류의 구성을 모델링하는 좋은 도구
+  - 분산 추적(Distributed Tracing): 고도로 동시적인 워크플로우, 분산 서비스 아키텍처에서는 요청이 여러 서비스를 거치는 과정을 추적해야 함 → `FiberRef`로 요청 범위(request-scoped) 정보를 자동으로 전파하도록 시스템 설계 가능
+  - 컨텍스트 로깅(Contextual Logging): 로그가 더 큰 컨텍스트의 일부인 경우가 많음 → 메시지와 함께 요청 ID, 사용자 ID, 세션 ID 등도 로깅하면 수집한 로그를 공통 데이터 포인트로 상호 연관(correlate) 가능 → 이 컨텍스트 정보를 명시적으로 전달하는 대신 `FiberRef` 사용 가능
+  - 실행 범위 구성(Execution Scoped Configuration): 애플리케이션은 보통 한 번 구성한 값을 전체 구성 요소에서 사용하지만, 전역적이지 않거나 전역 기본값은 있어도 특정 영역에서 동적으로 변경해야 하는 구성도 존재 → 이런 종류의 구성을 모델링하는 데 `FiberRef`가 적합
 
 - ZIO 자체에서도 `FiberRef`의 여러 사용 사례 존재
   - 1\. `ZIO.withParallelism`을 사용할 때마다 코드의 한 영역에 대한 병렬성 인자(parallelism factor) 지정 가능
@@ -1159,7 +1147,7 @@ object MainApp extends ZIOAppDefault {
 // context: foo
 ```
 
-- ZIO 자체에는 `FiberRef`에 대한 다른 사용 사례도 여럿 존재 → 실제로 어떻게 사용되는지 아이디어를 주기 위해 그중 일부만 다룸
+- ZIO 자체에는 이 외에도 `FiberRef` 사용 사례가 여럿 존재
 
 #### 7.4 연산(Operations)
 
@@ -1183,7 +1171,7 @@ for {
 
 #### 7.5 Ref vs. FiberRef
 
-- 두 가지 실용적인 예시를 통해 `Ref`와 `FiberRef`의 차이 살펴봄
+- `Ref`는 파이버 사이에서 값을 공유하고, `FiberRef`는 파이버마다 값을 격리
 
 ```scala
 import zio._
@@ -1211,8 +1199,8 @@ left2: 3
 right2: 6
 ```
 
-- `ref`가 `left`와 `right` 파이버 사이에서 공유된다는 점이 분명함
-  - `FiberRef`를 사용하면 각 파이버가 자기 자신의 별도 저장소를 가지며 서로 격리됨
+- `left`와 `right` 파이버가 `ref`를 공유하므로 한쪽의 증가가 다른 쪽 결과에도 반영됨
+- 같은 프로그램에 `FiberRef`를 사용하면 각 파이버가 별도 저장소를 가짐
 
 ```scala
 import zio._
@@ -1239,7 +1227,7 @@ left2: 2
 right2: 4
 ```
 
-- 각 파이버가 다른 파이버의 값을 방해하지 않으면서 자기 자신의 저장소를 가짐을 확인 가능
+- 한 파이버의 증가가 다른 파이버의 값에 영향을 주지 않음
 
 #### 7.6 전파(Propagation)
 
@@ -1249,13 +1237,11 @@ right2: 4
 
 - 포크 시 복사(Copy-on-Fork)
 
-  - `FiberRef[A]`는 `ZIO#fork`에 대해 포크 시 복사(copy-on-fork) 의미론을 가짐
-    - 자식 `Fiber`가 부모의 `FiberRef` 값으로 시작함을 의미
+  - `ZIO#fork`로 만든 자식 `Fiber`는 부모의 `FiberRef[A]` 값을 복사한 상태로 시작
     - 자식이 `FiberRef`의 새 값을 설정하면 그 변경은 자식 자신에게만 보임 → 부모 파이버는 여전히 자기 자신의 값을 가짐
 
   - `FiberRef`를 만들고 값을 `5`로 설정한 다음 자식 파이버에 전달하면 자식은 값 `5`를 봄
     - 자식 파이버가 값을 `5`에서 `6`으로 수정해도 부모 파이버는 그 변경을 볼 수 없음
-    - 즉 자식 파이버는 `FiberRef`의 자기 자신의 복사본을 얻어 로컬에서 수정 가능 → 그 변경은 부모 파이버에 영향을 주지 않음
 
   ```scala
   import zio._
@@ -1273,7 +1259,7 @@ right2: 4
 
 #### 7.7 FiberRef 병합(Merging FiberRefs)
 
-- ZIO는 `FiberRef` 값을 부모에서 자식으로 전파하는 것뿐 아니라, 이 값들을 현재 파이버로 다시 병합(merge back)하는 것도 지원
+- ZIO는 부모에서 자식으로 전파한 `FiberRef` 값을 현재 파이버로 다시 병합(merge back)하는 것도 지원
 
 - join
 
@@ -1292,11 +1278,10 @@ right2: 4
   } yield assert(parentValue == 6)
   ```
 
-  - 파이버를 `fork`하고 자식 파이버가 여러 `FiberRef`를 수정한 뒤 `join`하면, 그 수정들이 부모 파이버로 다시 병합됨
-    - 이것이 `join`에 대한 ZIO의 의미 모델(semantic model)
+  - 자식 파이버가 여러 `FiberRef`를 수정한 뒤 `join`하면, 그 수정들이 모두 부모 파이버로 다시 병합됨
 
   - 각 파이버는 자기 자신의 `FiberRef`를 독립적으로 수정 가능
-    - 여러 자식 파이버가 부모에 `join`할 때 마지막으로 조인하는 자식 파이버가 부모의 `FiberRef` 값을 자기 값으로 덮어씀
+    - 여러 자식 파이버가 부모에 `join`하면 마지막으로 조인하는 자식 파이버가 부모의 `FiberRef` 값을 자기 값으로 덮어씀
 
   - 아래 예시에서 `child1`이 마지막 파이버이므로 그 값인 `6`이 부모로 다시 병합됨
 
@@ -1330,13 +1315,12 @@ right2: 4
   } yield assert(value == 2)
   ```
 
-  - 이 예시에서 자식 파이버가 부모에 조인할 때 `max` 함수를 사용해 값 병합 방식 결정
+  - 이 예시에서는 자식 파이버가 부모에 조인할 때 `max` 함수로 값을 병합
     - 자식의 `FiberRef` 값(1)과 부모의 `FiberRef` 값(2)을 비교하여 더 높은 값을 병합 결과로 선택 → 이 경우 2
 
 - await
 
-  - `await`에는 그런 병합 동작이 없다는 점이 중요
-    - `await`는 자식 파이버가 끝나기를 기다린 뒤 그 결과를 `Exit`로 반환하되 `FiberRef` 값을 부모로 다시 병합하지 않음
+  - `await`는 자식 파이버가 끝나기를 기다린 뒤 그 결과를 `Exit`로 반환하되, `join`과 달리 `FiberRef` 값을 부모로 다시 병합하지 않음
 
   ```scala
   import zio._
@@ -1477,10 +1461,10 @@ final retries value: 10
   final intervals value: 3
   ```
 
-  - 더 많은 `FiberRef`를 도입함으로써 기저 구성 값들을 아무 문제 없이 동시적으로 갱신 가능함을 확인
+  - 구성마다 별도의 `FiberRef`를 두면 값들을 문제없이 동시적으로 갱신 가능
 
   - 두 구성이 서로 연관되어 있으므로 `Map[String, Int]`를 사용하는 하나의 데이터 타입으로 묶는 것이 유익할 수 있음
-    - 이 접근 방식은 재시도 구성을 두 개의 별개 `FiberRef`로 인코딩할 필요를 없앰
+    - 이렇게 하면 재시도 구성을 두 개의 별개 `FiberRef`로 인코딩할 필요가 없음
 
   ```scala
   import zio._
@@ -1509,7 +1493,7 @@ final retries value: 10
   }
   ```
 
-  - 안타깝게도 이 변경으로 출력이 의도한 결과와 다름
+  - 그러나 이렇게 변경하면 출력이 의도한 결과와 달라짐
 
   ```scala
   retryConfig: Map(retries -> 3, intervals -> 3)
@@ -1528,15 +1512,15 @@ final retries value: 10
   Parent fiber joins the right fiber: Map(retries -> 3, intervals -> 3)
   ```
 
-  - 이처럼 `retries` 값은 오른쪽 파이버가 부모 파이버에 조인할 때 덮어써져 잘못된 값으로 끝남
+  - 오른쪽 파이버가 부모 파이버에 조인할 때 `retries` 값을 덮어써 잘못된 값이 남음
 
   - 이 문제를 해결하려면 갱신을 합성(compose)할 방법 필요
     - '`retries`를 5로 갱신한 다음 `intervals`를 3으로 갱신', 혹은 그 반대를 표현할 수 있어야 함
-    - 바로 여기서 합성 가능한 갱신과 패치 이론(patch theory)이 등장
+    - 이를 위해 합성 가능한 갱신과 패치 이론(patch theory)을 사용
 
 - Differ와 Patch (Differ and Patch)
 
-  - 코드에 들어가기 전에 몇 가지 용어 확인
+  - `Differ` 트레이트의 정의
 
   ```scala
   trait Differ[Value, Patch] {
@@ -1555,8 +1539,8 @@ final retries value: 10
     - 4\. empty 함수는 아무 변경도 나타내지 않는 `Patch` 반환
 
   - 데이터 타입에 대한 `Differ`를 구현하려면 이 4가지 함수 구현 필요
-    - `Differ[Value, Patch]`의 어떤 `Differ` 값에든 결부된 다섯 가지 법칙(law)
-      - 1\. `combine` 함수는 결합 법칙(associative)을 따름 → 두 패치를 결합한 다음 그 결과를 세 번째 패치와 결합하는 것은, 첫 번째 패치를 두 번째와 세 번째 패치의 결합과 결합하는 것과 같음
+    - 모든 `Differ[Value, Patch]` 값이 따라야 하는 다섯 가지 법칙(law)
+      - 1\. `combine` 함수는 결합 법칙(associative)을 따름 → 첫 번째와 두 번째 패치를 먼저 결합한 뒤 세 번째 패치와 결합한 결과는, 두 번째와 세 번째 패치를 먼저 결합한 뒤 첫 번째 패치를 그 결과와 결합한 것과 같음
       - 2\. 패치를 빈 패치(empty patch)와 결합하는 것은 그 패치 자체와 같음
       - 3\. 한 값을 자기 자신과 diff하면 빈 패치가 생성됨
       - 4\. 두 값을 diff한 다음 결과 패치로 첫 번째 값을 패치하면 두 번째 값이 됨
@@ -1568,7 +1552,7 @@ final retries value: 10
     - `Differ.map`: 맵의 값들을 diff할 줄 아는 differ로부터 맵 differ를 구성
     - `Differ#zip`: 두 differ를 결합하여 값들의 튜플(tuple)에서 동작하는 단일 differ를 생성
     - `Differ#orElseEither`: 두 differ를 결합하여 두 값의 `Either`에서 동작하는 단일 differ를 생성
-    - `Differ#transform`: 두 함수(Value1을 Value2로 변환하는 함수, Value2를 Value1로 변환하는 함수)를 제공함으로써, 한 타입(Value1)의 differ를 다른 타입(Value2)의 differ로 변환 가능
+    - `Differ#transform`: 두 함수(Value1을 Value2로 변환하는 함수, Value2를 Value1로 변환하는 함수)를 제공하면 한 타입(Value1)의 differ를 다른 타입(Value2)의 differ로 변환 가능
 
   - `Map[String, Int]` 타입의 `FiberRef`인 `retryConfig`에 대한 `Differ` 구현
 
@@ -1591,8 +1575,7 @@ final retries value: 10
 
 - 첫 번째 해결책: Map[String, Int] 데이터 타입에 대한 합성 가능한 갱신
 
-  - 이전 절에서 합성 가능한 갱신을 사용해 `retries`와 `intervals` 값을 성공적으로 갱신
-    - 이제 이 differ를 사용해 `FiberRef`의 갱신을 합성 가능하게(composable) 만들 수 있음
+  - 앞에서 `retries`와 `intervals` 값을 함께 갱신한 differ를 사용해 `FiberRef`의 갱신을 합성 가능하게(composable) 만들 수 있음
 
   ```scala
   import zio._
@@ -1639,11 +1622,11 @@ final retries value: 10
   retryConfig: Map(retries -> 5, intervals -> 3)
   ```
 
-  > 참고: `Differ`의 `combine` 연산이 결합 법칙을 따르므로 갱신의 순서는 결과를 바꾸지 않음. 이는 여러 파이버가 조인할 때 동일한 값을 갱신하지만 조인 순서가 결정론적이지 않은 동시성 환경에서, 합성 가능한 갱신의 매우 중요한 속성
+  > 참고: `Differ`의 `combine` 연산이 결합 법칙을 따르므로 갱신의 순서는 결과를 바꾸지 않음. 여러 파이버가 조인하면서 동일한 값을 갱신하지만 조인 순서는 결정론적이지 않은 동시성 환경에서 필요한 속성
 
 - 두 번째 해결책: RetryConfig 케이스 클래스에 대한 합성 가능한 갱신
 
-  - 이 예시를 한 단계 더 발전시켜, 스칼라 케이스 클래스(case class)를 사용해 `RetryConfig`에 대한 타입 안전한 구성 데이터 타입 생성 가능
+  - 맵 대신 스칼라 케이스 클래스(case class)를 사용하면 타입 안전한 구성 데이터 타입 `RetryConfig` 생성 가능
 
   ```scala
   case class RetryConfig(
@@ -1667,7 +1650,7 @@ final retries value: 10
       )
   ```
 
-  - 이제 앞서와 마찬가지로 이 `differ`를 사용해 새 `FiberRef`의 갱신을 합성 가능하게 만들 수 있음
+  - 앞서와 마찬가지로 이 `differ`를 사용해 새 `FiberRef`의 갱신을 합성 가능하게 만들 수 있음
 
   ```scala
   import zio._

@@ -242,7 +242,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 ### 플로팅 모드 (Floating Mode)
 
-devtools를 고정된 플로팅 요소로 마운트하고 화면 모서리에 열기/닫기 토글을 둔다. 토글 상태는 localStorage에 저장되어 새로고침 후에도 유지된다. React 앱에서 가능한 한 루트에 가깝게 배치할수록 잘 동작한다.
+devtools를 고정된 플로팅 요소로 마운트하고 화면 모서리에 열기/닫기 토글을 둔다. 토글 상태는 localStorage에 저장되어 새로고침 후에도 유지된다. React 앱의 루트에 가깝게 배치할수록 잘 동작한다.
 
 ```tsx
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -315,7 +315,7 @@ function App() {
 - 매칭된 텍스트를 강조하고, 매칭된 편집 가능 값은 입력란을 강조함
 - 매칭된 가지와 페이지네이션된 컬렉션의 첫 매칭 페이지를 자동으로 펼침. 다른 매칭 페이지는 강조만 하므로 직접 열 수 있음
 - 한 번에 최대 1,000개 매칭까지 강조함
-- Clear를 누르거나 Escape를 누르면 수동으로 펼쳐 둔 상태로 복원됨
+- Clear나 Escape를 누르면 수동으로 펼쳐 둔 상태로 복원됨
 - 다른 쿼리/뮤테이션을 선택하면 검색이 지워지지만, 필터 범위가 Data나 All이면 필터 텍스트로 검색이 시작됨
 
 ### 프로덕션에서 devtools 사용
@@ -414,7 +414,7 @@ React Query는 TypeScript로 작성되어 라이브러리와 프로젝트의 타
 
 ### 타입 추론
 
-타입이 대부분 자연스럽게 흘러가므로 직접 타입을 적을 일이 거의 없다.
+타입이 대부분 추론되므로 직접 적을 일이 거의 없다.
 
 ```tsx
 const { data } = useQuery({
@@ -475,7 +475,7 @@ const { error } = useQuery<Group[], string>(['groups'], fetchGroups)
 //      ^? const error: string | null
 ```
 
-- 이렇게 하면 `useQuery`의 다른 제네릭에 대한 타입 추론이 동작하지 않게 되는 단점이 있음
+- 단, 이렇게 하면 `useQuery`의 다른 제네릭은 타입 추론이 동작하지 않음
 - `Error`가 아닌 값을 throw하는 것은 일반적으로 좋은 관행이 아님. `AxiosError` 같은 하위 클래스라면 타입 좁히기를 쓰는 편이 나음
 
 ```tsx
@@ -614,7 +614,7 @@ TypeScript를 쓴다면 `skipToken`으로 쿼리를 비활성화할 수 있다. 
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/graphql
 
-React Query의 페칭 메커니즘은 Promise 기반으로 독립적으로 만들어졌으므로 GraphQL을 포함한 어떤 비동기 데이터 페칭 클라이언트와도 함께 쓸 수 있다.
+React Query의 페칭 메커니즘은 특정 클라이언트에 종속되지 않고 Promise를 기반으로 동작하므로 GraphQL을 포함한 어떤 비동기 데이터 페칭 클라이언트와도 함께 쓸 수 있다.
 
 - React Query는 정규화 캐싱(normalized caching)을 지원하지 않음
 - 대다수 사용자는 생각만큼 정규화 캐시가 필요하지 않거나 그 이점이 크지 않음. 정말 필요한지 먼저 확인할 것을 권함
@@ -1182,12 +1182,10 @@ const query = useQuery({
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state
 
-먼저 짚어 둘 점이 있다.
-
 - TanStack Query는 서버와 클라이언트 사이의 비동기 작업을 관리하는 서버 상태 라이브러리임
 - Redux, MobX, Zustand 등은 클라이언트 상태 라이브러리로, 비동기 데이터를 저장할 수는 있지만 TanStack Query 같은 도구에 비하면 비효율적임
 
-짧게 답하면, TanStack Query는 클라이언트 상태에서 캐시 데이터를 관리하던 보일러플레이트와 연결 코드를 몇 줄의 코드로 대체한다. 대부분의 애플리케이션에서 비동기 코드를 TanStack Query로 옮기고 나면 남는 전역 클라이언트 상태는 아주 작다.
+TanStack Query는 클라이언트 상태에서 캐시 데이터를 관리하던 보일러플레이트와 연결 코드를 몇 줄의 코드로 대체한다. 대부분의 애플리케이션에서 비동기 코드를 TanStack Query로 옮기고 나면 남는 전역 클라이언트 상태는 아주 작다.
 
 - 시각 디자인 도구나 음악 제작 앱처럼 동기적인 클라이언트 전용 상태가 매우 많은 경우에는 여전히 클라이언트 상태 관리자가 필요할 수 있음
 - TanStack Query는 로컬/클라이언트 상태 관리를 대체하지 않으며, 대부분의 클라이언트 상태 관리자와 문제없이 함께 쓸 수 있음
@@ -1225,4 +1223,4 @@ const globalState = {
 - Loading/Error/Result 상태
 - Contexts
 
-이렇게 줄어든 작은 전역 상태를 위해 클라이언트 상태 관리자를 계속 쓸지는 선택의 문제다. TanStack Query의 역할은 비동기 연결 코드와 보일러플레이트를 제거하는 것으로 분명하다.
+이렇게 줄어든 작은 전역 상태를 위해 클라이언트 상태 관리자를 계속 쓸지는 선택의 문제다. TanStack Query의 역할은 비동기 연결 코드와 보일러플레이트를 제거하는 것이다.

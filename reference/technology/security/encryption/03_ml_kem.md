@@ -15,7 +15,7 @@ ML-KEM(Module-Lattice-Based Key-Encapsulation Mechanism, 이전 명칭 Kyber)은
 ### 수학적 기반
 
 - 모듈 오류가 있는 학습(Module-LWE, M-LWE) 문제와 원분체 환(cyclotomic ring)에 기반
-- 최근 연구 결과 → ring-LWE 문제에서 M-LWE 문제로의 엄밀한 형식적 수학적 보안 환원(security reduction) 확립됨
+- 최근 연구 결과, ring-LWE 문제에서 M-LWE 문제로 가는 엄밀하고 형식적인 수학적 보안 환원(security reduction)이 확립됨
 - 경쟁하는 양자 내성 방식 대비 격자 기반 접근법의 이점
   - 연산 실행 시간(runtime) 효율성
   - 암호문(ciphertext)의 크기
@@ -23,7 +23,7 @@ ML-KEM(Module-Lattice-Based Key-Encapsulation Mechanism, 이전 명칭 Kyber)은
 
 ### 보안 수준 및 키 사양
 
-- ML-KEM은 서로 다른 NIST 보안 등급을 가진 세 가지 변형 존재
+- ML-KEM에는 NIST 보안 등급이 서로 다른 세 가지 변형이 있음
 - ML-KEM-512
   - NIST 보안 수준: 레벨 1
   - 비밀 키 크기: 1632바이트
@@ -50,7 +50,7 @@ ML-KEM(Module-Lattice-Based Key-Encapsulation Mechanism, 이전 명칭 Kyber)은
 
 ### 구현 효율성
 
-최적화된 구현은 약 4킬로바이트의 메모리로 암호 연산을 수행할 수 있다. 이처럼 필요한 메모리가 작아 리소스가 제한된 임베디드 환경에서도 ML-KEM을 사용할 수 있다.
+최적화된 구현은 약 4킬로바이트의 메모리로 암호 연산을 수행할 수 있어, 리소스가 제한된 임베디드 환경에서도 ML-KEM을 사용할 수 있다.
 
 #### 성능 비용 분석 (ECDH Curve25519 대비)
 
@@ -64,7 +64,7 @@ ML-KEM(Module-Lattice-Based Key-Encapsulation Mechanism, 이전 명칭 Kyber)은
 
 ### 기원
 
-ML-KEM은 표준화 이전에 Kyber라는 이름으로 불렸다. 그 기반은 컴퓨터 과학자 Oded Regev가 2005년에 발표한 방법론에서 파생됐다.
+ML-KEM은 표준화 이전에 Kyber라고 불렸으며, 컴퓨터 과학자 Oded Regev가 2005년에 발표한 방법론에서 파생됐다.
 
 ### 개발진
 
@@ -109,7 +109,7 @@ Kyber는 유사한 양자 내성 KEM 방식들처럼 내부에서 해싱을 광�
 ### IPD 이후 수정 사항
 
 - 키 생성에 도메인 분리(domain separation) 추가
-- FIPS 203 IPD에서 부주의하게 생성된 인덱스 불일치 수정
+- FIPS 203 IPD에서 실수로 생긴 인덱스 불일치 수정
 
 ## 사용
 

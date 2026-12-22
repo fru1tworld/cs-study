@@ -674,7 +674,7 @@ function VideoPlayer({ src, isPlaying }) {
 
 이 코드는 렌더링 중에 DOM을 조작하려 한다. 특히 첫 호출에서는 아직 DOM 노드가 생성되지 않았으므로 `ref.current`로 플레이어를 제어할 수 없다.
 
-올바른 접근은 useEffect를 사용하는 것이다.
+이 DOM 조작은 useEffect 안으로 옮겨야 한다.
 
 ```js
 import { useState, useRef, useEffect } from 'react';
@@ -720,7 +720,7 @@ useEffect(() => {
 
 Effect는 렌더링의 결과로 실행되고, state 설정은 다시 렌더링을 트리거한다. 그래서 Effect에서 즉시 state를 설정하는 것은 전원 콘센트를 자기 자신에 꽂는 것과 같다.
 
-2단계에서는 Effect 의존성을 지정한다. 기본적으로 Effect는 모든 렌더링 후에 실행되지만, 대부분 이것은 원하는 동작이 아니다. 의존성 배열을 두 번째 인자로 추가하면 불필요한 재실행을 건너뛸 수 있다.
+2단계에서는 Effect 의존성을 지정한다. 기본적으로 Effect는 모든 렌더링 후에 실행되지만, 이것이 원하는 동작이 아닌 경우가 많다. 의존성 배열을 두 번째 인자로 추가하면 불필요한 재실행을 건너뛸 수 있다.
 
 ```js
 useEffect(() => {
@@ -742,7 +742,7 @@ useEffect(() => {
 - `useEffect(() => { ... }, [])`: 마운트(컴포넌트가 나타날 때)에만 실행됨
 - `useEffect(() => { ... }, [a, b])`: 마운트 시, 그리고 a 또는 b가 이전 렌더링과 달라졌을 때 실행됨
 
-의존성은 "선택"할 수 없다. Effect 내부 코드에서 기대하는 것과 의존성이 일치하지 않으면 린트 오류가 발생한다.
+의존성은 "선택"할 수 없다. 지정한 의존성이 Effect 내부 코드에 필요한 의존성과 일치하지 않으면 린트 오류가 발생한다.
 
 ref가 의존성 배열에서 제외되는 이유는 `ref` 객체가 안정적인 정체성(stable identity)을 가지기 때문이다. React는 같은 `useRef` 호출에서 항상 같은 객체를 반환함을 보장한다. `useState`에서 반환된 `set` 함수도 안정적인 정체성을 가지므로 의존성에서 흔히 생략한다. 린터가 오류 없이 의존성 생략을 허용한다면 안전하다.
 
@@ -1055,7 +1055,7 @@ function ProductPage({ product, addToCart }) {
 }
 ```
 
-핵심 원칙은 컴포넌트가 사용자에게 표시되었기 때문에 실행해야 하는 코드에만 Effect를 사용하는 것이다.
+Effect는 컴포넌트가 사용자에게 표시되었기 때문에 실행해야 하는 코드에만 사용한다.
 
 ### POST 요청 보내기
 
@@ -1363,7 +1363,7 @@ function ChatRoom({ roomId }) {
 }
 ```
 
-하나의 Effect를 삭제해도 다른 Effect의 로직이 깨지지 않는다면, 두 Effect가 서로 다른 것을 동기화하고 있다는 좋은 징표다.
+하나의 Effect를 삭제해도 다른 Effect의 로직이 깨지지 않는다면, 두 Effect가 서로 다른 것을 동기화하고 있다고 볼 수 있다.
 
 ### Effect는 반응형 값에 "반응"함
 
@@ -1382,8 +1382,6 @@ function ChatRoom({ roomId }) {
   }, [roomId, serverUrl]); // 두 반응형 값 모두 포함
 }
 ```
-
-여기서는 `serverUrl`이 state 변수이므로 반응형이고, 따라서 의존성에 포함해야 한다.
 
 ### 빈 의존성 배열의 의미
 
@@ -1465,7 +1463,7 @@ function ChatRoom({ roomId }) {  // roomId는 반응형
 
 ### Effect에서 비반응형 로직 추출하기
 
-사용자가 채팅방에 연결될 때 알림을 표시하면서, props에서 현재 테마(어두움/밝음)를 읽는 경우를 생각해 보자.
+다음 코드는 사용자가 채팅방에 연결될 때 알림을 표시하면서, props에서 현재 테마(어두움/밝음)를 읽는다.
 
 ```js
 function ChatRoom({ roomId, theme }) {
@@ -1482,7 +1480,7 @@ function ChatRoom({ roomId, theme }) {
 }
 ```
 
-이 코드에서는 `theme`이 변경될 때마다 Effect가 재동기화되어 채팅이 재연결된다. 이는 원하는 동작이 아니다.
+이 코드에서는 `theme`이 변경될 때마다 Effect가 재동기화되어, 의도와 달리 채팅이 재연결된다.
 
 ### Effect Event 선언하기
 
@@ -1511,7 +1509,7 @@ function ChatRoom({ roomId, theme }) {
 
 ### Effect Event로 최신 props와 state 읽기
 
-페이지 방문을 로깅하는 예제로 살펴본다.
+다음은 페이지 방문을 로깅하는 예제다.
 
 ```js
 function Page({ url }) {

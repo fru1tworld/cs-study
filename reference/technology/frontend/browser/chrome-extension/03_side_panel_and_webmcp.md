@@ -42,7 +42,7 @@ chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
 
 ### 3. 탭별 사이드 패널 구성
 
-다음 코드는 탭의 URL을 확인해 `example.com`에서만 패널을 켠다. 해당 사이트에서는 전용 HTML을 보여 주고, 다른 사이트로 이동하면 그 탭의 패널을 비활성화한다.
+사이드 패널은 특정 사이트에서만 활성화하거나 탭마다 다른 콘텐츠를 보여 주도록 설정할 수 있다. 다음 코드는 탭의 URL을 확인해 `example.com`에서만 패널을 켠다. 해당 사이트에서는 전용 HTML을 보여 주고, 다른 사이트로 이동하면 그 탭의 패널을 비활성화한다.
 
 ```javascript
 chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
@@ -60,8 +60,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   }
 });
 ```
-
-이처럼 특정 사이트에서만 사이드 패널을 활성화하거나, 탭마다 다른 콘텐츠를 보여 줄 수 있다.
 
 ### 4. 사용자 제스처 제약
 

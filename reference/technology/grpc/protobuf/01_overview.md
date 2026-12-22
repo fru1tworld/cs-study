@@ -71,8 +71,6 @@ message Person {
   - Protocol Buffers: 네이티브 바인딩 자동 생성
   - JSON / XML: 일반적으로 수동 매핑
 
-protobuf는 페이로드(payload)가 작고 파싱이 빠르지만, JSON과 달리 데이터를 해석하려면 대응되는 `.proto` 파일이 필요하다.
-
 <a id="지원-언어"></a>
 
 ## 지원 언어
@@ -89,7 +87,7 @@ protobuf는 페이로드(payload)가 작고 파싱이 빠르지만, JSON과 달�
 
 - proto2: 원본 문법, `optional` 등으로 필드 존재 여부(presence) 명시적으로 다룸
 - proto3: 단순화된 문법, 기본적으로 암시적(implicit) presence 사용
-- Editions (2023, 2024): proto2/proto3를 대체하는 현대적 방식, `edition = "..."` 선언 → features로 동작을 세밀하게 설정
+- Editions (2023, 2024): proto2/proto3를 대체하는 방식, `edition = "..."` 선언 → features로 동작을 세밀하게 설정
 
 - 새 프로젝트는 proto3 또는 Editions 사용 권장
 

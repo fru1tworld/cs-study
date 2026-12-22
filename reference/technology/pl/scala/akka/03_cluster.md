@@ -34,7 +34,7 @@ com.typesafe.akka:akka-cluster-typed
 - `Cluster` 확장(extension)은 다음 세 가지 주요 인터페이스를 제공함
 
 - 매니저 참조 (Manager Reference): `Join`, `Leave`, `Down`과 같은 클러스터 명령(command)을 처리함
-- 구독 참조 (Subscriptions Reference): `Subscribe`, `Unsubscribe`, `GetCurrentState` 메시지를 통해 클러스터 상태(state) 변경을 수신(listen)할 수 있게 함
+- 구독 참조 (Subscriptions Reference): `Subscribe`, `Unsubscribe`, `GetCurrentState` 메시지로 클러스터 상태(state) 변경을 수신(listen)함
 - 상태 프로퍼티 (State Property): 현재의 `CurrentClusterState` 정보에 접근함
 
 #### 1.3 클러스터 멤버십 API (Cluster Membership API)
@@ -85,7 +85,7 @@ com.typesafe.akka:akka-cluster-typed
 - `akka.cluster.failure-detector.threshold`: 장애로 판단하는 phi 값(threshold)
 - `akka.cluster.failure-detector.acceptable-heartbeat-pause`: 허용되는 비정상(abnormal) 상황의 여유 마진
 
-- 자세한 내용은 [4. 장애 감지기](#4-장애-감지기-failure-detector)를 참고하십시오
+- 자세한 내용은 [4. 장애 감지기](#4-장애-감지기-failure-detector) 참고
 
 #### 1.6 설정 핵심 (Configuration Highlights)
 
@@ -101,7 +101,7 @@ com.typesafe.akka:akka-cluster-typed
   akka.cluster.min-nr-of-members = 3
   ```
 
-  - 이 설정은 클러스터가 지정한 크기에 도달할 때까지 "Joining" 상태의 멤버를 "Up" 상태로 승격(promote)하는 것을 지연시킴
+  - 클러스터가 지정한 크기에 도달할 때까지 "Joining" 상태의 멤버를 "Up" 상태로 승격(promote)하지 않음
 
 - 1.6.3 로깅 옵션 (Logging Options)
 
@@ -111,12 +111,11 @@ com.typesafe.akka:akka-cluster-typed
 - 1.6.4 디스패처 설정 (Dispatcher Configuration)
 
   - 클러스터 액터(cluster actor)는 기본적으로 내부 디스패처(internal dispatcher)에서 실행됨
-  - `akka.cluster.use-dispatcher`: 클러스터 전용 커스텀 디스패처를 지정함
-  - 이를 통해 사용자 액터(user actor)와의 간섭(interference)을 방지함
+  - `akka.cluster.use-dispatcher`: 사용자 액터(user actor)와 간섭(interference)하지 않도록 클러스터 전용 커스텀 디스패처를 지정함
 
 - 1.6.5 설정 호환성 검사 (Configuration Compatibility Check)
 
-  - 노드가 합류할 때 모든 클러스터 노드가 설정(compatible settings)이 호환되는지 검증함
+  - 노드가 합류할 때 모든 클러스터 노드의 설정이 서로 호환되는지(compatible settings) 검증함
     - 롤링 업데이트(rolling update)를 위해 다음 설정으로 비활성화할 수 있음
 
   ```
@@ -132,7 +131,7 @@ com.typesafe.akka:akka-cluster-typed
 - 클러스터 싱글톤 (Cluster Singleton): 클러스터 전체에서 액터 인스턴스가 단 하나만 존재하도록 보장함
 - 클러스터 샤딩 (Cluster Sharding): 논리적 식별자(logical identifier)를 사용하여 액터를 노드들에 분산 배치함
 - 분산 데이터 (Distributed Data): 노드 간 데이터를 공유하기 위한 키-값 저장소(key-value store)를 제공함
-- 분산 발행-구독 (Distributed Publish-Subscribe): 물리적 위치를 인지하지 않고 토픽(topic) 기반 메시징을 지원함
+- 분산 발행-구독 (Distributed Publish-Subscribe): 액터의 물리적 위치를 몰라도 되는 토픽(topic) 기반 메시징을 지원함
 - 클러스터 인지 라우터 (Cluster-Aware Routers): 라운드 로빈(round-robin), 일관된 해싱(consistent hashing) 등의 전략으로 메시지를 라우팅함
 - 신뢰성 있는 전달 (Reliable Delivery): 흐름 제어(flow control)와 함께 메시지 전달을 보장함
 
@@ -150,7 +149,7 @@ com.typesafe.akka:akka-cluster-typed
 
 #### 2.1 개요 (Overview)
 
-앞 절에서는 노드가 합류하고 이탈하는 API를 살펴봤다. 그 변경을 다른 노드들이 어떻게 알게 되는지 이해하려면 멤버십 상태를 전파하는 가십 프로토콜과 장애 감지를 함께 봐야 한다. Akka의 멤버십 시스템은 Amazon의 Dynamo와 Basho의 Riak에서 유래했으며, 노드들이 상태를 교환하는 방식으로 단일 장애 지점 없는 P2P 클러스터를 구성한다.
+노드의 합류와 이탈은 가십 프로토콜과 장애 감지를 통해 다른 노드에 알려진다. Akka의 멤버십 시스템은 Amazon의 Dynamo와 Basho의 Riak에서 유래했으며, 노드들이 상태를 교환하는 방식으로 단일 장애 지점 없는 P2P 클러스터를 구성한다.
 
 #### 2.2 핵심 용어 (Key Terminology)
 
@@ -163,11 +162,11 @@ com.typesafe.akka:akka-cluster-typed
 #### 2.3 가십 프로토콜 아키텍처 (Gossip Protocol Architecture)
 
 - 멤버십 시스템은 가십 프로토콜을 사용하여 클러스터 상태 정보를 전파함
-  - "클러스터에 대한 정보는 특정 시점에 노드에서 로컬로 수렴(converge locally)"하며, 이는 모든 멤버가 현재 상태 버전(state version)을 관측했을 때 발생함
+  - "클러스터에 대한 정보는 특정 시점에 노드에서 로컬로 수렴(converge locally)"하며, 모든 멤버가 현재 상태 버전(state version)을 관측했을 때 수렴이 이루어짐
 
 - 2.3.1 벡터 클록 (Vector Clocks)
 
-  - 벡터 클록(vector clock)은 `(node, counter)` 쌍을 추적하여, 분산 시스템에서 이벤트 간 부분 순서(partial event ordering)를 확립하고 인과성 위반(causality violation)을 감지할 수 있게 함
+  - 벡터 클록(vector clock)은 `(node, counter)` 쌍을 추적해 분산 시스템에서 이벤트 간 부분 순서(partial event ordering)를 정하고 인과성 위반(causality violation)을 감지함
     - 가십 교환(gossip exchange) 시 클러스터 상태의 차이를 조정(reconcile)하는 데 사용됨
 
 - 2.3.2 수렴 메커니즘 (Convergence Mechanism)
@@ -176,16 +175,16 @@ com.typesafe.akka:akka-cluster-typed
     - 노드가 도달 불가능(unreachable) 상태로 남아 있는 동안에는 수렴이 완료될 수 없음
     - 도달 불가능한 노드는 반드시 다시 도달 가능(reachable)해지거나, 다운(down)되거나, 제거(removed)돼야 함
 
-  - 이 제약은 오직 리더 액션(leader action)에만 영향을 미치며, 애플리케이션의 동작 자체에는 영향을 주지 않음
+  - 이 제약은 리더 액션(leader action)에만 영향을 미치며, 애플리케이션의 동작 자체에는 영향을 주지 않음
 
 - 2.3.3 장애 감지 (Failure Detection)
 
   - Phi Accrual 장애 감지기(Phi Accrual Failure Detector)가 노드의 도달 가능성(reachability)을 모니터링함
-    - 각 노드는 해시된 링 순서(hashed ring ordering)를 통해 선택된 5개의 다른 노드를 모니터링하며, 랙(rack)이나 데이터센터(datacenter)를 가로지르는 모니터링을 유도함
+    - 각 노드는 해시된 링 순서(hashed ring ordering)로 선택한 5개의 다른 노드를 모니터링하며, 이 방식은 랙(rack)이나 데이터센터(datacenter)를 가로지르는 모니터링을 유도함
 
   - 장애가 감지되면, "단 하나의 노드만 어떤 노드를 도달 불가능으로 표시(mark unreachable)해도, 가십 전파를 통해 나머지 클러스터 전체가 그 노드를 도달 불가능으로 표시"하게 됨
 
-  - 격리된(quarantined) 노드는 전달할 수 없는(undeliverable) 시스템 메시지를 가지게 되며, 재시작(restart)하기 전까지는 복구될 수 없음
+  - 격리된(quarantined) 노드에는 전달할 수 없는(undeliverable) 시스템 메시지가 있으며, 재시작(restart)하기 전까지는 복구될 수 없음
 
 - 2.3.4 시드 노드 (Seed Nodes)
 
@@ -194,10 +193,10 @@ com.typesafe.akka:akka-cluster-typed
 
 - 2.3.5 가십 최적화 (Gossip Optimization)
 
-  - 시스템은 다이제스트(digest)를 사용하는 푸시-풀 가십(push-pull gossip)을 채택하며, 실제 값(actual value)은 필요한 경우에만 전송함
+  - 다이제스트(digest)를 사용하는 푸시-풀 가십(push-pull gossip) 방식이며, 실제 값(actual value)은 필요한 경우에만 전송함
 
-  - 표준 간격은 1초이며, 초기 전파 단계에서는 초당 3회로 가속됨
-  - 알고리즘은 현재 상태 버전을 가지지 못한 노드 쪽으로 선택을 편향(bias)시키며, 400개 노드를 초과하는 클러스터에서는 이 편향을 점진적으로 줄임
+  - 표준 간격은 1초이며, 초기 전파 단계에서는 초당 3회로 빨라짐
+  - 현재 상태 버전이 없는 노드를 우선적으로 선택(bias)하며, 400개 노드를 초과하는 클러스터에서는 이 편향을 점진적으로 줄임
   - Protobuf 직렬화와 gzip 압축을 사용하여 페이로드(payload) 크기를 줄임
 
 <a id="3-클러스터-멤버십-라이프사이클-cluster-membership-lifecycle"></a>
@@ -208,7 +207,7 @@ com.typesafe.akka:akka-cluster-typed
 
 #### 3.1 멤버십 소개 (Introduction to Cluster Membership)
 
-- Akka 클러스터의 핵심은 클러스터 멤버십(cluster membership)으로, 어떤 노드가 클러스터의 일부인지 그리고 그들의 상태(health)가 어떤지를 추적함
+- Akka 클러스터의 핵심인 클러스터 멤버십(cluster membership)은 어떤 노드가 클러스터에 속하는지와 각 노드의 상태(health)를 추적함
 
 노드는 `hostname:port:uid` 튜플로 식별된다. UID가 액터 시스템 인스턴스를 구별하므로, 제거(removed)된 인스턴스가 그대로 다시 합류하는 것을 막을 수 있다. 다시 합류하려면 다른 UID를 가진 새 인스턴스를 생성해야 한다.
 
@@ -217,7 +216,7 @@ com.typesafe.akka:akka-cluster-typed
 - 클러스터는 다음과 같은 멤버 상태(member state)를 정의함
 
 - Joining (합류 중): 노드가 처음 클러스터에 진입할 때의 일시적(transient) 단계임
-- WeaklyUp (약하게 가동): 네트워크 파티션(network partition) 중에 사용할 수 있는 중간 상태임(`akka.cluster.allow-weakly-up-members`가 활성화된 경우). 이 상태는 완전한 수렴(full convergence)이 이루어지지 않은 상황에서도 합류 중인 노드가 진행할 수 있게 함
+- WeaklyUp (약하게 가동): 네트워크 파티션(network partition) 중에 사용할 수 있는 중간 상태임(`akka.cluster.allow-weakly-up-members`가 활성화된 경우). 완전한 수렴(full convergence)이 이루어지지 않아도 합류 중인 노드가 이 상태로 진행할 수 있음
 - Up (가동): 완전히 통합된(fully integrated) 클러스터 멤버의 표준 운영 상태임
 - Preparing for Shutdown / Ready for Shutdown (셧다운 준비 / 셧다운 준비 완료): 클러스터 전체의 협조된 종료(cluster-wide termination) 직전에 거치는 선택적(optional) 상태로, 불필요한 리밸런싱(rebalancing) 작업을 방지함
 - Leaving / Exiting (이탈 중 / 종료 중): 노드를 제어된 방식으로 제거할 때 거치는 정상 이탈(graceful exit) 상태임
@@ -250,7 +249,7 @@ com.typesafe.akka:akka-cluster-typed
 
 #### 3.5 리더의 역할과 책임 (Leader Role and Responsibilities)
 
-- 리더(leader)는 중대한 상태 확정(state confirmation)을 수행함
+- 리더(leader)는 멤버의 상태를 확정(state confirmation)함
   - 리더는 "가십 수렴 이후 각 노드가 명확하게(unambiguously) 결정할 수 있지만(can be determined)", 일관된 클러스터 전체의 합의(consistent cluster-wide agreement)를 보장하기 위해 대부분의 액션에는 수렴이 필요함
 
 - 파티션(partition) 발생 시에는 서로 분리된 네트워크 구간에 각각 별도의 리더가 존재할 수 있음
@@ -287,7 +286,7 @@ WeaklyUp 노드는 한쪽 파티션에만 존재하며, 네트워크 분리(netw
 #### 3.9 장애 감지와 도달 가능성 (Failure Detection)
 
 - 도달 불가능(unreachability)은 상태(state)가 아니라 플래그(flag)로 동작함
-  - "노드는 그것을 모니터링하는 모든 노드가 다시 도달 가능하다고 볼 때에만(only after all monitoring nodes see it as reachable again) 다시 도달 가능한 것으로 간주"되며, 이를 통해 연결성에 대한 분산 합의(distributed consensus)를 보장함
+  - "노드는 그것을 모니터링하는 모든 노드가 다시 도달 가능하다고 볼 때에만(only after all monitoring nodes see it as reachable again) 다시 도달 가능한 것으로 간주"되므로, 연결성에 대한 분산 합의(distributed consensus)가 보장됨
 
 <a id="4-장애-감지기-failure-detector"></a>
 
@@ -297,8 +296,8 @@ WeaklyUp 노드는 한쪽 파티션에만 존재하며, 네트워크 분리(netw
 
 #### 4.1 개요 (Overview)
 
-- Phi Accrual 장애 감지기(Phi Accrual Failure Detector)는 Akka의 Remote DeathWatch가 하트비트 모니터링(heartbeat monitoring)을 통해 네트워크 장애와 JVM 크래시를 식별하는 데 사용하는 메커니즘임
-  - 이는 Hayashibara 등이 발표한 논문 "The Phi Accrual Failure Detector"에 설명된 알고리즘을 구현한 것임
+- Akka의 Remote DeathWatch는 Phi Accrual 장애 감지기(Phi Accrual Failure Detector)로 하트비트를 모니터링(heartbeat monitoring)해 네트워크 장애와 JVM 크래시를 식별함
+  - Hayashibara 등이 발표한 논문 "The Phi Accrual Failure Detector"에 설명된 알고리즘을 구현한 것임
 
 #### 4.2 핵심 개념 (Core Concept)
 
@@ -347,14 +346,14 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 #### 4.7 로깅 지표 (Logging Indicators)
 
-- 장애 감지기는 다음과 같은 중요한 로그 메시지를 생성함
+- 장애 감지기가 남기는 주요 로그 메시지
 
 - `"Marking node(s) as UNREACHABLE"`: 노드가 장애로 의심됨
 - `"Marking node(s) as REACHABLE"`: 노드가 복구됨
 - `"heartbeat interval is growing too large"`: 허용 일시정지(acceptable pause)의 2/3에서 출력되는 경고
 - `"Scheduled sending of heartbeat was delayed"`: 조사가 필요함
 
-- UNREACHABLE/REACHABLE 사이클이 빈번하게 반복된다면, `acceptable-heartbeat-pause`를 늘리거나, 과도한 가비지 컬렉션 같은 근본적인 시스템 문제를 조사해야 함을 시사함
+- UNREACHABLE/REACHABLE 사이클이 빈번하게 반복된다면, `acceptable-heartbeat-pause`를 늘리거나, 과도한 가비지 컬렉션 같은 근본적인 시스템 문제를 조사해야 함
 
 <a id="5-클러스터를-언제-어디에-사용할-것인가-choosing-akka-cluster"></a>
 
@@ -364,9 +363,9 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 #### 5.1 개요 (Overview)
 
-- 핵심 질문은 마이크로서비스(microservices)와 전통적 분산 애플리케이션(distributed application) 접근 방식 중 무엇을 선택할 것인가이며, 이 선택은 Akka 클러스터를 어떻게 구현할지에 큰 영향을 줌
+- 마이크로서비스(microservices)와 전통적 분산 애플리케이션(distributed application) 중 무엇을 선택하는지가 Akka 클러스터를 어떻게 구현할지에 큰 영향을 줌
 
-- "Stateful or Stateless applications: to Akka Cluster or not" 영상은 아키텍처에서 Akka 클러스터를 사용하는 동기를 탐구함
+- "Stateful or Stateless applications: to Akka Cluster or not" 영상은 아키텍처에서 Akka 클러스터를 사용하는 동기를 다룸
 
 #### 5.2 마이크로서비스 아키텍처 (Microservices Architecture)
 
@@ -375,9 +374,9 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 - 5.2.1 서비스 간 통신 (Inter-Service Communication)
 
   - 공식 문서는 명시적으로 다음과 같이 권고함
-    - "서로 다른 서비스 사이에 Akka 클러스터와 액터 메시징(actor messaging)을 사용하는 것을 권장하지 않음." 이는 과도한 코드 결합(code coupling)을 초래하고 독립적 배포(independent deployment)를 복잡하게 만들어, 마이크로서비스의 핵심 이점을 훼손하기 때문임
+    - "서로 다른 서비스 사이에 Akka 클러스터와 액터 메시징(actor messaging)을 사용하는 것을 권장하지 않음." 코드 결합(code coupling)이 과도해지고 독립적 배포(independent deployment)가 복잡해져, 마이크로서비스의 핵심 이점이 훼손되기 때문임
 
-  - 서비스 간 통신에는 다음을 사용하십시오
+  - 서비스 간 통신에는 다음을 사용함
 
   - 동기 (Synchronous): Akka HTTP 또는 Akka gRPC
   - 비동기 (Asynchronous): Akka Streams Kafka 또는 Alpakka 커넥터
@@ -386,23 +385,22 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 - 5.2.2 서비스 내부 통신 (Intra-Service Communication)
 
-  - 하나의 서비스를 구성하는 클러스터 노드들 내부에서는 Akka 클러스터가 적합함
-    - 그 이유는 다음과 같음
+  - 다음과 같은 이유로, 하나의 서비스를 구성하는 노드들 사이에서는 Akka 클러스터가 적합함
 
   - 노드들이 동일한 코드를 공유함
   - 하나의 단위(unit)로 함께 배포됨
   - 단일 팀이 배포를 통제함
   - 롤링 배포(rolling deployment) 시 두 버전이 일시적으로 함께 동작할 수 있음
 
-  - 이러한 맥락에서는 액터 메시징의 편의성과 성능 이점을 유지하면서도 더 긴밀한 결합(tighter coupling)이 허용됨
+  - 이 경우에는 결합이 더 긴밀해도(tighter coupling) 되므로 액터 메시징의 편의성과 성능 이점을 활용할 수 있음
 
 #### 5.3 전통적 분산 애플리케이션 (Traditional Distributed Application)
 
-- 이는 여전히 유효한 대안이며, 특히 다음 경우에 적합함
+- 여전히 유효한 대안이며, 특히 다음 경우에 적합함
 
 - 시장 출시 시간(time-to-market)을 우선하는 스타트업
 - 단일 팀(single-team) 조직
-- 마이크로서비스의 복잡성이 불필요한 오버헤드를 더하는 시나리오
+- 마이크로서비스의 복잡성이 불필요한 오버헤드가 되는 경우
 
 - 특징:
 
@@ -413,11 +411,11 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 #### 5.4 안티 패턴: 분산 모놀리스 (Anti-Pattern: Distributed Monolith)
 
-- 이 문제적 구성은 다음과 같은 특징을 가짐
+- 분산 모놀리스의 특징
 
 - 독립적으로 빌드/배포되는 여러 서비스
 - 공유 클러스터(shared cluster), 공유 코드 의존성, 공유 데이터베이스 스키마(schema)
-- 자율성으로 위장된 긴밀한 결합(tight coupling)
+- 자율적으로 보이지만 실제로는 긴밀한 결합(tight coupling)
 
 빌드와 배포 단위는 나뉘어 있어도 코드와 스키마를 공유하면 변경 시 다른 서비스와 배포를 맞춰야 한다. 이 때문에 중앙에서 배포를 조율해야 할 수 있고, 서비스 사이의 의존성도 복잡해진다. 독립 배포를 기대하면서 공유 클러스터를 선택할 때 검토해야 할 제약이다.
 
@@ -434,7 +432,7 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 #### 5.6 지원 인프라 (Supporting Infrastructure)
 
-- Akka 클러스터 배포는 다음 인프라의 도움을 받음
+- Akka 클러스터 배포를 지원하는 인프라
 
 - 직렬화 프레임워크 (Jackson 통합 제공)
 - 리모팅(remoting) 및 원격 보안(remote security) 설정
@@ -450,8 +448,7 @@ phi = -log10(1 - F(timeSinceLastHeartbeat))
 
 #### 6.1 스플릿 브레인 문제란 무엇인가 (What is the Split Brain Problem?)
 
-- 스플릿 브레인 리졸버(Split Brain Resolver, SBR)는 분산 시스템의 근본적인 난제를 해결함
-  - 즉, 네트워크 파티션(network partition)과 장비 크래시(machine crash)는 관측자(observer) 입장에서 구분이 불가능하다는 점임
+- 스플릿 브레인 리졸버(Split Brain Resolver, SBR)는 관측자(observer)가 네트워크 파티션(network partition)과 장비 크래시(machine crash)를 구분할 수 없다는 분산 시스템의 근본적인 문제를 다룸
   - 문서의 설명대로, "노드는 다른 노드에 문제가 있다는 것은 관측할 수 있지만, 그 노드가 크래시되어 영영 사용 불가능해질 것인지, 아니면 단지 네트워크 문제인지는 구분할 수 없음."
 
 네트워크 파티션을 적절히 처리하지 않으면 양쪽 구간이 서로를 멤버십에서 제거해 두 개의 분리된 클러스터가 만들어질 수 있다. 클러스터 싱글톤(Cluster Singleton)이나 영속성(persistence)을 사용하는 클러스터 샤딩(Cluster Sharding)에서는 이 분리가 특히 위험하다. 동일한 영속 액터(persistent actor)의 여러 인스턴스가 동시에 쓰기(write)를 수행할 수 있기 때문이다.
@@ -472,7 +469,7 @@ akka.cluster.split-brain-resolver.active-strategy = keep-majority
 
 #### 6.3 핵심 타이밍: stable-after 설정 (Critical Timing: Stable-After Setting)
 
-- 리졸버는 행동에 나서기 전에 클러스터가 안정(stable)될 때까지 기다림
+- 리졸버는 결정을 내리기 전에 클러스터가 안정(stable)될 때까지 기다림
   - "stable-after" 지속 시간은 클러스터 크기를 고려해야 함
 
 - 5 노드: 7초
@@ -480,7 +477,7 @@ akka.cluster.split-brain-resolver.active-strategy = keep-majority
 - 100 노드: 20초
 - 1000 노드: 30초
 
-- 이는 일시적 네트워크 문제에 성급하게(hasty) 결정하는 것을 방지하는 한편, 진짜 장애에 대해서는 적시(timely)에 대응할 수 있도록 함
+- 일시적 네트워크 문제에 성급하게(hasty) 결정하는 것을 막으면서, 진짜 장애에는 제때(timely) 대응하기 위한 값임
 
 #### 6.4 다운 전략 (Downing Strategies)
 
@@ -505,18 +502,18 @@ akka.cluster.split-brain-resolver.active-strategy = keep-majority
 - 6.4.4 Down All (전체 다운)
 
   - 네트워크가 매우 불안정할 때 모든 노드를 종료함
-    - 장애 감지가 신뢰하기 어려운(unreliable) 환경에 유용함
+    - 장애 감지를 신뢰하기 어려운(unreliable) 환경에 유용함
     - 복구하려면 재시작 후 클러스터를 다시 구성(reform)해야 함
 
 - 6.4.5 Lease-Majority (리스 다수)
 
   - 외부 분산 락(external distributed lock, 보통 Kubernetes CRD)을 사용하여 어느 파티션이 생존할지 조율(coordinate)함
     - 단 하나의 SBR 인스턴스만 리스(lease)를 획득하여 계속 동작함
-    - 추가 인프라 의존성(infrastructure dependency)이라는 비용을 치르고 외부 중재(external arbitration)를 제공함
+    - 외부 중재(external arbitration)를 받을 수 있지만, 인프라 의존성(infrastructure dependency)이 추가됨
 
 #### 6.5 간접 연결된 노드 (Indirectly Connected Nodes)
 
-- 네트워크에서는 때때로 도달 불가능한 노드가 중개자(intermediaries)를 통해 간접적으로(indirectly) 연결되어 있는 상황, 즉 깔끔한 파티션(clean partition)이 아닌 상황이 발생함
+- 네트워크가 깔끔하게 나뉘지(clean partition) 않고, 도달 불가능한 노드가 중개자(intermediaries)를 통해 간접적으로(indirectly) 연결되어 있는 경우도 있음
   - 리졸버는 "완전히 연결된(fully connected) 노드들은 유지하고, 간접적으로만 연결된(indirectly connected) 노드들을 모두 다운"시킴
 
 - 과도한 다운을 방지하기 위해 다음을 설정할 수 있음
@@ -525,7 +522,7 @@ akka.cluster.split-brain-resolver.active-strategy = keep-majority
 akka.cluster.split-brain-resolver.down-all-when-indirectly-connected = 0.5
 ```
 
-- 이 파라미터는 간접 연결로 인한 다운 결정이 지정된 비율(fraction)을 초과하게 될 경우 전체를 다운시킴
+- 간접 연결 때문에 다운시킬 노드가 지정된 비율(fraction)을 초과하면 전체를 다운시킴
 
 #### 6.6 불안정할 때 전체 다운 (Down All When Unstable)
 
@@ -547,7 +544,7 @@ akka.cluster.split-brain-resolver.down-all-when-unstable = on
 - down-removal-margin: 20초
 - 전체 예상 페일오버(failover): 약 45초
 
-- 더 작은 클러스터(10개 노드)에서는 `stable-after`를 10초로 줄여 약 25초의 페일오버를 달성할 수 있음
+- 더 작은 클러스터(10개 노드)에서는 `stable-after`를 10초로 줄여 페일오버를 약 25초로 단축할 수 있음
 
 #### 6.8 코디네이티드 셧다운 (Coordinated Shutdown)
 
@@ -557,7 +554,7 @@ akka.cluster.split-brain-resolver.down-all-when-unstable = on
 akka.coordinated-shutdown.exit-jvm = on
 ```
 
-- 이 설정은 노드가 다운될 때 적절히 종료되도록 보장하여, 중복 싱글톤 인스턴스(duplicate singleton instance)가 생기는 것을 방지함
+- 노드가 다운될 때 JVM이 확실히 종료되므로, 중복 싱글톤 인스턴스(duplicate singleton instance)가 생기지 않음
 
 #### 6.9 모듈 정보 (Module Information)
 
@@ -599,7 +596,7 @@ akka.coordinated-shutdown.exit-jvm = on
 #### EntityTypeKey와 EntityRef
 
 - 각 엔티티 타입은 자신이 수락하는 메시지 타입을 정의하는 `EntityTypeKey`를 가짐
-  - `EntityRef`는 특정 엔티티에게 위치를 몰라도 메시지를 보낼 수 있는 타입 안전한(type-safe) 참조를 제공함
+  - `EntityRef`는 특정 엔티티의 위치를 몰라도 메시지를 보낼 수 있는 타입 안전한(type-safe) 참조임
 
 #### 메시지 라우팅
 
@@ -626,7 +623,7 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 
   - 엔티티는 일반적으로 영속(persistent) 상태를 위해 `EventSourcedBehavior`를 사용함
     - Akka Persistence의 단일 작성자 원칙(single-writer principle)은 동일한 `PersistenceId`를 가진 영속 액터가 오직 하나만 활성화되도록 보장함
-    - 클러스터 샤딩은 동일한 ID를 가진 엔티티가 클러스터 전체에서 한 번만 실행되도록 보장함으로써 이 원칙을 충족시킴
+    - 클러스터 샤딩은 동일한 ID를 가진 엔티티가 클러스터 전체에서 하나만 실행되도록 보장해 이 원칙을 충족함
 
 - EntityRef 직렬화
 
@@ -642,18 +639,18 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
     - 이 값은 모든 노드에서 동일해야 하며, 변경하려면 클러스터 전체를 재시작해야 함
 
   - 노드가 추가되면 가장 많은 샤드를 보유한 노드에서 새 노드로 샤드가 리밸런싱(rebalancing)됨
-    - `rebalance-absolute-limit`(Akka 2.6.10 도입)은 라운드(round)당 리밸런싱되는 샤드의 최대 개수를 제한하여 더 빠르게 최적의 균형에 도달하게 함
+    - `rebalance-absolute-limit`(Akka 2.6.10 도입)은 라운드(round)당 리밸런싱되는 샤드의 최대 개수를 제한하며, 더 빠르게 최적의 균형에 도달하게 함
 
 - 외부 샤드 할당 (External Shard Allocation)
 
-  - `ExternalShardAllocationStrategy`는 `ExternalShardAllocation`을 통해 샤드 배치를 명시적으로 제어할 수 있게 함
+  - `ExternalShardAllocationStrategy`를 사용하면 `ExternalShardAllocation`으로 샤드 배치를 명시적으로 제어할 수 있음
     - 예를 들어 Kafka 파티션(partition)을 샤드와 같은 위치(co-locate)에 배치할 때 유용함
     - 할당되지 않은 샤드는 기본적으로 요청한 노드에 배치되며, 명시적 할당은 `updateShardLocation`을 사용함
 
 - 같은 위치에 배치된 샤드 (Colocated Shards)
 
   - `ConsistentHashingShardAllocationStrategy`는 일관된 해싱(consistent hashing)을 사용하여, 동일한 식별자를 가진 서로 다른 엔티티 타입의 샤드를 같은 노드에 배치함
-    - 이를 위해서는 관련 엔티티에 대해 동일한 샤드 ID를 반환하는 커스텀 `ShardingMessageExtractor` 구현이 필요함
+    - 관련 엔티티에 동일한 샤드 ID를 반환하는 커스텀 `ShardingMessageExtractor`를 구현해야 함
 
 - 커스텀 전략
 
@@ -706,7 +703,7 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 
 - 상태 저장소 (State Store, ShardCoordinator 상태)
 
-  - 필수적으로 샤드 위치를 저장함
+  - 샤드 위치를 저장하는 필수 저장소임
     - ShardCoordinator는 샤드를 재배치(relocate)할 때 이 상태를 로드함
 
   - 분산 데이터 모드 (ddata, 기본값):
@@ -723,7 +720,7 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 
 - 엔티티 기억하기 저장소 (Remember Entities Store)
 
-  - 선택적으로 활성화하며, 메시지를 기다리지 않고도 리밸런싱/크래시 이후 엔티티를 자동으로 재시작할 수 있게 함
+  - 선택적으로 활성화하며, 리밸런싱/크래시 이후 메시지를 기다리지 않고 엔티티를 자동으로 재시작함
     - 이 기능을 활성화하면 자동 패시베이션은 비활성화됨
 
   - 분산 데이터 모드 (ddata, 기본값):
@@ -817,14 +814,14 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 #### 주요 개념 설명
 
 - 메시지 흐름(Message Flow): 공식 문서에 따르면, "들어오는 메시지는 ShardRegion과 Shard를 거쳐 대상 Entity로 이동함." 샤드 위치가 아직 알려지지 않은 경우, 위치가 확정될 때까지 메시지는 버퍼링됨
-- 샤드 위치(Shard Location): ShardCoordinator는 플러그형(pluggable) 할당 전략을 통해 모든 노드가 일관된 샤드 할당 정보를 유지하도록 보장함
+- 샤드 위치(Shard Location): ShardCoordinator는 플러그형(pluggable) 할당 전략을 사용하며, 모든 노드가 일관된 샤드 할당 정보를 유지하도록 보장함
 - 리밸런싱(Rebalancing): 새로운 클러스터 멤버가 합류하면, 코디네이터가 샤드 이동을 조율함
-  - 들어오는 메시지를 버퍼링하고, 엔티티를 정지시킨 뒤, 새로운 보금자리(home)로 재할당함
-  - 복구를 위해 상태는 영속적이어야 함
+  - 들어오는 메시지를 버퍼링하고, 엔티티를 정지시킨 뒤, 새 위치(home)에 재할당함
+  - 이동한 엔티티의 상태를 복구하려면 상태가 영속적이어야 함
 - 상태 영속성(State Persistence): ShardCoordinator 상태는 분산 데이터를 통해 장애를 견딤
 - 메시지 순서(Message Ordering): 동일한 ShardRegion 송신자를 사용할 때 순서가 보존되며, 최대 한 번(at-most-once) 전달 시맨틱(semantics)을 가짐
-- 신뢰성 있는 전달(Reliable Delivery): 최소 한 번(at-least-once) 시맨틱이 필요하면 Reliable Delivery 기능을 통해 사용할 수 있음
-- 성능(Performance): 지연(latency)은 코디네이터 조회가 필요한 미지의 샤드에 대해서만 발생함
+- 신뢰성 있는 전달(Reliable Delivery): 최소 한 번(at-least-once) 시맨틱이 필요하면 Reliable Delivery 기능을 사용함
+- 성능(Performance): 위치를 몰라 코디네이터를 조회해야 하는 샤드에서만 추가 지연(latency)이 발생함
   - 이후 메시지는 직접 라우팅됨
 
 <a id="클러스터-싱글톤-cluster-singleton"></a>
@@ -848,13 +845,13 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 
 #### 잠재적인 문제점
 
-- 이 패턴에는 무시할 수 없는 단점이 있음
+- 이 패턴의 단점
 
-- 클러스터 작업에 대한 단일 성능 병목(bottleneck)이 됨
+- 클러스터 작업의 단일 성능 병목(bottleneck)이 됨
 - 무중단(non-stop) 가용성을 보장할 수 없음
   - 노드 장애 후 마이그레이션에는 수 초가 걸림
 - 모든 싱글톤이 가장 오래된 노드에 집중되어 자원 경합(resource contention)을 일으킬 수 있음
-- 많은 시나리오에서는 클러스터 샤딩(Cluster Sharding) 같은 더 나은 대안이 바람직함
+- 많은 경우 클러스터 샤딩(Cluster Sharding) 같은 대안이 더 나음
 
 #### 아키텍처 구성 요소
 
@@ -867,11 +864,11 @@ Entity.of(typeKey, ctx -> entity.create(ctx.getEntityId()))
 
 - 1. 액터 비헤이비어 정의
 - 표준 `Behavior` 구현을 만듦
-  - 예시에서는 증가(increment) 명령과 값 조회를 받는 카운터(counter)를 보여줌
+  - 예: 증가(increment) 명령과 값 조회를 받는 카운터(counter)
 
 - 2. 싱글톤 초기화
 - 각 노드에서 `ClusterSingleton(system).init(SingletonActor(...))`을 호출함
-  - 이는 메시징을 위한 프록시 `ActorRef`를 반환함
+  - 메시지를 보낼 때 사용할 프록시 `ActorRef`를 반환함
 
 - 3. 메시지 전송
 - 모든 메시지는 반환된 프록시를 통해 보냄
@@ -898,7 +895,7 @@ Behaviors.supervise(Counter()).onFailure[Exception](SupervisorStrategy.restart)
 SingletonActor(behavior, "name").withStopMessage(ShutdownCommand)
 ```
 
-- 이 메시지는 종료 직전에 전송되며, 핸드오버(handover)가 완료되기 전에 비동기 정리 및 자원 반납 작업을 수행할 수 있게 함
+- 이 메시지는 종료 직전에 전송되며, 액터는 핸드오버(handover)가 완료되기 전에 비동기 정리 및 자원 반납 작업을 수행할 수 있음
 
 #### 리스(Lease) 설정
 
@@ -939,13 +936,13 @@ SingletonActor(behavior, "name").withStopMessage(ShutdownCommand)
 
 #### 목적과 핵심 개념
 
-- Akka 분산 데이터(Distributed Data)는 키-값(key-value) 저장소 인터페이스를 제공하며, 이 인터페이스로 Akka 클러스터의 노드 간에 데이터를 공유한다
+- Akka 분산 데이터(Distributed Data)는 키-값(key-value) 저장소 인터페이스로 Akka 클러스터의 노드 간에 데이터를 공유함
   - 충돌 없는 복제 데이터 타입(Conflict-Free Replicated Data Types, CRDT)을 구현하므로, 조율(coordination) 없이도 어떤 노드에서든 업데이트 가능
   - 공식 문서에 따르면, 데이터는 "최종적으로 일관되며(eventually consistent), 낮은 지연(latency)으로 높은 읽기/쓰기 가용성(파티션 내성, partition tolerance)을 제공하도록 설계되었다."
 
 #### 레플리케이터 패턴 (Replicator Pattern)
 
-- 데이터와의 상호작용은 `DistributedData` 익스텐션을 통해 접근하는 레플리케이터(Replicator) 액터를 거쳐 이루어짐
+- 데이터는 `DistributedData` 익스텐션으로 접근하는 레플리케이터(Replicator) 액터를 거쳐 읽고 씀
   - 이 액터는 세 가지 주요 연산을 관리함
 
 - Update: `Replicator.Update` 메시지를 보내 데이터를 수정함
@@ -998,8 +995,8 @@ SingletonActor(behavior, "name").withStopMessage(ShutdownCommand)
 - 맵 (Maps)
 
   - ORMap (observed-remove): 임의의 키 타입과 ReplicatedData 값을 가지는 범용 맵임
-    - 동일 키에 대한 동시 업데이트는 값 병합을 유발함
-  - ORMultiMap: ORSet 값을 감싸는 특화된 ORMap으로, 일대다(one-to-many) 관계를 가능하게 함
+    - 동일 키를 동시에 업데이트하면 값이 병합됨
+  - ORMultiMap: ORSet 값을 감싸는 특화된 ORMap으로, 일대다(one-to-many) 관계를 표현함
   - PNCounterMap: PNCounter 값을 사용하는 이름 붙은 카운터들의 맵임
   - LWWMap: 최종 쓰기 우선(last-writer-wins) 레지스터 값을 사용하는 특화된 ORMap으로, 동기화된 시계(synchronized clock)에 의존함
 
@@ -1040,8 +1037,8 @@ akka.cluster.distributed-data.expire-keys-after-inactivity {
 - 커스텀 타입을 구현하려면 `ReplicatedData`를 확장하고, 단조 수렴(monotonic convergence)을 보장하는 `merge` 함수를 제공해야 함
   - 공식 문서에 따르면 "데이터 타입은 불변(immutable)이어야 하며, 즉 '수정' 메서드는 새 인스턴스를 반환해야 함."
 
-- 직렬화가 중요함
-  - 커스텀 타입은 효율적인 Akka 직렬화기를 필요로 하며, 이상적으로는 Protobuf를 사용함
+- 직렬화 요건
+  - 커스텀 타입에는 효율적인 Akka 직렬화기가 필요하며, 이상적으로는 Protobuf를 사용함
   - 집합과 맵의 요소는 동일한 SHA-1 다이제스트(digest)를 갖도록 결정적(deterministic)으로 직렬화돼야 함
 
 #### 내구성 저장소 (Durable Storage)
@@ -1063,7 +1060,7 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 
 #### 제한 사항과 고려 사항
 
-- 이 시스템은 "빅데이터(Big Data)" 시나리오를 위해 설계되지 않았음
+- 분산 데이터는 "빅데이터(Big Data)"용으로 설계되지 않았음
   - 주요 제약은 다음과 같음
 
 - 최상위(top-level) 엔트리 최대 약 100,000개 권장
@@ -1098,8 +1095,8 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 
 #### 개요
 
-- Akka의 분산 발행-구독(pub/sub) 시스템은 토픽(topic) 액터를 사용하여 클러스터 노드 전반에 걸친 메시징을 가능하게 함
-  - 이 기능은 `akka-cluster-typed`에 포함되어 있으며, 각 토픽을 구독과 메시지 분배를 관리하는 하나의 액터로 표현하는 방식으로 동작함
+- Akka의 분산 발행-구독(pub/sub) 시스템은 토픽(topic) 액터를 사용해 클러스터 노드 간 메시징을 지원하며, `akka-cluster-typed`에 포함되어 있음
+  - 각 토픽을 하나의 액터로 표현하며, 이 액터가 구독과 메시지 분배를 관리함
 
 #### 모듈 정보
 
@@ -1111,7 +1108,7 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 
 #### 구독 관리
 
-- 로컬 액터는 특정 명령을 통해 토픽과 상호작용함
+- 로컬 액터가 토픽에 보내는 명령
 
 - 구독(Subscribing): 액터는 토픽 액터에게 구독 메시지를 보냄
 - 구독 해지(Unsubscribing): 대응되는 구독 해지 명령으로 액터를 토픽에서 제거함
@@ -1130,18 +1127,18 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 #### 수동 토픽 생성
 
 - 레지스트리 기반 조회 외에도, 토픽을 액터로 직접 스폰(spawn)할 수 있음
-  - 이 방식은 단일 노드에 동일 토픽에 대한 여러 토픽 액터를 둘 수 있게 하며, 각각은 원격 노드에서 발행된 메시지의 사본을 별도로 받음
+  - 이 방식으로는 단일 노드에 같은 토픽의 토픽 액터를 여러 개 둘 수 있으며, 각각 원격 노드에서 발행된 메시지의 사본을 별도로 받음
 
 #### 확장성 특성 (Scalability)
 
-- 각 토픽은 하나의 `Receptionist` 서비스 키(service key)를 사용하므로, 실용적인 배포에서는 고유 토픽이 수천 개에서 수만 개로 제한됨
+- 각 토픽은 하나의 `Receptionist` 서비스 키(service key)를 사용하므로, 실제 배포에서 고유 토픽은 수천 개에서 수만 개로 제한됨
   - 고유 토픽의 생성, 소멸 빈도(turnover)가 높으면 성능이 저하되어 커스텀 솔루션이 필요할 수 있음
   - 토픽 액터는 프록시로 동작하며, 구독자 중복 제거와 리셉셔니스트(receptionist) 등록 관리를 담당함
 
 #### 전달 보장 (Delivery Guarantees)
 
 - 이 시스템은 최대 한 번(at-most-once) 전달 시맨틱을 제공하므로 전송 중 메시지가 유실될 수 있다.
-  - 또한 구독자 레지스트리는 최종 일관성(eventual consistency)을 달성하므로, 한 노드의 새 구독자가 다른 노드의 발행자에게 알려지기까지 짧은 지연이 발생함
+  - 또한 구독자 레지스트리는 최종 일관성(eventual consistency)을 따르므로, 한 노드의 새 구독자가 다른 노드의 발행자에게 알려지기까지 짧은 지연이 발생함
 
 - 더 강한 보장이 필요한 애플리케이션에는 최소 한 번(at-least-once) 전달을 위해 Alpakka Kafka 사용을 권장함
 
@@ -1159,10 +1156,10 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 #### 목적과 소개
 
 - 샤드 데몬 프로세스(Sharded Daemon Process) 기능은 "0부터 시작하는 숫자 ID를 각각 부여받은 **N개의 액터**를 실행하고, 이들을 클러스터 전반에 걸쳐 살아 있게(keep alive) 유지하며 균형 있게(balanced) 배치하는 방법"을 제공함
-  - 분산 데이터 처리 워크로드를 정해진 수의 워커(worker)에게 분담해야 하는 시나리오에 적합함
+  - 분산 데이터 처리 워크로드를 정해진 수의 워커(worker)에게 나눠야 할 때 적합함
 
-- 대표적인 사용 사례는 CQRS 애플리케이션에서 이벤트 스트림(event stream)으로부터 프로젝션(projection)을 만드는 것임
-  - 이벤트에 태그(tag)를 붙이고(N개의 태그 중 하나), 이를 통해 처리 책임을 N개의 워커에게 분배하여 각 워커가 데이터의 일부를 처리하게 함
+- 대표적인 사용 사례는 CQRS 애플리케이션에서 이벤트 스트림(event stream)으로 프로젝션(projection)을 만드는 것임
+  - 이벤트마다 N개의 태그(tag) 중 하나를 붙이고, 태그에 따라 N개의 워커가 데이터를 나눠 처리함
 
 #### 핵심 기능
 
@@ -1170,7 +1167,7 @@ akka.cluster.distributed-data.durable.keys = ["a", "b", "durable*"]
 
 - 클러스터 싱글톤(Cluster Singleton)이 킵얼라이브(keep-alive) 메시지를 트리거하여 클러스터 전반의 액터를 유지함
 - 리밸런싱이 필요해지면, 킵얼라이브 신호에 기반하여 액터가 정지되고 재시작됨
-- 단일 액터 시나리오라면 샤드 데몬 프로세스 대신 클러스터 싱글톤을 권장함
+- 액터가 하나만 필요하면 샤드 데몬 프로세스 대신 클러스터 싱글톤을 권장함
 
 #### 기본 설정과 초기화
 
@@ -1182,26 +1179,26 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 ```
 
 - Java에서는 유사한 파라미터로 `ShardedDaemonProcess.get(system).init()`을 사용함
-  - 추가 팩토리 메서드는 정상 종료 메시지와 향상된 설정을 지원함
+  - 정상 종료 메시지와 추가 설정을 지정하는 팩토리 메서드도 있음
 
 #### 프로세스 주소 지정 (Addressing the Processes)
 
-- 데몬 프로세스 액터와의 통신은 "시스템 리셉셔니스트(system receptionist)"에 의존함
-  - 브로드캐스트(broadcast)를 위한 단일 `ServiceKey`를 사용하거나, 표적(targeted) 메시징을 위한 개별 키를 사용함
+- 데몬 프로세스 액터와 통신하려면 "시스템 리셉셔니스트(system receptionist)"를 사용함
+  - 브로드캐스트(broadcast)에는 단일 `ServiceKey`를, 특정 액터에 보내는(targeted) 메시징에는 개별 키를 사용함
 
 #### 동적 스케일링 (Dynamic Scaling)
 
-- `initWithContext` 메서드는 `ChangeNumberOfProcesses` 명령을 받는 `ActorRef[ShardedDaemonProcessCommand]`를 반환하여 런타임(runtime) 재조정(rescaling)을 가능하게 함
+- `initWithContext` 메서드는 `ActorRef[ShardedDaemonProcessCommand]`를 반환하며, 여기에 `ChangeNumberOfProcesses` 명령을 보내 런타임(runtime)에 프로세스 수를 재조정(rescaling)할 수 있음
   - 이 작업은 액터들이 정상 종료 절차를 수행하므로 오래 걸릴 수 있음
-  - 동시(concurrent) 재조정 요청은 실패 응답을 반환함
+  - 동시에(concurrent) 재조정을 요청하면 실패 응답을 반환함
 
-- 롤링 업그레이드: 정적(static) 워커 수에서 동적(dynamic) 워커 수로의 전환은 지원됨
-  - 단, 동적에서 정적으로의 전환은 클러스터 전체 재시작이 필요함
+- 롤링 업그레이드: 정적(static) 워커 수에서 동적(dynamic) 워커 수로 전환할 수 있음
+  - 단, 동적에서 정적으로 전환하려면 클러스터 전체를 재시작해야 함
 
 #### 프로세스를 같은 위치에 배치하기 (Colocating Processes)
 
-- `ConsistentHashingShardAllocationStrategy`를 사용하면 인덱스(index)를 공유하는 프로세스들을 노드 전반에서 같은 위치에 배치할 수 있어, 자원 공유 시나리오에 유리함
-  - 각 데몬 프로세스 이름은 자체 전략 인스턴스를 필요로 하며, 전략을 공유할 수 없음
+- `ConsistentHashingShardAllocationStrategy`를 사용하면 인덱스(index)를 공유하는 프로세스들을 노드 전반에서 같은 위치에 배치할 수 있어, 자원을 공유할 때 유리함
+  - 데몬 프로세스 이름마다 별도의 전략 인스턴스가 필요하며, 전략을 공유할 수 없음
 
 #### 확장성 한계
 
@@ -1266,14 +1263,14 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 
 - 샤딩 패턴 (Sharding)
 
-  - 신뢰성 있는 전달은 클러스터 샤딩(Cluster Sharding)과 통합되어, 발행자에서 샤딩된 소비자로의 시나리오를 지원함
+  - 신뢰성 있는 전달은 클러스터 샤딩(Cluster Sharding)과 통합되어, 발행자가 샤딩된 소비자에게 메시지를 보내는 경우도 지원함
     - 노드/시스템당 하나의 `ShardingProducerController`가 `entityId`로 식별되는 여러 샤딩 엔티티로 메시지를 보냄
 
   - 구성 요소: `ShardingProducerController`가 각 샤딩 엔티티를 감싸는 `ShardingConsumerController`로 메시지를 보냄
     - 둘 사이에 명시적 등록은 필요 없음
 
   - 선택적 전송: `RequestNext`는 수요가 있는 엔티티 정보를 포함함
-    - 발행자는 현재 수요가 없는 엔티티(메시지가 버퍼링됨)나, 심지어 완전히 새로운 엔티티로도 보낼 수 있음
+    - 발행자는 현재 수요가 없는 엔티티(메시지가 버퍼링됨)나 완전히 새로운 엔티티로도 보낼 수 있음
 
   - 로컬 요건: 발행자와 `ShardingProducerController`는 같은 위치에 있어야 함
 
@@ -1296,13 +1293,13 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 - 확인 대기 중 메시지 스태싱(stashing)
 - 재전달 시 중복 제거
 
-- 두 컨트롤러는 각자의 비즈니스 액터와 같은 위치에 있어야 하며, 컨트롤러 프로토콜과 비즈니스 프로토콜 간 매핑을 위해 메시지 어댑터(message adapter)를 통해 통신함
+- 두 컨트롤러는 각자의 비즈니스 액터와 같은 위치에 있어야 하며, 컨트롤러 프로토콜과 비즈니스 프로토콜을 매핑하는 메시지 어댑터(message adapter)로 통신함
 
 #### 흐름 제어와 확인
 
 - 흐름 제어는 소비자 주도(consumer-driven) 방식임
   - `ConsumerController`가 `RequestNext` 메시지로 용량(capacity)을 요청함
-  - 발행자는 이 요청을 존중하여 메일박스(mailbox)의 큐 포화(saturation)를 방지함
+  - 발행자가 이 요청에 맞춰 보내므로 메일박스(mailbox)의 큐가 포화(saturation)되지 않음
 
 - 확인 패턴: 소비자는 `Delivery(message, confirmTo)`를 받아 메시지를 처리한 뒤, `confirmTo`로 `ConsumerController.Confirmed`를 보냄
   - 확인이 도착하기 전까지는 다음 메시지가 전달되지 않음
@@ -1311,7 +1308,7 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 
 #### 큰 메시지 청킹 (Chunking Large Messages)
 
-- 점대점 패턴에서, `akka.reliable-delivery.producer-controller.chunk-large-messages`(바이트 단위)를 초과하는 메시지는 `ProducerController`에 의해 자동으로 작은 조각(piece)으로 분할됨
+- 점대점 패턴에서, `akka.reliable-delivery.producer-controller.chunk-large-messages`(바이트 단위)를 초과하는 메시지는 `ProducerController`가 자동으로 작은 조각(piece)으로 분할함
   - `ConsumerController`가 이를 투명하게(transparently) 재조립함
 
 - 이점: 큰 메시지의 직렬화가 작은 메시지를 지연시키는 헤드 오브 라인 블로킹(head-of-line blocking)을 방지함
@@ -1326,8 +1323,7 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 - `EventSourcedProducerQueue`(`akka-persistence-typed` 소속)는 이벤트 소싱을 사용해 미확인 메시지를 영속화함
   - 발행자 JVM이 크래시하면, 동일한 `PersistenceId`로 재시작 시 메시지가 재전달됨
 
-- 성능 비용: 내구성은 상당한 오버헤드를 추가함
-  - 메시지마다 영속화 연산이 수반됨
+- 성능 비용: 메시지마다 영속화 연산이 필요하므로 오버헤드가 상당함
 
 - 고유 식별자: `PersistenceId`는 발행자마다 전역적으로 고유해야 함
   - 클러스터 싱글톤이나 네이밍 규칙을 갖춘 노드별 발행자를 통해 보장할 수 있음
@@ -1338,7 +1334,7 @@ ShardedDaemonProcess(system).init("TagProcessors", tags.size, id => TagProcessor
 #### Ask 기반 확인 (Ask-Based Confirmation)
 
 - `sendNextTo`를 통한 `tell` 대신, 발행자는 `askNextTo`와 함께 `context.ask`를 사용하여 메시지를 `MessageWithConfirmation`으로 감쌀 수 있음
-  - 응답은 내구성 큐가 활성화된 경우 성공적인 영속화를, 그렇지 않은 경우 소비자의 완전한 처리를 확인해 줌
+  - 응답은 내구성 큐가 활성화되어 있으면 메시지가 영속화되었음을, 그렇지 않으면 소비자가 처리를 완료했음을 뜻함
 
 #### 설정
 

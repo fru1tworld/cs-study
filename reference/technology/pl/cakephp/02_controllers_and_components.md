@@ -94,7 +94,7 @@ class RecipesController extends AppController {
   - `app/View/Recipes/search.ctp`
 - 뷰 파일 이름 컨벤션: 액션 이름을 소문자 + 언더스코어로 바꾼 형태
 - 액션은 보통 `Controller::set()`으로 `View`가 렌더링에 쓸 컨텍스트를 만듦
-- 액션이 끝나면 CakePHP가 뷰 렌더링과 전달을 자동 처리함 → 수동으로 뷰를 만들고 렌더링할 필요 없음
+- 액션이 끝나면 CakePHP가 뷰를 자동으로 렌더링해 전달함
 - 기본 렌더링을 건너뛰는 방법
   - 액션에서 문자열(또는 문자열로 변환 가능한 객체)을 반환 → 응답 본문으로 사용됨
   - 완성된 `CakeResponse` 객체를 반환
@@ -187,7 +187,7 @@ $this->set('title_for_layout', 'This is the page title');
 
 ##### `Controller::render(string $view, string $layout)`
 
-- 요청된 액션 끝에서 자동 호출됨
+- `$this->autoRender`를 false로 하지 않는 한 요청된 모든 액션 끝에서 자동 호출됨
 - `set()`으로 넘긴 데이터를 사용해 뷰 로직을 수행하고, 뷰를 `View::$layout` 안에 넣어 사용자에게 제공함
 - 기본 뷰 파일은 컨벤션으로 결정됨
   - `RecipesController`의 `search()` 액션이면 `/app/View/Recipes/search.ctp`
@@ -203,7 +203,6 @@ class RecipesController extends AppController {
 }
 ```
 
-- `$this->autoRender`를 false로 하지 않는 한 모든 액션 후 자동 호출됨
 - `$view`로 다른 뷰 파일 지정 가능
 - `$view`가 '/'로 시작하면 `/app/View` 기준 상대 경로의 뷰 또는 엘리먼트로 간주됨 → 엘리먼트 직접 렌더링 가능, AJAX 호출에 유용함
 
@@ -342,7 +341,7 @@ http://www.example.com/orders/confirm?product=pizza&quantity=5#top
 
 - 현재 요청의 referer URL 반환
 - `$default`: HTTP_REFERER를 읽을 수 없을 때 사용할 기본 URL
-- 다음 대신
+- referer를 직접 검사하는 다음 코드는
 
 ```php
 class UserController extends AppController {
@@ -356,7 +355,7 @@ class UserController extends AppController {
 }
 ```
 
-- 이렇게 작성 가능함
+- `$default`를 넘겨 이렇게 줄일 수 있음
 
 ```php
 class UserController extends AppController {
@@ -616,7 +615,7 @@ class ArticlesController extends AppController {
 
 - 2.0에서 새로 도입된 객체임
 - 이전 버전에서는 배열로 표현되었고 관련 메서드가 `RequestHandlerComponent`, `Router`, `Dispatcher`, `Controller`에 흩어져 있었음
-- 요청 정보에 대한 권위 있는 단일 객체가 없었음 → 2.0부터 `CakeRequest`, `CakeResponse`가 이 역할을 함
+- 요청 정보의 기준이 되는 단일 객체가 없었음 → 2.0부터 `CakeRequest`, `CakeResponse`가 이 역할을 함
 
 ### CakeRequest
 
@@ -897,7 +896,7 @@ CakeRequest::acceptLanguage('es-es');
 #### 응답 클래스 교체
 
 - 기본은 `CakeResponse`
-- 애플리케이션 전용 클래스로 바꾸려면 `app/webroot/index.php`에서 `CakeResponse`를 교체함 → 모든 컨트롤러가 `CustomResponse` 사용
+- 애플리케이션 전용 클래스(예: `CustomResponse`)로 바꾸려면 `app/webroot/index.php`에서 `CakeResponse`를 교체함 → 모든 컨트롤러가 교체한 클래스를 사용함
 - 컨트롤러에서 `$this->response`를 설정해 인스턴스를 교체할 수도 있음
 - 테스트 시 `header()`와 상호작용하는 메서드를 stub할 때 유용함
 
@@ -1015,7 +1014,7 @@ public function index() {
 #### HTTP 캐시 세부 조정
 
 - HTTP 캐시는 애플리케이션 속도를 높이는 가장 쉬운 방법 중 하나임
-- 수정 시간, 엔터티 태그 같은 헤더만 설정해 클라이언트가 캐시 사본 사용 여부를 판단하도록 도움
+- 수정 시간, 엔터티 태그 같은 헤더만 설정하면 클라이언트가 이를 보고 캐시 사본을 쓸지 판단함
 - 캐싱/무효화 로직을 직접 짜지 않고 HTTP의 두 모델(만료 expiration, 검증 validation)을 사용함
 - `cache()` 외에도 여러 메서드로 브라우저나 리버스 프록시 캐싱용 헤더를 조정 가능함
 
@@ -1109,8 +1108,7 @@ $this->response->vary('Accept-Language');
 
 #### CakeResponse와 테스트
 
-- 컨트롤러와 컴포넌트 테스트가 쉬워지는 것이 큰 장점임
-- 컨트롤러/컴포넌트가 `CakeResponse`에 위임하므로 객체 하나만 mock하면 됨
+- 컨트롤러와 컴포넌트가 응답 처리를 `CakeResponse`에 위임하므로 객체 하나만 mock하면 되어 테스트가 쉬움
 
 ```php
 public function testSomething() {
@@ -1159,7 +1157,7 @@ $location = $this->response->location();
 
 - 컴포넌트는 컨트롤러 간에 공유되는 로직 패키지임
 - 코어 컴포넌트를 쓰거나 직접 만들 수 있음
-- 컨트롤러 사이에 코드를 복사하고 싶어진다면 컴포넌트로 만드는 것을 고려해야 함
+- 컨트롤러 사이에 코드를 복사하게 된다면 컴포넌트로 만드는 것을 고려해야 함
 - 컨트롤러 코드를 깔끔하게 유지하고 프로젝트 간 코드 재사용이 가능해짐
 
 ### 컴포넌트 설정
@@ -1302,7 +1300,7 @@ public $components = array(
 );
 ```
 
-- precision, randomGenerator 배열이 `MathComponent::__construct()`의 두 번째 인자로 전달됨
+- precision, randomGenerator를 담은 배열이 `MathComponent::__construct()`의 두 번째 인자로 전달됨
 - 컨벤션상 배열 키가 컴포넌트 public 속성과 같으면 해당 속성에 값이 설정됨
 
 #### 컴포넌트 안에서 다른 컴포넌트 사용
@@ -1623,7 +1621,7 @@ if (!$this->Auth->loggedIn()) {
 #### 비밀번호 해싱
 
 - AuthComponent는 더 이상 모든 비밀번호를 자동 해싱하지 않음
-  - 검증 등 흔한 작업을 어렵게 만들었기 때문임
+  - 자동 해싱 때문에 검증 등 흔한 작업이 어려웠기 때문임
 - 평문 비밀번호는 **절대** 저장하지 말고 저장 전 항상 해싱해야 함
 - 2.4부터 해시 생성/검사를 password hasher 클래스에 위임함
   - 인증 객체의 `passwordHasher` 설정으로 지정
@@ -1788,11 +1786,10 @@ public function logout() {
 #### 인가 핸들러 설정
 
 - `$this->Auth->authorize`로 설정, 하나 이상 가능
-- 선언 순서대로 호출됨
 - 핸들러 반환값
   - 검사 불가 또는 실패: false
   - 성공: true
-- 하나가 통과할 때까지 순서대로 호출, 모두 실패하면 사용자는 이전 페이지로 리다이렉트됨
+- 하나가 통과할 때까지 선언 순서대로 호출, 모두 실패하면 사용자는 이전 페이지로 리다이렉트됨
 - 예외를 던져 인가 전체를 중단 가능, 던진 예외는 직접 처리해야 함
 
 ```php
@@ -2030,7 +2027,7 @@ $id = $this->Auth->user('id');
 
 - `SessionComponent(ComponentCollection $collection, array $settings = array())`
 - 페이지 요청 간에 클라이언트 데이터를 유지하는 방법을 제공함
-- `$_SESSION`의 래퍼 역할과 관련 함수의 편의 메서드를 제공함
+- `$_SESSION`을 감싸는 래퍼이며, 관련 함수의 편의 메서드도 제공함
 - 세션 설정 방법은 Session configuration 문서 참고
 
 ### 세션 데이터 다루기
@@ -2069,7 +2066,7 @@ $green = $this->Session->read('Person.eyeColor');
 
 #### `consume($name)`
 
-- 세션 값을 읽고 삭제함 → 읽기와 삭제를 한 번에 처리할 때 유용함
+- 세션 값을 읽으면서 한 번에 삭제함
 
 #### `check($name)`
 
@@ -2093,7 +2090,7 @@ $this->Session->delete('Person');
 #### `destroy()`
 
 - 세션 쿠키와 임시 파일 시스템의 모든 세션 데이터를 삭제함
-- PHP 세션을 파괴한 뒤 새 세션을 생성함
+- PHP 세션을 파기한 뒤 새 세션을 생성함
 
 ```php
 $this->Session->destroy();
@@ -2187,7 +2184,7 @@ $this->Session->setFlash(
 - `FlashComponent(ComponentCollection $collection, array $config = array())`
 - 폼 처리나 데이터 확인 후 표시할 일회성 알림 메시지(flash message)를 설정함
 - 메시지를 `$_SESSION`에 기록하고, 뷰에서 FlashHelper로 렌더링함
-- `SessionComponent`의 `setFlash()`를 대체하며 그 대신 사용해야 함
+- `SessionComponent`의 `setFlash()` 대신 사용해야 함
 
 ### 플래시 메시지 설정
 
@@ -2254,7 +2251,7 @@ $this->Flash->warning('My message', array('plugin' => 'PluginName'));
 > 원문: https://book.cakephp.org/2/en/core-libraries/components/security-component.html
 
 - `SecurityComponent(ComponentCollection $collection, array $settings = array())`
-- 애플리케이션에 더 엄격한 보안을 쉽게 통합하는 컴포넌트임
+- 애플리케이션에 더 엄격한 보안을 적용하는 컴포넌트임
 - 제공 기능
   - 허용 HTTP 메서드 제한
   - CSRF 보호
@@ -2320,7 +2317,6 @@ public function blackhole($type) {
 
 - `$allowedControllers`: 이 컨트롤러로 요청을 보낼 수 있는 컨트롤러 목록
 - `$allowedActions`: 이 컨트롤러 액션으로 요청을 보낼 수 있는 액션 목록
-- 컨트롤러 간 요청 제어에 사용함
 
 ### 폼 변조 방지
 
@@ -2686,10 +2682,9 @@ public $components = array(
 > 원문: https://book.cakephp.org/2/en/core-libraries/components/pagination.html
 
 - `PaginatorComponent(ComponentCollection $collection, array $settings = array())`
-- 수백, 수천 개 레코드를 적절한 수로 나눠 보여주는 것은 모든 애플리케이션의 핵심 과제임
-- CakePHP는 데이터 페이지네이션을 빠르고 쉽게 제공함
-- 컨트롤러: 컴포넌트가 페이지네이션 쿼리 구성을 쉽게 만듦
-- 뷰: `PaginatorHelper`가 페이지 링크/버튼 생성을 쉽게 만듦
+- 수백, 수천 개 레코드를 적절한 수로 나눠 보여줄 때 사용함
+- 컨트롤러: 컴포넌트가 페이지네이션 쿼리 구성을 도움
+- 뷰: `PaginatorHelper`가 페이지 링크/버튼 생성을 도움
 
 ### 쿼리 설정
 
@@ -2872,7 +2867,7 @@ public function paginateCount($conditions = null, $recursive = 0,
 }
 ```
 
-- 사실 위 paginate 메서드는 필요 없었음 → `$paginate`에 `group` 키만 추가하면 됨
+- 위 예는 paginate 메서드를 오버라이드하지 않고 `$paginate`에 `group` 키만 추가해도 됨
 
 ```php
 /**
@@ -3047,7 +3042,7 @@ public function beforeFilter() {
 
 #### `write(mixed $key, mixed $value = null, boolean $encrypt = true, mixed $expires = null)`
 
-- 쿠키 컴포넌트의 핵심 메서드임
+- 쿠키에 값을 기록함
 - `$key`: 쿠키 변수 이름, `$value`: 저장할 정보
 
 ```php
@@ -3122,7 +3117,7 @@ $this->Cookie->delete('foo.bar');
 
 #### `destroy()`
 
-- 현재 쿠키 파괴
+- 현재 쿠키 파기
 
 #### `type($type)`
 

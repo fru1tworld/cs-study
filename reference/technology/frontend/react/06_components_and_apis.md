@@ -47,7 +47,7 @@
 
 ### 옵저버 관리
 
-- `observeUsing(observer)`: 모든 첫 번째 수준 DOM 자식을 관찰 시작함
+- `observeUsing(observer)`: 모든 첫 번째 수준 DOM 자식의 관찰을 시작함
   - `IntersectionObserver` 또는 `ResizeObserver` 전달
   - `undefined` 반환
 - `unobserveUsing(observer)`: 관찰을 중지함
@@ -224,7 +224,7 @@ function FormFields({ children }) {
 
 ## 개요
 
-- `<Profiler>`는 React 트리의 렌더링 성능을 프로그래밍 방식으로 측정할 수 있게 해주는 컴포넌트임
+- `<Profiler>`는 React 트리의 렌더링 성능을 프로그래밍 방식으로 측정하는 컴포넌트임
 
 ```js
 <Profiler id="App" onRender={onRender}>
@@ -327,7 +327,7 @@ root.render(
 - 클래스 컴포넌트: `constructor`, `render`, `shouldComponentUpdate`
 - 예외: `useActionState`의 `reducerAction`은 부수 효과를 허용하도록 설계되어 두 번 호출되지 않음 ([「reducerAction 함수」](05_hooks_reference.md#reduceraction-함수))
 
-함수 호출 외에 Effect는 추가 setup+cleanup 사이클을 한 번 더 거치고, ref 콜백도 추가 설정+클린업 사이클을 한 번 더 거친다([「ref 콜백 함수」](#ref-콜백-함수)). 각 Hook의 주의사항에 적힌 Strict Mode 동작은 이 목록을 Hook별로 풀어 쓴 것이다.
+함수 호출 외에 Effect와 ref 콜백([「ref 콜백 함수」](#ref-콜백-함수))도 설정과 클린업 사이클을 한 번씩 더 거친다. 각 Hook의 주의사항에 적힌 Strict Mode 동작은 이 목록을 Hook별로 풀어 쓴 것이다.
 
 ## 부분 적용
 
@@ -404,7 +404,7 @@ export default function StoryTray({ stories }) {
 
 ## 개요
 
-- `<Suspense>`는 자식 컴포넌트의 로딩이 완료될 때까지 폴백 UI를 표시할 수 있게 해주는 컴포넌트임
+- `<Suspense>`는 자식 컴포넌트의 로딩이 완료될 때까지 폴백 UI를 표시하는 컴포넌트임
 
 ```js
 <Suspense fallback={<Loading />}>
@@ -572,7 +572,7 @@ return (
 
 - `display: "none"` CSS가 적용됨
 - Effect가 파괴되고 구독이 정리됨
-- 자식은 새로운 props에 대해 여전히 리렌더링됨 (더 낮은 우선순위로)
+- 자식은 새 props를 받으면 더 낮은 우선순위로 계속 리렌더링됨
 - DOM은 보존되지만 숨겨짐
 - 컴포넌트 상태가 보존됨
 
@@ -766,7 +766,7 @@ import {ViewTransition} from 'react';
   - `"none"`: 해당 타입의 애니메이션을 비활성화함
   - `<classname>`: View Transition 스타일링용 커스텀 CSS 클래스
   - Transition Type 키를 가진 객체: `{[type]: value, default: value}`
-- `default`가 `"none"`이면 명시적으로 나열하지 않는 한 모든 다른 트리거도 비활성화됨
+- `default`가 `"none"`이면 명시적으로 나열한 트리거를 제외하고 모두 비활성화됨
 - `layout`도 같은 형식의 값을 받음(`addTransitionType`의 타입 매핑 대상에 포함됨)
 
 ### 객체 예시
@@ -1233,7 +1233,7 @@ function App() {
 
 ## 개요
 
-- `lazy`는 컴포넌트의 코드를 처음 렌더링될 때까지 지연 로딩할 수 있게 해주는 함수임
+- `lazy`는 컴포넌트가 처음 렌더링될 때까지 코드 로딩을 미루는 함수임
 
 ```js
 const SomeComponent = lazy(load)
@@ -1332,7 +1332,7 @@ function Editor() {
 
 ## 개요
 
-- `memo`는 props가 변경되지 않았을 때 컴포넌트의 리렌더링을 건너뛸 수 있게 해주는 함수임
+- `memo`는 props가 변경되지 않았을 때 컴포넌트의 리렌더링을 건너뛰게 하는 함수임
 - React Compiler가 활성화되면 자동으로 동등한 최적화를 적용하므로 수동 `memo`가 불필요해짐
   - 자세한 내용은 [「useMemo, useCallback, React.memo를 어떻게 해야 하는가」](08_server_components_rules_legacy.md#usememo-usecallback-reactmemo를-어떻게-해야-하는가)를 참고한다.
 
@@ -1353,7 +1353,7 @@ const MemoizedComponent = memo(SomeComponent, arePropsEqual?)
 
 ### 반환값
 
-- 동일하게 동작하되 props가 변경되지 않으면 부모 리렌더링 시 항상 리렌더링하지 않는 새 React 컴포넌트
+- 동일하게 동작하되, 부모가 리렌더링되어도 props가 변경되지 않았으면 항상 리렌더링되지는 않는 새 React 컴포넌트
 
 ## props 변경이 없을 때 리렌더링 건너뛰기
 
@@ -1460,7 +1460,7 @@ function arePropsEqual(oldProps, newProps) {
 
 ## 개요
 
-- `startTransition`은 상태 업데이트를 Transition으로 표시하여 UI의 일부를 백그라운드에서 렌더링할 수 있게 해주는 함수임
+- `startTransition`은 상태 업데이트를 Transition으로 표시하여 UI의 일부를 백그라운드에서 렌더링하게 하는 함수임
 
 ```js
 startTransition(action)
@@ -1515,7 +1515,7 @@ Transition은 리렌더링 중에도 UI의 반응성을 유지하므로, 사용�
 
 ## 개요
 
-- `use`는 Promise 또는 컨텍스트의 값을 읽을 수 있게 해주는 React API임
+- `use`는 Promise 또는 컨텍스트의 값을 읽는 React API임
 
 ```js
 const value = use(resource);
@@ -1553,7 +1553,6 @@ const value = use(resource);
 
 - 컴포넌트 또는 훅 내부에서 호출해야 함
 - try-catch 블록 내에서 호출할 수 없음 -- 대신 Error Boundary를 사용해야 함
-- `use`에 전달되는 Promise는 리렌더링 간에 동일한 인스턴스가 재사용되도록 캐시해야 함
 - 서버 컴포넌트에서 클라이언트 컴포넌트로 Promise를 전달할 때 해결된 값은 직렬화 가능해야 함
 
 ## 사용 패턴
@@ -1584,7 +1583,7 @@ const value = use(resource);
 
 ## 개요
 
-- `cache`는 React 서버 컴포넌트에서 데이터 가져오기나 계산의 결과를 캐시할 수 있게 해주는 함수임
+- `cache`는 React 서버 컴포넌트에서 데이터 가져오기나 계산의 결과를 캐시하는 함수임
   - 서버 컴포넌트 자체는 [「1.1 Server Components」](08_server_components_rules_legacy.md#11-server-components)를 참고한다.
 
 ```js
@@ -1601,13 +1600,13 @@ const cachedFn = cache(fn);
 ### 반환값
 
 - 동일한 타입 시그니처를 가진 `fn`의 캐시된 버전
-  - 호출 시 캐시를 먼저 확인하고, 캐시된 결과가 있으면 반환하며, 없으면 `fn`을 호출하여 결과를 저장하고 반환함
+  - 호출하면 캐시를 먼저 확인해 결과가 있으면 그대로 반환하고, 없으면 `fn`을 호출해 결과를 저장한 뒤 반환함
 
 ## 주의사항
 
 - React는 각 서버 요청마다 모든 메모이제이션된 함수의 캐시를 무효화함
 - `cache`를 같은 함수에 여러 번 호출하면 서로 다른 메모이제이션된 함수가 반환되며 캐시를 공유하지 않음
-- `cachedFn`은 에러도 캐시함 -- `fn`이 특정 인수에 대해 에러를 던지면 에러가 캐시되어 재발생함
+- `cachedFn`은 에러도 캐시함 -- `fn`이 특정 인수에 대해 에러를 던지면, 같은 인수로 다시 호출할 때 캐시된 에러를 다시 던짐
 - 서버 컴포넌트 전용임
 - 인수의 얕은 동등성 검사에 `Object.is`를 사용함
 
@@ -1641,7 +1640,7 @@ const cachedFn = cache(fn);
 
 ## 개요
 
-- `act`는 대기 중인 React 업데이트를 적용한 후 단언(assertion)을 수행할 수 있게 해주는 테스트 헬퍼임
+- `act`는 단언(assertion)을 수행하기 전에 대기 중인 React 업데이트를 적용하는 테스트 헬퍼임
 
 ```js
 await act(async actFn)
@@ -1736,7 +1735,7 @@ const stack = captureOwnerStack();
 
 ## 개요
 
-- `addTransitionType`은 전환의 원인을 지정할 수 있게 해주는 함수임 (Canary/실험적)
+- `addTransitionType`은 전환의 원인을 지정하는 함수임 (Canary/실험적)
 
 ```js
 addTransitionType(type: string): void
@@ -1757,7 +1756,7 @@ addTransitionType(type: string): void
 
 - 여러 전환이 결합되면 모든 Transition Type이 수집됨
 - 하나의 Transition에 여러 타입을 추가할 수 있음
-- Transition Type은 각 커밋 후 초기화됨 -- Suspense 폴백은 `startTransition` 이후의 타입을 연관시키지만 콘텐츠 표시 시에는 연관시키지 않음
+- Transition Type은 각 커밋 후 초기화됨 -- Suspense 폴백에는 `startTransition` 이후의 타입이 연관되지만, 콘텐츠가 표시될 때는 연관되지 않음
 - `startTransition`의 콜백 내에서 호출해야 함
 
 ## 커스터마이징 방법 3가지
@@ -2770,8 +2769,6 @@ export default function FruitPicker() {
 
 ## 주의사항
 
-- `<textarea>something</textarea>` 형태의 children은 허용되지 않음
-  - `defaultValue`를 사용해야 함
 - 제어/비제어 규칙은 [「input」](#input)의 주의사항과 같음
 
 ## 사용 예시

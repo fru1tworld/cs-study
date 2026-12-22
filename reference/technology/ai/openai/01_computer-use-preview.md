@@ -20,7 +20,7 @@ OpenAI의 Computer Use 기능은 Responses API의 `computer_use` 도구 타입�
 
 ## 3. Preview 단계의 의미
 
-이름의 "preview"는 정식 GA(General Availability) 이전의 초기 공개 단계라는 뜻이다. 프리뷰 단계 모델은 다음과 같은 제약이 있을 수 있으므로, API 변경 가능성과 실패 시 재시도·폴백 방식을 함께 고려해야 한다.
+이름의 "preview"는 정식 GA(General Availability) 이전의 초기 공개 단계라는 뜻이다. 프리뷰 단계 모델에는 다음과 같은 제약이 있을 수 있다.
 
 - API 형태 변경 가능성: 정식 출시 전까지 요청/응답 스키마가 바뀔 수 있음
 - 제한된 가용성: 접근 권한 신청이나 사용량 제한이 걸려 있을 수 있음
@@ -47,8 +47,6 @@ Computer Use 기능은 모델이 제안한 액션을 실제 환경에서 실행�
 - OpenAI
   - 기능명: computer-use-preview
   - 통합 방식: Responses API의 `computer_use` 도구 타입
-
-세 벤더 모두 화면을 관찰하고 액션을 실행하는 같은 루프를 각자의 API 규칙에 맞춰 제공한다.
 
 ## 참고 자료
 

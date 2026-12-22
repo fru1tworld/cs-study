@@ -13,17 +13,15 @@
   - 추가 전용(append-only) 특성 → 높은 트랜잭션 처리율(high transaction rate), 효율적인 복제(replication) 가능
   - 액터는 저장된 이벤트를 재생(replay)함으로써 상태를 재구성(rebuild)하여 복구(recover)
 
-- 이벤트 소싱의 핵심 아이디어:
-
-- 상태(state)는 현재 시점의 스냅샷에 불과, 진실의 원천(source of truth)은 시간 순서대로 누적된 이벤트의 로그(event log)
-- 어떤 시점의 상태든 처음부터 이벤트를 순서대로 재생함으로써 재현 가능
-- 이벤트는 이미 일어난 사실(fact)을 표현 → 과거형으로 명명(예: `AccountCreated`, `MoneyDeposited`) → 이미 발생한 사실이므로 재생 도중 실패 불가
+- 상태(state)는 현재 시점의 스냅샷이며, 진실의 원천(source of truth)은 시간 순서대로 누적된 이벤트의 로그(event log)
+- 처음부터 이벤트를 순서대로 재생하면 어떤 시점의 상태든 재현 가능
+- 이벤트는 이미 일어난 사실(fact)을 표현 → 과거형으로 명명(예: `AccountCreated`, `MoneyDeposited`), 재생 도중 실패 불가
 
 <a id="eventsourcedbehavior의-구성-요소"></a>
 
 ### EventSourcedBehavior의 구성 요소
 
-- `EventSourcedBehavior` 정의에 필요한 네 가지 필수 구성 요소:
+- `EventSourcedBehavior`의 필수 구성 요소 네 가지:
 
 - 1\. PersistenceId: 백엔드 저널(journal) 및 스냅샷 저장소(snapshot store)에서 영속 액터(persistent actor)를 식별하는 안정적이고 고유한 식별자(stable unique identifier)
   - 액터의 생애 동안 변하지 않아야 함
@@ -31,7 +29,7 @@
 - 3\. CommandHandler: 들어오는 커맨드(command)를 처리하고 이펙트(Effect)를 생성(예: 이벤트를 영속화하기)
 - 4\. EventHandler: 이벤트가 영속화된 후 상태를 갱신
 
-- 이 동작(behavior)은 Command 타입에 대해 엄격하게 타입이 지정(strictly typed)됨 → Akka의 타입 시스템(type system)이 강제
+- 이 동작(behavior)이 받는 Command 타입은 엄격하게 지정(strictly typed)되며, Akka의 타입 시스템(type system)이 이를 강제
 
 - `EventSourcedBehavior`를 구성하는 의사 코드(pseudo-code)의 형태:
 
@@ -53,10 +51,10 @@ EventSourcedBehavior[Command, Event, State](
 
 커맨드(command)는 영속화하지 않는 메시지이며, 현재 상태(current state)를 기준으로 검증(validate)한다. 검증을 통과하면 커맨드의 효과(effect)를 나타내는 이벤트(event)를 만들고, 이를 영속화한 뒤 액터 상태에 적용(apply)한다.
 
-- 가장 중요한 원칙: "이벤트는 영속 액터에 재생될 때 실패할 수 없으며, 이는 커맨드와는 대조적이다(events cannot fail when being replayed to a persistent actor, in contrast to commands)."
+- 원칙: "이벤트는 영속 액터에 재생될 때 실패할 수 없으며, 이는 커맨드와는 대조적이다(events cannot fail when being replayed to a persistent actor, in contrast to commands)."
 
-- 커맨드: 거부될 수 있고(reject), 검증에 실패할 수 있음 → 외부에서 들어온 "요청"이며, 비즈니스 규칙에 의해 받아들여지거나 거절됨
-- 이벤트: 이미 검증을 통과하여 발생이 확정된 "사실" → 재생 시 검증 로직 재실행 없이 무조건 적용 → 이벤트 핸들러에는 실패 가능한 검증 로직을 두면 안 됨
+- 커맨드: 외부에서 들어온 "요청"이므로 비즈니스 규칙 검증에 실패하면 거부(reject)될 수 있음
+- 이벤트: 이미 검증을 통과하여 발생이 확정된 "사실"이므로 재생 시 검증 없이 무조건 적용 → 이벤트 핸들러에는 실패 가능한 검증 로직을 두면 안 됨
 
 - 전형적인 처리 순서:
 
@@ -91,7 +89,7 @@ EventSourcedBehavior[Command, Event, State](
 
 사이드 이펙트는 영속화가 성공한 뒤 순차적으로(sequentially) 실행되며, "최대 한 번(at-most-once)" 기준으로 동작한다. 따라서 persist가 실패하면 실행되지 않는다.
 
-> 중요: 사이드 이펙트는 영속화가 완료된 이후에만 수행되어야 함. 복구(recovery) 시에는 이벤트가 다시 재생되지만, 이때 사이드 이펙트가 다시 실행되어서는 안 됨 → 복구가 완료된 뒤에 한 번만 수행되어야 하는 사이드 이펙트는 `RecoveryCompleted` 시그널(signal)에 대한 반응으로 수행
+> 중요: 사이드 이펙트는 영속화가 완료된 이후에만 수행해야 함. 복구(recovery) 중 이벤트를 재생할 때 사이드 이펙트까지 다시 실행해서는 안 됨 → 복구가 끝난 뒤 한 번만 수행할 사이드 이펙트는 `RecoveryCompleted` 시그널(signal)을 받아 수행
 
 <a id="상태state-관리"></a>
 
@@ -118,9 +116,9 @@ EventSourcedBehavior[Command, Event, State](
 
 ### 클러스터 샤딩(Cluster Sharding)과의 통합
 
-- 이벤트 소싱은 클러스터 샤딩(Cluster Sharding)과 매끄럽게 통합 → "각 id에 대해 오직 하나의 활성 엔티티(only one active entity for each id)"만 존재하도록 보장
+- 클러스터 샤딩(Cluster Sharding)과 통합하면 "각 id에 대해 오직 하나의 활성 엔티티(only one active entity for each id)"만 존재하도록 보장
 - 동일한 영속 액터의 여러 인스턴스에서 발생하는 이벤트가 서로 뒤섞이는(interleaving) 것을 방지 → 재생(replay) 시 일관성(consistency) 유지
-- 단일 작성자 원칙(single-writer principle) 보장이 이벤트 소싱의 핵심 전제 → 클러스터 샤딩이 클러스터 전체에 걸쳐 이를 자동으로 강제
+- 이벤트 소싱은 단일 작성자 원칙(single-writer principle)을 전제로 하며, 클러스터 샤딩이 클러스터 전체에서 이를 자동으로 강제
 
 <a id="태깅tagging"></a>
 
@@ -144,11 +142,9 @@ EventSourcedBehavior[Command, Event, State](
 
 ### 응답(Reply) 패턴
 
-- 요청-응답(request-response) 상호작용을 위해, 커맨드는 응답을 위한 `ActorRef` 필드를 포함
-- `StatusReply` 타입: 성공적인 응답(successful response) 또는 검증 오류(validation error) 중 하나를 지원
-- `EventSourcedBehaviorWithEnforcedReplies` 사용 시, 타입 시스템이 모든 커맨드 핸들러가 `ReplyEffect`를 반환하도록 강제 → 응답을 깜빡 잊고 보내지 않는 실수(forgotten replies) 방지
-
-- 이 패턴 사용 → 클라이언트는 커맨드의 처리 결과(성공/실패)를 명확하게 파악, 검증 실패 같은 비즈니스 오류를 자연스럽게 전달 가능
+- 요청-응답(request-response) 상호작용에서는 커맨드에 응답받을 `ActorRef` 필드를 포함
+- `StatusReply` 타입: 성공적인 응답(successful response) 또는 검증 오류(validation error)를 전달 → 클라이언트가 커맨드의 처리 결과(성공/실패)를 파악 가능
+- `EventSourcedBehaviorWithEnforcedReplies` 사용 시, 타입 시스템이 모든 커맨드 핸들러가 `ReplyEffect`를 반환하도록 강제 → 응답을 빠뜨리는 실수(forgotten replies) 방지
 
 <a id="직렬화serialization-요구사항"></a>
 
@@ -156,7 +152,7 @@ EventSourcedBehavior[Command, Event, State](
 
 - 모든 커맨드(command), 이벤트(event), 상태(state)는 Akka의 직렬화(serialization) 메커니즘을 사용해 직렬화 가능(serializable)해야 함
 - 유연성(flexibility)과 스키마 진화(schema evolution) 지원을 위해 Jackson 직렬화(Jackson serialization) 권장
-  - 이벤트는 애플리케이션이 발전하는 동안에도 계속 읽힐 수 있어야 함 → 한 번 저장된 이벤트는 영구적으로 남으므로, 미래의 코드 버전에서도 역직렬화(deserialize) 가능해야 함
+  - 한 번 저장된 이벤트는 영구적으로 남으므로, 애플리케이션이 바뀐 뒤의 코드 버전에서도 역직렬화(deserialize) 가능해야 함
 
 <a id="저널-실패와-거부journal-failures-and-rejections"></a>
 
@@ -164,11 +160,11 @@ EventSourcedBehavior[Command, Event, State](
 
 - 기본적으로 저널(journal)이 예외(exception)를 던지면 액터는 정지(stop)
   - 특정 실패 시나리오에 대해 사용자 정의 `BackoffSupervisorStrategy`로 재정의(override) 가능(예: 백오프 후 재시도)
-- 저널 거부(journal rejection): 저널이 이벤트를 영속화하기 전에 거부하기로 결정한 경우 → `PersistRejected` 시그널로 알려짐
+- 저널 거부(journal rejection): 저널이 이벤트를 영속화하기 전에 거부한 경우 → `PersistRejected` 시그널로 알림
 - 복구 실패(recovery failure): `RecoveryFailed` 시그널을 트리거
 - 영속화 실패(persist failure): `PersistFailed` 시그널을 트리거
 
-- 각 시그널을 `receiveSignal` 핸들러로 처리하여 적절한 대응(예: 로깅, 알림, 재시도 전략) 구현 가능
+- 각 시그널은 `receiveSignal` 핸들러에서 처리(예: 로깅, 알림, 재시도 전략)
 
 <a id="원자적-쓰기atomic-writes"></a>
 
@@ -200,8 +196,8 @@ EventSourcedBehavior[Command, Event, State](
 
 #### 스냅샷(Snapshot)
 
-- 최적화를 위해, 스냅샷(snapshot)은 일정한 간격으로 상태를 포착(capture)
-  - 모든 과거 이벤트를 재생할 필요가 없어짐 → 복구 시간(recovery time)이 극적으로 감소
+- 스냅샷(snapshot)은 일정한 간격으로 상태를 포착(capture)하는 최적화
+  - 모든 과거 이벤트를 재생할 필요가 없어 복구 시간(recovery time)이 크게 감소
   - (자세한 내용은 아래 [스냅샷](#스냅샷snapshot) 섹션 참고)
 
 <a id="의존성과-설정"></a>
@@ -221,7 +217,7 @@ EventSourcedBehavior[Command, Event, State](
 
 > 원본: https://doc.akka.io/libraries/akka-core/current/typed/persistence-style.html
 
-- 이 절은 Akka에서 이벤트 소싱 엔티티를 구조화하는 모범 사례(best practice)를 다루며, 네 가지 주요 아키텍처 패턴을 중심으로 설명
+- 이벤트 소싱 엔티티를 구조화하는 모범 사례(best practice)
 
 #### 상태 안의 이벤트 핸들러 (Event handlers in the state)
 
@@ -231,14 +227,14 @@ EventSourcedBehavior[Command, Event, State](
   - `OpenedAccount` (개설된 계좌)
   - `ClosedAccount` (닫힌 계좌)
 - 각 상태 클래스는 상태 전이(transition)를 처리하는 `applyEvent` 메서드를 구현
-- 동작 수준(behavior level)의 이벤트 핸들러는 단순히 이 메서드에 위임(delegate)
+- 동작 수준(behavior level)의 이벤트 핸들러는 이 메서드에 위임(delegate)
 
 ```
 state.applyEvent(event)
 ```
 
-- 이 접근법은 상태를 핵심 비즈니스 로직(core business logic)을 담은 도메인 객체(domain object)로 취급, 이벤트 적용 로직을 관련 상태 타입에 국한
-- 예상치 못한 이벤트가 적절하지 않은 상태에 도착하면 예외(exception)를 던져 잘못된 상태 전이(invalid state transition) 방지
+- 상태를 핵심 비즈니스 로직(core business logic)을 담은 도메인 객체(domain object)로 취급하고, 이벤트 적용 로직을 관련 상태 타입 안에 둠
+- 현재 상태에서 처리할 수 없는 이벤트가 도착하면 예외(exception)를 던져 잘못된 상태 전이(invalid state transition) 방지
 
 #### 상태 안의 커맨드 핸들러 (Command handlers in the state)
 
@@ -250,29 +246,28 @@ state.applyEvent(event)
 state.applyCommand(cmd)
 ```
 
-- 커맨드 처리가 비즈니스 상태 생애 주기와 밀접하게 대응될 때 이 방식이 적합 → 서로 다른 상태가 동일한 커맨드에 자연스럽게 다르게 반응
+- 같은 커맨드라도 상태마다 다르게 반응하는 등, 커맨드 처리가 비즈니스 상태의 생애 주기와 밀접하게 대응할 때 적합
 
 #### 선택적 초기 상태 (Optional initial state)
 
 - 별도의 빈 상태 클래스(empty state class)를 만드는 대신, 초기 상태로 `None` 또는 `null` 사용 가능
   - `null`을 `emptyState`로 사용할 경우, 핸들러는 상태 메서드에 위임하기 전에 `null` 여부를 확인해야 함
   - Scala 애플리케이션에서는 `Option[State]`를 사용하고 핸들러 계층에서 패턴 매칭(pattern matching) 수행 가능
-- 이 접근법은 빈 상태에 의미 있는 연산이나 데이터가 없을 때 보일러플레이트(boilerplate) 감소
-  - 보통 첫 번째 커맨드가 정상 운영 전에 초기 상태를 생성
+- 빈 상태에 의미 있는 연산이나 데이터가 없을 때 보일러플레이트(boilerplate)를 줄이는 방법
+  - 보통 첫 번째 커맨드가 초기 상태를 생성한 뒤 정상 운영 시작
 
 #### 가변 상태 (Mutable state)
 
 - 불변 상태(immutable state, 변경 시 새 인스턴스를 생성)가 일반적으로 선호되지만, 가변 상태(mutable state)도 사용 가능
-- 가장 중요한 제약: 가변 상태 인스턴스를 절대 액터 간 메시지로 보내지 말 것 → 응답(reply)과 통신(communication)에는 반드시 불변 타입(immutable type) 사용
-- 가변 상태를 사용할 때 `emptyState` 메서드는 호출할 때마다 새로운 인스턴스(fresh instance)를 반환해야 함 → 실패 복구(failure recovery) 도중 올바른 동작 보장
+- 가변 상태 인스턴스는 절대 액터 간 메시지로 보내지 말 것 → 응답(reply)과 통신(communication)에는 반드시 불변 타입(immutable type) 사용
+- 가변 상태를 사용할 때 `emptyState` 메서드는 호출할 때마다 새로운 인스턴스(fresh instance)를 반환해야 실패 복구(failure recovery) 도중에도 올바르게 동작
 
 #### Java 21 기능 활용하기 (Leveraging Java 21 features)
 
 - Java 21 이상을 대상으로 하는 프로젝트는 `EventSourcedOnCommandBehavior`를 확장하여 switch 패턴 매칭(switch pattern matching) 활용 가능
-- `sealed` 커맨드 및 이벤트 인터페이스와 결합 → 모든 커맨드 및 이벤트 타입이 처리되었는지 컴파일 타임에 검증(compile-time verification) 가능
-- `onCommand`와 `onEvent` 메서드는 중첩된(nested) switch 식(expression)을 사용하여 빌더 기반(builder-based) 등록을 대체
-  - 이 접근법은 보일러플레이트를 제거하면서 컴파일 타임 완전성 검사(exhaustiveness checking) 보장
-  - 레코드(record)와도 자연스럽게 짝을 이루어 간결한 타입 정의 가능
+- `sealed` 커맨드 및 이벤트 인터페이스와 결합하면 모든 커맨드 및 이벤트 타입을 처리했는지 컴파일 타임에 검증(compile-time verification, exhaustiveness checking) 가능
+- `onCommand`와 `onEvent` 메서드는 빌더 기반(builder-based) 등록 대신 중첩된(nested) switch 식(expression)을 사용하므로 보일러플레이트 감소
+  - 레코드(record)를 함께 쓰면 타입을 간결하게 정의 가능
 
 ### 스냅샷(Snapshot)
 
@@ -280,18 +275,18 @@ state.applyCommand(cmd)
 
 #### 개요
 
-- 긴 이벤트 로그(long event log)와 늘어난 복구 시간(extended recovery time)을 겪는 영속 액터는 스냅샷(snapshot)의 혜택을 받을 수 있음
+- 이벤트 로그가 길어져(long event log) 복구 시간이 늘어난(extended recovery time) 영속 액터에는 스냅샷(snapshot)이 유용할 수 있음
 - 문서 표현: "영속 액터는 N개의 이벤트마다 또는 주어진 상태의 술어(predicate)가 충족될 때 내부 상태의 스냅샷을 저장할 수 있다(Persistent actors can save snapshots of internal state every N events or when a given predicate of the state is fulfilled)."
 
 #### 기본 스냅샷 동작
 
-스냅샷은 주기적으로 액터 상태를 저장해 복구할 때 재생해야 하는 이벤트 수를 줄인다. 복구 과정은 다음과 같다. "영속 액터는 가장 최근에 저장된 스냅샷(latest saved snapshot)을 사용하여 상태를 초기화한다. 그 이후, 스냅샷 이후의 이벤트들이 이벤트 핸들러를 통해 재생되어 영속 액터를 현재(즉 최신) 상태로 복구한다." 전체 이벤트를 처음부터 읽지 않아도 되므로 복구 시간을 단축할 수 있다.
+스냅샷은 주기적으로 액터 상태를 저장해 복구할 때 재생해야 하는 이벤트 수를 줄인다. 복구 과정은 다음과 같다. "영속 액터는 가장 최근에 저장된 스냅샷(latest saved snapshot)을 사용하여 상태를 초기화한다. 그 이후, 스냅샷 이후의 이벤트들이 이벤트 핸들러를 통해 재생되어 영속 액터를 현재(즉 최신) 상태로 복구한다."
 
 #### 스냅샷 선택 기준 (Snapshot selection criteria)
 
 - 기본적으로 복구는 가장 최신 스냅샷을 사용 → 개발자는 이 동작을 재정의(override) 가능
   - 스냅샷 기반 복구를 완전히 비활성화하려면 `SnapshotSelectionCriteria.none()` 사용
-  - 이 접근법은 "스냅샷 직렬화 형식(snapshot serialization format)이 호환되지 않는 방식으로 변경된 경우(if snapshot serialization format has changed in an incompatible way)" 유용
+  - "스냅샷 직렬화 형식(snapshot serialization format)이 호환되지 않는 방식으로 변경된 경우(if snapshot serialization format has changed in an incompatible way)" 유용
 
 #### 스냅샷 저장소 설정 (Snapshot store configuration)
 
@@ -304,20 +299,19 @@ state.applyCommand(cmd)
 
 #### snapshotWhen 과 RetentionCriteria
 
-- 스냅샷을 트리거하는 방법 크게 두 가지:
+- 스냅샷을 트리거하는 두 가지 방법:
 
 - 1\. 술어 기반(predicate-based): `snapshotWhen` / `shouldSnapshot`을 사용하여, 특정 상태/이벤트 조건이 충족될 때 스냅샷을 저장
 - 2\. 자동/주기 기반(automatic): `RetentionCriteria.snapshotEvery(numberOfEvents = 100, keepNSnapshots = 2)`처럼 일정 이벤트 수마다 스냅샷을 저장
 
 #### 스냅샷 실패 (Snapshot failures)
 
-- 스냅샷 작업은 시그널(signal)을 통해 결과를 보고
 - "스냅샷 저장은 성공하거나 실패할 수 있다 – 이 정보는 `SnapshotCompleted` 또는 `SnapshotFailed` 시그널을 통해 영속 액터에 보고된다. 스냅샷 실패(snapshot failure)는 기본적으로 로깅되지만, 액터를 정지하거나 재시작시키지는 않는다."
-- 복구 실패는 이와 크게 다름: "액터가 시작될 때 저널로부터 액터의 상태를 복구하는 데 문제가 있으면, `RecoveryFailed` 시그널이 방출되고(기본적으로 오류를 로깅), 액터는 정지된다."
+- 반면 복구에 실패하면 액터가 정지: "액터가 시작될 때 저널로부터 액터의 상태를 복구하는 데 문제가 있으면, `RecoveryFailed` 시그널이 방출되고(기본적으로 오류를 로깅), 액터는 정지된다."
 
 #### 선택적 스냅샷 (Optional snapshots)
 
-- 선택적 스냅샷(optional snapshots)은 스냅샷 로드(load) 실패 시 무조건적인 액터 종료를 방지
+- 선택적 스냅샷(optional snapshots)을 쓰면 스냅샷 로드(load)에 실패해도 액터가 무조건 종료되지는 않음
   - 스냅샷 저장소 설정에서 `snapshot-is-optional = true`로 활성화
 - 이 메커니즘은 "예를 들어 역직렬화 오류(deserialization error)가 발생했을 때 스냅샷을 무시해도 괜찮은 경우에 유용하다. 스냅샷 로딩이 실패하면, 대신 모든 이벤트를 재생함으로써 복구한다."
 
@@ -378,7 +372,7 @@ state.applyCommand(cmd)
 
 #### 개요
 
-- Akka는 `EventSourcedBehavior`에 대해 세 가지 상호 보완적 접근법으로 테스트 도구 제공
+- Akka가 제공하는 상호 보완적인 `EventSourcedBehavior` 테스트 도구 세 가지
   - 1\. `BehaviorTestKit`과 함께 사용하는 `UnpersistentBehavior`
   - 2\. `EventSourcedBehaviorTestKit`
   - 3\. `PersistenceTestKit`
@@ -412,7 +406,7 @@ state.applyCommand(cmd)
 - BehaviorTestKit과 함께 테스트
 
   - `UnpersistentBehavior`는 동기적(synchronous) 테스트를 위해 `BehaviorTestKit`과 직접 통합
-  - 커맨드는 호출 스레드(calling thread)에서 실행 → 단언 실행 전에 완전한 처리가 끝남을 보장
+  - 커맨드는 호출 스레드(calling thread)에서 실행 → 단언을 실행하기 전에 처리가 완전히 끝나도록 보장
   - 내부 상태는 동작의 응답 및 영속화된 이벤트/스냅샷을 통해서만 노출
 
 - 주요 장점
@@ -581,7 +575,7 @@ val done: Future[Done] =
 Await.result(done, timeout)
 ```
 
-- 이는 테스트 중 클러스터 노드 전반에 걸쳐 플러그인 설정을 동기화
+- 테스트 중 여러 클러스터 노드의 플러그인 설정을 동기화
 
 <a id="복제-이벤트-소싱replicated-event-sourcing"></a>
 
@@ -596,12 +590,12 @@ Await.result(done, timeout)
 #### 단일 작성자 원칙의 완화
 
 - 전통적인 `EventSourcedBehavior`는 `persistenceId`당 하나의 활성 인스턴스로 제한
-  - 사유: 동시 작성자(concurrent writer)로부터의 이벤트가 뒤섞여 상태 재구성을 손상시키는 것을 방지
+  - 동시 작성자(concurrent writer)들의 이벤트가 뒤섞이면 상태를 올바르게 재구성할 수 없기 때문
 - 복제 이벤트 소싱은 이 제약을 포기
 
 > "이벤트는 모든 복제본(all replicas)으로 자동으로 복제된다."
 
-- 이를 통해 클라우드 리전(region), 데이터 센터, 가용 영역(availability zone) 전반에 걸친 중복성(redundancy) 가능
+- 클라우드 리전(region), 데이터 센터, 가용 영역(availability zone)에 걸쳐 중복성(redundancy) 확보 가능
 
 - 배포상의 이점
 
@@ -613,7 +607,7 @@ Await.result(done, timeout)
 - 핵심 트레이드오프
 
 - 단일 작성자 보장(single-writer guarantee)이 유지되지 않음 → 이벤트 핸들러는 동시 이벤트(concurrent event) 처리 가능해야 함
-- 네트워크 분할(partition)이나 장애 상황에서 복제가 지연될 수 있음 → 상태는 최종 일관성(eventually consistent)을 가짐
+- 네트워크 분할(partition)이나 장애 상황에서 복제가 지연될 수 있음 → 상태는 최종적으로만 일관됨(eventually consistent)
 
 #### API 구조
 
@@ -642,9 +636,9 @@ ReplicatedEventSourcing.commonJournalConfig(
 - gRPC 전송 (권장)
   - Akka 2.8.0부터 gRPC가 표준 복제 메커니즘 제공
   - Akka Projection gRPC 모듈을 통해 구현
-  - Akka Distributed Cluster Guide에 종합적인 문서와 예제 존재
+  - 자세한 문서와 예제는 Akka Distributed Cluster Guide 참고
 - 직접 데이터베이스 접근 (Direct database access)
-  - 복제본들이 서로의 데이터베이스에 직접 연결 → 이벤트 소비하는 대안적 접근법
+  - 복제본들이 서로의 데이터베이스에 직접 연결해 이벤트를 소비하는 방식
   - gRPC 전송에 비해 설정과 보안이 까다로움 → 사설 네트워크(private network)로 묶여 있지 않은 한 실용적이지 않음
   - 자세한 내용은 아래 "직접 데이터베이스 전송을 통한 복제"에서 다룸
 
@@ -716,20 +710,20 @@ ReplicatedEventSourcing.commonJournalConfig(
 - 최종 작성자 우선 (Last-Writer-Wins, LWW)
 
   - 타임스탬프만으로 충돌 해결이 충분할 때 사용
-  - LWW는 가장 높은 타임스탬프를 가진 이벤트를 사용
-  - 이 접근법은 동기화된 시계(synchronized clock)에 의존
-  - 시계 오차(clock skew) 범위 내의 동시 업데이트에서 값의 선택이 중요하지 않은 경우에만 동작
+  - LWW는 타임스탬프가 가장 높은 이벤트를 사용
+  - 동기화된 시계(synchronized clock)에 의존
+  - 시계 오차(clock skew) 범위 안에서 동시에 업데이트했을 때 어느 값이 선택되어도 상관없는 경우에만 적합
 
   - `LwwTime` 사용
 
   - 영속화 시점의 타임스탬프와 원본 복제본 식별자 포함
   - 비교 시 가장 높은 타임스탬프 우선 → 동률(tie)일 때는 복제본 ID를 알파벳/숫자 순으로 비교하여 결정
-  - 단조 증가하는(monotonically advancing) 타임스탬프를 위해 `increase()` 메서드 사용
+  - 타임스탬프를 단조 증가(monotonically advancing)시키려면 `increase()` 메서드 사용
 
   - 핵심 한계
 
-  - 부분 상태 업데이트(partial state update)는 복제본을 발산(diverge)시킬 수 있음
-  - 별개의 필드가 독립적인 타임스탬프를 갖는 경우(예: `AuthorChanged`와 `TitleChanged` 이벤트) → 동시 업데이트가 복제본 전반에 걸쳐 일관되지 않게 적용될 수 있음
+  - 상태를 부분적으로 업데이트(partial state update)하면 복제본의 상태가 서로 달라질(diverge) 수 있음
+  - 별개의 필드가 독립적인 타임스탬프를 갖는 경우(예: `AuthorChanged`와 `TitleChanged` 이벤트) → 동시 업데이트가 복제본마다 다르게 적용될 수 있음
   - 해결책
     - 1\. 각 이벤트에 전체 상태(full state) 포함
     - 2\. 독립적으로 업데이트할 수 있는 필드 그룹마다 타임스탬프를 하나씩 사용
@@ -772,7 +766,7 @@ ReplicatedEventSourcing.commonJournalConfig(
 
   > "한 복제본에서 영속화된 이벤트는 다른 복제본에서 동일한 순서로 읽힌다."
 
-  - 단 "동시 이벤트(concurrent event)의 순서는 정의되지 않음" → CRDT 사용 시 허용 가능해야 함
+  - 단 "동시 이벤트(concurrent event)의 순서는 정의되지 않음" → CRDT를 사용할 때 이 점이 문제가 되지 않아야 함
 
   - 인과성 체인(causality chain) 예제:
 
@@ -782,8 +776,8 @@ ReplicatedEventSourcing.commonJournalConfig(
   DC-1: e2 읽기, e3 쓰기
   ```
 
-  - 이는 모든 복제본에 걸쳐 보편적인 순서 e1 → e2 → e3를 만들어 냄
-  - 동시 이벤트가 있는 경우(예: e3와 e2가 서로를 알지 못한 채 생성된 경우) → 서로 다른 복제본이 서로 다른 순서를 관찰할 수 있으나, 교환 법칙(commutativity) 덕분에 둘 다 연산을 동일하게 적용
+  - 모든 복제본이 e1 → e2 → e3 순서로 관찰
+  - 동시 이벤트가 있는 경우(예: e3와 e2가 서로를 알지 못한 채 생성된 경우) → 복제본마다 관찰하는 순서가 다를 수 있으나, 교환 법칙(commutativity)이 성립하므로 연산을 적용한 결과는 동일
 
 #### ReplicationContext
 
@@ -794,7 +788,7 @@ ReplicatedEventSourcing.commonJournalConfig(
   - 이벤트를 처리하는 원본 복제본(origin replica)
   - 복구 상태 플래그(recovery status flag)
   - 밀리초 단위의 현재 시간
-- 이를 통해 선택적인 사이드 이펙트 구현 가능 → 특정 복제본에서만, 또는 완전한 복제가 이루어진 후에만 동작을 트리거하는 식
+- 이 정보로 특정 복제본에서만, 또는 복제가 모두 끝난 후에만 사이드 이펙트를 실행하도록 구현 가능
 
 #### 사이드 이펙트 (Side effects)
 
@@ -807,9 +801,8 @@ ReplicatedEventSourcing.commonJournalConfig(
 - 복제된 이벤트의 도착 처리
 - 탐지된 충돌(conflict)에 대한 응답
 
-- `ReplicationContext` 필드가 이러한 패턴을 가능하게 함
-- 예: 최종 동작(예: 경매(auction) 정산)을 위해 하나의 복제본을 지정 → 중복 실행(duplicate execution) 방지
-- Auction 예제가 이러한 기법을 보여줌
+- 이러한 패턴은 `ReplicationContext` 필드로 구현
+- 예: 최종 동작(예: 경매(auction) 정산)을 수행할 복제본을 하나로 지정 → 중복 실행(duplicate execution) 방지. 공식 문서의 Auction 예제 참고
 
 #### 프로젝션 통합 (Projection integration)
 
@@ -826,7 +819,7 @@ ReplicatedEventSourcing.commonJournalConfig(
 
 #### 저널 및 스냅샷 지원
 
-- 저널은 `PersistentRepr`의 `metadata` 필드를 통해 `withMetadata()`를 사용 → 이벤트 메타데이터를 저장하고 읽을 수 있어야 함
+- 저널은 `PersistentRepr`의 `metadata` 필드와 `withMetadata()`로 이벤트 메타데이터를 저장하고 읽을 수 있어야 함
 - 스냅샷 저장소도 마찬가지로 저장 및 조회 시 메타데이터 처리 필요
 - Persistence TCK는 검증을 위한 `supportsMetadata` 기능 플래그 제공
 - 현재 Akka Persistence R2DBC(버전 1.1.0 이상)가 gRPC를 통한 복제 이벤트 소싱 지원
@@ -837,7 +830,7 @@ ReplicatedEventSourcing.commonJournalConfig(
   - 이벤트가 보존되고 동일하게 저장됨
   - 메타데이터가 없으면 자동으로 채워짐(auto-populated)
 - 원본 복제본은 동일한 `PersistenceId`와 이벤트 시퀀스를 유지하기 위해 빈 `ReplicaId`(empty `ReplicaId`)를 사용해야 함
-- 핵심 고려사항: 이제 동시 업데이트(concurrent update)가 가능해짐 → 이벤트 핸들러 로직은 "충돌하는 업데이트 해결(resolving conflicting updates)" 의미론에 맞게 조정 필요, 이를 우아하게(gracefully) 처리해야 함
+- 전환 후에는 동시 업데이트(concurrent update)가 가능해짐 → 이벤트 핸들러가 문제없이(gracefully) 처리하도록 "충돌하는 업데이트 해결(resolving conflicting updates)" 의미론에 맞게 로직 조정 필요
 
 <a id="cqrs"></a>
 
@@ -849,11 +842,11 @@ ReplicatedEventSourcing.commonJournalConfig(
 
 CQRS(Command Query Responsibility Segregation, 커맨드 쿼리 책임 분리)는 데이터를 변경하는 작업(커맨드, command)과 읽는 작업(쿼리, query)을 서로 다른 모델로 분리하는 아키텍처 패턴이다. Akka에서는 이벤트 소싱과 프로젝션으로 두 모델을 비동기적으로 연결한다.
 
-- 공식 문서의 핵심 메시지
+- 공식 문서 표현
 
 > "`EventSourcedBehavior`는 Akka Projections와 함께 사용되어 CQRS(Command Query Responsibility Segregation)를 구현할 수 있다(EventSourcedBehavior s along with Akka Projections can be used to implement Command Query Responsibility Segregation (CQRS))."
 
-- 문서는 이벤트 소싱과 프로젝션을 결합하는 방법을 설명하는 종합적인 튜토리얼이 "Microservices with Akka tutorial"에 존재한다고 안내
+- 이벤트 소싱과 프로젝션을 결합하는 방법은 "Microservices with Akka tutorial" 참고
 
 #### Akka에서의 CQRS 구성
 
@@ -869,8 +862,7 @@ CQRS(Command Query Responsibility Segregation, 커맨드 쿼리 책임 분리)�
 
 #### 이벤트 태깅 (Tagging events)
 
-- 읽기 측 프로젝션이 이벤트를 효율적으로 소비하려면 → 쓰기 측에서 이벤트에 태그(tag) 부여
-- `EventSourcedBehavior`의 `withTagger`를 사용해 각 이벤트에 태그 부여 → 프로젝션은 해당 태그 단위로 이벤트를 읽어 처리 가능
+- 읽기 측 프로젝션이 이벤트를 효율적으로 소비할 수 있도록 쓰기 측에서 `EventSourcedBehavior`의 `withTagger`로 각 이벤트에 태그(tag) 부여 → 프로젝션은 태그 단위로 이벤트를 읽어 처리 가능
 - 일반적으로 이벤트를 여러 개의 태그(슬라이스, slice)로 나눔 → 여러 프로젝션 인스턴스가 병렬로(parallel) 이벤트를 처리 → 처리량(throughput) 향상
 
 #### 샤딩 (Sharding)
@@ -900,7 +892,7 @@ CQRS(Command Query Responsibility Segregation, 커맨드 쿼리 책임 분리)�
 
 #### 1.1 의존성 설정
 
-- 영속성 쿼리(Persistence Query) 사용 → `akka-persistence-query` 의존성 추가
+- 영속성 쿼리(Persistence Query)를 사용하려면 `akka-persistence-query` 의존성 추가
   - sbt의 경우:
 
 ```
@@ -930,7 +922,7 @@ libraryDependencies += "com.typesafe.akka" %% "akka-persistence-query" % AkkaVer
 
 #### 1.4 ReadJournal 접근
 
-- 쿼리 실행 → 플러그인 식별자(plugin identifier)를 통해 `ReadJournal` 인스턴스 획득
+- 쿼리를 실행하려면 플러그인 식별자(plugin identifier)로 `ReadJournal` 인스턴스 획득
 
 - Scala:
 
@@ -1096,7 +1088,7 @@ source.runForeach(event -> System.out.println("Event: " + event), system);
     readJournal.eventsByTag("order-completed", new Sequence(10));
   ```
 
-  - 중요한 고려 사항: "EventsByTag 처럼 여러 persistenceId 에 걸친 쿼리를 사용할 때 매우 중요하게 염두에 두어야 할 점은, 이벤트가 스트림에 나타나는 순서가 보장되는 경우가 드물다는 것이다(그리고 여러 번의 구체화(materialization) 사이에서도 안정적이지 않다)."
+  - 고려 사항: "EventsByTag 처럼 여러 persistenceId 에 걸친 쿼리를 사용할 때 매우 중요하게 염두에 두어야 할 점은, 이벤트가 스트림에 나타나는 순서가 보장되는 경우가 드물다는 것이다(그리고 여러 번의 구체화(materialization) 사이에서도 안정적이지 않다)."
 
   - 저널은 특정 순서 보장(ordering guarantee)을 문서화할 수도 있음
 
@@ -1730,14 +1722,14 @@ events
     - 매개변수가 없는 생성자
 
   - 유한한 결과 집합(finite result set)만 지원하는 데이터 저장소의 경우
-    - 저널은 무한 스트림(infinite stream)을 모사하기 위해 주기적인 쿼리를 발행해야 함
-    - 설정 가능한 `refresh-interval` 속성 사용
+    - 저널은 주기적으로 쿼리를 실행해 무한 스트림(infinite stream)을 모사해야 함
+    - 주기는 `refresh-interval` 속성으로 설정
 
 <a id="19-스케일-아웃scaling-out"></a>
 
 #### 1.9 스케일 아웃(Scaling Out)
 
-- 높은 이벤트 볼륨이나 복원력(resilience) 요구 사항 → "클러스터 샤딩(Cluster Sharding)을 이벤트 태깅과 함께 사용하면 이벤트를 클러스터 전반에 걸쳐 샤딩(shard)하는 데 매우 적합하다."
+- 이벤트가 많거나 복원력(resilience)이 필요한 경우: "클러스터 샤딩(Cluster Sharding)을 이벤트 태깅과 함께 사용하면 이벤트를 클러스터 전반에 걸쳐 샤딩(shard)하는 데 매우 적합하다."
   - → 수평 확장과 노드 장애로부터의 복구 가능
 
 <a id="110-예제-프로젝트"></a>
@@ -1745,8 +1737,8 @@ events
 #### 1.10 예제 프로젝트
 
 - [Akka로 만드는 마이크로서비스 튜토리얼(Microservices with Akka tutorial)](https://doc.akka.io/libraries/guide/microservices-tutorial/)
-  - CQRS 패턴을 사용한 이벤트 소싱 시연
-  - 이벤트 스트림으로부터 대안적인 데이터 표현(alternative data representation)을 구축하기 위한 Projections 통합 시연
+  - CQRS 패턴을 사용한 이벤트 소싱 예제
+  - Projections를 통합해 이벤트 스트림에서 다른 형태의 데이터 표현(alternative data representation)을 만드는 예제
 
 <a id="2-영속성-플러그인persistence-plugins"></a>
 
@@ -1756,8 +1748,8 @@ events
 
 #### 2.1 개요
 
-- Akka 영속성 → 저널(journal), 스냅샷 스토어(snapshot store), 영속 상태 스토어(durable state store), 영속성 쿼리(persistence query)용 플러그형(pluggable) 스토리지 백엔드 지원
-- Akka 팀 → 여러 프로덕션 준비된(production-ready) 플러그인 유지보수
+- Akka 영속성은 저널(journal), 스냅샷 스토어(snapshot store), 영속 상태 스토어(durable state store), 영속성 쿼리(persistence query)용 플러그형(pluggable) 스토리지 백엔드 지원
+- Akka 팀이 프로덕션에서 사용할 수 있는(production-ready) 여러 플러그인을 유지보수
 
 <a id="22-유지보수되는-플러그인"></a>
 
@@ -1765,30 +1757,30 @@ events
 
 - R2DBC 플러그인
 
-  - 반응형 데이터베이스 드라이버(Reactive database drivers, R2DBC) → PostgreSQL, H2(최소한의 인-프로세스 메모리 또는 파일 기반 데이터베이스로서), Yugabyte 등 관계형 데이터베이스 지원
-  - 이 구현체 → Akka Persistence의 최신 기능 지원
+  - 반응형 데이터베이스 드라이버(Reactive database drivers, R2DBC)로 PostgreSQL, H2(최소한의 인-프로세스 메모리 또는 파일 기반 데이터베이스), Yugabyte 등 관계형 데이터베이스 지원
+  - Akka Persistence의 최신 기능 지원
   - 일반적으로 JDBC 기반 플러그인보다 권장
 
 - Cassandra 플러그인
 
-  - Akka → 전용 Cassandra 영속성 구현체를 통해 지원 제공
-  - Durable State 포함 일부 최신 기능 → 이 플러그인에서 미지원
+  - Akka가 제공하는 Cassandra 전용 영속성 구현체
+  - Durable State를 포함한 일부 최신 기능 미지원
 
 - AWS DynamoDB 플러그인
 
-  - DynamoDB → 백엔드로 사용 가능
+  - DynamoDB를 백엔드로 사용
   - 미지원 기능: Durable State, 마지막 이벤트만으로부터의 복구(recovery from only the last event)
 
 - JDBC 플러그인
 
-  - JDBC 드라이버를 사용하는 관계형 데이터베이스 → 이 구현체를 통해 지원
-  - 신규 프로젝트 → 일부 후속 기능 추가 사항 미지원 → R2DBC 옵션 권장
+  - JDBC 드라이버를 사용하는 관계형 데이터베이스 지원
+  - 이후 추가된 일부 기능을 지원하지 않으므로 신규 프로젝트에는 R2DBC 권장
 
 <a id="23-기능-제한-사항"></a>
 
 #### 2.3 기능 제한 사항
 
-- Cassandra 및 JDBC 플러그인 → 다음 기능 미지원
+- Cassandra 및 JDBC 플러그인이 지원하지 않는 기능
   - `eventsBySlices` 쿼리
   - gRPC를 통한 Projections
   - gRPC를 통한 복제된 이벤트 소싱(Replicated Event Sourcing)
@@ -1803,7 +1795,7 @@ events
 
 - 기본값 vs 개별 선택
 
-  - 영속 액터가 `journalPluginId` 와 `snapshotPluginId` 메서드를 오버라이드하지 않는 경우 → 시스템은 다음으로 설정된 기본 플러그인 사용
+  - 영속 액터가 `journalPluginId` 와 `snapshotPluginId` 메서드를 오버라이드하지 않으면 다음 항목에 설정된 기본 플러그인 사용
 
   ```
   akka.persistence.journal.plugin = ""
@@ -1811,11 +1803,11 @@ events
   akka.persistence.state.plugin = ""
   ```
 
-  - 이들 → 사용자의 `application.conf` 에서 명시적으로 설정 필요
+  - 기본값이 비어 있으므로 `application.conf` 에서 명시적으로 설정 필요
 
 - 즉시 초기화(Eager Initialization)
 
-  - 기본 → 플러그인은 필요할 때(on-demand) 시작
+  - 플러그인은 기본적으로 필요할 때(on-demand) 시작
   - 즉시 초기화(eager initialization) 활성화 방법
     - `akka.extensions` 아래에 `akka.persistence.Persistence` 추가
     - `akka.persistence.journal.auto-start-journals` 와 `akka.persistence.snapshot-store.auto-start-snapshot-stores` 아래에 플러그인 ID 지정
@@ -1845,7 +1837,7 @@ events
 - 로컬 LevelDB 저널(Local LevelDB Journal)
 
   - 사용 중단(Deprecation) 경고: "LevelDB 저널은 사용 중단(deprecated)되었으며 이를 사용하여 새 애플리케이션을 구축하는 것은 권장되지 않는다. 대체재로 Akka Persistence JDBC 사용을 권장한다."
-  - LevelDB → 로컬 파일시스템 스토리지 사용 → Akka 클러스터에서 사용 불가
+  - LevelDB는 로컬 파일시스템 스토리지를 사용하므로 Akka 클러스터에서 사용 불가
   - 활성화 방법:
 
   ```
@@ -1882,8 +1874,8 @@ events
   akka.persistence.journal.leveldb.dir = "target/journal"
   ```
 
-  - LevelDB → 메시지를 제거하는 대신 "툼스톤(tombstone)"을 추가하는 방식으로 삭제 처리
-  - 잦은 삭제가 동반되는 과중한 사용의 경우 → 저널 압축(journal compaction) 사용 가능:
+  - LevelDB는 메시지를 제거하는 대신 "툼스톤(tombstone)"을 추가하는 방식으로 삭제 처리
+  - 사용량이 많고 삭제가 잦으면 저널 압축(journal compaction) 사용 가능:
 
   ```
   akka.persistence.journal.leveldb.compaction-intervals {
@@ -1970,11 +1962,11 @@ events
   }
   ```
 
-  - 주입 → 멱등(idempotent), 완료 전까지 내부 명령 버퍼링
+  - 주입은 멱등(idempotent)이며, 완료되기 전까지 내부 명령을 버퍼링
 
 - 로컬 스냅샷 스토어(Local Snapshot Store)
 
-  - 경고: 로컬 파일시스템 제약 → Akka 클러스터에서 사용 불가
+  - 경고: 로컬 파일시스템을 사용하므로 Akka 클러스터에서 사용 불가
   - 활성화 방법:
 
   ```
@@ -1987,20 +1979,20 @@ events
   akka.persistence.snapshot-store.local.dir = "target/snapshots"
   ```
 
-  - 스냅샷 미사용 시 → 스냅샷 스토어 지정은 선택 사항
+  - 스냅샷을 사용하지 않으면 스냅샷 스토어를 지정하지 않아도 됨
 
 <a id="26-영속성-플러그인-프록시persistence-plugin-proxy"></a>
 
 #### 2.6 영속성 플러그인 프록시(Persistence Plugin Proxy)
 
-- 테스트용 → 이 프록시는 "단일 노드의 저널과 스냅샷 스토어를 여러 액터 시스템(같은 노드 또는 다른 노드 상의)에 걸쳐 공유할 수 있게 한다."
+- 테스트용 프록시로, "단일 노드의 저널과 스냅샷 스토어를 여러 액터 시스템(같은 노드 또는 다른 노드 상의)에 걸쳐 공유할 수 있게 한다."
 - 경고: "공유 저널/스냅샷 스토어는 단일 장애 지점(single point of failure)이며 테스트 목적으로만 사용해야 한다."
 - 설정 방법
   - `akka.persistence.journal.proxy` 와 `akka.persistence.snapshot-store.proxy` 항목을 통해 설정
   - `target-journal-plugin` 또는 `target-snapshot-store-plugin` 을 기반 플러그인(예: `akka.persistence.journal.inmem`)으로 설정
-  - 하나의 시스템에서 `start-target-journal` 또는 `start-target-snapshot-store` 를 `on` 으로 설정 → 대상 인스턴스 생성 활성화
-- 공유 플러그인 → `target-journal-address` 및 `target-snapshot-store-address` 설정 키를 통해, 또는 프로그래밍 방식으로 `PersistencePluginProxy.setTargetLocation()` 을 사용하여 대상 위치 탐색
-- Akka → 확장(extension)을 지연 로딩(lazily) → 대상 플러그인 로드 보장이 필요하면 `PersistencePluginProxyExtension` 을 인스턴스화하거나 `PersistencePluginProxy.start()` 호출
+  - 하나의 시스템에서 `start-target-journal` 또는 `start-target-snapshot-store` 를 `on` 으로 설정해 대상 인스턴스를 생성
+- 공유 플러그인의 위치는 `target-journal-address` 및 `target-snapshot-store-address` 설정 키로 지정하거나, 프로그래밍 방식으로 `PersistencePluginProxy.setTargetLocation()` 을 호출해 지정
+- Akka는 확장(extension)을 지연 로딩(lazily)하므로, 대상 플러그인이 반드시 로드되어야 하면 `PersistencePluginProxyExtension` 을 인스턴스화하거나 `PersistencePluginProxy.start()` 호출
 
 <a id="27-커스텀-저장소-백엔드-구현building-a-storage-backend"></a>
 
@@ -2008,8 +2000,7 @@ events
 
 > 원본: https://doc.akka.io/libraries/akka-core/current/persistence-journals.html
 
-- 미리 제공되는 플러그인이 요구사항에 맞지 않는 경우 → 저널(journal), 스냅샷 스토어를 직접 구현 가능
-- 플러그인 API는 공개(public) API임 → 서드파티(third-party) 구현체를 자유롭게 만들 수 있음
+- 플러그인 API는 공개(public) API이므로, 미리 제공되는 플러그인이 요구사항에 맞지 않으면 저널(journal)과 스냅샷 스토어의 서드파티(third-party) 구현체를 직접 만들 수 있음
 
 - 저널 플러그인 API
 
@@ -2119,7 +2110,7 @@ events
 
 #### 3.2 소개
 
-이벤트 소싱을 사용하는 프로젝트를 오래 운영하다 보면 비즈니스 요구 사항과 도메인에 대한 이해가 달라진다. 영속화하는 이벤트의 데이터 구조도 이에 맞춰 바뀌어야 하므로 스키마 진화(schema evolution)가 필요하다. 프로젝트가 활발하게 사용되고 비즈니스가 성장하는 과정에서도 이런 변경이 생긴다.
+이벤트 소싱을 사용하는 프로젝트를 오래 운영하다 보면 비즈니스 요구 사항과 도메인에 대한 이해가 달라진다. 영속화하는 이벤트의 데이터 구조도 이에 맞춰 바뀌어야 하므로 스키마 진화(schema evolution)가 필요하다.
 
 <a id="33-이벤트-소스-시스템에서의-스키마-진화"></a>
 
@@ -2127,11 +2118,11 @@ events
 
 - 근본적 특성
 
-  - 이벤트 소싱 → 스키마 진화와 관련하여 다음과 같은 특유의 도전 과제 수반
-    - 시스템은 대규모 마이그레이션을 요구하지 않고 계속 운영돼야 함
-    - 시스템은 스토리지로부터 오래된 이벤트를 읽어와 현재 형식으로 애플리케이션 로직에 제시해야 함
+  - 이벤트 소싱 시스템의 스키마 진화가 충족해야 할 조건
+    - 대규모 마이그레이션 없이 계속 운영돼야 함
+    - 스토리지에서 오래된 이벤트를 읽어 현재 형식으로 애플리케이션 로직에 전달해야 함
     - 이벤트는 복구(recovery)나 쿼리 시 최신 버전으로 투명하게(transparently) 변환(promote)돼야 함
-    - 비즈니스 로직은 여러 이벤트 버전의 존재를 인식하지 않아도 돼야 함
+    - 비즈니스 로직은 이벤트 버전이 여러 개라는 사실을 몰라도 돼야 함
 
 - 스키마 진화의 유형
 
@@ -2147,37 +2138,34 @@ events
 
 - 선택 시 고려 사항
 
-  - 직렬화 형식(serialization format) 선택 → 어떤 스키마 진화가 쉬운지, 어려운지를 크게 좌우
-  - 중요한 고려 요소
+  - 어떤 스키마 변경이 쉽고 어려운지는 직렬화 형식(serialization format)에 크게 좌우됨
+  - 고려 요소
     - 스키마 진화 능력
-    - 새로운 데이터타입에 대한 개발 및 유지보수 노력
+    - 새로운 데이터타입을 개발하고 유지보수하는 데 드는 노력
     - 직렬화 성능 특성
-  - 권장 접근: Jackson 직렬화 → 많은 경우에 좋은 스키마 진화 지원 제공
+  - 권장: Jackson 직렬화. 많은 경우에 스키마 진화를 잘 지원
 
 - 직렬화 형식 옵션
 
-  - IDL 기반 바이너리 형식(IDL-based binary format) → 장기간 운영되는 애플리케이션에 적합
+  - IDL 기반 바이너리 형식(IDL-based binary format)은 장기간 운영되는 애플리케이션에 적합
     - Google Protocol Buffers: 스키마 진화에 대해 더 많은 제어 제공
     - Apache Thrift: 유연한 IDL 기반 접근
     - Apache Avro: 스키마 레지스트리(schema registry)를 사용한 전체 스키마 기반 진화
 
 - 제공되는 기본 직렬화기(Provided Default Serializers)
 
-  - Akka Persistence → `PersistentRepr` 와 `AtomicWrite` 같은 내부 타입을 위해 Google Protocol Buffers 기반 직렬화기 제공
-  - 저널 플러그인 구현체 → 이 제공된 직렬화기를 사용하거나, 자신의 기반 데이터베이스에 더 적합한 형식 선택 가능
-  - 중요한 노트: "직렬화(Serialization)는 Akka Persistence 자체가 자동으로 처리하지 않는다." → 프레임워크는 직렬화기를 제공할 뿐 → 사용 여부는 저널 플러그인이 결정
-  - 일부 저널 → Akka Serialization 대신 해당 데이터 저장소에 적합한 형식(JSON 등) 사용 가능
+  - Akka Persistence는 `PersistentRepr` 와 `AtomicWrite` 같은 내부 타입에 쓰는 Google Protocol Buffers 기반 직렬화기 제공
+  - 주의: "직렬화(Serialization)는 Akka Persistence 자체가 자동으로 처리하지 않는다." → 제공된 직렬화기를 사용할지, Akka Serialization 대신 기반 데이터베이스에 더 적합한 형식(JSON 등)을 사용할지는 저널 플러그인 구현체가 결정
 
 - 직렬화 엔벨로프(Envelope) 구조
 
-  - 프레임워크 → 사용자 페이로드(payload)를 영속성 메타데이터가 포함된 엔벨로프(envelope)로 감쌈
-  - 저널이 래퍼(wrapper) 타입에 제공된 Protobuf 직렬화기를 사용하는 경우 → 사용자 이벤트 페이로드는 설정된 직렬화기로 직렬화됨(별도로 지정하지 않으면 기본적으로 Java 직렬화 사용)
-  - Java 직렬화는 스키마 진화 지원과 성능에 한계가 있으므로 본격적인 애플리케이션 개발에서 의존해서는 안 된다.
+  - 프레임워크는 사용자 페이로드(payload)를 영속성 메타데이터가 포함된 엔벨로프(envelope)로 감쌈
+  - 저널이 래퍼(wrapper) 타입에 제공된 Protobuf 직렬화기를 사용하는 경우, 사용자 이벤트 페이로드는 설정된 직렬화기로 직렬화됨(별도로 지정하지 않으면 기본적으로 Java 직렬화 사용)
+  - Java 직렬화는 스키마 진화 지원과 성능에 한계가 있으므로 본격적인 애플리케이션 개발에서 의존 금지
 
 - 페이로드 직렬화기 설정
 
-  - 커스텀 직렬화기 → Akka Serialization 설정을 통해 등록 가능
-  - 다음은 최소한의 예시
+  - 커스텀 직렬화기는 Akka Serialization 설정에 등록하며, 최소한의 예시는 다음과 같음
 
   - 도메인 모델:
 
@@ -2305,7 +2293,7 @@ events
   - 상황: 기존 메시지 타입에 새 필드 추가
     - 예: `SeatReserved(letter: String, row: Int)` 에 창가 또는 통로 좌석을 나타내는 추가 `seatType` 필드가 필요한 경우
 
-  - 해결책: 직렬화 형식이 누락된 필드에 대한 바이너리 호환성(binary compatibility)을 처리하도록 보장 → 필드는 선택적(optional)이어야 하며 적절한 기본값(default value)을 가져야 함
+  - 해결책: 필드가 누락돼도 바이너리 호환성(binary compatibility)을 유지하는 직렬화 형식 사용 → 필드는 선택적(optional)이어야 하며 적절한 기본값(default value)을 가져야 함
 
   - 도메인 모델:
 
@@ -2477,8 +2465,7 @@ events
     - 예: `code` 필드를 `seatNr` 로 변경
 
   - 해결책 1 - IDL 기반 직렬화기:
-  - IDL 기반 형식(Protocol Buffers 같은)에서는 필드 이름이 바이너리 표현에 절대 저장되지 않음 → 필드 이름 변경이 "공짜(free)"
-  - 오직 숫자 형태의 필드 식별자(numeric field identifier)만 중요
+  - Protocol Buffers 같은 IDL 기반 형식의 바이너리 표현에는 필드 이름이 저장되지 않고 숫자 형태의 필드 식별자(numeric field identifier)만 쓰임 → 필드 이름 변경이 "공짜(free)"
 
   - Protocol Buffer 예제:
 
@@ -2578,10 +2565,10 @@ events
     - 예: `CustomerBlinked` 이벤트는 상태(state)에 기여하지 않으면서 스토리지만 소비함
 
   - 단순한 해결책 - EventAdapter에서 이벤트 폐기(drop):
-  - 이벤트는 빈 EventSeq를 반환하는 EventAdapter에 의해 필터링 가능 → 단, 여전히 역직렬화(deserialization)를 요구
+  - EventAdapter가 빈 EventSeq를 반환해 이벤트를 걸러낼 수 있으나, 역직렬화(deserialization)는 여전히 필요
 
   - 개선된 해결책 - 툼스톤(tombstone)으로 역직렬화:
-  - 제거된 이벤트 타입을 인지하는 직렬화기 사용 → 역직렬화 오버헤드 방지
+  - 제거된 이벤트 타입을 아는 직렬화기를 사용해 역직렬화 오버헤드 방지
 
   - 툼스톤(Tombstone) 정의:
 
@@ -2699,7 +2686,7 @@ events
 
 - 도메인 모델과 데이터 모델 분리(Detach Domain Model from Data Model)
 
-  - 상황: 애플리케이션 도메인 모델(domain model)과 영속성 데이터 모델(data model)을 분리 → 독립적인 진화 허용
+  - 상황: 애플리케이션 도메인 모델(domain model)과 영속성 데이터 모델(data model)을 분리해 독립적으로 변경
     - 직렬화 도구가 생성된(generated) 클래스를 요구할 때 유용함
 
   - 도메인 모델과 데이터 모델:
@@ -2819,7 +2806,7 @@ events
 
   - 상황: 사람이 읽을 수 있는(human-readable) JSON 형식으로 이벤트 영속화
 
-  - 해결책: 도메인/데이터 모델 분리의 특수한 경우 → 저널 구현체의 지원 필요
+  - 해결책: 도메인/데이터 모델 분리의 특수한 경우
     - EventAdapter가 JSON으로의 직렬화/역직렬화 처리
 
   - JSON 데이터 모델 어댑터:
@@ -2874,11 +2861,11 @@ events
   }
   ```
 
-  - 노트: 이 기법은 네이티브 JSON 저장에 대한 저널 플러그인의 지원을 요구함
+  - 노트: 저널 플러그인이 네이티브 JSON 저장을 지원해야 사용 가능
 
 - 큰 이벤트를 세분화된 이벤트로 분할(Split Large Event into Fine-Grained Events)
 
-  - 상황: 굵은 입자(coarse-grained) 이벤트를 여러 개의 세분화된(fine-grained) 이벤트로 분해
+  - 상황: 큰 단위의(coarse-grained) 이벤트를 여러 개의 세분화된(fine-grained) 이벤트로 분해
     - 예: `UserDetailsChanged` 를 `UserNameChanged` 와 `UserAddressChanged` 로 분할
 
   - 이벤트 정의:
@@ -2967,7 +2954,7 @@ events
   }
   ```
 
-  - 어댑터는 `EventSeq` 를 통해 여러 이벤트를 반환 → 복구 도중 단일 굵은 입자 이벤트를 여러 세분화된 이벤트로 변환
+  - 복구 도중 어댑터가 큰 이벤트 하나를 세분화된 이벤트 여러 개로 변환해 `EventSeq` 로 반환
 
 <a id="4-영속-상태durable-state-영속성"></a>
 
@@ -2977,7 +2964,7 @@ events
 
 #### 4.1 모듈 정보
 
-- Akka Persistence 모듈 → 영속 상태 스토어(durable state store) 플러그인 설정 요구
+- Akka Persistence 모듈을 사용하려면 영속 상태 스토어(durable state store) 플러그인 설정 필요
 
 - 의존성:
 
@@ -3015,9 +3002,7 @@ events
 
 - PersistenceId
 
-  - `PersistenceId` → 영속 액터를 고유하게 식별
-
-  - 일반적으로 클러스터 샤딩(Cluster Sharding)과 결합 → 클러스터 전반에서 `PersistenceId` 당 오직 하나의 활성 엔티티만 존재하도록 보장
+  - 일반적으로 클러스터 샤딩(Cluster Sharding)과 결합해 클러스터 전반에서 `PersistenceId` 당 오직 하나의 활성 엔티티만 존재하도록 보장
   - 생성 방식
     - `entityTypeHint` 와 `entityId` 를 기본 구분자 `|` 로 결합하는 `PersistenceId.apply` 또는 `PersistenceId.of` 팩토리 메서드 사용
     - 커스텀 구분자나 고유 식별자는 `PersistenceId.ofUniqueId` 사용
@@ -3025,8 +3010,8 @@ events
 - 명령 핸들러(Command Handler)
 
   - 현재 `State` 와 들어오는 `Command` 를 받아 `Effect` 지시(directive) 반환
-  - 이펙트 → 어떤 상태를(있다면) 영속화할지 나타냄
-  - 핸들러 → `thenRun` 을 사용하여 부수 효과(side effect) 연쇄(chain) 가능
+  - 이펙트는 영속화할 상태가 있는지, 있다면 어떤 상태인지를 나타냄
+  - 핸들러에서 `thenRun` 으로 부수 효과(side effect)를 연결(chain) 가능
 
 <a id="44-이펙트effect와-부수-효과side-effect"></a>
 
@@ -3051,7 +3036,7 @@ events
 - `thenUnstashAll`: 스태시된 명령들 처리
 - `thenReply`: 응답 메시지 전송
 
-- 중요한 보장
+- 실행 보장
 
 > "모든 부수 효과는 최대 1회(at-most-once) 기준으로 실행되며, persist가 실패하면 실행되지 않는다."
 
@@ -3149,7 +3134,7 @@ def counter(persistenceId: PersistenceId): DurableStateBehavior[Command[_], Stat
 
 #### 4.7 상태 기반 동작 변경
 
-- `forStateType` 을 사용하는 빌더 패턴(builder pattern) → 현재 상태에 따라 서로 다른 명령 핸들러 적용
+- `forStateType` 을 사용하는 빌더 패턴(builder pattern)으로 현재 상태에 따라 서로 다른 명령 핸들러 적용
 
 - State 클래스 (Scala):
 
@@ -3297,11 +3282,11 @@ private Effect<State> onGetPost(PublishedState state, GetPost cmd) {
 
 #### 4.8 응답(Replies)
 
-- 요청-응답(request-response) 상호작용 패턴 → 영속 액터의 표준
+- 영속 액터는 일반적으로 요청-응답(request-response) 상호작용 패턴 사용
 
 - 명령에 `ActorRef[ReplyMessageType]` 포함
 - 성공하거나 검증(validation)에 실패할 수 있는 응답에는 `StatusReply[ReplyType]` 사용
-- 미리 정의된 `StatusReply.Ack` → 값을 반환하지 않고 확인(acknowledge)
+- 값을 반환하지 않고 확인(acknowledge)만 할 때는 미리 정의된 `StatusReply.Ack` 사용
 
 - 검증 이후 또는 persist 이후에 `thenRun` 부수 효과를 사용하여 응답 전송:
 
@@ -3311,21 +3296,21 @@ Effect.persist(DraftState(cmd.content)).thenRun { _ =>
 }
 ```
 
-- `withEnforcedReplies` 사용 시 → 모든 명령 핸들러가 `Effect.reply`, `Effect.noReply`, `Effect.thenReply`, 또는 `Effect.thenNoReply` 를 통해 생성된 `ReplyEffect` 를 반환하도록 컴파일 단계에서 요구됨
+- `withEnforcedReplies` 를 사용하면 모든 명령 핸들러가 `Effect.reply`, `Effect.noReply`, `Effect.thenReply`, 또는 `Effect.thenNoReply` 로 만든 `ReplyEffect` 를 반환하도록 컴파일 단계에서 강제
 
 <a id="49-직렬화serialization"></a>
 
 #### 4.9 직렬화(Serialization)
 
-- Durable State → 액터 메시지와 동일한 직렬화 메커니즘 사용
-- 명령과 상태에 대해 직렬화 활성화 필요
-- Jackson 기반 직렬화가 범용적인 해결책으로 권장
+- Durable State는 액터 메시지와 동일한 직렬화 메커니즘 사용
+- 명령과 상태에 직렬화 활성화 필요
+- 범용적으로는 Jackson 기반 직렬화 권장
 
 <a id="410-태깅tagging"></a>
 
 #### 4.10 태깅(Tagging)
 
-- 태그(tag) 사용 → `DurableStateStoreQuery` 인터페이스를 통해 영속 상태 스토어 내의 상태 부분집합(subset)을 별도의 스트림 소비를 위해 식별 가능
+- 태그(tag)로 영속 상태 스토어 내의 상태 부분집합(subset)을 구분해 두면 `DurableStateStoreQuery` 인터페이스에서 별도의 스트림으로 소비 가능
 
 - Scala:
 
@@ -3353,7 +3338,7 @@ public class MyPersistentBehavior
 
 #### 4.11 ActorContext 접근
 
-- 자식 액터(child actor)를 스폰(spawn)하거나 로깅(logging)을 위해 `ActorContext` 에 접근 → `Behaviors.setup` 으로 생성을 감쌈
+- 자식 액터(child actor)를 스폰(spawn)하거나 로깅(logging)하기 위해 `ActorContext` 에 접근하려면 `Behaviors.setup` 으로 생성을 감쌈
 
 - Scala:
 
@@ -3393,7 +3378,7 @@ public class MyPersistentBehavior
 
 - DurableStateBehavior 감싸기(Wrapping)
 
-- `ActorContext` 기능에 접근하기 위해 `DurableStateBehavior` 를 `Behaviors.setup` 같은 다른 동작(behavior)으로 감쌀 수 있음
+- `DurableStateBehavior` 는 `Behaviors.setup` 같은 다른 동작(behavior)으로 감쌀 수 있음
 
 ```scala
 Behaviors.setup[Command[_]] { context =>
@@ -3414,7 +3399,7 @@ Behaviors.setup[Command[_]] { context =>
 > "클러스터 샤딩(Cluster Sharding)은 영속 액터를 클러스터 전반에 분산시키고 id로 주소를 지정(address)하는 데 매우 적합하다."
 
 - `persistenceId` 당 오직 하나의 활성 엔티티 인스턴스만 존재하도록 보장
-- 사용 가능한 노드에서 액터를 신속하게 재시작 → 노드 장애 전반에 걸친 복원력 개선
+- 노드에 장애가 나면 사용 가능한 노드에서 액터를 신속하게 재시작해 복원력 개선
 
 <a id="413-동작-변경-및-가변-상태-고려-사항"></a>
 
@@ -3423,13 +3408,13 @@ Behaviors.setup[Command[_]] { context =>
 - 동작 변경(Behavior Changes)
 
   - 영속 액터는 명령 핸들러에서 새로운 동작(behavior)을 반환할 수 없음
-    - 이유: 동작은 복구 과정에서 신중하게 재구성되어야 하는 액터 상태를 이룸 → 함부로 변경 불가
+    - 이유: 동작도 액터 상태의 일부이므로 복구 과정에서 신중하게 재구성해야 함
   - 대신 현재 상태에 따라 서로 다른 함수가 명령을 처리하는 상태 기반 명령 처리(state-based command handling) 구현 필요
-  - 이 방식 → 유한 상태 기계(finite state machine) 구현에 유용
+    - 유한 상태 기계(finite state machine) 구현에 유용
 
 - 가변 상태 고려 사항(Mutable State Considerations)
 
-  - 가변 상태(mutable state) 사용 시 → 실패 후 재시작 시 상태 인스턴스가 새로 생성되도록 `emptyStateFactory: () => State` 매개변수를 받는 `DurableStateBehavior.withMutableState` 또는 관련 팩토리 사용
+  - 가변 상태(mutable state)를 사용할 때는 실패 후 재시작하면서 상태 인스턴스를 새로 생성하도록 `emptyStateFactory: () => State` 매개변수를 받는 `DurableStateBehavior.withMutableState` 또는 관련 팩토리 사용
 
 <a id="5-영속-상태-스타일-가이드durable-state-style"></a>
 
@@ -3439,30 +3424,30 @@ Durable State 엔티티에서는 명령 처리와 상태 관리를 함께 고려
 
 #### 상태 안의 명령 핸들러(Command Handlers in the State)
 
-- 이 가이드 → 명령 처리 로직을 상태 객체(state object) 자체에 위임하는 아키텍처 패턴 제시
+- 명령 처리 로직을 상태 객체(state object) 자체에 위임하는 아키텍처 패턴
 
 > "명령 핸들러는 `Account`(상태) 안의 `applyCommand` 에 위임하며, 이는 구체적인 `EmptyAccount`, `OpenedAccount`, `ClosedAccount` 에 구현되어 있다."
 
 - Scala 구현
 
-  - Scala 예제 → 세 가지 상태 구현을 갖는 봉인된 트레이트 계층(sealed trait hierarchy) 제시
+  - 봉인된 트레이트 계층(sealed trait hierarchy)으로 세 가지 상태 구현
 
-  - EmptyAccount: 초기 생성을 처리 → 다른 작업 이전에 `CreateAccount` 요구
+  - EmptyAccount: 초기 생성을 처리하며, 다른 작업보다 먼저 `CreateAccount` 필요
   - OpenedAccount: 입금(deposit), 출금(withdrawal), 잔액 조회, 계좌 폐쇄 관리
   - ClosedAccount: 적절한 오류 응답과 함께 모든 작업 거부
 
-  - 각 상태 타입 → `applyCommand(cmd: Command): ReplyEffect` 구현 → 현재 상태에 기반한 다형적(polymorphic) 명령 처리 가능
+  - 각 상태 타입이 `applyCommand(cmd: Command): ReplyEffect` 를 구현하므로 현재 상태에 따라 명령을 다형적(polymorphic)으로 처리
 
 - Java 구현
 
-  - Java 접근법 → `null` 이 빈 초기 상태를 나타내는 널 가능 상태(nullable state) 패턴 사용
+  - `null` 이 빈 초기 상태를 나타내는 널 가능 상태(nullable state) 패턴 사용
 
-  - `CommandHandlerWithReplyBuilder` → `forNullState()` 와 `forStateType()` 메서드를 통해 상태별 명령 처리 허용
+  - `CommandHandlerWithReplyBuilder` 의 `forNullState()` 와 `forStateType()` 메서드로 상태별 명령 처리
   - 컴파일 타임 타입 안정성(compile-time type safety) 제공
 
 #### 선택적 초기 상태(Optional Initial State)
 
-- 전용 빈 상태 클래스를 유지하는 대신 → 개발자는 `null` 또는 `Option`/`Optional` 타입 사용 가능
+- 전용 빈 상태 클래스 대신 `null` 또는 `Option`/`Optional` 타입 사용 가능
 
 - 가이드 언급:
 
@@ -3470,27 +3455,27 @@ Durable State 엔티티에서는 명령 처리와 상태 관리를 함께 고려
 
 - Option을 사용하는 Scala
 
-  - `None` 을 초기 상태로 하는 `Option[Account]` 사용 시 → `state.applyCommand(cmd)` 를 통해 상태별 메서드에 위임하기 전에 외부 핸들러 계층에서 패턴 매칭(pattern matching) 필요
+  - 초기 상태가 `None` 인 `Option[Account]` 를 사용하면, `state.applyCommand(cmd)` 로 상태별 메서드에 위임하기 전에 외부 핸들러 계층에서 패턴 매칭(pattern matching) 필요
 
 - Null을 사용하는 Java
 
-  - Java 구현 → `null` 을 반환하는 `emptyState()` 를 오버라이드한 다음, 명령 핸들러 빌더에서 `forNullState()` 를 사용하여 생성을 다른 작업과 분리하여 처리 가능
+  - `emptyState()` 가 `null` 을 반환하도록 오버라이드한 다음, 명령 핸들러 빌더의 `forNullState()` 로 생성을 다른 작업과 분리해 처리 가능
 
 #### Java 21 기능 활용
 
-- Java 21+ 프로젝트 → 봉인된 인터페이스(sealed interface) 및 레코드(record)와 결합된 `DurableStateOnCommandBehavior` 기반 클래스 활용 가능
+- Java 21+ 프로젝트에서는 `DurableStateOnCommandBehavior` 기반 클래스를 봉인된 인터페이스(sealed interface) 및 레코드(record)와 함께 사용 가능
 
-- 컴파일 타임 완전성 검사(exhaustiveness checking)와 함께 switch 패턴 매칭 가능
+- switch 패턴 매칭에 컴파일 타임 완전성 검사(exhaustiveness checking) 적용 가능
 
 - Java 21 예제
 
-  - `BlogPostEntityDurableState` 예제가 보여주는 것:
+  - `BlogPostEntityDurableState` 예제의 구성:
 
   - 봉인된 Command 인터페이스: 모든 명령 타입이 알려져 있음을 보장
-  - 레코드 클래스: 데이터를 담는 명령 및 상태 정의를 단순화
-  - 패턴 매칭: 중첩된 switch 가 명확한 상태-명령 라우팅 제공
+  - 레코드 클래스: 데이터를 담는 명령 및 상태를 간결하게 정의
+  - 패턴 매칭: 중첩된 switch 로 상태와 명령에 따라 분기
 
-  - 이 패턴 → 컴파일러 검증을 통해 핸들러 메서드가 모든 명령과 이벤트 유형을 빠짐없이 처리했음을 보장
+  - 핸들러 메서드가 모든 명령과 이벤트 유형을 빠짐없이 처리했는지 컴파일러가 검증
 
 <a id="6-영속-상태-영속성-쿼리durable-state-persistence-query"></a>
 
@@ -3522,18 +3507,15 @@ implementation "com.typesafe.akka:akka-persistence-query_${versions.ScalaBinary}
 
 #### 6.3 소개
 
-- 이 쿼리 모듈 → 비동기 스트림을 통해 영속 상태 동작(Durable State Behaviors)에 대한 인터페이스 제공
-
-- CQRS 패턴에서 읽기 측 구현 지원
-- Akka Persistence를 통한 쓰기와 쿼리 분리
+- Akka Persistence를 통한 쓰기와 쿼리를 분리해 CQRS 패턴의 읽기 측 구현 지원
 
 - 대안: R2DBC 플러그인 사용자는 쿼리 표현(query representation)을 읽기 측 대신 쓰기 측에서 직접 저장할 수도 있음
 
 #### 6.4 Akka Projections와 함께 쿼리 사용하기
 
-- `DurableStateStoreQuery` 인터페이스 → Akka Projections에서 태그 기반(tag-based) 검색 가능
+- `DurableStateStoreQuery` 인터페이스로 Akka Projections에서 태그 기반(tag-based) 검색 가능
 
-- 동작하려면 태깅된 객체(tagged object) 필요
+- 객체에 태그가 붙어 있어야(tagged object) 동작
 
 - Scala 예제
 
@@ -3578,7 +3560,7 @@ implementation "com.typesafe.akka:akka-persistence-query_${versions.ScalaBinary}
 
 #### 6.5 DurableStateChange 타입
 
-- 쿼리로부터 반환되는 요소 → `UpdatedDurableState` 또는 `DeletedDurableState` 인스턴스 중 하나
+- 쿼리가 반환하는 요소는 `UpdatedDurableState` 또는 `DeletedDurableState` 인스턴스 중 하나
 
 - UpdatedDurableState
   - `persistenceId`, `revision`, `value`, `offset`, `timestamp` 필드 포함

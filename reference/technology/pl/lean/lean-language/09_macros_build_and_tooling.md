@@ -37,7 +37,7 @@ Lean parser는 모든 text를 하나의 고정 grammar로 처리하지 않는다
 
 ## notation
 
-Notation은 기존 term을 읽기 좋은 표기로 드러내며, prefix, infix, postfix, mixfix 형태로 정의할 수 있다. 이때 precedence와 associativity가 parse tree를 결정한다. Precedence가 너무 낮거나 높으면 예상과 다르게 결합할 수 있다. Public notation은 API이므로 이름 충돌과 사용자가 표기를 찾기 쉬운지도 고려한다.
+Notation은 기존 term을 읽기 좋은 표기로 나타내며, prefix, infix, postfix, mixfix 형태로 정의할 수 있다. 이때 precedence와 associativity가 parse tree를 결정한다. Precedence가 너무 낮거나 높으면 예상과 다르게 결합할 수 있다. Public notation은 API이므로 이름 충돌과 사용자가 표기를 찾기 쉬운지도 고려한다.
 
 ```lean
 infixl:65 " +++ " => Nat.add

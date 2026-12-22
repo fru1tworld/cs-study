@@ -175,7 +175,7 @@ interface HtmlTagDescriptor {
 - 타입: `(ctx: HmrContext) => Array<ModuleNode> | void | Promise<Array<ModuleNode> | void>`
 - 종류: async, sequential
 - 범위: Per-environment
-- 커스텀 HMR 업데이트 처리를 수행함
+- HMR 업데이트를 커스텀 방식으로 처리함
 
 ```typescript
 interface HmrContext {
@@ -187,7 +187,7 @@ interface HmrContext {
 }
 ```
 
-- 영향 받는 모듈을 필터링하여 정밀한 HMR 수행 가능
+- 영향받는 모듈을 필터링해 HMR 범위를 더 정확하게 좁힐 수 있음
 - 빈 배열을 반환하고 전체 리로드를 트리거할 수 있음
 - 클라이언트에 커스텀 WebSocket 이벤트를 전송할 수 있음
 
@@ -514,7 +514,7 @@ if (import.meta.hot) {
 
 ### hot.dispose(cb)
 
-- self-accepting 모듈 또는 수락될 것으로 예상되는 모듈이 지속적인 부수효과를 정리하는 데 사용함
+- self-accepting 모듈이나 다른 모듈이 수락할 것으로 예상되는 모듈에서 지속적인 부수효과를 정리하는 데 사용함
 
 ```javascript
 function setupSideEffect() {}
@@ -623,7 +623,7 @@ server.printUrls()
 server.bindCLIShortcuts({ print: true })
 ```
 
-- 동일 Node.js 프로세스에서 `createServer`와 `build`를 사용할 때 `process.env.NODE_ENV` 또는 `mode`를 설정해야 충돌을 방지할 수 있음
+- 같은 Node.js 프로세스에서 `createServer`와 `build`를 함께 사용할 때는 충돌을 막기 위해 `process.env.NODE_ENV` 또는 `mode`를 설정해야 함
 - 미들웨어 모드에서 WebSocket 프록시를 사용할 때는 부모 HTTP 서버를 제공해야 함
 
 ### InlineConfig
@@ -680,7 +680,7 @@ server.bindCLIShortcuts({ print: true })
 ### mergeConfig
 
 - 시그니처: `function mergeConfig(defaults: Record<string, any>, overrides: Record<string, any>, isRoot = true): Record<string, any>`
-- 두 Vite 설정을 깊은 병합함
+- 두 Vite 설정을 깊은 병합으로 합침
 - overrides의 `null`과 `undefined` 값은 무시됨
 
 ### searchForWorkspaceRoot
@@ -777,7 +777,7 @@ export default {
 }
 ```
 
-- 새 환경은 최상위 config를 상속하며, 오버라이드하지 않는 한 유지됨
+- 새 환경은 따로 오버라이드하지 않는 한 최상위 config를 상속함
 - `optimizeDeps` 같은 일부 최상위 옵션은 `client` 환경에만 적용됨
 
 ### 타입 인터페이스
@@ -866,7 +866,7 @@ console.log(server.environments.ssr.moduleGraph)
 
 #### fetchModule(id, importer?, options?)
 
-- 모듈 러너가 지정된 모듈에 대한 정보를 가져오기 위해 호출함
+- 모듈 러너가 지정된 모듈의 정보를 가져올 때 호출함
 
 ### 모듈 그래프
 
@@ -948,7 +948,7 @@ configEnvironment(name: string, options: EnvironmentOptions) {
 - 종류: async, sequential
 - 범위: Per-environment
 
-환경별로 커스텀 HMR 처리를 수행한다. 파일이 변경되면 `server.environments`의 순서에 따라 각 환경에서 차례로 HMR 알고리즘이 실행된다.
+환경별로 HMR을 커스텀 방식으로 처리한다. 파일이 변경되면 `server.environments`의 순서에 따라 각 환경에서 차례로 HMR 알고리즘이 실행된다.
 
 ```typescript
 interface HotUpdateOptions {
@@ -967,7 +967,7 @@ interface HotUpdateOptions {
   - `read`: 파일 내용을 반환하는 async 함수
 
 - 훅의 동작
-  - 1\. 영향 받는 모듈을 필터링하여 보다 정확한 HMR 수행
+  - 1\. 영향받는 모듈을 필터링해 HMR 범위를 더 정확하게 좁힘
   - 2\. 빈 배열을 반환하여 전체 리로드
   - 3\. 빈 배열을 반환한 후 `this.environment.hot.send()`로 커스텀 HMR 처리
 
@@ -1071,7 +1071,7 @@ const UnoCssPlugin = () => {
 }
 ```
 
-- 환경 비인식 플러그인에 대한 per-environment 처리
+- 환경을 인식하지 못하는 플러그인을 환경별로 적용하는 예시
 
 ```javascript
 import { nonShareablePlugin } from 'non-shareable-plugin'
@@ -1381,7 +1381,7 @@ const builder = await createBuilder()
 await builder.buildApp()
 ```
 
-- `createBuilder`는 `createServer`의 빌드 시점 대응물이며, 환경 인식 빌드를 위해 레거시 `build` 함수를 대체함
+- `createBuilder`는 빌드 시점에 `createServer`에 대응하는 함수이며, 환경을 인식하는 빌드를 위해 레거시 `build` 함수를 대체함
 
 ### 환경 비의존적 코드
 
@@ -1433,8 +1433,8 @@ function createWorkerdEnvironment(
 - 아키텍처 구성 요소
   - Module: 변환된 소스 코드
   - Module Graph: 처리된 모듈 간의 관계
-  - Module Runner: Vite 플러그인 처리 후 코드를 실행하도록 하는 컴포넌트
-- Module Runner는 `server.ssrLoadModule`과 달리 러너 구현이 서버에서 분리되어 있음
+  - Module Runner: Vite 플러그인이 처리한 코드를 실행하는 컴포넌트
+- `server.ssrLoadModule`과 달리 Module Runner는 러너 구현이 서버에서 분리되어 있음
 
 #### 커스텀 DevEnvironment 생성
 

@@ -132,7 +132,7 @@ readlink /proc/5678/ns/net    # net:[4026531992] → 같은 net namespace
 - init이 죽으면 namespace의 모든 프로세스에 SIGKILL 발생 → 이후 fork는 `ENOMEM`
 - 시그널 보호: namespace 내부 다른 프로세스는 핸들러가 등록된 시그널만 init에 보낼 수 있음 → 단 조상 namespace에서 보낸 SIGKILL/SIGSTOP은 통과됨
 
-- → 도커 같은 컨테이너 런타임이 "tini" 같은 작은 init을 PID 1로 쓰는 이유: SIGTERM 핸들링과 좀비 리핑
+- 도커 같은 컨테이너 런타임이 "tini" 같은 작은 init을 PID 1로 쓰는 이유: SIGTERM 핸들링과 좀비 리핑
 
 ### 중첩
 
@@ -154,13 +154,13 @@ readlink /proc/5678/ns/net    # net:[4026531992] → 같은 net namespace
 
 ## 6. User Namespace 상세 (`user_namespaces(7)`)
 
-- 비특권 컨테이너의 핵심
+- 비특권 컨테이너를 구현하는 기반
 
 ### 중첩 & 능력
 
 - 32단계 한계, 초과 시 `EUSERS`
 - 새 user namespace에 들어가면 그 안에서 모든 capability를 가짐 → 단 부모 namespace에서는 아무 권한 없음
-- 비특권 사용자가 "내부 root"가 되는 메커니즘이 정확히 이것
+- 비특권 사용자가 이 방식으로 "내부 root"가 됨
 - 능력은 namespace 트리를 따라 자식으로 상속
 - `execve()`는 보통 규칙대로 capability 재계산 → 일반적으로 새 프로그램은 capability를 잃음(파일 capability 없을 때)
 
@@ -327,5 +327,3 @@ cat /proc/self/gid_map
   - 트리 구조: 종류별 트리(PID, user는 진짜 트리)
   - 인터페이스: syscall(`clone`/`setns`/`unshare`), `/proc/<pid>/ns/`
   - 컨테이너에서 역할: 컨테이너 경계(PID 1, 분리된 네트워크 등)
-
-- 둘 다 같이 써야 비로소 컨테이너가 됨

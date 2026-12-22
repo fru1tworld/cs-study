@@ -45,7 +45,7 @@ Result : 11650.238 ±(99.9%) 229.698 ops/ms
   Confidence interval (99.9%): [11420.540, 11879.937]
 ```
 
-- 마지막으로 테스트 출력은 다음과 비슷한 모습(시스템 설정과 구성에 따라 다름).
+- 전체 벤치마크가 끝나면 다음과 비슷한 결과를 출력(시스템 설정과 구성에 따라 다름).
 
 ```
 Benchmark                                                                Mode   Samples         Mean   Mean error    Units
@@ -76,10 +76,10 @@ i.n.m.b.ByteBufAllocatorBenchmark.unpooledHeapAllocAndFree_6_65536      thrpt   
 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 993.382 sec - in io.netty.microbench.buffer.ByteBufAllocatorBenchmark
 ```
 
-- 벤치마크는 IDE에서 직접 실행도 가능
+- 벤치마크는 IDE에서 직접 실행할 수도 있음
   - netty 부모 프로젝트를 임포트한 경우 `microbench` 서브프로젝트를 열고 `src/main/java/io/netty/microbench` 네임스페이스로 이동
   - `buffer` 네임스페이스의 `ByteBufAllocatorBenchmark`는 다른 JUnit 기반 테스트와 동일한 방식으로 실행 가능
-  - 단, 현재는 전체 벤치마크를 한꺼번에만 실행 가능하며 개별 서브 벤치마크를 따로 실행하는 것은 불가
+  - 단, 현재는 전체 벤치마크만 한꺼번에 실행할 수 있고 개별 서브 벤치마크는 따로 실행할 수 없음
   - 출력 결과는 `mvn`으로 직접 실행했을 때와 동일
 
 ### 벤치마크 작성하기
@@ -101,7 +101,7 @@ public void measureSomethingHere() {
 }
 ```
 
-- 이후에는 [JMH 샘플 코드](http://hg.openjdk.java.net/code-tools/jmh/file/tip/jmh-samples/src/main/java/org/openjdk/jmh/samples/)를 참고해 올바른 벤치마크 작성법을 익히는 것이 좋음
+- 그다음 [JMH 샘플 코드](http://hg.openjdk.java.net/code-tools/jmh/file/tip/jmh-samples/src/main/java/org/openjdk/jmh/samples/)를 참고해 올바른 벤치마크 작성법을 익히는 것이 좋음
   - JMH 주요 작성자 중 한 명의 [발표 자료](http://shipilev.net/#benchmarking)도 함께 참고
 
 ### 런타임 조건 커스터마이징
@@ -140,7 +140,7 @@ Netty에는 네트워크 처리 외에도 버퍼, 비동기 작업, 객체 풀 �
 ### Buffer API
 
 - `io.netty.buffer`는 `ByteBuf`라는 범용 버퍼 타입을 제공
-  - `java.nio.ByteBuffer`와 비슷하지만 더 빠르고, 더 사용자 친화적이며, 확장 가능
+  - `java.nio.ByteBuffer`와 비슷하지만 더 빠르고 사용하기 쉬우며 확장 가능
 
 #### 사용자 친화성
 
@@ -159,7 +159,7 @@ assertThat(buf.readUnsignedInt(), is(42));
 
 - `java.nio.ByteBuffer`는 서브클래싱 불가하지만 `ByteBuf`는 가능
   - 편의를 위해 추상 골격(skeletal) 구현도 제공
-  - 따라서 파일 기반 버퍼, 합성 버퍼, 심지어 하이브리드 같은 자신만의 버퍼 구현 작성 가능
+  - 따라서 파일 기반 버퍼, 합성 버퍼, 하이브리드 버퍼 같은 자신만의 버퍼 구현 작성 가능
 
 #### 성능
 
@@ -180,10 +180,9 @@ ByteBuf buf = alloc.directBuffer(1024);
 buf.release(); // direct 버퍼가 풀로 반환된다.
 ```
 
-- 다만 참조 카운트가 만능은 아님
-  - 풀로 반환되기 전에 JVM이 풀링된 버퍼의 기반 메모리 영역을 가비지 컬렉트해버리면, 누수가 결국 풀을 고갈시킴
+- 다만 풀로 반환되기 전에 JVM이 풀링된 버퍼의 기반 메모리 영역을 가비지 컬렉트하면, 누수가 결국 풀을 고갈시킴
 
-- 누수를 추적하는 데 도움이 되도록 Netty는 누수 검출 메커니즘을 제공하며, 애플리케이션 성능과 누수 보고서의 상세도 사이에서 트레이드오프를 조정할 수 있을 만큼 유연
+- Netty는 누수 추적을 돕는 누수 검출 메커니즘을 제공하며, 애플리케이션 성능과 누수 보고서의 상세도 사이의 트레이드오프를 조정할 수 있음
   - 자세한 내용은 [참조 카운트 객체](./03_thread_model_and_memory.md#참조-카운트-객체-reference-counted-objects) 참고
 
 ### 리스너를 등록할 수 있는 Future와 이벤트 루프
@@ -221,11 +220,11 @@ GlobalEventExecutor.INSTANCE.execute(new Runnable() { ... });
   - 충분한 수요가 있다면 internal 패키지 밖으로 이동하는 것을 검토 중
 
 - `io.netty.util.internal.PlatformDependent`는 플랫폼에 의존적이고 잠재적으로 unsafe한 연산을 제공
-  - `sun.misc.Unsafe`를 비롯한 플랫폼 의존 독점 API 위의 얇은 레이어라고 보면 됨
+  - `sun.misc.Unsafe`를 비롯한 플랫폼 의존 독점 API 위의 얇은 레이어
 
 ### 그 외 유틸리티
 
-- 고성능 네트워크 애플리케이션 프레임워크를 구축하는 과정에서 도입한 유틸리티들이며, 그중 일부가 도움이 될 수 있음
+- 고성능 네트워크 애플리케이션 프레임워크를 구축하는 과정에서 도입한 유틸리티
 
 #### 스레드 로컬 객체 풀
 
@@ -306,7 +305,7 @@ private final class YourConstants {
 
 #### 속성 맵 (Attribute map)
 
-- 빠르고 타입 안전하며 스레드 안전한 키-값 모음을 위해 `io.netty.util.AttributeMap` 인터페이스 사용 가능
+- 빠르고 타입 안전하며 스레드 안전한 키-값 모음이 필요하면 `io.netty.util.AttributeMap` 인터페이스 사용 가능
 
 ```java
 public class Foo extends DefaultAttributeMap {
@@ -325,7 +324,7 @@ o.attr(ATTR_B).set(42);
 
 #### Hashed wheel timer
 
-- Hashed wheel timer는 `java.util.Timer`와 `java.util.concurrent.ScheduledThreadPoolExecutor`에 대한 확장성 있는 대안
+- Hashed wheel timer는 `java.util.Timer`와 `java.util.concurrent.ScheduledThreadPoolExecutor`를 대체할 수 있는 확장성 있는 타이머
   - 대량의 스케줄링 작업과 취소를 효율적으로 처리함
 
 - `HashedWheelTimer`: 새 태스크 스케줄 O(1), 태스크 취소 O(1)
@@ -348,7 +347,7 @@ o.attr(ATTR_B).set(42);
 
 - Netty는 의존성을 최소화하려 하기 때문에, 일부 유틸리티 클래스는 [Guava](http://code.google.com/p/guava-libraries/) 같은 인기 라이브러리의 것과 유사
 
-- 이런 라이브러리들은 JDK API의 불편함을 줄여주는 다양한 유틸리티 클래스와 대체 자료형을 무리 없이 제공함
+- 이런 라이브러리들은 JDK API의 불편함을 줄여주는 다양한 유틸리티 클래스와 대체 자료형을 제공함
 
 - Netty는 다음을 위한 구성 요소 제공에 집중
 
@@ -401,10 +400,9 @@ Netty 4.1.120과 4.1.121은 이 경고를 피하기 위해 Java 24 이상에서 
   - 할당과 해제 시 오버헤드가 가장 적기 때문에 선호되는 방식
 - 2\. Fallback: 공유 메모리 세그먼트 arena 사용
   - ([PR #15231](https://github.com/netty/netty/pull/15231))
-  - 이 메커니즘은 native access를 요구하지 않음
-  - 그러나 JDK 버그로 인해 Java 25부터만 사용 가능 ([PR #15338](https://github.com/netty/netty/pull/15338))
+  - JDK 버그로 인해 Java 25부터만 사용 가능 ([PR #15338](https://github.com/netty/netty/pull/15338))
   - 이 메커니즘은 Netty 4.2.2부터 사용 가능
-  - native access를 요구하지 않으므로 최후의 fallback → 다만 공유 arena를 해제하는 일은 thread-local handshake(safepoint의 더 저렴한 형태)와 JIT 비최적화를 수반하기 때문에 비쌈
+  - native access를 요구하지 않으므로 최후의 fallback으로 사용 → 다만 공유 arena를 해제할 때 thread-local handshake(safepoint의 더 저렴한 형태)와 JIT 비최적화가 따르므로 비용이 큼
 
 ### Netty가 Unsafe를 사용하는 용도
 
@@ -417,7 +415,7 @@ Netty와 native 전송은 데이터를 heap에 복사하지 않고 운영체제�
 
 명시적 GC의 증가와 100밀리초 sleep은 Netty가 받아들이기 어려운 동작이다. 이벤트 루프 스레드에서는 sleep을 비롯한 블로킹 연산을 허용하지 않기 때문에, direct `ByteBuffer` cleaner를 사용할 수 없으면 기본적으로 heap 버퍼를 사용한다.
 
-- 결과적으로 `Unsafe`를 사용할 수 없는 환경에서는 heap 사용량이 크게 늘어나고, GC에 소요되는 시간과 CPU 자원도 증가하여 시스템 전반의 성능이 저하됨
+- 따라서 `Unsafe`를 사용할 수 없는 환경에서는 heap 사용량이 크게 늘고, GC에 드는 시간과 CPU 자원도 증가해 시스템 전반의 성능이 저하됨
 
 ## Netty 위협 모델 (Threat Model)
 
@@ -483,18 +481,18 @@ block-beta
     style cp fill:none,stroke:none;
 ```
 
-- 위의 주요 컴포넌트 외에도 Netty는 많은 코덱을 포함: HTTP/2, HTTP/3, QUIC, DNS, JBoss Marshalling, MQTT, Protobuf, Redis, SMTP, SOCKS, STOMP, HAProxy, Memcache, JSON, XML, 그리고 길이 또는 구분자 기반 프레이밍 코덱 등
+- 위의 컴포넌트 외에도 Netty는 많은 코덱을 포함: HTTP/2, HTTP/3, QUIC, DNS, JBoss Marshalling, MQTT, Protobuf, Redis, SMTP, SOCKS, STOMP, HAProxy, Memcache, JSON, XML, 그리고 길이 또는 구분자 기반 프레이밍 코덱 등
 
 - 이벤트 루프는 epoll, kqueue, NIO, io_uring 같은 다양한 전송을 사용해 운영체제와 통신하며 I/O를 수행하고, 이들 중 대부분은 Netty가 유지보수하는 native 코드를 포함
 
-- 마지막으로 Netty는 BoringSSL, AWS-LC, OpenSSL 같은 native TLS 구현도 활용 가능하며, 이들도 native 코드를 포함
+- Netty는 BoringSSL, AWS-LC, OpenSSL 같은 native TLS 구현도 활용할 수 있으며, 이들도 native 코드를 포함
 
 ### 경계와 범위
 
-- Netty는 프레임워크로서 두 개의 경계와 함께 동작
+- 프레임워크인 Netty에는 두 개의 경계가 있음
 
-- 1\. 외부 경계: 운영체제로 호출이 들어가 I/O를 수행하고 시스템 프로세스 안팎으로 데이터를 옮기는 곳
-- 2\. 내부 경계: 애플리케이션이 자신의 네트워킹 사용 사례를 위해 Netty와 통합되어 Netty API를 호출하는 곳
+- 1\. 외부 경계: 운영체제를 호출해 I/O를 수행하고 시스템 프로세스 안팎으로 데이터를 옮기는 곳
+- 2\. 내부 경계: 애플리케이션이 자신의 네트워킹 사용 사례를 위해 Netty를 통합하고 Netty API를 호출하는 곳
 
 외부 경계에서 들어오는 데이터는 일반적으로 신뢰할 수 없다. 애플리케이션에서 처리하기 전에 용도에 맞는 검증과 인증을 거쳐야 한다. 내부 경계의 데이터는 일반적으로 신뢰하지만, 여기서도 가능한 검증은 수행한다.
 
@@ -512,7 +510,7 @@ block-beta
 
 - 애플리케이션 데이터
 
-- 애플리케이션은 자신의 파이프라인을 임의의 프로토콜(완전히 커스텀 프로토콜 포함)을 처리하도록 구성 가능하며, TLS를 동반하든 그렇지 않든 단순히 HTTP에 한정되지 않음
+- 애플리케이션은 TLS 사용 여부와 관계없이 HTTP뿐 아니라 임의의 프로토콜(완전한 커스텀 프로토콜 포함)을 처리하도록 파이프라인을 구성할 수 있음
 
 Netty는 데이터의 민감도나 데이터를 전달할 피어를 판단할 수 없다. 따라서 프레임워크 수준에서는 안전한 기본값을 권장하고, 사용하기 쉬운 API를 따랐을 때도 안전하게 동작하도록 설계하는 데 집중한다.
 
@@ -528,16 +526,15 @@ Netty는 데이터의 민감도나 데이터를 전달할 피어를 판단할 �
 
 - 프로세스 정보
 
-- Netty는 애플리케이션 프로세스에 관한 어떤 정보도 어떤 방식으로도 노출하거나 빼내지 않음
-  - Netty는 메모리 할당자에 관한 메트릭 같은 것을 노출하기 위해 일부 JMX bean을 제공하지만, 이 bean을 JMX 메트릭 시스템으로 노출하려면 의도적인 프로그램 코드로 opt-in 필요
+- Netty는 애플리케이션 프로세스에 관한 정보를 어떤 방식으로도 노출하거나 빼내지 않음
+  - 메모리 할당자 메트릭 등을 위한 일부 JMX bean을 제공하지만, 이를 JMX 메트릭 시스템으로 노출하려면 코드에서 명시적으로 opt-in해야 함
 
 - Netty에는 일부 JFR 이벤트도 포함되어 있지만, 이들은 애플리케이션 정보를 포함하지 않으며 기본적으로 비활성화됨
-  - 다만 JFR이 기본 프로파일을 사용하면 광범위한 프로세스 정보 포함 → 공개 공유 시 안전하지 않을 수 있음, 유의 필요
+  - 다만 JFR 기본 프로파일로 기록하면 광범위한 프로세스 정보가 포함되므로 공개 공유가 안전하지 않을 수 있음
 
 - 의존성
 
-- Netty는 가능한 한 적은 다른 라이브러리에 의존하도록 의도적으로 설계됨
-  - 이는 공급망 공격에 대한 노출을 제한
+- Netty는 공급망 공격에 대한 노출을 제한하기 위해 다른 라이브러리에 가능한 한 적게 의존하도록 설계됨
   - Maven 빌드 도구 바이너리는 `mvnw`가 HTTPS로 다운로드하고 SHA-512 체크섬으로 검증
 
 - 주요 의존성은 JCTools, BoringSSL, BouncyCastle.
@@ -552,13 +549,11 @@ Netty는 데이터의 민감도나 데이터를 전달할 피어를 판단할 �
 
 Netty는 애플리케이션의 지시에 따라 연결을 수립하고 I/O를 수행하며 네트워크 접근을 관리한다. 어떤 접근 규칙이 필요한지는 애플리케이션이 결정하므로 무단 접근 방지는 일반적으로 Netty의 범위 밖이다.
 
-- 예를 들어 Server-Side Request Forgery 공격을 방어하고 싶은 애플리케이션은 자신의 파이프라인에 `IpSubnetFilter` 핸들러를 설치해, 네트워크 통신이 해당 애플리케이션에서 기대되는 엔드포인트로만 향하도록 보장 가능
+- 예를 들어 Server-Side Request Forgery 공격을 방어하려는 애플리케이션은 파이프라인에 `IpSubnetFilter` 핸들러를 설치해, 네트워크 통신이 예상한 엔드포인트로만 향하도록 보장할 수 있음
 
 - Netty 빌드 아티팩트
 
-- Netty는 매우 널리 사용되며 많은 애플리케이션의 핵심 컴포넌트이므로, 릴리스하는 빌드 아티팩트에 대한 신뢰성을 확보하는 것이 중요
-
-- 이를 위해 다음과 같은 검사와 메커니즘이 마련되어 있음
+- Netty는 널리 사용되고 많은 애플리케이션의 핵심 컴포넌트이므로, 릴리스하는 빌드 아티팩트의 신뢰성을 확보하기 위해 다음과 같은 검사와 메커니즘을 둠
 
 - 1\. "Owner" GitHub 그룹에 속하지 않은 사람의 PR은 머지 전에 항상 리뷰됨
 - 2\. 모든 릴리스 빌드는 서명됨

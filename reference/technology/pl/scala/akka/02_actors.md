@@ -37,7 +37,7 @@
 #### 1.4 첫 번째 예제: Hello World
 
 - 간단한 인사(greeting) 예제는 기본적인 액터 패턴을 보여 줌
-  - 두 가지 메시지 타입이 정의됨
+  - 두 가지 메시지 타입을 정의함
 
 - `Greet`: 액터에게 누군가에게 인사하라고 명령하는 메시지
 - `Greeted`: 인사가 이루어졌음을 확인(confirm)하는 메시지
@@ -47,10 +47,10 @@
 - `HelloWorld` 액터 구현은 `receive` 행위 팩토리를 사용하여 들어오는 `Greet` 메시지를 처리함
   - 메시지를 받으면 정보를 로깅(logging)한 뒤, tell 연산자(`!`)를 사용하여 제공된 참조로 응답(reply)을 보냄
 
-- 두 번째 액터인 `HelloWorldBot`은 응답을 받아 자신의 행위를 변경(change behavior)함으로써 카운터(counter)를 관리함
-  - 이는 가변 변수(mutable variable)가 아니라 행위 전이(behavioral transition)를 통해 상태를 관리하는 방식을 보여 줌
+- 두 번째 액터인 `HelloWorldBot`은 응답을 받아 자신의 행위를 변경(change behavior)하며 카운터(counter)를 관리함
+  - 가변 변수(mutable variable) 대신 행위 전이(behavioral transition)로 상태를 관리하는 방식임
 
-- `HelloWorldMain` 액터는 인사하는 액터(greeter)와 봇(bot) 액터를 모두 생성(spawn)하고, `SayHello` 메시지를 보내어 두 액터의 상호작용을 시작함
+- `HelloWorldMain` 액터는 인사하는 액터(greeter)와 봇(bot) 액터를 모두 생성(spawn)하고, `SayHello` 메시지를 보내 두 액터의 상호작용을 시작함
 
 - `ActorSystem`은 이 액터들을 호스팅(host)하고 메시지를 받음
 
@@ -62,26 +62,26 @@ system ! HelloWorldMain.SayHello("World")
 system ! HelloWorldMain.SayHello("Akka")
 ```
 
-- 이 예제는 비동기 메시징(asynchronous messaging)을 보여 줌
+- 메시징은 비동기(asynchronous messaging)로 이루어짐
   - tell 연산은 호출자의 스레드(caller's thread)를 막지 않는(non-blocking) 비동기 연산(asynchronous operation).
 
 #### 1.5 복잡한 예제: 채팅방(chat room) 프로토콜
 
-- 좀 더 정교한 예제로 채팅방(chat room) 프로토콜은 다음과 같은 여러 중요한 패턴을 보여 줌
+- 채팅방(chat room) 프로토콜은 좀 더 복잡한 예제로, 다음 패턴을 보여 줌
 
-- 여러 메시지 타입을 표현하기 위해 sealed trait와 case class(또는 Java에서는 인터페이스와 그 구현 클래스)를 사용하는 방법
-- 자식 액터(child actor)를 통해 세션(session)을 관리하는 방법
-- 행위를 변경함으로써 상태를 다루는 방법
-- 프로토콜의 서로 다른 단계를 안전하게 표현하기 위해 여러 액터를 사용하는 방법
+- sealed trait와 case class(또는 Java에서는 인터페이스와 그 구현 클래스)로 여러 메시지 타입을 표현하는 방법
+- 자식 액터(child actor)로 세션(session)을 관리하는 방법
+- 행위를 변경해 상태를 다루는 방법
+- 여러 액터를 사용해 프로토콜의 서로 다른 단계를 안전하게 표현하는 방법
 
 채팅방 프로토콜(protocol)에서는 먼저 클라이언트가 `ActorRef[GetSession]`을 받아 세션을 요청한다. 세션이 수립되면 메시지를 게시(post)할 수 있는 핸들(handle)이 `SessionGranted` 메시지에 담겨 돌아온다. 이후 `MessagePosted` 이벤트는 클라이언트가 공개한 주소로 전송된다.
 
 - 이 구현은 각 클라이언트 세션마다 자식 액터(child actor)를 생성하여, 프로토콜을 액터 계층 구조(actor hierarchy) 안에 캡슐화(encapsulate)함
-  - `PublishSessionMessage` 타입은 비공개(private) 가시성을 유지하여 권한 없는 프로토콜 위반(protocol violation) 방지
+  - `PublishSessionMessage` 타입은 비공개(private)이므로 권한 없이 프로토콜을 위반(protocol violation)할 수 없음
   - 즉, 클라이언트가 다른 화면 이름(screen name)으로 위장 불가
 
-- 이는 액터가 단순히 Java 객체의 메서드 호출(method call)에 상응하는 것 이상을 표현할 수 있음을 보여 줌
-  - 선언된 메시지 타입과 그 내용은 여러 액터에 걸쳐 진행되고 여러 단계에 걸쳐 발전할 수 있는 완전한 프로토콜(full protocol)을 기술함
+- 이처럼 액터로는 Java 객체의 메서드 호출(method call)에 상응하는 것 이상을 표현할 수 있음
+  - 선언된 메시지 타입과 그 내용은 여러 액터가 참여해 여러 단계로 진행되는 완전한 프로토콜(full protocol)을 기술함
 
 #### 1.6 함수형 스타일(functional style)과 객체지향 스타일(object-oriented style)
 
@@ -89,14 +89,14 @@ system ! HelloWorldMain.SayHello("Akka")
 
 객체지향 스타일(Object-Oriented Style)은 `AbstractBehavior`를 확장하고 인스턴스 필드에 상태를 보관한다. `onMessage`에서 메시지를 처리한 뒤에는 새 인스턴스 대신 `this` 또는 `Behaviors.same()`을 반환한다.
 
-액터별 필요에 따라 두 스타일을 함께 사용할 수 있다. 선택 기준은 뒤의 스타일 가이드(Style Guide)에서 살펴본다.
+액터별 필요에 따라 두 스타일을 함께 사용할 수 있다. 선택 기준은 뒤의 스타일 가이드(Style Guide)에서 다룬다.
 
 #### 1.7 AbstractBehavior API
 
 - 객체지향 방식에서는 기본 행위 클래스(base behavior class)를 확장하고 메시지 핸들러(message handler) 구현 필요
-  - 이 패턴은 전통적인 클래스 기반 설계(class-based design)와 유사하지만, 단일 스레드 메시지 처리(single-threaded message processing)에 대한 액터 모델의 보장은 그대로 유지됨
+  - 전통적인 클래스 기반 설계(class-based design)와 비슷하지만, 메시지를 단일 스레드로 처리(single-threaded message processing)한다는 액터 모델의 보장은 그대로 유지됨
 
-- 대안으로 `AbstractOnMessageBehavior` API가 있으며, 이는 `AbstractBehavior`가 사용하는 빌더 패턴(builder pattern)을 피하고 Java 17 이상의 패턴 매칭(pattern matching) 기능을 코드에서 직접 지원함
+- 대안인 `AbstractOnMessageBehavior` API는 `AbstractBehavior`가 사용하는 빌더 패턴(builder pattern)을 피하고 Java 17 이상의 패턴 매칭(pattern matching) 기능을 코드에서 직접 지원함
 
 #### 1.8 액터 시스템(actor system)과 실행(execution)
 
@@ -112,15 +112,15 @@ system ! HelloWorldMain.SayHello("Akka")
 
 #### 1.9 타입 안전성(type safety)과 프로토콜 정의
 
-- 액터 프레임워크는 제네릭 타입(generic type)을 통해 컴파일 타임 타입 안전성(compile-time type safety)을 강조함
-  - 메시지 프로토콜은 명시적으로 타입이 지정된 메시지 클래스(message class)와 `ActorRef` 선언을 통해 정의됨
-  - `ActorRef[-T]`의 반공변성(contravariance)에 의해 `ActorRef[PublishSessionMessage]`가 기대되는 곳에서 `ActorRef[RoomCommand]` 사용 가능
+- 액터 프레임워크는 제네릭 타입(generic type)으로 컴파일 타임 타입 안전성(compile-time type safety)을 확보하는 데 중점을 둠
+  - 메시지 프로토콜은 명시적으로 타입이 지정된 메시지 클래스(message class)와 `ActorRef` 선언으로 정의함
+  - `ActorRef[-T]`가 반공변(contravariance)이므로 `ActorRef[PublishSessionMessage]`가 기대되는 곳에서 `ActorRef[RoomCommand]` 사용 가능
   - 더 넓은 타입(broader type)이 더 좁은 프로토콜(narrower protocol)을 수용하기 때문
 
 #### 1.10 콘솔 출력 예시
 
 - Hello World 예제를 실행하면, 서로 다른 디스패처 스레드(dispatcher thread)들이 인사와 응답을 처리하는 로그 메시지가 출력됨
-  - 이는 액터 시스템 전반에 걸친 동시 실행(concurrent execution)을 보여 줌
+  - 이 로그에서 액터들이 동시에 실행(concurrent execution)되는 것을 확인할 수 있음
 
 <a id="2-액터-생명주기actor-lifecycle"></a>
 
@@ -135,52 +135,51 @@ system ! HelloWorldMain.SayHello("Akka")
 
 #### 2.2 ActorContext와 그 기능
 
-- `ActorContext`는 다음과 같은 여러 기능에 대한 접근을 제공함
+- `ActorContext`로 사용할 수 있는 기능
 
 - 자식 액터 생성(spawning child actors)과 슈퍼비전(supervision)
 - 다른 액터를 감시(watch)하여 종료 이벤트(termination event) 수신
 - 로깅(logging) 기능
 - 메시지 어댑터(message adapter) 생성
 - ask 패턴(ask pattern)을 통한 요청-응답(request-response) 상호작용
-- 액터의 자기 참조(self reference)에 대한 접근
+- 액터의 자기 참조(self reference) 조회
 
 `ActorContext`의 많은 메서드는 스레드 안전(thread safe)하지 않다. 따라서 Future/CompletionStage 콜백(callback)에서 호출하거나 여러 액터 인스턴스 사이에서 공유해서는 안 되며, 일반적인 액터 메시지 처리 스레드에서만 사용해야 한다.
 
 #### 2.3 액터 생성과 생성(spawning)
 
-- `ActorContext`에 접근하려면 행위를 `Behaviors.setup`으로 감싸야(wrap) 함
-  - 이를 통해 자식 액터를 생성하는 데 필요한 컨텍스트(context) 획득 가능
+- 자식 액터를 생성하는 데 필요한 `ActorContext`에 접근하려면 행위를 `Behaviors.setup`으로 감싸야(wrap) 함
 
 - 가디언 액터(guardian actor)
 
   - 가디언(guardian, 또는 루트(root)) 액터는 `ActorSystem`과 함께 생성되며, 계층 구조(hierarchy)에서 최상위(top-level) 액터로서 동작함
     - 간단한 애플리케이션에서는 가디언이 핵심 로직(core logic)을 담을 수도 있음
-    - 그러나 더 큰 시스템에서는 가디언을 주로 작업의 초기화(initialization of tasks)와 애플리케이션의 초기 액터(initial actors) 생성에 사용해야 함
+    - 그러나 더 큰 시스템에서는 가디언을 주로 작업 초기화(initialization of tasks)와 애플리케이션의 초기 액터(initial actors) 생성에 사용해야 함
 
   - 가디언 액터가 중지되면 `ActorSystem`이 중지됨
-    - 시스템 종료(system termination)는 조정된 종료(Coordinated Shutdown) 프로세스를 트리거하며, 이는 액터와 서비스를 특정 순서(specific order)대로 중지함
+    - 시스템이 종료(system termination)되면 조정된 종료(Coordinated Shutdown) 프로세스가 액터와 서비스를 특정 순서(specific order)대로 중지함
 
 - 자식 액터 생성(spawning child actors)
 
   - 자식 액터는 `ActorContext`의 `spawn` 메서드를 사용해 생성됨
-    - 이 관계는 계층적(hierarchical). 즉, 자식 액터의 생명주기는 부모와 묶여 있음
-    - 자식은 스스로를 중지하거나 언제든지 중지될 수 있지만, 결코 부모보다 오래 살아남을(outlive) 수는 없음
+    - 이 관계는 계층적(hierarchical)이므로 자식 액터의 생명주기가 부모에 묶임
+    - 자식은 스스로 중지하거나 언제든지 중지될 수 있지만, 부모보다 오래 살아남을(outlive) 수는 없음
 
   - 생성 시 디스패처(dispatcher)를 지정하려면 `DispatcherSelector` 사용
     - 지정하지 않으면 액터는 기본 디스패처(default dispatcher)를 사용함
 
 #### 2.4 SpawnProtocol 패턴
 
-- (예: HTTP 요청마다) 외부 소스로부터 동적으로 액터를 생성해야 하는 애플리케이션의 경우, `SpawnProtocol`이 미리 정의된 메시지 프로토콜과 행위 구현을 제공함
-  - 이는 가디언 액터의 행위로 사용 가능하며, 초기화 작업을 위해 `Behaviors.setup`과 결합도 가능
+- 외부에서 동적으로 액터를 생성해야 하는 애플리케이션(예: HTTP 요청마다 생성)을 위해 `SpawnProtocol`이 미리 정의된 메시지 프로토콜과 행위 구현을 제공함
+  - 가디언 액터의 행위로 사용 가능하며, 초기화 작업을 위해 `Behaviors.setup`과 결합도 가능
 
-- 이렇게 하면 시스템의 액터 참조에 `SpawnProtocol.Spawn`을 tell하거나 ask함으로써 외부에서 자식 액터 시작 가능
-  - ask를 사용하면 즉시 생성하는 대신 `ActorRef`의 Future/CompletionStage를 반환받게 됨
+- 외부에서 시스템의 액터 참조에 `SpawnProtocol.Spawn`을 tell하거나 ask해 자식 액터를 시작함
+  - ask를 사용하면 액터가 즉시 생성되는 대신 `ActorRef`의 Future/CompletionStage를 반환받음
 
 #### 2.5 액터 중지(stopping actors)
 
-- 액터는 다음 행위로 `Behaviors.stopped`를 반환함으로써 스스로를 중지함
-  - 부모는 `ActorContext`의 `stop` 메서드를 사용하여, 자식이 현재 메시지 처리를 마친 뒤에 강제로 중지 가능
+- 액터는 다음 행위로 `Behaviors.stopped`를 반환해 스스로 중지함
+  - 부모는 `ActorContext`의 `stop` 메서드로 자식을 강제로 중지할 수 있으며, 자식은 현재 메시지 처리를 마친 뒤 중지됨
 
 액터가 중지될 때 받는 `PostStop` 시그널에서 자원을 정리할 수 있다. 다만 재시작(restart) 시에는 이 시그널이 발생하지 않으므로, 재시작 전의 `PreRestart`도 함께 처리하는 것이 좋다.
 
@@ -190,14 +189,14 @@ system ! HelloWorldMain.SayHello("Akka")
   - 감시 대상 액터가 종료되면 감시하는 액터는 `Terminated` 시그널을 받음
   - 감시 대상은 임의의 `ActorRef`가 될 수 있으며, 반드시 자식 액터일 필요는 없음
 
-- 대안으로 `watchWith`가 있는데, 이는 `Terminated` 시그널 대신 사용자 정의 메시지(custom message)를 지정할 수 있게 해 줌
-  - 이 방식은 추가 정보(additional information)를 메시지에 포함할 수 있기 때문에, `watch`와 `Terminated` 시그널을 사용하는 것보다 종종 더 선호됨
+- 대안인 `watchWith`를 사용하면 `Terminated` 시그널 대신 사용자 정의 메시지(custom message)를 지정할 수 있음
+  - 메시지에 추가 정보(additional information)를 포함할 수 있어 `watch`와 `Terminated` 시그널보다 선호되는 경우가 많음
 
 주요 동작은 다음과 같다.
 
 - 종료 메시지(terminated message)는 등록(registration)과 종료(termination)의 순서에 관계없이 생성됨
 - 여러 번 등록하면 여러 개의 메시지가 생성될 수 있음
-  - 즉, 감시 대상 액터의 종료로 메시지가 생성되어 큐(queue)에 들어간 뒤, 그 메시지가 처리되기 전에 또 다른 등록이 이루어진 경우
+  - 감시 대상 액터가 종료되어 메시지가 큐(queue)에 들어간 뒤, 그 메시지를 처리하기 전에 다시 등록한 경우
 - `context.unwatch(target)`을 통해 등록 해제(deregistration) 가능
 - 감시 대상 액터가 클러스터(Cluster)에서 제거된 노드(node)에 있을 때에도 종료 메시지가 전송됨
 
@@ -242,8 +241,8 @@ system ! HelloWorldMain.SayHello("Akka")
 
 #### 3.3 적응된 응답(adapted response, 메시지 어댑터)
 
-- 설명: `context.messageAdapter()`를 사용하여 한 액터의 프로토콜에서 온 응답을 수신 액터가 이해할 수 있는 메시지로 변환(translate)하는 패턴
-  - 이는 수신 액터가 외부 메시지 타입을 받아들이지 않으면서도 호환되지 않는 프로토콜 사이에 타입 안전한 다리(type-safe bridge)를 놓음
+- 설명: `context.messageAdapter()`를 사용해 다른 액터의 프로토콜로 온 응답을 수신 액터가 이해할 수 있는 메시지로 변환(translate)하는 패턴
+  - 수신 액터가 외부 메시지 타입을 직접 받지 않고도 호환되지 않는 프로토콜을 타입 안전하게 연결(type-safe bridge)할 수 있음
 
 - 프로토콜 예시: `Frontend`가 `Backend`의 응답을 내부용 `WrappedBackendResponse` 메시지로 감싸서(wrap), 공개 프로토콜(public protocol)을 깨끗하게 유지하면서 백엔드 통신을 내부적으로 처리함
 
@@ -259,9 +258,9 @@ system ! HelloWorldMain.SayHello("Akka")
 - 내부 통신을 처리하면서도 공개 프로토콜을 깨끗하게 유지할 때
 
 - 문제점:
-- 응답 타입당 하나의 어댑터만 가능하므로, 서로 다른 대상에 대한 유연성이 제한됨
+- 응답 타입당 하나의 어댑터만 가능하므로, 대상마다 다르게 처리하기 어려움
 - 전달/처리 실패를 감지하기 어려움
-- 별도의 액터 없이 컨텍스트를 연관시키려면 (요청 ID 등의) 인코딩이 필요함
+- 별도의 액터 없이 컨텍스트를 연관시키려면 요청 ID 등을 메시지에 인코딩해야 함
 
 #### 3.4 액터 간 ask를 통한 요청-응답(request-response with ask between actors)
 
@@ -273,7 +272,7 @@ system ! HelloWorldMain.SayHello("Akka")
 - 핵심 동작 원리:
 - 암묵적(implicit) `Timeout` 매개변수 필요
 - 변환 함수(transformation function)는 성공 응답과 실패를 모두 받음
-- 타임아웃은 응답이 아니라 `TimeoutException` 실패를 야기함
+- 타임아웃이 발생하면 응답 대신 `TimeoutException` 실패를 받음
 - 송신 액터는 적응된 메시지를 받은 후에도 정상적으로 계속 메시지를 처리함
 
 - 유용한 경우:
@@ -291,7 +290,7 @@ system ! HelloWorldMain.SayHello("Akka")
 #### 3.5 액터 외부에서의 ask를 통한 요청-응답(request-response with ask from outside an actor)
 
 - 설명: 비액터 컨텍스트(non-actor context)인 외부 코드에서 `ask` 또는 `?`를 사용해 액터에게 메시지를 보냄
-  - 이는 응답으로 완료되거나 `TimeoutException`으로 완료되는 `Future[Response]` 또는 `CompletionStage<Response>`를 반환함
+  - 반환된 `Future[Response]` 또는 `CompletionStage<Response>`는 응답이나 `TimeoutException`으로 완료됨
 
 - 의존성: Scala에서는 `akka.actor.typed.scaladsl.AskPattern._`을 임포트(import)해야 하고, Java에서는 `AskPattern.ask()` 사용
 
@@ -302,13 +301,13 @@ system ! HelloWorldMain.SayHello("Akka")
 - 외부 API를 액터 시스템과 통합할 때
 
 - 문제점:
-- 반환된 Future의 콜백(callback)은 다른 스레드에서 실행되므로, 가변 상태(mutable state)에 대한 안전하지 않은 접근의 위험이 있음
+- 반환된 Future의 콜백(callback)은 다른 스레드에서 실행되므로, 가변 상태(mutable state)에 안전하지 않게 접근할 위험이 있음
 - ask당 단일 응답만 가능함
 - 타임아웃을 알지 못하는 수신자는 이미 완료된 요청을 계속 처리할 수 있음
 
 #### 3.6 범용 응답 래퍼(generic response wrapper, StatusReply)
 
-- 설명: `StatusReply[T]`를 사용하여 모든 상호작용 패턴에 걸쳐 성공/오류(success/error) 응답을 표준화함
+- 설명: `StatusReply[T]`로 모든 상호작용 패턴의 성공/오류(success/error) 응답을 표준화함
   - 이 범용 래퍼(generic wrapper)는 성공 결과와 검증 오류(validation error)를 모두 지원하며, 클러스터 배포(clustered deployment)를 위한 직렬화기(serializer)가 내장됨
 
 - 프로토콜 예시: 액터는 성공에 대해 `StatusReply.Success(value)`로, 실패에 대해 `StatusReply.Error(text)`로 응답함
@@ -316,7 +315,7 @@ system ! HelloWorldMain.SayHello("Akka")
 
 - 주요 타입:
 - `StatusReply.Ack()`는 `StatusReply[Done]` 타입의 미리 만들어진 확인 응답(acknowledgment)을 제공함
-- 오류는 텍스트 설명으로 표현하는 것이 선호되지만, 예외(exception)에는 타입 정보를 첨부 가능
+- 오류는 텍스트 설명으로 표현하는 것이 좋지만, 예외(exception)를 사용해 타입 정보를 첨부할 수도 있음
 - 내장 직렬화기는 클러스터링 시 보일러플레이트(boilerplate)를 줄여 줌
 
 - 유용한 경우:
@@ -327,26 +326,26 @@ system ! HelloWorldMain.SayHello("Akka")
 
 #### 3.7 응답 무시하기(ignoring replies)
 
-- 설명: 응답을 정의하고 있지만 송신자가 그 응답에 관심이 없는 메시지를 처리하기 위해 `system.ignoreRef()` 사용
-  - 이는 요청-응답을 사실상 보내고 잊기(fire-and-forget)로 전환함
+- 설명: 메시지에 응답이 정의되어 있지만 송신자가 그 응답이 필요 없을 때 `system.ignoreRef()` 사용
+  - 요청-응답이 사실상 보내고 잊기(fire-and-forget)로 바뀜
 
 - 사용법: 요청을 보낼 때 `replyTo` 필드로 `context.system.ignoreRef`(Scala) 또는 `context.getSystem().ignoreRef()`(Java) 전달
 
 - 문제점:
-- ignore 참조는 모든 메시지를 버리므로, 부주의하게 전달될 경우 위험이 따름
-- 외부에서 `ask`와 함께 사용하면 Future가 영구적으로 타임아웃됨
+- ignore 참조는 모든 메시지를 버리므로, 부주의하게 전달하면 위험함
+- 외부에서 `ask`와 함께 사용하면 Future가 항상 타임아웃됨
 - ignore 참조를 감시(watch)해도 `Terminated` 시그널이 절대 발생하지 않음
 
 #### 3.8 Future 결과를 자기 자신에게 보내기(send future result to self, pipeToSelf)
 
 `context.pipeToSelf()`는 비동기 `Future`/`CompletionStage`의 결과를 내부 메시지(internal message)로 감싼다. 액터가 이 메시지를 일반 receive 핸들러에서 처리하므로, 블로킹(blocking) 없이 상태에 안전하게 접근할 수 있다.
 
-- 프로토콜 예시: `CustomerRepository`가 Future를 반환하는 외부 API를 호출하고, 성공/실패를 내부용 `WrappedUpdateResult` 메시지로 매핑한 뒤, 스레드 안전성 문제 없이 이를 정상적으로 처리함
+- 프로토콜 예시: `CustomerRepository`가 Future를 반환하는 외부 API를 호출하고, 성공/실패를 내부용 `WrappedUpdateResult` 메시지로 매핑한 뒤, 스레드 안전성 문제 없이 처리함
 
 - 핵심 동작 원리:
 - 매핑 함수는 `Try[Value]` 또는 성공/실패를 분리한 매개변수를 받음
 - 매핑된 메시지는 액터의 일반 메일박스(mailbox)에 들어가 순서대로(ordered) 처리됨
-- 액터의 상태와 생명주기 안전성을 존중함
+- 액터의 상태와 생명주기 안전성이 유지됨
 
 - 유용한 경우:
 - Future를 반환하는 데이터베이스나 외부 서비스 API를 통합할 때
@@ -361,7 +360,7 @@ system ! HelloWorldMain.SayHello("Akka")
 #### 3.9 세션별 자식 액터(per session child actor)
 
 - 설명: 특정 상호작용을 위해, 특히 여러 응답을 집계(aggregate)할 때 임시 자식 액터(temporary child actor)를 생성함
-  - 각 세션 액터(session actor)는 요청 컨텍스트와 응답 핸들러를 받고, 작업이 끝나면 완료한 뒤 스스로를 중지함
+  - 각 세션 액터(session actor)는 요청 컨텍스트와 응답 핸들러를 받고, 작업을 완료하면 스스로 중지함
 
 - 프로토콜 유연성: 세션 액터는 프로토콜에 구애받지 않는(protocol-agnostic) 상호작용을 위해 `Any`/`Object` 타입을 받을 수 있으며, 의존 대상에게 타입 안전한 메시지를 보내기 위해 참조를 좁혀(narrow) 사용함
 
@@ -376,14 +375,14 @@ system ! HelloWorldMain.SayHello("Akka")
 - 확인/재시도(acknowledgment/retry) 처리가 있는 적어도-한-번(at-least-once) 전달
 
 - 문제점:
-- 생명주기 관리의 복잡성이 자원 누수(resource leak)의 위험을 낳음
+- 생명주기 관리가 복잡해 자원 누수(resource leak)의 위험이 있음
 - 세션 액터들이 동시에(concurrently) 실행되어 시스템 복잡성이 증가함
 - 세션 종료에 실패하는 시나리오를 놓치기 쉬움
 
 #### 3.10 범용 응답 집계기(general purpose response aggregator)
 
 - 설명: 타임아웃을 지원하면서 여러 응답을 집계하는, 재사용 가능하고 설정 가능한(configurable) 액터 패턴
-  - 내장 기능으로 제공되기보다는, 반복적인 집계 로직을 추출(extract)하는 방법을 보여 주는 문서의 형태로 제공됨
+  - 내장 기능은 아니며, 문서에서 반복적인 집계 로직을 추출(extract)하는 방법을 예제로 제공함
 
 - 핵심 구성 요소:
 - `sendRequests` 함수: 모든 대상 액터에 요청을 보냄
@@ -403,16 +402,16 @@ system ! HelloWorldMain.SayHello("Akka")
 - 확인 응답을 통한 회복력(resilience)을 구현할 때
 
 - 문제점:
-- 제네릭 타입 소거(type erasure)가 타입 매개변수를 가진 프로토콜을 복잡하게 만듦
-- 세션 생명주기 관리가 누수의 위험을 낳음
-- 자식의 동시 실행이 복잡성을 증가시킴
+- 제네릭 타입 소거(type erasure) 때문에 타입 매개변수를 가진 프로토콜이 복잡해짐
+- 세션 생명주기를 관리해야 하므로 누수의 위험이 있음
+- 자식이 동시에 실행되어 복잡성이 증가함
 
 #### 3.11 지연 꼬리 자르기(latency tail chopping)
 
 꼬리 지연 자르기는 초기 지연 후 여러 액터에게 "백업 요청(backup request)"을 보내는 기법이다. 가장 먼저 도착한 응답을 채택하고 나머지는 무시하므로, 느린 응답자를 기다릴 확률을 낮춰 꼬리 지연(tail latency)을 줄인다.
 
-- 핵심 메커니즘: 첫 번째 요청이 `nextRequestAfter` 기간 내에 응답하지 않으면, 다른 액터에게 요청을 보냄
-  - `finalTimeout`이 작업을 완료할 때까지 이를 계속하며, 응답이 하나도 없으면 기본값(default value)을 반환함
+- 핵심 메커니즘: `nextRequestAfter` 기간 내에 첫 번째 요청의 응답이 오지 않으면, 다른 액터에게 요청을 보냄
+  - `finalTimeout`에 도달할 때까지 이를 계속하며, 응답이 하나도 없으면 기본값(default value)을 반환함
 
 - 프로토콜 패턴:
 - 여러 번의 백업 시도를 가능하게 하기 위해 요청 수를 추적함
@@ -428,26 +427,26 @@ system ! HelloWorldMain.SayHello("Akka")
 - 요청 중복(request redundancy)이 용인될 때
 
 - 문제점:
-- 백업 요청을 통해 추가 부하(extra load)가 발생함
+- 백업 요청으로 추가 부하(extra load)가 발생함
 - 여러 개의 동일한 서비스 백엔드가 필요함
 - 주 액터가 결국 응답할 경우 자원을 낭비할 수 있음
 
 #### 3.12 자기 자신에게 메시지 예약하기(scheduling messages to self)
 
-- 설명: `ActorContext`의 타이머(timer) 메서드를 사용하여 액터 자기 자신에게 전달되는 메시지를 예약함
-  - 이를 통해 스레드를 막지 않고 타임아웃, 주기적 동작, 지연 연산 등 구현 가능
+- 설명: `ActorContext`의 타이머(timer) 메서드로 액터가 자기 자신에게 보낼 메시지를 예약함
+  - 스레드를 막지 않고 타임아웃, 주기적 동작, 지연 연산 등 구현 가능
 
 - 주요 기능: 타이머는 단일(single) 또는 반복(recurring) 메시지를 시작할 수 있으며, 액터 행위 내에서 세션 타임아웃, 하트비트(heartbeat), 주기적 청소(periodic housekeeping) 같은 사용 사례를 지원함
 
 #### 3.13 샤딩된 액터에 응답하기(responding to a sharded actor)
 
-- 설명: 샤딩(sharding)이 도입한 라우팅 계층(routing layer)을 고려하여, 적절한 응답 참조를 가진 메시지를 구성함으로써 샤딩된 액터에게 메시지를 보냄
+- 설명: 샤딩(sharding)에는 라우팅 계층(routing layer)이 추가되므로, 이를 고려해 적절한 응답 참조를 담은 메시지를 샤딩된 액터에게 보냄
 
 #### 3.14 Scala 3 유니온 타입(union type) 향상
 
-- 최신 Scala에서는 유니온 타입(`Command | Response`)을 사용하여 일부 패턴을 단순화 가능
-  - 이를 통해 액터가 래퍼 메시지 없이 여러 프로토콜 타입을 받을 수 있음
-  - `.narrow` 메서드는 내부 유니온 타입을 받으면서도 공개 프로토콜의 타입 안전성을 유지함
+- 최신 Scala에서는 유니온 타입(`Command | Response`)으로 일부 패턴을 단순화 가능
+  - 액터가 래퍼 메시지 없이 여러 프로토콜 타입을 받을 수 있음
+  - `.narrow` 메서드를 사용하면 내부에서는 유니온 타입을 받으면서도 공개 프로토콜의 타입 안전성을 유지할 수 있음
 
 <a id="4-내결함성과-슈퍼비전fault-tolerance-and-supervision"></a>
 
@@ -455,17 +454,17 @@ system ! HelloWorldMain.SayHello("Akka")
 
 #### 4.1 핵심 개념
 
-- Akka의 내결함성(fault tolerance) 프레임워크는 두 가지 중요한 실패 모드(failure mode)를 구별함
+- Akka의 내결함성(fault tolerance) 프레임워크는 두 가지 실패 모드(failure mode)를 구별함
 
 - 검증 오류(validation error): 들어온 명령(command) 데이터가 유효하지 않을 때 발생함
-  - 이는 예외(exception)를 발생시키기보다는 액터 프로토콜의 일부로 모델링돼야 함
-- 실패(failure): 끊어진 데이터베이스 연결처럼 예기치 못했거나 액터의 통제를 벗어난 무언가를 나타냄
+  - 예외(exception)를 발생시키기보다는 액터 프로토콜의 일부로 모델링해야 함
+- 실패(failure): 끊어진 데이터베이스 연결처럼 예기치 못했거나 액터가 통제할 수 없는 문제
 
 - 이 프레임워크는 "그냥 죽게 두라(let it crash)" 철학을 권장하며, 복구 로직(recovery logic)을 비즈니스 로직(business logic)과 뒤섞는 대신 그 책임을 시스템의 다른 곳으로 위임함
 
-- 슈퍼비전(supervision) 메커니즘은 특정 예외 타입이 액터 내에서 발생했을 때 무슨 일이 일어나야 하는지를 선언함으로써 실패를 처리함
-  - 기본적으로 타입드 액터(typed actor)는 슈퍼비전 전략(supervision strategy)이 정의되어 있지 않으면 예외가 던져질 때 중지(stop)됨
-  - 이는 기본적으로 재시작(restart)하는 클래식 Akka와의 중요한 차이점
+- 슈퍼비전(supervision)에서는 액터 내에서 특정 타입의 예외가 발생했을 때 어떻게 처리할지 선언함
+  - 슈퍼비전 전략(supervision strategy)을 정의하지 않은 타입드 액터(typed actor)는 예외가 던져지면 기본적으로 중지(stop)됨
+  - 기본적으로 재시작(restart)하는 클래식 Akka와 다른 점
 
 #### 4.2 슈퍼비전 전략(supervision strategy) 구현
 
@@ -485,8 +484,8 @@ Behaviors.supervise(behavior)
 
 #### 4.3 고급 재시작 전략(advanced restart strategies)
 
-- 더 정교한 접근 방식은 재시작 빈도(restart frequency)를 제한함
-  - 예를 들어 10초 윈도우(window) 내에서 10번을 초과하지 않도록 재시작하려면 다음과 같이 함
+- 재시작 빈도(restart frequency)를 제한할 수도 있음
+  - 예를 들어 10초 윈도우(window) 내의 재시작을 10번 이하로 제한하려면 다음과 같이 함
 
 ```java
 Behaviors.supervise(behavior)
@@ -495,7 +494,7 @@ Behaviors.supervise(behavior)
         SupervisorStrategy.restart().withLimit(10, Duration.ofSeconds(10)));
 ```
 
-- 여러 개의 슈퍼비전 계층(supervision layer)을 중첩(nest)된 `supervise` 호출을 통해 서로 다른 예외를 각기 다른 전략으로 처리 가능
+- `supervise` 호출을 중첩(nest)해 여러 슈퍼비전 계층(supervision layer)을 두면 예외마다 다른 전략으로 처리 가능
 
 ```java
 Behaviors.supervise(
@@ -506,7 +505,7 @@ Behaviors.supervise(
 
 #### 4.4 함수형 스타일에서의 행위 감싸기(behavior wrapping in functional style)
 
-- 행위를 변경함으로써 상태를 저장하는 함수형 스타일 액터의 경우, 슈퍼비전은 최상위 레벨(top level)에서만 감싸야 함
+- 행위를 변경해 상태를 저장하는 함수형 스타일 액터에서는 최상위 레벨(top level)에서만 슈퍼비전으로 감싸야 함
 
 ```scala
 def apply(): Behavior[Command] =
@@ -531,12 +530,12 @@ Behaviors.setup(
     });
 ```
 
-- 이 구성은 `setup` 블록이 최초 시작(initial startup) 시에만 실행되도록 보장하여, 부모 재시작에 걸쳐 자식 액터 참조를 보존함
+- 이렇게 구성하면 `setup` 블록이 최초 시작(initial startup) 시에만 실행되므로, 부모가 재시작해도 자식 액터 참조가 보존됨
 
 #### 4.6 PreRestart 시그널
 
-- 슈퍼비전 대상 액터가 재시작하기 전에, 그 액터는 `PreRestart` 시그널을 받음
-  - 이는 `PostStop` 시그널과 유사하게 자원 정리를 가능하게 함
+- 슈퍼비전 대상 액터는 재시작하기 전에 `PreRestart` 시그널을 받음
+  - `PostStop` 시그널과 마찬가지로 이때 자원을 정리할 수 있음
   - `PreRestart`에서 반환된 행위는 무시됨
 
 ```java
@@ -549,19 +548,19 @@ Behaviors.receiveMessage(...)
     })
 ```
 
-- 재시작 중에는 `PostStop`이 방출되지 않으므로, `PreRestart`와 `PostStop`을 모두 처리하면 포괄적인(comprehensive) 자원 정리가 보장됨
+- 재시작 중에는 `PostStop`이 발생하지 않으므로, 자원을 빠짐없이(comprehensive) 정리하려면 `PreRestart`와 `PostStop`을 모두 처리해야 함
 
 #### 4.7 실패를 계층 위로 올리기(bubbling failures up the hierarchy)
 
-- 부모는 자식을 감시(watch)함으로써 실패 처리 결정을 상위로 위임 가능
-  - 자식이 실패로 인해 종료되면, 부모는 그 원인(cause)을 담은 `ChildFailed` 시그널을 받음
+- 부모가 자식을 감시(watch)하면 실패 처리 결정을 상위로 위임 가능
+  - 자식이 실패로 종료되면, 부모는 그 원인(cause)을 담은 `ChildFailed` 시그널을 받음
   - `ChildFailed`는 `Terminated`를 확장(extend)하므로, 중지와 실패를 구별할 필요가 없을 때는 통합하여 처리 가능
 
 - 부모가 `Terminated`를 처리하지 않으면 `DeathPactException`으로 실패함
-  - 이를 통해 각 액터가 구현 세부 사항(implementation detail)을 노출하지 않으면서 부모에게 알리는 계층적 실패 전파(hierarchical failure propagation)가 가능해짐
-  - 직속 부모(immediate parent)는 원래 예외에 접근 가능한 반면, 더 상위의 부모는 `DeathPactException`만 보게 됨
+  - 따라서 각 액터가 구현 세부 사항(implementation detail)을 노출하지 않고 부모에게 실패를 알리며, 실패가 계층을 따라 전파됨(hierarchical failure propagation)
+  - 직속 부모(immediate parent)는 원래 예외에 접근할 수 있지만, 더 상위의 부모는 `DeathPactException`만 볼 수 있음
 
-- 예외를 여러 계층에 걸쳐 위로 올려야 하는 시나리오에서는 명시적인 처리 필요
+- 예외를 여러 계층 위로 올려야 한다면 명시적인 처리 필요
   - 각 액터가 `Terminated`를 잡아서(catch) 예외를 다시 던짐(rethrow).
 
 ```java
@@ -574,7 +573,7 @@ Behaviors.watch(child)
     })
 ```
 
-- 이 계층적 접근 방식은 최상위 슈퍼바이저가 포괄적인 복구 결정을 내리도록 하는 한편, 하위 레벨은 당장의 관심사(immediate concern)에 집중하게 함
+- 이 구조에서는 최상위 슈퍼바이저가 전체적인 복구 방법을 결정하고, 하위 레벨은 당장의 관심사(immediate concern)에 집중함
 
 <a id="5-액터-디스커버리actor-discovery"></a>
 
@@ -584,8 +583,8 @@ Behaviors.watch(child)
 
 #### 5.1 개요
 
-- 액터 디스커버리(actor discovery)는 생성자 매개변수나 메시지를 통한 직접적인 참조 전달이 비현실적일 때, 액터가 다른 액터를 찾아 통신할 수 있게 하는 과제를 다룸
-  - 이는 액터가 여러 노드에 걸쳐 동작하는 분산 클러스터(distributed cluster) 시나리오에서 특히 중요함
+- 액터 디스커버리(actor discovery)는 생성자 매개변수나 메시지로 참조를 직접 전달하기 어려울 때, 액터가 다른 액터를 찾아 통신할 수 있게 하는 방법
+  - 액터가 여러 노드에서 동작하는 분산 클러스터(distributed cluster)에서 특히 필요함
 
 #### 5.2 액터 참조 얻기(obtaining actor references)
 
@@ -607,20 +606,18 @@ Behaviors.watch(child)
   context.system.receptionist ! Receptionist.Register(PingServiceKey, context.self)
   ```
 
-  - 여러 액터가 동일한 `ServiceKey`에 대해 등록 가능하며, 이는 디스커버리에 사용할 수 있는 서비스 인스턴스의 모음(collection)을 만듦
+  - 여러 액터가 동일한 `ServiceKey`로 등록할 수 있으며, 이들이 디스커버리로 찾을 수 있는 서비스 인스턴스의 모음(collection)이 됨
 
 - 액터 찾기: Listing 응답(finding actors: the Listing response)
 
   - 클라이언트 액터가 서비스를 발견해야 할 때, 단일 스냅샷(single snapshot)이 필요하면 `Receptionist.Find` 메시지를 보내고, 지속적인 업데이트(continuous update)가 필요하면 `Receptionist.Subscribe` 메시지를 보냄
     - 두 질의 모두 요청한 `ServiceKey`에 일치하는 액터 참조들의 `Set`을 담은 `Listing` 응답을 반환함
 
-  - `Listing`은 해당 키에 대해 등록된 액터 참조들의 `Set`을 제공함
-
 - 구독 모델(subscription model)
 
-  - `Receptionist.Subscribe` 방식은 등록 변경(registration change)에 대한 동적 인식(dynamic awareness)을 제공함
+  - `Receptionist.Subscribe`를 사용하면 등록 변경(registration change)을 동적으로 파악(dynamic awareness)할 수 있음
     - 구독 시, 리셉셔니스트는 현재 등록된 액터들을 담은 `Listing`을 즉시 보내고, 이후 등록이 변경될 때마다 갱신된 `Listing` 메시지를 계속 보냄
-    - 이로 인해 구독은 사용 가능한 서비스에 대한 실시간 인식(real-time awareness)이 필요한 시나리오에 이상적임
+    - 사용 가능한 서비스를 실시간으로 파악(real-time awareness)해야 할 때 적합함
 
   - 가디언 액터가 구독하는 방법은 다음과 같음
 
@@ -638,7 +635,7 @@ Behaviors.watch(child)
 - Find 질의(find queries)
 
   - 일회성 조회(one-time lookup)의 경우 `Receptionist.Find` 패턴이 더 적합함
-    - 이 접근 방식은 지속적인 구독을 수립하지 않고 현재 상태(current state)를 질의함
+    - 지속적으로 구독하지 않고 현재 상태(current state)만 질의함
     - 메시지 어댑터를 사용해 `Receptionist.Listing` 응답을 요청 액터의 메시지 타입으로 변환함
 
   ```scala
@@ -656,27 +653,26 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
 #### 5.5 클러스터 리셉셔니스트(cluster receptionist)
 
-- 클러스터 배포에서, 리셉셔니스트는 분산 데이터(distributed data) 메커니즘을 사용하여 자신의 레지스트리를 노드 전반에 자동으로 분산시킴
-  - 이로써 각 노드가 결국 일관된(eventually consistent) 서비스 정보를 유지하게 됨
-  - 등록된 액터는 로컬에 머무르지 않고 클러스터 전역(cluster-wide)에서 발견 가능해짐
+- 클러스터 배포에서, 리셉셔니스트는 분산 데이터(distributed data) 메커니즘으로 레지스트리를 여러 노드에 자동으로 분산시킴
+  - 각 노드의 서비스 정보는 결국 일관된(eventually consistent) 상태가 됨
+  - 등록된 액터는 로컬뿐 아니라 클러스터 전역(cluster-wide)에서 찾을 수 있음
 
-- 클러스터 리셉셔니스트는 표준 `Listing`을 클러스터 인식 필터링(cluster-aware filtering)으로 향상시킴
-  - 표준 질의는 클러스터 멤버십(membership)과 연결성을 존중하여 도달 가능한(reachable) 액터만 반환함
-  - 그러나 도달 불가능한(unreachable) 인스턴스를 포함한 전체 집합은 `Listing.allServiceInstances`를 통해 여전히 접근 가능
+- 클러스터 리셉셔니스트의 표준 `Listing`에는 클러스터 인식 필터링(cluster-aware filtering)이 추가됨
+  - 표준 질의는 클러스터 멤버십(membership)과 연결성에 따라 도달 가능한(reachable) 액터만 반환함
+  - 도달 불가능한(unreachable) 인스턴스를 포함한 전체 집합은 `Listing.allServiceInstances`로 접근 가능
 
-- 클러스터 시나리오에서는 직렬화(serialization)가 중요해짐
-  - 원격 액터(remote actor)와 교환되는 모든 메시지가 직렬화를 지원해야 하기 때문
+- 클러스터에서는 원격 액터(remote actor)와 교환하는 모든 메시지가 직렬화(serialization)를 지원해야 함
 
 #### 5.6 생명주기 관리(lifecycle management)
 
-- 레지스트리는 동적인 특성을 보임
+- 레지스트리는 동적으로 바뀜
   - 새로운 등록은 시스템 생애 동안 계속 일어남
-  - 등록된 액터가 중지될 때, 명시적인 등록 해제가 일어날 때, 또는 호스팅 노드가 클러스터를 떠날 때 항목(entry)은 자동으로 제거됨
+  - 등록된 액터가 중지될 때, 명시적으로 등록을 해제할 때, 또는 호스팅 노드가 클러스터를 떠날 때 항목(entry)은 자동으로 제거됨
 
 #### 5.7 확장성 고려 사항(scalability considerations)
 
-- 리셉셔니스트는 적당한 규모의 서비스 모집단(service population)에 대해 실용적인 디스커버리를 제공하며, 수천 개에서 수만 개(up to thousands or tens of thousands)의 서비스를 처리 가능
-  - 그러나 서비스 수가 이보다 현저히 많은 시스템에서는, 리셉셔니스트가 액터 간의 초기 접촉(initial contact)만을 중개하고 이후의 상호작용은 애플리케이션 고유 로직(application-specific logic)이 관리하는 대안적인 패턴을 사용해야 함
+- 리셉셔니스트는 서비스 수(service population)가 적당한 규모일 때 실용적이며, 수천 개에서 수만 개(up to thousands or tens of thousands)의 서비스를 처리 가능
+  - 서비스가 이보다 현저히 많은 시스템에서는, 리셉셔니스트로 액터 간의 초기 접촉(initial contact)만 중개하고 이후의 상호작용은 애플리케이션 고유 로직(application-specific logic)으로 관리해야 함
 
 <a id="6-라우터routers"></a>
 
@@ -686,8 +682,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
 #### 6.1 개요
 
-- Akka Typed는 메시지를 여러 액터에 분배(distribute)하여 병렬 처리(parallel processing)를 가능하게 하는 라우터(router)를 제공함
-  - 어떤 경우에는 동일한 타입의 메시지를 액터들의 집합에 분배하여 메시지가 병렬로 처리되도록 하는 것이 유용함
+- Akka Typed의 라우터(router)는 동일한 타입의 메시지를 여러 액터에 분배(distribute)해 병렬로 처리(parallel processing)하게 함
 
 - 라우터 자체는 들어오는 메시지를 라우티(routee)들의 집합 중 하나의 수신자에게 전달하는 액터
   - Akka Typed에는 두 가지 주요 라우터 타입, 즉 풀 라우터(pool router)와 그룹 라우터(group router)가 있음
@@ -696,10 +691,9 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
 - 개념과 동작
 
-  - 풀 라우터는 제공된 행위 정의를 사용하여 자식 액터들을 생성한 뒤, 그 자식들에게 메시지를 전달함
-    - 풀 라우터는 라우티 `Behavior`로 생성되며, 그 행위를 가진 다수의 자식들을 생성하고 그들에게 메시지를 전달함
+  - 풀 라우터는 라우티 `Behavior`를 받아 생성되며, 그 행위를 가진 자식 액터 여러 개를 생성해 메시지를 전달함
 
-  - 중요한 특성: 자식이 중지되면 풀 라우터는 그것을 라우티 집합에서 제거함
+  - 자식이 중지되면 풀 라우터는 그것을 라우티 집합에서 제거함
     - 마지막 자식이 중지되면 라우터 자체도 중지됨
 
   - 풀 라우터는 본질적으로 로컬(local)임
@@ -758,7 +752,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
   }
   ```
 
-  - 이제 풀 라우터를 생성하고 spawn함
+  - 다음으로 풀 라우터를 생성하고 spawn함
 
   - Scala:
 
@@ -797,8 +791,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
     });
   ```
 
-  - 슈퍼비전 래퍼(supervision wrapper)에 주목
-    - 이것이 없으면 워커의 실패가 라우터를 함께 죽게(crash) 할 수 있음
+  - 슈퍼비전 래퍼(supervision wrapper)가 없으면 워커가 실패할 때 라우터도 함께 죽을(crash) 수 있음
 
 - 디스패처 설정(dispatcher configuration)
 
@@ -847,19 +840,18 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
 - 개념과 클러스터 인식
 
-  - 그룹 라우터는 `ServiceKey`를 사용해 리셉셔니스트를 통해 라우티를 발견하며, 따라서 자동으로 클러스터를 인식(cluster-aware)함
-    - 그룹 라우터는 `ServiceKey`로 생성되고, 리셉셔니스트를 사용하여 그 키에 대해 사용 가능한 액터들을 발견한 뒤, 그 키에 대해 현재 알려진 등록된 액터 중 하나로 메시지를 라우팅함
+  - 그룹 라우터는 `ServiceKey`로 생성되며, 리셉셔니스트에서 그 키로 등록된 액터들을 찾아 현재 알려진 액터 중 하나로 메시지를 라우팅함
+    - 리셉셔니스트를 사용하므로 자동으로 클러스터를 인식(cluster-aware)함
 
-  - 리셉셔니스트를 사용한다는 것은 결과적 일관성(eventual consistency)을 함의함
-    - 라우터는 클러스터 내에서 도달 가능한 임의의 노드에 등록된 액터들에게 메시지를 보냄
+  - 라우터는 클러스터 내에서 도달 가능한 임의의 노드에 등록된 액터들에게 메시지를 보냄
+    - 리셉셔니스트를 사용하므로 라우티 정보는 결과적 일관성(eventual consistency)을 따름
 
 - 스태싱(stashing) 동작
 
-  - 중요한 특성: 그룹 라우터는 리셉셔니스트로부터 등록된 서비스의 첫 번째 목록(listing)을 볼 때까지 메시지를 스태시(stash)함
-    - 이는 그룹 라우터를 생성한 직후에 메시지를 보내는 것이 안전함을 의미함
-    - 메시지는 리셉셔니스트가 응답할 때까지 큐에 대기함
+  - 그룹 라우터는 리셉셔니스트로부터 등록된 서비스의 첫 번째 목록(listing)을 받을 때까지 메시지를 스태시(stash)함
+    - 따라서 그룹 라우터를 생성한 직후에 메시지를 보내도 안전함
 
-  - 라우터가 등록된 집합이 비어 있음을 알게 되면 메시지를 버리며, 이를 이벤트 스트림(event stream)에 `akka.actor.Dropped`로 발행(publish)함
+  - 등록된 액터가 없는 것을 확인하면 라우터는 메시지를 버리며, 이를 이벤트 스트림(event stream)에 `akka.actor.Dropped`로 발행(publish)함
 
 - 구현
 
@@ -905,7 +897,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
     });
   ```
 
-  - 워커들은 `Receptionist.Register()`를 통해 스스로를 등록하고, 그룹 라우터는 자동으로 그들을 발견함
+  - `Receptionist.Register()`로 워커를 등록하면 그룹 라우터가 자동으로 찾음
 
 #### 6.4 라우팅 전략(routing strategies)
 
@@ -917,7 +909,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
     - `n`개의 라우티와 `n`개의 메시지가 있으면, 각 액터는 정확히 하나의 메시지를 처리함
     - 이 전략은 풀 라우터의 기본값(default).
 
-  - 라운드 로빈은 라우티 집합이 비교적 안정적으로 유지되는 한, 사용 가능한 모든 라우티가 동일한 양의 메시지를 받는 공정한 라우팅(fair routing)을 제공함
+  - 라우티 집합이 비교적 안정적으로 유지되는 한, 사용 가능한 모든 라우티가 동일한 양의 메시지를 받음(fair routing)
 
   - 설정:
 
@@ -940,8 +932,7 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 - 랜덤(random)
 
   - 랜덤 선택은 각 메시지마다 임의로 라우티를 고름
-    - 이는 그룹 라우터의 기본값
-    - 클러스터에서 라우티 멤버십이 동적으로 변하기 때문
+    - 클러스터에서는 라우티 멤버십이 동적으로 변하므로 그룹 라우터의 기본값으로 사용
 
   - 라운드 로빈과 마찬가지로, 이 전략도 `preferLocalRoutees` 설정을 받음
 
@@ -949,12 +940,12 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
   - 이 전략은 일관된 해싱(consistent hashing)으로 메시지 내용에 따라 라우티를 선택함
 
-  - 필수적인 해시 매핑 함수(hash mapping function)가 라우팅 결정을 투명하게(transparent) 만듦
+  - 해시 매핑 함수(hash mapping function)를 반드시 지정해야 하며, 이 함수 덕분에 라우팅 결정이 투명해짐(transparent)
     - 라우티 집합이 동일하게 유지되는 한, 같은 해시를 가진 메시지는 항상 같은 라우티에게 전달됨
 
-  - 라우티 집합이 변경될 때, 일관된 해싱은 같은 해시를 가진 메시지가 같은 라우티로 라우팅되도록 최대한 보장하지만 이를 완전히 보장하지는 않음
+  - 라우티 집합이 변경되어도 같은 해시를 가진 메시지를 최대한 같은 라우티로 보내지만, 완전히 보장하지는 않음
 
-  - 일관된 해싱을 보여 주는 프록시(proxy) 예제는 다음과 같음
+  - 일관된 해싱을 사용하는 프록시(proxy) 예제는 다음과 같음
 
   - Scala:
 
@@ -985,14 +976,14 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
   - 같은 해시 키("123" 또는 "zh3")를 가진 메시지는 같은 액터로 라우팅됨
     - `withConsistentHashingRouting()` 메서드는 가상 노드(virtual nodes) 수(10)와 매핑 함수를 인자로 받음
 
-  - 안정적인 재균형(rebalancing)이 필요한 시나리오에는 Akka 클러스터 샤딩(Akka Cluster Sharding)을 대안으로 권장함
+  - 안정적인 재균형(rebalancing)이 필요하다면 Akka 클러스터 샤딩(Akka Cluster Sharding) 권장
 
 #### 6.5 성능 고려 사항(performance considerations)
 
 라우터도 메일박스를 가진 액터이므로 메시지를 라우티들에게 순차적으로(sequentially) 전달한다. 각 라우티는 메시지를 병렬로(in parallel) 처리할 수 있지만, 단일 라우터를 거치는 전달 과정은 고처리량(high-throughput) 시스템의 병목(bottleneck)이 될 수 있다. 라우티들이 자원을 공유한다면 그 자원의 처리 능력도 살펴야 한다. 액터 수를 늘렸을 때 처리량이나 응답 속도가 개선되는지는 공유 자원에도 달려 있다.
 
-- CPU 바운드(CPU-bound) 라우티는 사용 가능한 스레드 수를 초과해도 이점을 얻지 못함
-  - Akka Typed는 직접적인 병렬 메시지 분배가 필요한 극단적 처리량(extreme-throughput) 시나리오를 위한 특수 최적화를 제공하지 않음
+- CPU 바운드(CPU-bound) 라우티는 사용 가능한 스레드 수보다 많이 만들어도 이점이 없음
+  - 병렬 메시지 분배가 직접 필요할 만큼 처리량이 극단적으로 큰(extreme-throughput) 경우를 위한 특수 최적화는 Akka Typed에서 제공하지 않음
 
 <a id="7-스태시stash"></a>
 
@@ -1004,20 +995,19 @@ context.system.receptionist ! Receptionist.Deregister(PingService.PingServiceKey
 
 #### 7.2 DataAccess 액터 예제
 
-- 이 문서는 단일 값을 관리하는 데이터베이스 접근 액터(database access actor)를 통해 실용적인 예시를 제시함
-  - 이 액터가 시작될 때, 클라이언트 요청에 응답하기 전에 데이터베이스로부터 현재 상태를 가져와야 함
-  - 이 로딩 기간 동안 들어오는 모든 메시지는 스태시됨
-  - 마찬가지로, 업데이트를 영속화(persist)할 때 액터는 동시 쓰기(concurrent write)가 아닌 순차 처리(sequential processing)를 보장하기 위해 새 요청을 스태시함
+- 예제는 단일 값을 관리하는 데이터베이스 접근 액터(database access actor)
+  - 액터가 시작되면 클라이언트 요청에 응답하기 전에 데이터베이스에서 현재 상태를 가져와야 함
+  - 이 로딩 기간에 들어오는 모든 메시지는 스태시됨
+  - 업데이트를 영속화(persist)할 때도 쓰기가 동시에(concurrent write) 일어나지 않고 순차 처리(sequential processing)되도록 새 요청을 스태시함
 
-- Scala 구현은 액터 행위를 `Behaviors.withStash(100)`로 감쌈으로써 이 패턴을 보여 줌
-  - 이는 100개의 메시지를 담을 수 있는 용량(capacity)의 버퍼를 할당함
-  - 액터는 로딩 단계(loading phase)에서 시작하여, 초기 상태가 데이터베이스로부터 도착했음을 확인하는 응답을 제외한 모든 메시지를 스태시함
+- Scala 구현은 액터 행위를 `Behaviors.withStash(100)`로 감쌈
+  - 메시지 100개를 담을 수 있는 용량(capacity)의 버퍼를 할당함
+  - 액터는 로딩 단계(loading phase)에서 시작하여, 데이터베이스에서 초기 상태가 도착했음을 알리는 응답을 제외한 모든 메시지를 스태시함
 
 #### 7.3 StashBuffer 생성과 설정
 
-- 스태싱을 활성화하려면 액터 행위를 `Behaviors.withStash(capacity)`로 감싸고, 버퍼가 보유할 수 있는 메시지의 수를 지정함
-  - `capacity` 매개변수는 필수
-  - 버퍼가 보유할 수 있는 메시지의 수는 생성 시점에 반드시 지정되어야 하기 때문
+- 스태싱을 활성화하려면 액터 행위를 `Behaviors.withStash(capacity)`로 감쌈
+  - `capacity` 매개변수는 필수이며, 버퍼가 보유할 수 있는 메시지의 수를 생성 시점에 지정함
 
 Java 버전의 설정은 다음과 같다.
 
@@ -1037,11 +1027,11 @@ Behaviors.withStash(
             }));
 ```
 
-- 이는 `StashBuffer<Command>`를 생성하여 액터 생성자에 전달하므로, 액터의 생애 전반에 걸쳐 사용 가능해짐
+- `StashBuffer<Command>`를 생성해 액터 생성자에 전달하므로, 액터의 생애 내내 사용 가능
 
 #### 7.4 메시지 스태싱(stashing messages)
 
-- 액터가 즉시 처리할 수 없는 메시지를 받으면, `buffer.stash(message)`를 호출하여 그것을 지연시킴
+- 액터가 즉시 처리할 수 없는 메시지를 받으면, `buffer.stash(message)`를 호출해 처리를 미룸
   - DataAccess 예제에서는 데이터베이스가 초기 상태를 반환하기를 기다리는 동안, 액터가 들어오는 모든 `Get`과 `Save` 명령을 스태시함
 
 ```scala
@@ -1081,28 +1071,25 @@ private def start(): Behavior[Command] = {
 ```
 
 - 새 행위는 새로 도착하는 메시지를 처리하기 전에 스태시된 모든 메시지를 순차적으로 받음
-  - 이는 메시지 순서(message ordering)를 유지하고, 오래된 요청과 새 요청이 뒤섞이는 것(interleaving)을 방지함
+  - 따라서 메시지 순서(message ordering)가 유지되고, 오래된 요청과 새 요청이 뒤섞이지(interleaving) 않음
 
 #### 7.7 스태시된 메시지의 순차 처리(processing stashed messages sequentially)
 
 - 언스태싱이 일어나면, 메시지는 추가된 순서대로 순차적으로 처리되며, 예외가 던져지지 않는 한 모두 처리됨
-  - 액터는 스태시된 모든 메시지가 처리될 때까지 새 메시지에 응답하지 않게 됨
-  - 이 직렬화는 일관성(consistency)을 보장하지만, 스태시에 많은 메시지가 있을 경우 액터의 스레드를 막아 다른 액터를 굶주리게(starve) 할 수 있음
-
-- 메시지 처리 스레드를 너무 오래 독점(hog)하는 액터는 다른 액터의 기아(starvation)를 초래할 수 있음
-  - 스태시된 메시지 수를 낮게 유지하면 이 위험이 완화됨
+  - 액터는 스태시된 모든 메시지가 처리될 때까지 새 메시지에 응답하지 않음
+  - 이렇게 순차적으로 처리하면 일관성(consistency)이 보장되지만, 스태시에 메시지가 많으면 액터가 스레드를 오래 독점(hog)해 다른 액터의 기아(starvation)를 초래할 수 있음
+  - 스태시된 메시지 수를 낮게 유지하면 이 위험이 줄어듦
 
 #### 7.8 부분 처리를 통한 고급 언스태싱(advanced unstashing with partial processing)
 
-- 매우 큰 스태시가 있는 시나리오를 위해, 프레임워크는 `numberOfMessages` 매개변수를 가진 `StashBuffer.unstash`를 제공하여 메시지를 배치(batch)로 처리 가능
+- 스태시가 매우 크다면 `numberOfMessages` 매개변수를 받는 `StashBuffer.unstash`로 메시지를 배치(batch)로 처리 가능
   - 제한된 수의 메시지를 처리한 후, 언스태싱을 계속하기 전에 `context.self`로 메시지를 보낼 수 있음
-  - 그러나 이 접근 방식은 처리를 복잡하게 만듦
-  - 배칭 과정 중에 도착하는 새 메시지도 순서를 보존하기 위해 스태시되어야 하기 때문
-  - 권장 사항은 여전히, 스태시된 메시지 수를 낮게 유지하는 것이 낫다는 것
+  - 다만 배치로 처리하는 동안 도착하는 새 메시지도 순서를 보존하려면 스태시해야 하므로 처리가 복잡해짐
+  - 따라서 스태시된 메시지 수를 낮게 유지하는 편이 나음
 
 #### 7.9 DataAccess의 실제 워크플로(practical workflow in DataAccess)
 
-- DataAccess 액터는 완전한 워크플로를 보여 줌
+- DataAccess 액터의 전체 워크플로
 
 - 1\. 초기화 단계(Initialization Phase): 생성 시 액터는 데이터베이스 로드를 시작하고 들어오는 모든 요청을 스태시함
 
@@ -1112,7 +1099,7 @@ private def start(): Behavior[Command] = {
 
 - 4\. 완료(Completion): 저장이 완료되면, 액터는 대기 중인 메시지를 언스태시하고 `active` 행위로 돌아감
 
-- 이 패턴은 데이터베이스 연산이 순차적으로 유지되도록 하고, 초기화나 상태 갱신 중의 타이밍 문제로 인해 어떤 클라이언트 요청도 분실되지 않도록 보장함
+- 이 패턴을 사용하면 데이터베이스 연산이 순차적으로 실행되고, 초기화나 상태 갱신 중의 타이밍 문제로 클라이언트 요청을 잃지 않음
 
 <a id="8-유한-상태-기계finite-state-machines-fsm"></a>
 
@@ -1120,37 +1107,37 @@ private def start(): Behavior[Command] = {
 
 #### 8.1 개요
 
-- Akka의 타입드 액터 프레임워크는 행위(behavior)를 통해 유한 상태 기계(Finite State Machine, FSM)를 모델링할 수 있게 함
-  - 클래식 FSM 접근 방식과 달리, 타입드 시스템은 각 상태(state)를 별개의 행위로 표현하여 타입 안전성과 더 명확한 코드 구성을 제공함
+- Akka의 타입드 액터에서는 행위(behavior)로 유한 상태 기계(Finite State Machine, FSM)를 모델링할 수 있음
+  - 클래식 FSM과 달리 각 상태(state)를 별개의 행위로 표현하므로 타입 안전성이 있고 코드 구성이 더 명확함
 
 #### 8.2 핵심 개념
 
 - 메시지로서의 이벤트(events as messages)
 
-  - 타입드 Akka에서 FSM의 기반은 액터가 받을 수 있는 메시지 타입이 되는 이벤트(event)를 정의하는 것
-    - 예를 들어, Buncher 액터는 다음과 같은 여러 이벤트 타입으로 이 패턴을 보여 줌
+  - 타입드 Akka에서는 먼저 FSM의 이벤트(event)를 정의하며, 이 이벤트가 액터가 받을 수 있는 메시지 타입이 됨
+    - 예를 들어, Buncher 액터의 이벤트 타입은 다음과 같음
 
   - `SetTarget`: 액터를 목적지 참조(destination reference)로 초기화함
   - `Queue`: 버스트(burst) 기간 동안 내부 큐(internal queue)에 객체를 추가함
   - `Flush`: 버스트의 끝을 알림
   - `Timeout`: 상태 타임아웃(state timeout)에 의해 트리거됨
 
-  - 각 이벤트는 공통의 sealed trait나 인터페이스를 구현하여, 모든 상태 핸들러(state handler)에 걸쳐 타입 안전성을 보장함
+  - 각 이벤트가 공통의 sealed trait나 인터페이스를 구현하므로, 모든 상태 핸들러(state handler)에서 타입 안전성이 보장됨
 
 - 상태 데이터 표현(state data representation)
 
-  - 상태별 데이터(state-specific data)는 전용 데이터 타입을 통해 유지됨
+  - 상태별 데이터(state-specific data)는 전용 데이터 타입에 보관함
     - Buncher 예제는 다음을 사용함
 
   - `Uninitialized`: 설정 전의 시작 상태(startup state)를 나타냄
   - `Todo`: 동작 중에 대상 액터 참조와 큐에 쌓인 메시지들을 보관함
 
-  - 이 분리(separation)는 각 행위 메서드가 자신의 상태에 관련된 데이터만 접근하도록 함
+  - 이렇게 분리(separation)하면 각 행위 메서드가 자신의 상태와 관련된 데이터에만 접근함
 
 - 행위로서의 상태(states as behaviors)
 
   - 각 FSM 상태는 `Behavior` 객체를 반환하는 메서드가 됨
-    - 핵심 패턴은 다음을 포함함
+    - 메서드의 동작은 다음과 같음
 
   - 1\. 정의된 이벤트 타입의 메시지를 받음
   - 2\. 이벤트와 현재 상태에 대해 패턴 매칭(pattern matching)을 수행함
@@ -1158,10 +1145,10 @@ private def start(): Behavior[Command] = {
 
   - Idle 상태는 비활성 상태일 때 초기 설정과 큐잉(queuing)을 처리함
     - `Uninitialized` 상태에서 `SetTarget` 메시지가 도착하면, 초기화된 데이터(initialized data)를 가진 idle 상태로 전이함
-    - idle 상태에서 받은 `Queue` 메시지는 Active 상태로의 전이를 트리거함
+    - idle 상태에서 `Queue` 메시지를 받으면 Active 상태로 전이함
 
-  - Active 상태는 타임아웃 관리를 동반한 버스트 처리(burst processing)를 다룸
-    - 메시지는 계속 큐에 쌓이며, `Flush` 또는 타임아웃 이벤트는 배치(batch)된 메시지를 대상 액터에게 보내고 idle 상태로 돌아가도록 트리거함
+  - Active 상태는 타임아웃을 관리하면서 버스트를 처리(burst processing)함
+    - 메시지는 계속 큐에 쌓이며, `Flush` 또는 타임아웃 이벤트가 발생하면 배치(batch)된 메시지를 대상 액터에게 보내고 idle 상태로 돌아감
 
 #### 8.3 타이머 구현(implementing timers)
 
@@ -1172,7 +1159,7 @@ private def start(): Behavior[Command] = {
 timers.startSingleTimer(Timeout, 1.second)
 ```
 
-- 이는 타임아웃 메시지를 예약하며, 이 메시지는 명시적인 플러시(flush) 요청과 마찬가지로 액터가 누적된 메시지를 디스패치(dispatch)하고 idle 상태로 되돌아가게 함
+- 예약된 타임아웃 메시지를 받으면, 명시적인 플러시(flush) 요청을 받았을 때와 마찬가지로 액터가 누적된 메시지를 디스패치(dispatch)하고 idle 상태로 되돌아감
 
 #### 8.4 처리되지 않은 메시지 다루기(handling unhandled messages)
 
@@ -1184,8 +1171,8 @@ timers.startSingleTimer(Timeout, 1.second)
 
 #### 8.5 상태 간 전이(transitioning between states)
 
-- 상태 전이는 메시지 핸들러에서 새 행위를 반환함으로써 일어남
-  - 이 명시적 패턴은 전통적인 FSM 상태 선언을 대체하며, FSM 생애 전반에 걸쳐 더 명확한 제어 흐름(control flow)과 타입 안전성을 제공함
+- 메시지 핸들러에서 새 행위를 반환하면 상태가 전이됨
+  - 이 명시적 패턴은 전통적인 FSM 상태 선언을 대체하며, FSM 생애 전반에서 제어 흐름(control flow)이 더 명확하고 타입 안전성도 확보됨
 
 <a id="참고-자료"></a>
 
@@ -1218,12 +1205,12 @@ Akka의 `MessageDispatcher`는 메시지를 처리할 스레드(thread)를 할�
 
 #### 1.2 기본 디스패처와 내부 디스패처
 
-- 모든 `ActorSystem`은 기본 디스패처(default dispatcher)를 가지며, 별도로 디스패처를 설정하지 않은 경우 자동으로 이 기본 디스패처가 사용됨
-  - 기본 디스패처는 일반적으로 "fork-join-executor" 설정을 사용하며, 이 설정은 대부분의 경우 매우 우수한 성능(excellent performance)을 제공함
+- 모든 `ActorSystem`은 기본 디스패처(default dispatcher)를 가지며, 디스패처를 별도로 설정하지 않으면 이 디스패처를 사용함
+  - 기본 디스패처는 일반적으로 "fork-join-executor" 설정을 사용하며, 대부분의 경우 성능이 매우 우수함(excellent performance)
 
 - 이와 별개로 Akka는 전용 내부 디스패처(internal dispatcher)를 유지함
-  - 이 내부 디스패처는 프레임워크가 생성하는 액터(framework-spawned actors)를 사용자 애플리케이션의 부하(load)로부터 격리하기 위한 것
-  - 즉, 사용자 코드가 기본 디스패처를 과도하게 점유하더라도 Akka 내부의 핵심 액터들은 영향을 받지 않고 정상적으로 동작 가능
+  - 이 내부 디스패처는 프레임워크가 생성하는 액터(framework-spawned actors)를 사용자 애플리케이션의 부하(load)로부터 격리함
+  - 따라서 사용자 코드가 기본 디스패처를 과도하게 점유하더라도 Akka 내부 액터들은 정상적으로 동작 가능
 
 <a id="13-디스패처-선택dispatcherselector"></a>
 
@@ -1276,8 +1263,8 @@ context.spawn(behavior, "actor-name", DispatcherSelector.fromConfig("my-dispatch
 - `maximum-spare-threads`: `ManagedBlocker`를 위해 추가로 사용할 수 있는 여유 스레드(spare threads) 수
 - `throughput`: 디스패처가 다른 액터로 전환하기 전에 한 액터의 메시지를 몇 개나 연속으로 처리할지를 지정함
 
-- 중요한 주의사항: `fork-join-executor`의 `parallelism-max`는 `ForkJoinPool`이 할당하는 전체 스레드 수의 상한(upper bound)을 설정하는 것이 아님
-  - 이는 풀이 동시에 실행하려고 시도하는 활성 스레드 수에 관한 설정으로, 블로킹 등으로 인해 실제 생성되는 스레드 수는 이보다 많아질 수 있음
+- 주의: `fork-join-executor`의 `parallelism-max`는 `ForkJoinPool`이 할당하는 전체 스레드 수의 상한(upper bound)이 아님
+  - 풀이 동시에 실행하려고 시도하는 활성 스레드 수에 관한 설정이므로, 블로킹 등으로 인해 실제 생성되는 스레드 수는 이보다 많아질 수 있음
 
 - 설정 예시:
 
@@ -1298,7 +1285,7 @@ my-fork-join-dispatcher {
 
 #### 1.6 Thread-Pool 실행기 설정
 
-- `thread-pool-executor`는 스레드 개수를 명시적으로 제어할 수 있게 해줌
+- `thread-pool-executor`를 사용하면 스레드 개수를 명시적으로 제어할 수 있음
   - 주요 설정 항목은 다음과 같음
 
 - `fixed-pool-size`: 정확히 고정된 스레드 개수를 지정함
@@ -1327,13 +1314,12 @@ my-thread-pool-dispatcher {
 - 문제점
 
   - 기본 디스패처에서 블로킹 호출(blocking call)을 수행하면 스레드 고갈(thread starvation)이 발생할 수 있음
-    - 모든 스레드가 블로킹되어 버리면 블로킹되지 않는 액터들조차 실행될 기회를 얻지 못하게 되고, 결과적으로 시스템 전체의 성능이 저하됨
+    - 모든 스레드가 블로킹되면 블로킹 호출을 하지 않는 액터들도 실행되지 못해 시스템 전체의 성능이 저하됨
 
 - 잘못된 해결책(Non-Solutions)
 
-  - 블로킹 코드를 `context.executionContext`를 사용해 `Future`로 감싸는 것은 문제를 해결하지 못함
-    - 이는 단지 문제를 기본 디스패처로 옮기는 것에 불과함
-  - `Await`(스칼라) 또는 `CompletableFuture::get()`(자바)을 사용하면 스레드 풀이 여유 스레드를 추가로 생성하게 됨
+  - 블로킹 코드를 `context.executionContext`를 사용해 `Future`로 감싸도 문제가 기본 디스패처로 옮겨질 뿐 해결되지 않음
+  - `Await`(스칼라) 또는 `CompletableFuture::get()`(자바)을 사용하면 스레드 풀이 여유 스레드를 추가로 생성함
     - 그러나 이렇게 추가된 스레드는 블로킹이 끝난 뒤에도 한동안 그대로 할당된 상태로 남아, 불필요한 컨텍스트 스위칭(context switching)과 자원 소비를 유발함
 
 - 권장 해결책: 전용 디스패처(Dedicated Dispatcher)
@@ -1351,15 +1337,15 @@ my-thread-pool-dispatcher {
   }
   ```
 
-  - 이렇게 하면 블로킹 동작을 격리(isolate)하여 다른 액터에 영향을 주지 않음
-    - 고정 풀 크기(fixed pool size)는 동시에 수행되는 블로킹 작업 수를 제한하여 자원 사용을 통제함
-    - 이것이 리액티브 애플리케이션(reactive application)에서 모든 종류의 블로킹을 다루는 권장 방식이며, Akka HTTP, Akka Streams 등 Akka 기반의 다양한 리액티브 프레임워크 전반에 동일하게 적용됨
+  - 이렇게 하면 블로킹 동작이 격리(isolate)되어 다른 액터에 영향을 주지 않음
+    - 고정 풀 크기(fixed pool size)로 동시에 수행되는 블로킹 작업 수를 제한해 자원 사용을 통제함
+    - 리액티브 애플리케이션(reactive application)에서 모든 종류의 블로킹을 다루는 권장 방식이며, Akka HTTP, Akka Streams 등 Akka 기반의 다른 리액티브 프레임워크에도 동일하게 적용됨
 
 - 가상 스레드(Virtual Threads) 대안 (Java 21+)
 
   - Java 21 이상에서는 `executor = "virtual-thread-executor"`로 설정하여 가상 스레드(virtual threads) 활용 가능
     - 가상 스레드는 블로킹이 발생하는 동안 OS 수준 스레드(OS-level thread)로부터 분리(detach) 가능
-    - 다만 스레드 풀과 달리 가상 스레드에는 동시 실행 개수의 본질적인 상한이 없다는 점 유의 필요
+    - 다만 스레드 풀과 달리 가상 스레드 자체에는 동시 실행 개수의 상한이 없다는 점 유의 필요
     - 그럼에도 블로킹 작업에 대해서는 일반 스레드 풀보다 더 효율적임
 
 <a id="18-디스패처-별칭aliases과-조회lookup"></a>
@@ -1368,8 +1354,8 @@ my-thread-pool-dispatcher {
 
 - 별칭(Aliases)
 
-  - 디스패처 설정에서 문자열(string) 값을 지정하면 이는 별칭(alias)으로 동작하여, 다른 설정 위치로 리다이렉트(redirect)됨
-    - 이를 통해 하나의 디스패처 인스턴스를 여러 식별자(identifier)에서 공유 가능
+  - 디스패처 설정에 문자열(string) 값을 지정하면 다른 설정 위치로 리다이렉트(redirect)하는 별칭(alias)으로 동작함
+    - 하나의 디스패처 인스턴스를 여러 식별자(identifier)에서 공유 가능
 
   ```
   akka.actor.internal-dispatcher = akka.actor.default-dispatcher
@@ -1392,7 +1378,7 @@ my-thread-pool-dispatcher {
   - 블로킹 I/O: 동시에 블로킹되는 스레드 수를 제한하기 위해 고정 크기 스레드 풀(fixed-size thread pool)을 사용함
   - 종료 동작: `shutdown-timeout`을 적절히 설정함
     - 기본값 1초(default 1 second)는 풀이 너무 일찍 종료되는 원인이 될 수 있음
-  - throughput 설정: 값이 1이면 공정성(fairness)을 제공하고, 값이 클수록 처리량(throughput)을 우선시함
+  - throughput 설정: 값이 1이면 공정성(fairness)을 확보하고, 값이 클수록 처리량(throughput)을 우선함
 
 <a id="2-메일박스mailboxes"></a>
 
@@ -1433,7 +1419,7 @@ my-thread-pool-dispatcher {
 - 기본 메일박스(Default Mailbox)
 
   - `SingleConsumerOnlyUnboundedMailbox`가 기본 메일박스로 사용됨
-    - 이는 다중 생산자/단일 소비자(MPSC, multiple-producer single-consumer) 큐를 사용하며, 일반적인 액터 워크로드(workload)에 최적화됨
+    - 다중 생산자/단일 소비자(MPSC, multiple-producer single-consumer) 큐를 사용하며, 일반적인 액터 워크로드(workload)에 최적화됨
 
   - 설정 예시:
 
@@ -1507,7 +1493,7 @@ my-thread-pool-dispatcher {
 - 3. 마커 트레이트/인터페이스(Marker Trait/Interface, 선택 사항):
 
 - 메일박스 요구사항 매핑(requirement mapping)을 위한 마커 시맨틱 트레이트(marker semantic trait)를 정의 가능
-  - 이를 통해 디스패처가 메일박스 호환성을 검증 가능
+  - 디스패처가 이 트레이트로 메일박스 호환성을 검증
 
 - 설정:
 
@@ -1532,7 +1518,7 @@ my-thread-pool-dispatcher {
 - 동기 테스트(Synchronous Testing): `Behavior` 로직을 격리하여 테스트하는 데 적합함
   - 다만 사용 가능한 기능은 제한적임
 
-- 비동기 테스트(Asynchronous Testing): 여러 액터 간의 상호작용을 보다 현실적인 환경에서 테스트하는 데 권장됨
+- 비동기 테스트(Asynchronous Testing): 여러 액터 간의 상호작용을 더 현실적인 환경에서 테스트할 때 권장됨
 
 - 모듈 설정
 
@@ -1549,7 +1535,7 @@ my-thread-pool-dispatcher {
 
 #### 3.2 비동기 테스트(Asynchronous testing)
 
-- 비동기 테스트는 실제 `ActorSystem`을 사용하며, `ActorTestKit`을 중심으로 진행됨
+- 비동기 테스트는 실제 `ActorSystem` 위에서 주로 `ActorTestKit`을 사용해 진행함
   - 다루는 주제는 다음과 같음
 
 - 기본 예제(Basic examples): 실제 액터 시스템 위에서 액터를 스폰하고 메시지를 보내며 응답을 검증함
@@ -1563,7 +1549,7 @@ my-thread-pool-dispatcher {
 - 핵심 도구:
 
 - `ActorTestKit`: 테스트용 실제 액터 시스템과 헬퍼(helper)를 제공함
-- `TestProbe`: 메시지를 수신하고, 기대한 메시지가 도착하는지(`expectMessage` 등) 검증하는 데 사용하는 프로브(probe). 또한 다른 액터에게 전달할 `ActorRef`를 제공하여, 응답이 프로브로 들어오게 만들 수 있음
+- `TestProbe`: 메시지를 수신하고, 기대한 메시지가 도착하는지(`expectMessage` 등) 검증하는 데 사용하는 프로브(probe). 프로브의 `ActorRef`를 다른 액터에게 전달하면 응답을 프로브로 받을 수 있음
 
 <a id="33-동기-테스트synchronous-behavior-testing"></a>
 
@@ -1576,7 +1562,7 @@ my-thread-pool-dispatcher {
 - 자식 스폰(Child spawning): 테스트 대상 동작이 자식 액터를 스폰하는지 검증함
 - 메시지 전송(Message sending): 동작이 다른 액터에게 메시지를 보내는지 검증함
 - 효과 테스트(Effect testing): 스폰, 메시지 전송, 워치(watch) 등 액터가 일으키는 부수 효과(effect)를 검증함
-  - `BehaviorTestKit`은 이러한 효과를 기록하여 확인할 수 있게 해줌
+  - `BehaviorTestKit`이 기록한 효과를 확인함
 - 로그 메시지 검증(Log message verification): 동작이 출력한 로그 메시지를 검증함
 
 - 동기 테스트는 빠르고 결정적(deterministic)이지만, 실제 동시성(concurrency)이나 타이밍 관련 동작은 재현할 수 없으므로 단일 `Behavior`의 로직 검증에 한정하여 사용하는 것이 좋음
@@ -1609,7 +1595,7 @@ my-thread-pool-dispatcher {
 - `AbstractBehavior`를 확장하는 클래스 내부의 가변(mutable) 필드를 사용함
 - 상태를 인스턴스 변수(instance variable)로 유지함
 
-- 두 방식 모두 프로젝트의 필요와 개발자의 친숙도에 따라 각자의 장점 존재
+- 어느 쪽이 나은지는 프로젝트의 필요와 개발자의 친숙도에 따라 다름
   - 한 가지를 선택해 일관성 있게 사용하는 것이 좋음
 
 <a id="42-너무-많은-파라미터-전달-문제"></a>
@@ -1620,7 +1606,7 @@ my-thread-pool-dispatcher {
 
 > "생성자(constructor) 성격의 파라미터들을 불변 필드를 가진 별도의 클래스로 캡슐화(encapsulate)하고, 실제로 변하는 상태(changing state)만 별도의 파라미터로 유지."
 
-- 즉, 변하지 않는 의존성과 설정 값들은 하나의 클래스로 묶어두고, 메시지 처리마다 실제로 변경되는 값만 동작 간에 전달함으로써, 파라미터 전달의 부담을 줄이면서도 중요한 부분에서는 함수형의 순수성(functional purity)을 유지 가능
+- 변하지 않는 의존성과 설정 값을 클래스로 묶으면 전달할 파라미터를 줄이면서도 중요한 부분에서는 함수형의 순수성(functional purity)을 유지 가능
 
 <a id="43-메시지를-어디에-정의할-것인가"></a>
 
@@ -1632,17 +1618,17 @@ my-thread-pool-dispatcher {
 - Scala: 컴패니언 객체(companion object) 내부
 - Java: 정적 내부 클래스(static inner class)로
 
-- 이렇게 함께 두면(co-location) 발견 가능성(discoverability)이 좋아지고, 액터 이름을 접두사로 붙이는 명명을 자연스럽게 유도함
-  - 예를 들어 그냥 `Increment`가 아니라 `Counter.Increment`처럼 사용하게 됨
+- 이렇게 함께 두면(co-location) 메시지를 찾기 쉬워지고(discoverability), 액터 이름이 자연스럽게 접두사로 붙음
+  - 예를 들어 `Increment` 대신 `Counter.Increment`처럼 사용함
 
-- 여러 액터가 공유하는 프로토콜(protocol)의 경우, 전용 프로토콜 클래스나 인터페이스에 메시지를 정의하는 것을 고려 가능
+- 여러 액터가 공유하는 프로토콜(protocol)이라면 전용 프로토콜 클래스나 인터페이스에 메시지를 정의할 수도 있음
 
 <a id="44-공개-vs-비공개-메시지"></a>
 
 #### 4.4 공개 vs 비공개 메시지
 
 - 내부 전용(internal-only) 메시지는 비공개(private)로 표시하여, 외부 코드가 직접 그 메시지를 보내지 못하도록 막는 것이 좋음
-  - 예를 들어 타이머나 어댑터를 통해서만 들어와야 하는 내부 메시지를 외부에서 직접 보내는 것을 방지함
+  - 예: 타이머나 어댑터를 통해서만 들어와야 하는 내부 메시지
 
 - 또한 커맨드(command)에 대해서는 봉인된 트레이트 계층(sealed trait hierarchy, Scala)을 사용하는 것 권장
   - 이렇게 하면 패턴 매칭(pattern matching) 시 컴파일러가 모든 경우를 다루었는지(exhaustiveness) 검사해 주므로, 메시지를 추가했을 때 처리 누락을 컴파일 시점에 발견 가능
@@ -1667,7 +1653,7 @@ my-thread-pool-dispatcher {
 - 영속화(persist)되는 이벤트(event)에는 과거 시제(past tense)를 사용함
   - 예: `Incremented`(증가됨), `Decremented`(감소됨).
 
-- 이러한 명명 규칙은 커맨드(명령, 현재형)와 이벤트(이미 일어난 사실, 과거형)를 명확히 구분하여, 특히 이벤트 소싱(event sourcing) 기반 액터에서 코드의 의도를 분명히 드러냄
+- 이 규칙을 따르면 커맨드(명령, 현재형)와 이벤트(이미 일어난 사실, 과거형)가 구분되어, 특히 이벤트 소싱(event sourcing) 기반 액터에서 코드의 의도가 분명해짐
 
 <a id="5-코디네이티드-셧다운coordinated-shutdown"></a>
 
@@ -1676,7 +1662,7 @@ my-thread-pool-dispatcher {
 #### 5.1 개요
 
 - `CoordinatedShutdown` 확장(extension)은 `ActorSystem`의 정돈된 종료(orderly termination)를 관리함
-  - 이는 설정에 정의된 단계(phase)들로 그룹화된 태스크(task)들을 등록하고, 종료 시 이 태스크들을 정해진 순서대로 실행함
+  - 태스크(task)를 설정에 정의된 단계(phase)별로 등록하고, 종료 시 정해진 순서대로 실행함
 
 - 주요 특징:
 
@@ -1752,7 +1738,7 @@ CoordinatedShutdown.get(system).addTask(
 
 - 각 단계는 설정으로 다음 항목을 조정 가능
 
-- timeout: 해당 단계의 타임아웃(기본값은 단계마다 다름). 타임아웃이 지나도 완료되지 않은 태스크가 있어도, 기본적으로는 다음 단계 진행을 막지 않음
+- timeout: 해당 단계의 타임아웃(기본값은 단계마다 다름). 타임아웃까지 완료되지 않은 태스크가 있어도, 기본적으로는 다음 단계로 진행함
 - recover = off: 해당 단계 실패 시 셧다운을 중단(abort)하도록 설정함(기본은 복구하여 다음 단계로 진행).
 - enabled = off: 해당 단계의 태스크들을 건너뛰도록(skip) 설정함
 - depends-on: 단계 의존성을 DAG 형태로 정의함
@@ -1762,12 +1748,11 @@ CoordinatedShutdown.get(system).addTask(
 - akka.coordinated-shutdown.exit-jvm: `on`으로 설정하면 셧다운 완료 후 `System.exit()`를 호출하여 JVM을 강제 종료함
 - akka.coordinated-shutdown.run-by-jvm-shutdown-hook: `off`로 설정하면 SIGTERM 등 JVM 셧다운 시 코디네이티드 셧다운이 자동으로 실행되지 않음
 
-- 중요한 동작:
+- 주의할 동작:
 
-- 단계들은 DAG를 이루며 위상 정렬을 통해 순서가 정해짐
 - 타임아웃 후 완료되지 않은 태스크는 (`recover = off`가 아닌 한) 다음 단계를 막지 않음
 - Kubernetes 고려사항: 기본적으로 SIGKILL 전 30초의 그레이스 기간(grace period)이 주어짐
-  - 셧다운 단계들의 전체 소요 시간이 이 기간 내에 끝나도록 설정하는 것이 중요함
+  - 셧다운 단계 전체가 이 기간 내에 끝나도록 설정해야 함
 
 <a id="6-typed와-classic의-공존coexisting"></a>
 
@@ -1775,14 +1760,14 @@ CoordinatedShutdown.get(system).addTask(
 
 #### 6.1 개요
 
-- 기존 시스템에서 Akka Typed로의 전환은 점진적으로 이루어지기 때문에, Typed 액터와 Classic 액터는 같은 `ActorSystem` 안에서 공존(coexist)할 수 있도록 설계됨
+- 기존 시스템을 Akka Typed로 점진적으로 전환할 수 있도록, Typed 액터와 Classic 액터는 같은 `ActorSystem` 안에서 공존(coexist)하도록 설계됨
 
 - 두 개의 별도 `ActorSystem` 구현이 존재함
 
 - `akka.actor.ActorSystem`: Classic(클래식)
 - `akka.actor.typed.ActorSystem`: Typed(타입)
 
-- Typed와 Classic 액터는 다음과 같은 방식으로 상호작용 가능
+- Typed와 Classic 액터가 상호작용하는 방식
 
 - Classic 액터 시스템이 Typed 액터를 생성할 수 있음
 - 메시지가 두 종류 사이에서 양방향(bidirectional)으로 흐를 수 있음
@@ -1824,15 +1809,13 @@ CoordinatedShutdown.get(system).addTask(
 
 #### 6.4 슈퍼비전(supervision) 차이
 
-문서에서 강조하는 중요한 차이는 다음과 같다.
+두 모델은 기본 장애 처리 전략이 다르다.
 
 > "Classic 액터의 기본 슈퍼비전(default supervision)은 재시작(restart), Typed의 기본 슈퍼비전은 정지(stop)."
 
-- 즉, 두 모델의 기본 장애 처리 전략이 다름
-  - Classic은 예외가 발생하면 액터를 재시작하는 것이 기본이고, Typed는 예외가 발생하면 액터를 정지시키는 것이 기본
-  - 액터를 혼합하여 사용할 때, 자식 슈퍼비전(child supervision)의 기본값은 부모의 타입을 따름
-  - 따라서 Classic 부모 아래의 자식은 Classic의 재시작 정책을, Typed 부모 아래의 자식은 Typed의 정지 정책을 기본으로 적용받게 됨
-  - 이 차이를 인지하지 못하면 마이그레이션 과정에서 장애 처리 동작이 예기치 않게 바뀔 수 있으므로 주의 필요
+- 액터를 혼합하여 사용할 때, 자식 슈퍼비전(child supervision)의 기본값은 부모의 타입을 따름
+  - Classic 부모 아래의 자식에는 Classic의 재시작 정책이, Typed 부모 아래의 자식에는 Typed의 정지 정책이 기본으로 적용됨
+  - 마이그레이션 과정에서 장애 처리 동작이 예기치 않게 바뀔 수 있으므로 주의 필요
 
 <a id="7-classic에서-typed로-넘어오기learning-akka-typed-from-classic"></a>
 
@@ -1840,15 +1823,15 @@ CoordinatedShutdown.get(system).addTask(
 
 > 원본: https://doc.akka.io/libraries/akka-core/current/typed/from-classic.html
 
-- 앞서 다룬 "공존(Coexisting)" 절이 Typed와 Classic을 같은 시스템 안에서 함께 굴리는 방법을 다뤘다면, 이 절은 이미 Classic Akka에 익숙한 개발자가 Typed로 넘어올 때 각 개념이 서로 어떻게 대응되는지를 정리함
-  - 두 API 모두 계속 지원되지만, 신규 프로젝트에는 더 나은 타입 안전성과 명시적인 액터 구조를 제공하는 Typed 사용이 권장됨
+- Classic Akka에 익숙한 개발자가 Typed로 넘어올 때 참고할 개념별 대응 관계(두 API를 같은 시스템에서 함께 쓰는 방법은 앞의 "공존(Coexisting)" 절 참고)
+  - 두 API 모두 계속 지원되지만, 신규 프로젝트에는 타입 안전성이 더 높고 액터 구조가 명시적인 Typed 사용이 권장됨
 
 <a id="71-개념은-대부분-그대로-유지된다"></a>
 
 #### 7.1 개념은 대부분 그대로 유지됨
 
-- Classic에서 배운 개념(행위, 슈퍼비전, 생명주기, 라우터, 타이머, 스태시 등) 대부분은 Typed에서도 이름과 형태만 바뀐 채 그대로 존재함 → 완전히 새로 배워야 하는 것이 아니라, "이 개념이 Typed에서는 어떻게 표현되는가"를 찾아가는 문제에 가까움
-- 가장 근본적인 차이는 다음 세 가지로 요약됨
+- Classic에서 배운 개념(행위, 슈퍼비전, 생명주기, 라우터, 타이머, 스태시 등) 대부분은 Typed에서도 이름과 형태만 바뀐 채 그대로 존재함 → 각 개념이 Typed에서 어떻게 표현되는지만 익히면 됨
+- 가장 근본적인 차이는 다음 세 가지
   - 타입 안전성: `ActorRef[T]`와 `Behavior[T]`가 메시지 타입을 제네릭 파라미터로 명시함 → 어떤 액터가 어떤 메시지를 받을 수 있는지 컴파일 타임에 검증됨
   - 상속 대신 행위(Behavior): `Actor` 클래스를 상속하는 대신, 메시지를 처리할 때마다 새로운 `Behavior`를 반환하는 함수형 스타일을 사용함 → `context.become`/`unbecome` 같은 별도 메서드 없이도 상태 전이(transition)를 표현할 수 있음
   - 명시성(explicitness): Classic의 `sender()`나 `getParent()`처럼 암묵적으로 얻을 수 있던 정보를, Typed에서는 메시지 안에 명시적으로 담아 전달해야 함
@@ -1876,7 +1859,7 @@ CoordinatedShutdown.get(system).addTask(
 - ActorContext: 역할은 동일하며, 자식 액터를 직접 관리해야 할 때는 애플리케이션 수준의 `Map` 등을 활용함
 - 원격 배포(Remote Deployment): Typed에서는 지원되지 않음 → 강한 결합(coupling)을 유발한다는 이유로 권장되지 않음
 - 라우터: 더 단순화되었으며, 그룹 라우터(group router)는 리셉셔니스트 등록을 기반으로 동작함
-- FSM: 별도의 FSM 전용 API가 필요 없음 → `Behavior` 자체가 자연스럽게 상태 기계를 표현할 수 있기 때문
+- FSM: `Behavior` 자체로 상태 기계를 표현할 수 있으므로 별도의 FSM 전용 API가 필요 없음
 - 타이머: `Behaviors.withTimers`로 감싸서 접근함
 - 스태시: `Behaviors.withStash`로 감싸서 접근함
 - PersistentActor: `EventSourcedBehavior`가 이에 대응하며, 더 명확한 가이드가 제공됨

@@ -160,7 +160,7 @@ Simplifier는 rewrite rule database를 사용해 expression을 안쪽부터 바�
 
 Simp rule은 equality theorem을 normal form 방향으로 사용하며, iff theorem으로는 proposition을 rewriting한다. Proposition의 proof가 있으면 target을 `True` 방향으로 단순화할 수도 있다. Global rule은 `@[simp] theoremName`으로 등록하고, 특정 호출에서만 사용할 definition과 theorem은 `simp [definition, theorem]`처럼 지정한다.
 
-Conditional rule을 적용하려면 premise를 재귀적으로 해결해야 한다. 또한 rule의 방향이 중요하다. 잘못된 양방향 rule을 등록하면 loop가 생기거나 normal form이 불안정해질 수 있다.
+Conditional rule을 적용하려면 premise를 재귀적으로 해결해야 한다. 또한 잘못된 양방향 rule을 등록하면 loop가 생기거나 normal form이 불안정해질 수 있다.
 
 ## simp set과 설정
 

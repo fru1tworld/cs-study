@@ -184,7 +184,7 @@ const {
 | `isFetchingNextPage` / `isFetchingPreviousPage` | 해당 방향 페이지를 가져오는 중이면 `true` |
 | `isFetchNextPageError` / `isFetchPreviousPageError` | 해당 방향 페이지를 가져오다 실패했으면 `true` |
 
-`FetchNextPageOptions`/`FetchPreviousPageOptions`의 `cancelRefetch`(기본 `true`)는 `true`면 `fetchNextPage`를 반복 호출할 때마다 이전 호출의 완료 여부와 상관없이 `queryFn`을 호출하고 이전 결과는 무시한다. `false`면 첫 호출이 끝날 때까지 반복 호출이 효과가 없다. `throwOnError`도 받는다.
+`FetchNextPageOptions`/`FetchPreviousPageOptions`는 `cancelRefetch`(기본 `true`)와 `throwOnError`를 받는다. `cancelRefetch`가 `true`면 `fetchNextPage`를 반복 호출할 때마다 이전 호출의 완료 여부와 상관없이 `queryFn`을 호출하고 이전 결과는 무시한다. `false`면 첫 호출이 끝날 때까지 반복 호출해도 효과가 없다.
 
 ## useQueries
 
@@ -344,7 +344,7 @@ mutate(variables, {
 | `submittedAt` | 뮤테이션이 제출된 시각 |
 | `reset` | 뮤테이션 내부 상태를 초기 상태로 되돌림 |
 
-`mutate`에 넘기는 콜백(`MutateOptions`)은 그 호출에만 적용되며, 뮤테이션 옵션의 같은 콜백이 실행된 뒤 호출된다.
+`mutate`에 넘기는 콜백(`MutateOptions`)은 그 호출에만 적용된다.
 
 ## useMutationState
 
@@ -485,7 +485,7 @@ mutationOptions({ mutationKey, ...options })
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryClient
 
-`QueryClient`는 쿼리와 뮤테이션 캐시와 상호작용하는 데 쓴다. `QueryCache`와 `MutationCache`를 소유하며(넘기지 않으면 기본 인스턴스를 생성), 이 클라이언트로 만든 쿼리와 뮤테이션에 적용되는 기본 옵션을 갖는다.
+`QueryClient`는 쿼리 캐시, 뮤테이션 캐시와 상호작용할 때 쓴다. `QueryCache`와 `MutationCache`를 소유하며(넘기지 않으면 기본 인스턴스를 생성), 이 클라이언트로 만든 쿼리와 뮤테이션에 적용되는 기본 옵션을 갖는다.
 
 ```tsx
 import { QueryClient } from '@tanstack/react-query'
@@ -615,7 +615,7 @@ function Component() {
 
 > 원문: https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryCache
 
-`QueryCache`는 TanStack Query의 저장 메커니즘이다. 모든 데이터, 메타 정보, 쿼리 상태를 담는다. 보통 직접 다루지 않고 `QueryClient`를 쓴다.
+`QueryCache`는 모든 데이터, 메타 정보, 쿼리 상태를 담는 TanStack Query의 저장 메커니즘이다. 보통 직접 다루지 않고 `QueryClient`를 쓴다.
 
 ```tsx
 import { QueryCache } from '@tanstack/react-query'
@@ -784,7 +784,7 @@ function App() {
 }
 ```
 
-`useQueryClient()`가 반환할 `queryClient`에 이전에 dehydrate한 상태를 추가한다. 클라이언트에 이미 데이터가 있으면 갱신 시각을 기준으로 새 쿼리를 똑똑하게 병합한다. 쿼리만 dehydrate할 수 있다.
+`useQueryClient()`가 반환할 `queryClient`에 이전에 dehydrate한 상태를 추가한다. 클라이언트에 이미 데이터가 있으면 갱신 시각을 기준으로 새 쿼리를 병합한다. 쿼리만 dehydrate할 수 있다.
 
 | prop | 설명 |
 | --- | --- |

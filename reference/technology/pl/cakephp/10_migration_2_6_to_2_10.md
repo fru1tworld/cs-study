@@ -385,7 +385,7 @@
 #### CakeEmail
 
 - 설정 세트를 지정하지 않고 인스턴스를 만들면 'default' 설정 세트를 사용함
-  - 예: `$email = new CakeEmail();`는 'default' 설정 세트를 사용
+  - 예: `$email = new CakeEmail();`
 
 ### Utility
 

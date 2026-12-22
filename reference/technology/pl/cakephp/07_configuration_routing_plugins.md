@@ -68,7 +68,7 @@ class DATABASE_CONFIG {
 - `settings`
   - 연결 생성 시 DB 서버에 `SET` 명령으로 보낼 키/값 배열
   - 현재 Mysql, Postgres, Sqlserver 데이터소스만 지원
-- 2.4에서 변경: `settings`, `ssl_key`, `ssl_cert`, `ssl_ca` 키가 2.4에서 추가됨
+- 2.4에서 변경: `settings`, `ssl_key`, `ssl_cert`, `ssl_ca` 키가 추가됨
 
 #### prefix 주의 사항
 
@@ -80,7 +80,7 @@ class DATABASE_CONFIG {
 
 #### 컨벤션과의 관계
 
-- 테이블 이름을 컨벤션대로 지으면(그리고 몇 가지 컬럼을 추가하면) 별도 설정 없이 기능을 얻을 수 있음
+- 테이블 이름을 컨벤션대로 지으면(그리고 몇 가지 컬럼을 추가하면) 별도 설정 없이 기능을 쓸 수 있음
 - 예: 테이블 `big_boxes`, 모델 `BigBox`, 컨트롤러 `BigBoxesController` → 자동으로 연결되어 동작함
 - 컨벤션상 DB 테이블 이름은 밑줄, 소문자, 복수형 사용
   - 예: `bakers`, `pastry_stores`, `savory_cakes`
@@ -173,11 +173,10 @@ App::build(array(
 
 - 모든 CakePHP 애플리케이션에는 내부 동작을 결정하는 `app/Config/core.php`가 있음
 - 이 파일은 Configure 클래스 변수 정의와 상수 정의의 모음임
-- 각 변수를 보기 전에 CakePHP의 설정 레지스트리 클래스인 `Configure`를 알아야 함
 
 #### CakePHP 코어 설정 변수
 
-- `Configure` 클래스는 CakePHP 코어 설정 변수 집합을 관리함
+- CakePHP의 설정 레지스트리 클래스인 `Configure`가 코어 설정 변수 집합을 관리함
 - 변수들은 `app/Config/core.php`에 있음
 
 ##### debug
@@ -275,7 +274,7 @@ Configure::write('App.baseUrl', env('SCRIPT_NAME'));
     - 구버전 IE, Chrome Frame, 일부 웹 브라우징 기기, AJAX를 다룰 때는 false로 두는 것이 나을 수 있음
   - `defaults` - 세션의 기반이 될 기본 설정 세트. 내장된 것은 `php`, `cake`, `cache`, `database` 네 가지
   - `handler` - 커스텀 세션 핸들러 활성화
-    - `session_save_handler`에 쓸 수 있는 callable 배열을 기대함
+    - `session_save_handler`에 쓸 수 있는 callable 배열이어야 함
     - 이 옵션을 쓰면 ini 배열에 `session.save_handler`가 자동으로 추가됨
   - `autoRegenerate` - 세션 자동 갱신과 잦은 세션 ID 변경을 켬. `CakeSession::$requestCountdown` 참고
   - `ini` - 추가로 설정할 ini 값의 연관 배열
@@ -654,7 +653,7 @@ Inflector::rules('plural', array('irregular' => array('phylum' => 'phyla')));
 
 ### 기본 라우팅
 
-- 기본 라우트만으로도 상당 부분 커버 가능함
+- 기본 라우트만으로 처리할 수 있는 경우가 많음
 - 요청 URL에 액션 이름을 넣어 직접 접근하고, URL로 액션에 파라미터 전달 가능
 
 ```text
@@ -1274,7 +1273,6 @@ Router::connectNamed(
 ### 역방향 라우팅 (Reverse Routing)
 
 - 코드 전체를 수정하지 않고 URL 구조를 쉽게 바꾸기 위한 기능
-- routing array로 URL을 정의해 두면 나중에 라우트만 설정해도 생성 URL이 자동으로 바뀜
 - 문자열로 URL을 만드는 경우
 
 ```php
@@ -1282,7 +1280,7 @@ $this->Html->link('View', '/posts/view/' . $id);
 ```
 
 - 나중에 `/posts`를 'articles'로 바꾸려면 애플리케이션 전체에서 URL을 바꿔야 함
-- 배열로 정의한 경우
+- routing array로 URL을 정의한 경우
 
 ```php
 $this->Html->link(
@@ -1291,7 +1289,7 @@ $this->Html->link(
 );
 ```
 
-- URL을 바꿀 때 라우트만 정의하면 들어오는 URL 매핑과 생성되는 URL이 함께 바뀜
+- 나중에 라우트만 정의하면 들어오는 URL 매핑과 생성되는 URL이 함께 바뀜
 - 배열 URL에서 특수 키로 쿼리 스트링과 fragment 지정 가능
 
 ```php
@@ -1367,7 +1365,7 @@ Router::connect(
 - `$defaults`: 기본 라우트 파라미터 배열. 동적이지 않은 라우팅 파라미터 제공에도 사용
 - `$options`: 라우트의 이름 붙은 요소와 매칭 정규식 배열
   - 어떤 라우트 파라미터를 passed argument로 옮길지, 커스텀 라우트 클래스 이름 등 추가 파라미터도 포함
-- 라우트는 본질적으로 요청을 목적지에 매칭하는 정규식 집합임
+- 라우트는 요청을 목적지에 매칭하는 정규식 집합임
 
 ```php
 Router::connect('/:controller/:action/*');
@@ -1475,7 +1473,7 @@ Router::connect(
 ### 개요
 
 - 2.2에서 추가
-- 컨트롤러 코드 실행 전, 또는 응답을 클라이언트에 보내기 직전에 코드를 실행하고 싶은 경우가 있음
+- 컨트롤러 코드 실행 전, 또는 응답을 클라이언트에 보내기 직전에 코드를 실행할 때 사용
   - 응답 캐싱, 헤더 조정, 특수 인증
   - 전체 요청 디스패치 사이클보다 짧은 시간에 핵심 API 응답 제공
 - 디스패치 사이클에 필터를 붙이는 확장 가능한 인터페이스 제공
@@ -2393,7 +2391,7 @@ class ContactManagerAppModel extends AppModel {
 
 ### bake로 플러그인 생성
 
-- Cake shell로 플러그인 생성 과정을 크게 단순화할 수 있음
+- Cake shell로 플러그인 생성 과정을 간소화할 수 있음
 
 ```
 user@host$ cake bake plugin ContactManager
@@ -2518,7 +2516,6 @@ ln -s app/Plugin/YourPlugin/webroot/css/yourplugin.css app/webroot/css/yourplugi
 
 - 요청 경로 앞에 `/plugin_name/`을 붙이면 애플리케이션 webroot에 있는 것처럼 동작함
   - `/contact_manager/js/some_file.js` → `app/Plugin/ContactManager/webroot/js/some_file.js` 서빙
-- 핵심은 애셋 경로 앞의 **/your_plugin/** 접두사
 - 2.1에서 변경: 애셋 요청에 `plugin syntax` 사용 (예: 뷰에서 `Plugin.file` 형식)
 
 ### 컴포넌트, 헬퍼, 비헤이비어

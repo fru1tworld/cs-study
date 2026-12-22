@@ -7,13 +7,13 @@
 <a id="systemd란"></a>
 ### systemd란?
 
-systemd는 Linux의 시스템, 서비스 관리자(System and Service Manager)다. PID 1로 부팅되어 사용자 공간(user space)을 초기화하고 모든 서비스의 라이프사이클을 관리한다. 이와 함께 로깅, 네트워킹, 로그인, 디바이스 관리 등 OS의 기본 기능을 제공하는 통합 플랫폼 역할도 한다.
+systemd는 Linux의 시스템, 서비스 관리자(System and Service Manager)다. PID 1로 부팅되어 사용자 공간(user space)을 초기화하고 모든 서비스의 라이프사이클을 관리한다. 로깅, 네트워킹, 로그인, 디바이스 관리 등 OS의 기본 기능도 함께 제공한다.
 
 - 원래 Lennart Poettering이 Red Hat에서 시작한 프로젝트 → 현재 거의 모든 주요 Linux 배포판(Debian, Ubuntu, Fedora, RHEL, Arch, openSUSE)에서 표준 init 시스템으로 채택됨
 
 #### systemd의 범위
 
-- systemd는 단순한 init 시스템이 아니라 다음 영역을 포괄:
+- systemd는 init 기능 외에 다음 영역까지 포괄:
 
 - 서비스 관리 (`systemctl`, unit 파일)
 - 로깅 (`systemd-journald`)
@@ -114,7 +114,7 @@ systemd는 Linux의 시스템, 서비스 관리자(System and Service Manager)�
 ### PID 1로서의 역할
 
 - PID 1은 Linux 커널이 부팅 마지막 단계에서 실행하는 첫 번째 사용자 공간 프로세스
-  - PID 1이 종료되면 커널 패닉 발생 → 매우 안정적이어야 함
+  - PID 1이 종료되면 커널 패닉 발생 → 안정적으로 동작해야 함
 
 - systemd가 PID 1로서 수행하는 일:
 
@@ -129,8 +129,6 @@ systemd는 Linux의 시스템, 서비스 관리자(System and Service Manager)�
 <a id="의존성-모델"></a>
 
 ### 의존성 모델
-
-- systemd의 unit은 다른 unit과 다양한 관계를 맺을 수 있음
 
 #### 순서(Ordering) 의존성
 

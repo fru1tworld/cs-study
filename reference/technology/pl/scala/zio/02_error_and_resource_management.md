@@ -19,7 +19,7 @@ ZIO[R, E, A]
 - `E`: 에러 채널(error channel)에 담기는 실패 타입
 - `A`: 성공 채널(success channel)에 담기는 결과 값의 타입
 
-- ZIO는 타입 에러(typed errors)에 대한 일급(first-class) 지원을 제공하며, 캐칭(catching), 전파(propagating), 변환(transforming)을 타입 안전한(typesafe) 방식으로 다룸
+- ZIO는 타입 에러(typed errors)를 일급(first-class)으로 지원하며, 캐칭(catching), 전파(propagating), 변환(transforming)을 타입 안전한(typesafe) 방식으로 다룸
 
 대표적인 에러 처리 메서드는 다음과 같다.
 
@@ -98,7 +98,7 @@ validate(17).catchAll {
 #### 3.1 실패(Failures): 예상된 에러(Expected Errors)
 
 - 실패(Failures)는 예상된 에러이며, 모델링할 때 `ZIO.fail`을 사용함
-  - 개발자가 대처 방법을 알고 있는 예측 가능한 문제로, 핵심 원칙은 이러한 에러를 처리하여 콜 스택(call stack) 전체로 전파되지 않도록 막는 것임
+  - 개발자가 대처 방법을 알고 있는 예측 가능한 문제이므로, 콜 스택(call stack) 전체로 전파되지 않도록 처리해야 함
 
 ```scala
 val failed: ZIO[Any, String, Nothing] = ZIO.fail("Oh uh!")
@@ -143,11 +143,9 @@ val defect: ZIO[Any, Nothing, Nothing] = ZIO.die(new RuntimeException("Boom!"))
 
 #### ZIO 모범 사례
 
-- 예상된 에러: ZIO는 타입 파라미터 `E`를 사용해 예상된 에러를 타입 시스템에 인코딩하여, 컴파일 타임 에러 추적과 도메인별 처리 전략을 가능하게 함
+- 예상된 에러: 타입 파라미터 `E`에 표현해 컴파일 타임에 추적하고, 도메인에 맞는 전략으로 처리하고 복구함
 - 예상치 못한 에러: 예견할 수 없으므로 타입에 반영하지 않음
-  - 이를 샌드박싱(sandbox)해 스택 트레이스(stack trace)와 함께 기록하고 개발자에게 알리는 방식을 권장한다. 사용자에게는 이해할 수 있는 메시지를 표시한 뒤 애플리케이션을 크래시시킨다.
-
-- 근본 원칙: 예상된 에러는 타입화하고 복구 가능하게 만들며, 예상치 못한 에러는 로깅, 격리하고 사후(post-incident)에 조사함
+  - 이를 샌드박싱(sandbox)해 스택 트레이스(stack trace)와 함께 기록하고, 개발자에게 알려 사후(post-incident)에 조사하는 방식을 권장한다. 사용자에게는 이해할 수 있는 메시지를 표시한 뒤 애플리케이션을 크래시시킨다.
 
 <a id="5-예외적-효과와-비예외적-효과exceptional-and-unexceptional-effects"></a>
 
@@ -160,8 +158,7 @@ val defect: ZIO[Any, Nothing, Nothing] = ZIO.die(new RuntimeException("Boom!"))
 - 비예외적 효과(Unexceptional Effects): `UIO`와 `URIO`는 에러 파라미터가 `Nothing`으로 고정됨
   - 즉, 이 효과들은 실패할 수 없으며, 컴파일러가 이 제약을 강제함
 
-- 이 구분 덕분에 코드의 어느 지점에서든 해당 코드가 실패할 수 있는지, 아니면 성공이 보장되는지를 판단할 수 있음
-  - 타입 에러는 '이것은 실패할 수 있다'와 '이것은 실패할 수 없다' 사이의 컴파일 타임 전환점(transition point)을 제공함
+- 이 구분 덕분에 코드의 어느 지점에서든 해당 코드가 실패할 수 있는지, 아니면 성공이 보장되는지를 컴파일 타임에 판단할 수 있음
 
 #### 실전 예제
 
@@ -186,9 +183,6 @@ object ZIO {
 `ZIO[R, E, A]`의 `E`는 실패(failure)에 관한 정보다. 실행 중 발생하는 결함(defect), 즉 타입화되지 않은 예외나 인터럽션(interruption)까지 이 타입에 포함하지는 않는다. 따라서 실패 타입을 제한해도 결함이나 인터럽션이 없다고 보장할 수는 없다.
 
 > "타입 에러는 결함과 인터럽션의 부재를 보증하지 않음."
-
-- 에러 채널은 오직 실패(failure) 에러만 다룸
-  - 다른 실패 모드들은 이 타입 안전 메커니즘을 우회함
 
 ```scala
 import zio._
@@ -481,7 +475,7 @@ val result = parseInt("  ").orElseOptional(ZIO.succeed(0)).debug
 
 #### 9.5 firstSuccessOf
 
-- 효과를 실행하고, 실패하면 이후 목록에서 하나가 성공할 때까지 순서대로 ZIO 효과를 실행함
+- 첫 효과를 실행하고, 실패하면 하나가 성공할 때까지 목록의 ZIO 효과를 순서대로 실행함
 
 ```scala
 object ZIO {
@@ -551,11 +545,11 @@ val primaryOrSecondaryData: IO[IOException, Array[Byte]] =
   )
 ```
 
-- 중요한 한계: 이 연산자들은 파이버 인터럽션을 잡지 못하며, `InterruptedException`을 결함으로 전파함
+- 한계: 이 연산자들은 파이버 인터럽션을 잡지 못하며, `InterruptedException`을 결함으로 전파함
 
 #### 10.2 foldCause와 foldCauseZIO
 
-- 이 강력한 변형들은 완전한 `Cause[E]`에 접근하게 하여, 인터럽션을 포함한 어떤 에러로부터든 복구할 수 있음
+- 실패 핸들러가 완전한 `Cause[E]`를 받으므로, 인터럽션을 포함한 어떤 에러로부터든 복구할 수 있음
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -592,7 +586,7 @@ val myApp: ZIO[Any, IOException, Unit] =
 
 #### 10.3 foldTraceZIO
 
-- 이 변형은 실패 시 스택 트레이스 정보에 접근하게 함
+- 실패 핸들러에서 스택 트레이스 정보에 접근할 수 있음
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -649,7 +643,7 @@ val retriedOpenFile: ZIO[Any, IOException, Array[Byte]] =
 
 #### 11.2 ZIO#retryN
 
-- 고정 횟수만큼 재시도가 필요할 때 로직을 단순화함
+- 고정 횟수만큼 재시도할 때 사용하는 간단한 형태임
 
 ```scala
 import zio._
@@ -711,7 +705,7 @@ val result: ZIO[Any, Throwable, Either[RemoteConfig, LocalConfig]] =
 
 #### 11.5 retryUntil / retryUntilZIO / retryUntilEquals
 
-- 에러 채널에 대한 술어(predicate)가 만족될 때까지 재시도함
+- 에러가 술어(predicate)를 만족할 때까지 재시도함
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -754,7 +748,7 @@ remoteService.retryWhileEquals(TemporarilyUnavailable)
 
 ### 12. 타임아웃(Timing Out)
 
-- ZIO는 효과에 대한 타임아웃을 처리하는 여러 연산자를 제공함
+- ZIO는 효과에 타임아웃을 적용하는 여러 연산자를 제공함
   - 타임아웃이 발생하면 자원 낭비를 막기 위해 효과가 인터럽트됨
 
 #### 12.1 ZIO#timeout
@@ -783,7 +777,7 @@ myApp
   .debug("output")
 ```
 
-- 효과가 `uninterruptible`로 표시되어 있으면, 타임아웃은 완료될 때까지 기다린 후 `None`을 반환함
+- 효과가 `uninterruptible`로 표시되어 있으면, 타임아웃은 효과가 완료될 때까지 기다린 후 `None`을 반환함
 
 ```scala
 myApp
@@ -791,7 +785,7 @@ myApp
   .timeout(1.second)
 ```
 
-- 조기 반환 패턴: `disconnect`를 사용하면 타임아웃 후 조기에 반환할 수 있으며, 그 사이 기저 효과는 백그라운드에서 인터럽트된 채 계속됨
+- 조기 반환 패턴: `disconnect`를 사용하면 타임아웃 후 조기에 반환할 수 있으며, 원래 효과의 인터럽션은 백그라운드에서 계속 진행됨
 
 ```scala
 myApp
@@ -948,7 +942,7 @@ val r2 = parseInt("five")
   .mapErrorCause(_.untraced)
 ```
 
-- 핵심 통찰: 효과의 성공 채널이나 에러 채널을 매핑해도 효과의 성공/실패 여부 자체는 바뀌지 않음
+- 효과의 성공 채널이나 에러 채널을 매핑해도 효과의 성공/실패 여부 자체는 바뀌지 않음
 
 #### 14.2 mapAttempt
 
@@ -995,7 +989,7 @@ val result: ZIO[Any, String, Int] =
 ### 15. 에러 들여다보기: 태핑(Tapping Errors)
 
 - 태핑(tapping) 연산은 효과의 결과를 바꾸지 않으면서 에러 값을 들여다볼 수 있게 함
-  - 로깅, 모니터링, 부수 효과(side effect) 실행에 유용하며, 원래의 에러 채널 동작을 보존함
+  - 로깅, 모니터링, 부수 효과(side effect) 실행에 유용함
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -1030,8 +1024,8 @@ object MainApp extends ZIOAppDefault {
 
 #### 16.1 ZIO#either
 
-- `ZIO[R, E, A]` 효과를, 실패와 성공이 모두 성공 채널의 `Either[E, A]`로 들어 올려진(lifted) 효과로 변환함
-  - 결과 효과는 실패할 수 없음
+- `ZIO[R, E, A]` 효과의 실패와 성공을 모두 성공 채널의 `Either[E, A]`로 들어 올림(lifted)
+  - 변환된 효과는 실패할 수 없음
 
 ```scala
 import zio._
@@ -1055,7 +1049,7 @@ val myApp: ZIO[Any, IOException, Unit] =
 
 #### 16.2 ZIO#absolve / ZIO.absolve
 
-- `either`의 역연산으로, `Either`의 에러 케이스를 ZIO 안으로 가라앉힘(submerge).
+- `either`의 역연산으로, `Either`의 에러 케이스를 다시 ZIO의 에러 채널로 옮김(submerge).
 
 ```scala
 validate(age)
@@ -1093,7 +1087,7 @@ val merged : ZIO[Any, Nothing, String] =
     .merge               // ZIO[Any, Nothing, String]
 ```
 
-- 핵심: 에러 채널과 성공 채널의 타입이 다를 경우, 두 채널의 공통 상위 타입(common supertype)이 선택됨
+- 에러 채널과 성공 채널의 타입이 다르면 두 채널의 공통 상위 타입(common supertype)이 선택됨
 
 #### 17.2 flip / flipWith
 
@@ -1105,7 +1099,7 @@ val merged : ZIO[Any, Nothing, String] =
 
 ### 18. 에러 정제: 실패와 결함의 변환(Error Refinement)
 
-- 에러 정제(error refinement)는 실패(failure)와 결함(defect) 사이의 변환을 포함함
+- 에러 정제(error refinement)는 실패(failure)와 결함(defect)을 서로 변환하는 작업을 포함함
   - `ZIO#refine*`와 `ZIO#unrefine*`는 에러 동작 자체를 바꾸지 않고 에러 모델(error model)만 변경함
 
 #### 18.1 ZIO#refineToOrDie
@@ -1130,7 +1124,7 @@ def parseInt(input: String): ZIO[Any, NumberFormatException, Int] =
 
 #### 18.2 ZIO#refineOrDie
 
-- 부분 함수(partial function)를 사용해 여러 에러 타입을 정제하는 더 강력한 변형임
+- 부분 함수(partial function)를 사용해 여러 에러 타입을 정제할 수 있는 변형임
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -1180,8 +1174,7 @@ val refined: ZIO[Any, String, Nothing] =
 
 ### 19. 결함을 실패로 변환하기(Converting Defects to Failures)
 
-- 결함(타입화되지 않은 에러)을 실패(타입 에러)로 변환하는 연산자들임
-  - 이들은 실패를 결함으로 바꾸는 `orDie`의 대칭적 반대 연산임
+- 결함(타입화되지 않은 에러)을 실패(타입 에러)로 변환하는 연산자로, 실패를 결함으로 바꾸는 `orDie`와 반대 방향으로 동작함
 
 ```scala
 trait ZIO[-R, +E, +A] {
@@ -1446,8 +1439,7 @@ res.debug
 - `++`: 순차 결합(sequential combination)
 - `&&`: 병렬 결합(parallel combination)
 
-- 이를 통해 ZIO는 정보 손실 없이 복잡한 실패 시나리오를 구성할 수 있음
-  - 또한 `squashWith` 같은 메서드로 cause를 단일 에러로 압축(squash)할 수 있음(8.3절 `catchAllCause` 예제 참고).
+- `squashWith` 같은 메서드로 cause를 단일 에러로 압축(squash)할 수 있음(8.3절 `catchAllCause` 예제 참고).
 
 <a id="22-모범-사례best-practices"></a>
 
@@ -1455,7 +1447,7 @@ res.debug
 
 #### 22.1 에러 모델링에 대수적 데이터 타입(ADT) 사용하기
 
-- 핵심 권고는 "같은 도메인(domain) 또는 하위 도메인(subdomain) 내에서 에러를 모델링할 때 **대수적 데이터 타입**(algebraic data types, ADTs)을 사용하라"는 것임
+- 권고 사항: "같은 도메인(domain) 또는 하위 도메인(subdomain) 내에서 에러를 모델링할 때 **대수적 데이터 타입**(algebraic data types, ADTs)을 사용하라"
 
 - 봉인된 트레이트(sealed trait)가 이 접근의 기반이 됨
 
@@ -1465,8 +1457,8 @@ case class InvalidUserId(id: ID) extends UserServiceError
 case class ExpiredAuth(id: ID)   extends UserServiceError
 ```
 
-- 이는 합 타입(sum type)을 생성하여 컴파일러가 가능한 모든 에러 변형을 인식하게 함
-  - 패턴 매칭은 완전하고(exhaustive) 타입 안전(type-safe)해짐
+- 이렇게 만든 합 타입(sum type)에서는 컴파일러가 가능한 모든 에러 변형을 알 수 있음
+  - 따라서 패턴 매칭이 완전하고(exhaustive) 타입 안전(type-safe)해짐
 
 ```scala
 userServiceError match {
@@ -1477,7 +1469,7 @@ userServiceError match {
 
 - 이점:
 
-- 컴파일러 지원: 봉인된 트레이트는 불완전한 커버리지에 대해 경고하며 완전한 패턴 매칭을 가능하게 함
+- 컴파일러 지원: 봉인된 트레이트를 매칭할 때 빠뜨린 케이스가 있으면 컴파일러가 경고함
 - 치명적 경고(Fatal Warnings): `-Xfatal-warnings` 컴파일러 옵션은 경고를 에러로 전환하여 타입 안전성 보증을 강제함
 - 타입 확장(Type Widening): `flatMap` 같은 ZIO 컴비네이터는 가장 구체적인(most specific) 에러 타입으로 자동 확장하여 타입 추론(type inference)을 개선함
 
@@ -1494,7 +1486,7 @@ val myApp: IO[Exception, Receipt] =
 
 #### 22.2 유니온 타입 사용하기(Union Types): Scala 3
 
-- Scala 3의 유니온 타입(union type)은 더 정밀한 에러 타입 명시를 가능하게 함
+- Scala 3의 유니온 타입(union type)을 사용하면 에러 타입을 더 정밀하게 명시할 수 있음
   - "유니온 연산자(`|`)를 사용하면 공통 상위 타입(common supertype) 없이도 여러 에러 타입을 인코딩"할 수 있음
 
 ```scala
@@ -1516,7 +1508,7 @@ trait Storage {
 }
 ```
 
-- 유니온 타입은 공통 상위 타입 없이 완전히 독립적인 에러 정의를 결합할 수 있게 함
+- 서로 완전히 독립적으로 정의한 에러도 결합할 수 있음
 
 ```scala
 trait FooError
@@ -1533,7 +1525,7 @@ val myApp: ZIO[Any, FooError | BarError, Unit] = for {
 
 #### 22.3 예상치 못한 에러를 타입화하지 말 것(Don't Type Unexpected Errors)
 
-- 모든 잠재적 에러를 타입 에러 파라미터에 포함하려는 유혹을 피해야 함
+- 모든 잠재적 에러를 타입 에러 파라미터에 포함하지 않아야 함
   - 모든 종류의 에러에서 복구할 수는 없으며, 예상치 못한 에러를 만났을 때는 할 수 있는 일이 없음
 
 예상치 못한 에러를 억지로 처리하기보다 애플리케이션이 크래시하도록 두는 Erlang의 철학이 여기에 맞는다. 다만 어느 에러를 예상된 것으로 볼지는 도메인 맥락에 따라 달라진다.
@@ -1630,7 +1622,7 @@ def lines(file: String): Task[Long] = ZIO.attempt {
 - 비동기(asynchronous) 워크플로를 지원하지 않음
 - 수작업이 필요하며 오류가 발생하기 쉬움(manual and error-prone).
 
-- ZIO는 이러한 문제를 해결하기 위해 여러 가지 메커니즘을 제공하며, 비동기 연산과 동시적 이펙트(effect) 전반에 걸쳐 리소스를 안전하게 관리함
+- ZIO는 비동기 연산과 동시적 이펙트(effect)에서도 리소스를 안전하게 관리하는 여러 메커니즘을 제공해 이러한 문제를 해결함
 
 <a id="2-ensuring를-통한-종료-처리finalizing-with-ensuring"></a>
 
@@ -1710,7 +1702,7 @@ def transfer(src: String, dst: String): ZIO[Any, Throwable, Unit] =
 
 ### 4. AutoCloseable 리소스(fromAutoCloseable)
 
-- `AutoCloseable`을 구현한 리소스의 경우, `ZIO.fromAutoCloseable`을 사용하면 Java의 try-with-resource와 동등한 편리한 처리가 가능함
+- `AutoCloseable`을 구현한 리소스는 `ZIO.fromAutoCloseable`을 사용해 Java의 try-with-resource와 같은 방식으로 처리할 수 있음
 
 ```scala
 val bytesInFile: IO[Throwable, Int] =
@@ -1751,8 +1743,7 @@ def acquireRelease[R, E, A](acquire: => ZIO[R, E, A])
   (release: A => ZIO[R, Nothing, Any]): ZIO[R with Scope, E, A]
 ```
 
-- `acquireRelease` 연산자는 `acquire` 워크플로를 인터럽트 불가능하게(uninterruptibly) 수행함
-  - 이는 리소스 획득이 부분적으로(partial) 인터럽트되는 것을 방지함
+- `acquireRelease` 연산자는 `acquire` 워크플로를 인터럽트 불가능하게(uninterruptibly) 수행해, 리소스를 일부만(partial) 획득한 채 인터럽트되는 것을 방지함
 
 - 종료 결과(exit)에 따라 정리 로직을 달리하고 싶을 때는 `acquireReleaseExit` 변형을 사용함
 
@@ -1857,10 +1848,10 @@ trait ZPool[+Error, Item] {
     ZIO[Scope, Nothing, ZPool[E, A]]
   ```
 
-  - 모든 항목(entry)이 리소스를 즉시 미리 할당(pre-allocate)함
-    - 반환 타입 `ZIO[Scope, ...]`은 풀의 생명 주기 정리(lifecycle cleanup)를 자동으로 관리함
+  - 모든 항목(entry)의 리소스를 미리 할당(pre-allocate)함
+    - 반환 타입이 `ZIO[Scope, ...]`이므로 풀의 생명 주기 정리(lifecycle cleanup)는 스코프가 자동으로 관리함
 
-  - 정리(cleanup)가 필요 없는 리소스의 경우 `ZPool.fromIterable`을 사용하는 것이 적합함
+  - 정리(cleanup)가 필요 없는 리소스에는 `ZPool.fromIterable`이 적합함
 
 - 동적 크기 풀(Dynamic Sizing)
 
@@ -1929,8 +1920,8 @@ trait ZPool[+Error, Item] {
 
 #### 6.6 리소스 무효화(Resource Invalidation)
 
-- 리소스가 결함이 생기거나(faulty) 연결이 끊어지면(disconnected), `invalidate`를 호출하여 풀의 오염(pool contamination)을 방지함
-  - 풀은 즉시 교체(immediate replacement)하는 대신 지연 재할당(lazy reallocation)을 수행하여 시스템 효율성을 유지함
+- 리소스에 결함이 생기거나(faulty) 연결이 끊어지면(disconnected), `invalidate`를 호출하여 풀의 오염(pool contamination)을 방지함
+  - 풀은 효율을 위해 즉시 교체(immediate replacement)하는 대신 지연 재할당(lazy reallocation)을 수행함
 
 <a id="7-zkeyedpool-키-기반-리소스-풀링zkeyedpool"></a>
 
@@ -1977,22 +1968,21 @@ trait ZPool[+Error, Item] {
 
 #### 7.3 동작 특성
 
-- ZIO 공식 문서에는 리소스 획득/해제 주기(acquisition/release cycle)를 보여 주는 상세한 추적 로그(trace log)가 포함되어 있음
-  - 이를 통해 풀이 키별로 별도의 컬렉션을 유지하고, 스코프 컨텍스트 안에서 생명 주기 연산을 올바르게 관리함을 확인할 수 있음
+- 풀은 키별로 별도의 컬렉션을 유지하고, 스코프 컨텍스트 안에서 생명 주기 연산을 관리함
+  - ZIO 공식 문서의 추적 로그(trace log)에서 리소스 획득/해제 주기(acquisition/release cycle)를 확인할 수 있음
 
 <a id="8-scopedref-리소스를-위한-가변-참조scopedref"></a>
 
 ### 8. ScopedRef: 리소스를 위한 가변 참조(ScopedRef)
 
-- `ScopedRef`는 스코프 리소스(scoped resource)를 관리하기 위해 특별히 설계된 `Ref`의 리소스 버전임
-  - 가변 참조(mutable reference) 기능을 제공하면서 리소스 생명 주기를 스코프와 함께 관리함
+- `ScopedRef`는 스코프 리소스(scoped resource)를 담는 `Ref`로, 가변 참조(mutable reference) 기능을 제공하면서 리소스 생명 주기를 스코프와 함께 관리함
 
 #### 8.1 핵심 연산(Core Operations)
 
 - API는 두 가지 기본 연산을 포함함
 
 - 1\. Get: `ScopedRef#get`은 스코프 참조(scoped ref)의 현재 값을 반환함
-- 2\. Set: `ScopedRef#set`은 새 리소스를 획득하여 스코프 참조의 새 값을 생성함으로써 값을 설정함
+- 2\. Set: `ScopedRef#set`은 새 리소스를 획득해 스코프 참조의 값으로 설정함
   - 새 값을 설정하면 이전 리소스(old resource)가 자동으로 해제(release)됨
 
 #### 8.2 생성 메서드(Construction Methods)

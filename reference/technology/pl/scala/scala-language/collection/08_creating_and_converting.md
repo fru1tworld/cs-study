@@ -5,7 +5,7 @@
 > 원문: <https://docs.scala-lang.org/overviews/collections-2.13/creating-collections-from-scratch.html>
 
 `List(1, 2, 3)`으로 세 정수를 담은 리스트를 만들고, `Map('A' -> 1, 'C' -> 2)`로 두 바인딩(binding)을 담은 맵을 만들 수 있다.
-- 사실 스칼라 컬렉션 전체가 지원하는 보편적인 기능 → 어떤 컬렉션 이름이든 뒤에 괄호로 감싼 원소 목록을 붙이면, 주어진 원소들을 담은 새 컬렉션이 만들어짐
+- 이 문법은 스칼라 컬렉션 전체가 지원하며, 어떤 컬렉션 이름이든 뒤에 괄호로 감싼 원소 목록을 붙이면 주어진 원소들을 담은 새 컬렉션이 만들어짐
 
 ```scala
 val a = Iterable()                // 빈 컬렉션
@@ -25,7 +25,7 @@ val h = Map('a' -> 7, 'b' -> 0)   // 문자에서 정수로 가는 맵
 val c = List.apply(1.0, 2.0)
 ```
 
-- 즉 `List` 클래스의 동반 객체(companion object)에 있는 `apply` 메서드 호출 → 임의 개수의 인자를 받아 그것들로부터 리스트를 생성
+- `List` 클래스의 동반 객체(companion object)에 있는 `apply` 메서드는 임의 개수의 인자를 받아 리스트를 생성
 - 스칼라 라이브러리의 모든 컬렉션 클래스는 이런 `apply` 메서드를 가진 동반 객체를 둠
   - 구체적인 구현(`List`, `LazyList`, `Vector` 등)이든, 추상 기반 클래스(`Seq`, `Set`, `Iterable` 등)이든 동일
   - 추상 기반 클래스의 `apply`를 호출하면 그 기반 클래스의 어떤 기본 구현이 만들어짐
@@ -54,7 +54,7 @@ val res19: scala.collection.mutable.Iterable[Int] = ArrayBuffer(1, 2, 3)
   - `range`: 일정한 간격(step)을 가진 정수 컬렉션 생성
   - `iterate`와 `unfold`: 시작 원소나 상태에 함수를 반복 적용한 결과로 이루어진 컬렉션 생성
 
-예를 들어 0부터 99까지의 제곱수를 담으려면 가변 버퍼를 루프로 채울 수도 있지만, `Vector.tabulate(100)(i => i * i)`로 각 인덱스의 값을 바로 정의할 수 있다. 중간의 가변 상태를 직접 관리하지 않아도 되는 것이다. 종료 조건이 있는 수열이라면 `unfold`에 다음 값과 다음 상태를 계산하는 함수를 넘겨, 피보나치 수열의 앞부분 같은 컬렉션을 만들 수 있다.
+예를 들어 0부터 99까지의 제곱수를 담으려면 가변 버퍼를 루프로 채울 수도 있지만, `Vector.tabulate(100)(i => i * i)`로 각 인덱스의 값을 바로 정의하면 중간의 가변 상태를 직접 관리하지 않아도 된다. 종료 조건이 있는 수열이라면 `unfold`에 다음 값과 다음 상태를 계산하는 함수를 넘겨, 피보나치 수열의 앞부분 같은 컬렉션을 만들 수 있다.
 
 #### 시퀀스를 위한 팩토리 메서드 (Factory Methods for Sequences)
 
@@ -74,17 +74,17 @@ val res19: scala.collection.mutable.Iterable[Int] = ArrayBuffer(1, 2, 3)
 
 > 원문: <https://docs.scala-lang.org/overviews/collections-2.13/conversions-between-java-and-scala-collections.html>
 
-- Scala처럼 Java에도 풍부한 컬렉션 라이브러리 존재 → 두 라이브러리 사이에 비슷한 점이 많음
+- Scala처럼 Java에도 풍부한 컬렉션 라이브러리가 있으며, 두 라이브러리는 비슷한 점이 많음
   - 예: 두 라이브러리 모두 이터레이터(iterator), 이터러블(iterable), 집합(set), 맵(map), 시퀀스(sequence)를 갖춤
 - 중요한 차이점도 있음
   - Scala 라이브러리는 불변(immutable) 컬렉션에 훨씬 더 큰 비중을 둠
   - 컬렉션을 새로운 컬렉션으로 변환하는 연산을 훨씬 많이 제공
 
-- 때로는 한 컬렉션 프레임워크에서 다른 쪽으로 넘어가야 할 때 존재
-  - 예: 기존 Java 컬렉션을 마치 Scala 컬렉션인 것처럼 다루고 싶은 경우
-  - 예: Scala 컬렉션을, 그에 대응하는 Java 컬렉션을 기대하는 Java 메서드에 넘기고 싶은 경우
-- Scala가 [CollectionConverters](https://www.scala-lang.org/api/2.13.18/scala/jdk/CollectionConverters$.html) 객체에서 주요 컬렉션 타입 전부에 대한 암시적 변환(implicit conversion)을 제공 → 이런 작업이 쉬워짐
-  - 구체적으로 다음 타입들 사이의 양방향 변환 지원
+- 한 컬렉션 프레임워크에서 다른 쪽으로 변환해야 하는 경우
+  - 예: 기존 Java 컬렉션을 Scala 컬렉션처럼 다루고 싶은 경우
+  - 예: Java 컬렉션을 받는 Java 메서드에 그에 대응하는 Scala 컬렉션을 넘기고 싶은 경우
+- Scala는 [CollectionConverters](https://www.scala-lang.org/api/2.13.18/scala/jdk/CollectionConverters$.html) 객체에서 주요 컬렉션 타입 전부에 대한 암시적 변환(implicit conversion)을 제공
+  - 다음 타입들 사이의 양방향 변환 지원
 
 ```
 Iterator               <=>     java.util.Iterator
@@ -149,7 +149,7 @@ scala> val m: java.util.Map[String, Int] = HashMap("abc" -> 1, "hello" -> 2).asJ
 val m: java.util.Map[String,Int] = {abc=1, hello=2}
 ```
 
-이 변환은 원소를 복사하는 대신, 모든 연산을 원래 컬렉션 객체에 전달하는 래퍼(wrapper)를 만든다. 기존 데이터를 다른 인터페이스로 다루는 방식이므로 변환 비용은 원소 개수와 무관하게 O(1)이다. 두 객체가 데이터를 공유하기 때문에 래퍼를 통해 수정한 값은 원본에도 반영된다.
+이 변환은 원소를 복사하는 대신, 모든 연산을 원래 컬렉션 객체에 전달하는 래퍼(wrapper)를 만든다. 따라서 변환 비용은 원소 개수와 무관하게 O(1)이다. 두 객체가 데이터를 공유하기 때문에 래퍼를 통해 수정한 값은 원본에도 반영된다.
 
 Java 컬렉션을 대응하는 Scala 타입으로 변환했다가 원래 Java 타입으로 되돌리면 처음과 동일한(identical) 컬렉션 객체를 얻는다. 이 역시 변환 과정에서 데이터를 복사하지 않기 때문이다.
 

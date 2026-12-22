@@ -26,7 +26,7 @@ v6의 주요 변경과 호환성이 깨지는 변경을 정리한다. 5.x 문서
 
 ### ESM 전용 배포
 
-예전에는 ESM과 CommonJS 이중 빌드를 배포했는데, 패키지 크기가 거의 두 배가 되고, 조건 분기와 우회 코드로 유지보수가 복잡해지며, 모듈 중복과 의존성 해석 문제로 미묘한 버그가 생겼다. ESM 전용으로 바꿔 더 작고 단순해졌고, Node.js의 `require(esm)` 덕분에 대부분 사용자에게 전환이 매끄럽다. Vite, Webpack, esbuild, Rollup 같은 최신 번들러와 ESM을 `require()`할 수 있는 Node.js(22.19+, 24+)는 ESM import를 투명하게 처리하므로 대개 할 일이 없다. `@lingui/metro-transformer`는 호환성 때문에 CommonJS로 남았지만 내부적으로 ESM 의존성을 쓰므로 일부 경계 사례에서 영향이 있을 수 있다.
+예전에는 ESM과 CommonJS 이중 빌드를 배포했다. 그래서 패키지 크기가 거의 두 배가 되고, 조건 분기와 우회 코드로 유지보수가 복잡해졌으며, 모듈 중복과 의존성 해석 문제로 미묘한 버그가 생겼다. ESM 전용으로 바꾸면서 패키지가 더 작고 단순해졌다. Vite, Webpack, esbuild, Rollup 같은 최신 번들러와 ESM을 `require()`할 수 있는(`require(esm)`) Node.js(22.19+, 24+)는 ESM import를 투명하게 처리하므로 사용자는 대개 할 일이 없다. `@lingui/metro-transformer`는 호환성 때문에 CommonJS로 남았지만 내부적으로 ESM 의존성을 쓰므로 일부 경계 사례에서 영향이 있을 수 있다.
 
 ### 포맷 설정
 
@@ -233,7 +233,7 @@ react-intl은 FormatJS의 React 바인딩이다. FormatJS는 Vue 바인딩, CLI,
 
 ### 저수준 API
 
-같은 메시지 문법 위에 있으므로 저수준 API는 바퀴를 다시 발명하지 않았다.
+두 라이브러리는 메시지 문법이 같아서 저수준 API도 거의 같은 모양이다.
 
 ```jsx
 // react-intl
@@ -321,7 +321,7 @@ const { t } = useLingui();
 
 ### 카탈로그와 컴파일
 
-FormatJS CLI는 `formatjs extract`로 원문 메시지를 JSON 파일 하나에 모으고, `formatjs compile`로 돌려받은 번역 파일을 react-intl용 형식으로 바꾸며 ICU 문법을 검증한다. 번역 파일을 원문과 맞추고 낡은 번역을 찾는 일은 CLI 밖, 보통 번역 플랫폼에서 한다. Lingui CLI는 이 고리를 스스로 닫는다. `lingui extract`가 모든 로케일 카탈로그에 새 메시지를 병합하고 기존 번역을 유지하며 사라진 메시지를 obsolete로 표시하므로, 각 PO 파일이 항상 현재 소스를 반영하고 낡은 항목이 한눈에 보인다.
+FormatJS CLI는 `formatjs extract`로 원문 메시지를 JSON 파일 하나에 모으고, `formatjs compile`로 돌려받은 번역 파일을 react-intl용 형식으로 바꾸며 ICU 문법을 검증한다. 번역 파일을 원문과 맞추고 낡은 번역을 찾는 일은 CLI 밖, 보통 번역 플랫폼에서 한다. Lingui에서는 이 일도 CLI가 한다. `lingui extract`가 모든 로케일 카탈로그에 새 메시지를 병합하고 기존 번역을 유지하며 사라진 메시지를 obsolete로 표시하므로, 각 PO 파일이 항상 현재 소스를 반영하고 낡은 항목이 한눈에 보인다.
 
 ICU 메시지 파싱과 포맷은 i18n 런타임에서 가장 큰 부분이다. Lingui는 빌드 타임에 메시지마다 런타임이 값만 채우면 되는 작은 구조로 컴파일하므로 파서도 MessageFormat 컴파일러도 브라우저에 가지 않는다. 별도로 켤 것 없이 `lingui compile`의 기본 동작이고, 복수 규칙은 `Intl.PluralRules`에서 가져와 로케일 데이터를 따로 로드할 필요도 없다. react-intl은 기본적으로 런타임에 파싱한다. `formatjs compile --ast`로 AST를 미리 만들고 파서 없는 `@formatjs/icu-messageformat-parser` 빌드와 함께 쓰면 FormatJS 문서 기준으로 번들이 약 40% 줄지만 포매터는 번들에 남는다.
 

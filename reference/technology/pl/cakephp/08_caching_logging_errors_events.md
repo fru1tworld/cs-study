@@ -327,8 +327,7 @@ $results = Cache::read('results');
 
 #### `Cache::groupConfigs($group = null)`
 
-- 반환값: 그룹과 그에 해당하는 설정 이름들의 배열
-- 그룹 이름 → 설정 매핑을 조회함
+- 그룹 이름 → 설정 매핑을 조회해, 그룹과 그에 해당하는 설정 이름들의 배열로 반환함
 
 #### `Cache::remember($key, $callable, $config = 'default')`
 
@@ -356,7 +355,7 @@ class Articles extends AppModel {
 
 ### 개요
 
-- Configure 클래스의 코어 설정으로 내부 동작을 어느 정도 볼 수 있으나, 상황 파악을 위해 디스크에 로그를 남겨야 할 때가 있음
+- Configure 클래스의 코어 설정으로 내부 동작을 어느 정도 볼 수 있으나, 디스크에 로그를 남겨야 상황을 파악할 수 있을 때도 있음
   - SOAP, AJAX 같은 기술에 의존할수록 디버깅이 어려워짐
 - 로깅은 시간에 따른 애플리케이션 동작을 파악하는 수단이기도 함
   - 어떤 검색어가 쓰이는지, 사용자에게 어떤 에러가 보이는지, 특정 쿼리가 얼마나 자주 실행되는지 등
@@ -929,7 +928,7 @@ public function view($id) {
 
 - 내장 [SPL 예외](https://www.php.net/manual/en/spl.exceptions.php), `Exception`, `CakeException` 중 무엇이든 상속 가능
 - `Exception`이나 SPL 예외를 상속한 애플리케이션 예외는 운영 모드에서 500 에러로 취급됨
-- `CakeException`은 특별함
+- `CakeException`은 다르게 처리됨
   - 사용하는 코드에 따라 500 또는 404 에러로 강제 변환됨
   - 개발 모드에서는 클래스 이름에 맞는 새 템플릿만 있으면 유용한 정보를 보여줌
 
@@ -1002,7 +1001,6 @@ class AppExceptionHandler {
 ```
 
 - 핸들러 안에서는 원하는 코드를 무엇이든 실행 가능
-- 위 코드는 'Oh noes! ' + 예외 메시지를 출력함
 - PHP 5.3이면 익명 함수도 가능
 
 ```php
@@ -1096,8 +1094,7 @@ class AppExceptionRenderer extends ExceptionRenderer {
 
 ### 개요
 
-- 디버깅은 모든 개발 주기에서 피할 수 없는 필수 과정임
-- CakePHP는 IDE/에디터와 직접 연결되는 도구는 없지만, 디버깅과 내부 동작 확인을 돕는 도구를 제공함
+- CakePHP에는 IDE/에디터와 직접 연결되는 도구는 없지만, 디버깅과 내부 동작 확인을 돕는 도구를 제공함
 
 ### 기본 디버깅: `debug()`
 
@@ -1223,14 +1220,13 @@ Array
 
 ### 로깅을 이용한 디버깅
 
-- 로그 메시지는 애플리케이션 디버깅의 또 다른 좋은 방법이며 `CakeLog`를 사용함
+- 로그 메시지로도 애플리케이션을 디버깅할 수 있으며 `CakeLog`를 사용함
 - `Object`를 상속한 모든 객체는 인스턴스 메서드 `log()`를 가짐
 
 ```php
 $this->log('Got here', 'debug');
 ```
 
-- 위 코드는 debug 로그에 `Got here`를 기록함
 - 리다이렉트나 복잡한 루프가 얽힌 메서드 디버깅에 유용함
 - CakeLog가 로드된 곳이라면 어디서든 `CakeLog::write()`를 정적으로 호출 가능
 
@@ -1260,7 +1256,7 @@ CakeLog::write('debug', 'Got here');
 ### 개요
 
 - 2.1+에서 추가
-- 좋은 코드의 핵심은 객체를 느슨하게 결합(loosely coupled)하면서 강하게 응집(strongly cohesive)시키는 것임
+- 좋은 코드에서는 객체가 느슨하게 결합(loosely coupled)되면서 강하게 응집(strongly cohesive)됨
   - 응집도: 클래스의 모든 메서드와 속성이 클래스 자체와 강하게 연관되어 있고, 다른 객체가 할 일을 하지 않는 정도
   - 결합도: 클래스가 외부 객체와 얼마나 "엮여" 있고 의존하는지의 정도
 - 의존성을 하드코딩하지 않고 애플리케이션의 다른 부분과 깔끔하게 통신해야 할 때가 있음
@@ -1345,7 +1341,7 @@ CakeEventManager::instance()->attach(
 ### 이벤트 디스패치
 
 - 이벤트 매니저 인스턴스를 얻은 뒤 `CakeEventManager::dispatch()`로 이벤트를 디스패치함
-- 이 메서드는 `CakeEvent` 인스턴스를 받음
+- 이 메서드는 `CakeEvent` 인스턴스를 받아 구독 중인 모든 리스너에게 알림
 
 ```php
 // Create a new event and dispatch it.
@@ -1367,7 +1363,6 @@ $this->getEventManager()->dispatch($event);
     - 리스너가 subject 객체 속성에 즉시 접근해 검사하거나 변경할 수 있어 중요함
   - 3\. 추가 이벤트 데이터
     - 리스너가 활용할 수 있는 어떤 데이터든 가능. 연관 배열 권장
-- `CakeEventManager::dispatch()`는 이벤트 객체를 받아 구독 중인 모든 리스너에게 알림
 
 ### 리스너 등록
 
@@ -1544,7 +1539,7 @@ $this->getEventManager()->dispatch($event);
 ### 이벤트 중단
 
 - DOM 이벤트처럼 이벤트를 중단해 이후 리스너가 알림을 받지 못하게 할 수 있음
-  - 모델 콜백(예: beforeSave)에서 더 진행할 수 없다고 판단되면 저장 작업을 중단하는 데서 볼 수 있음
+  - 예: 모델 콜백(beforeSave 등)에서 더 진행할 수 없다고 판단되면 저장 작업을 중단함
 - 콜백에서 `false`를 반환하거나 이벤트 객체의 `stopPropagation`을 호출함
 
 ```php
@@ -1559,7 +1554,6 @@ public function updateBuyStatistic($event) {
 }
 ```
 
-- 이벤트를 중단하면 이후 콜백이 호출되지 않음
 - 이벤트를 발생시킨 코드는 중단 여부에 따라 다르게 동작할 수 있음
   - 'after' 이벤트를 중단하는 것은 보통 의미가 없음
   - 'before' 이벤트 중단은 작업 전체를 막는 데 자주 쓰임
@@ -1656,8 +1650,7 @@ $this->getEventManager()->detach($listener);
 
 ### 정리
 
-- 이벤트는 애플리케이션의 관심사를 분리하고 클래스를 응집도 높고 서로 분리된 상태로 만드는 수단임
-- 애플리케이션 코드의 결합을 끊고 확장 가능한 플러그인을 만드는 데 활용 가능
+- 애플리케이션 코드의 결합을 끊고 확장 가능한 플러그인을 만드는 데 이벤트를 활용 가능
 - 이벤트를 너무 많이 쓰면 디버깅이 어려워지고 추가 통합 테스트가 필요해짐
 
 ### 추가 자료

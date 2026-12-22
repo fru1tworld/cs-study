@@ -1,6 +1,6 @@
 # Vue 3 반응성과 렌더링 심화
 
-앞에서 사용한 반응성과 렌더링 기능을 내부 동작까지 내려가 살펴봅니다. 의존성 추적과 DOM 업데이트가 어떻게 연결되는지 이해한 뒤, 렌더 함수와 웹 컴포넌트 등으로 적용 범위를 넓힙니다.
+반응성과 렌더링 기능의 내부 동작을 다룹니다. 의존성 추적과 DOM 업데이트가 어떻게 연결되는지 설명한 뒤, 렌더 함수와 웹 컴포넌트 등으로 적용 범위를 넓힙니다.
 
 ## 목차
 
@@ -66,7 +66,7 @@ onMounted(() => {
 </template>
 ```
 
-함수 조합에 기반한 API 스타일임에도 불구하고, **컴포지션 API는 함수형 프로그래밍이 아닙니다**. 컴포지션 API는 Vue의 변경 가능하고 세밀한 반응성 패러다임을 바탕으로 하며, 함수형 프로그래밍은 불변성을 강조합니다.
+함수 조합에 기반한 API 스타일이지만, **컴포지션 API는 함수형 프로그래밍이 아닙니다**. 컴포지션 API는 Vue의 변경 가능하고 세밀한 반응성 패러다임을 바탕으로 하며, 함수형 프로그래밍은 불변성을 강조합니다.
 
 컴포지션 API로 Vue를 사용하는 방법을 배우고 싶다면, 왼쪽 사이드바 상단의 토글을 사용해 사이트 전체 API 선호도를 컴포지션 API로 설정한 후, 가이드의 처음부터 따라가 보세요.
 
@@ -76,16 +76,16 @@ onMounted(() => {
 <a id="guide-extras-composition-api-faq-better-logic-reuse"></a>
 
 #### 더 나은 로직 재사용
-컴포지션 API의 가장 큰 장점은 [컴포저블(composable) 함수](03_components_and_reusability.md#guide-reusability-composables) 형태로 깔끔하고 효율적인 로직 재사용이 가능하다는 점입니다. 이는 옵션 API의 주요 로직 재사용 메커니즘인 [믹스인(mixin)](03_components_and_reusability.md#guide-reusability-composables-vs-mixins)의 모든 단점을 해결합니다.
+컴포지션 API의 가장 큰 장점은 [컴포저블(composable) 함수](03_components_and_reusability.md#guide-reusability-composables) 형태로 로직을 깔끔하고 효율적으로 재사용할 수 있다는 점입니다. 이는 옵션 API의 주요 로직 재사용 메커니즘인 [믹스인(mixin)](03_components_and_reusability.md#guide-reusability-composables-vs-mixins)의 모든 단점을 해결합니다.
 
-컴포지션 API의 로직 재사용 기능 덕분에 [VueUse](https://vueuse.org/)와 같은 인상적인 커뮤니티 프로젝트가 탄생했습니다. VueUse는 계속 성장하고 있는 컴포저블 유틸리티 모음집입니다. 또한 [불변 데이터](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-immutable-data), [상태 머신](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-state-machines), [RxJS](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-rxjs) 등 상태를 가지는 서드파티 서비스나 라이브러리를 Vue의 반응성 시스템에 쉽게 통합할 수 있는 깔끔한 메커니즘을 제공합니다.
+컴포지션 API의 로직 재사용 기능 덕분에 계속 성장하고 있는 컴포저블 유틸리티 모음집 [VueUse](https://vueuse.org/)와 같은 커뮤니티 프로젝트가 탄생했습니다. 컴포지션 API는 또한 [불변 데이터](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-immutable-data), [상태 머신](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-state-machines), [RxJS](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-in-depth-rxjs) 등 상태를 가지는 서드파티 서비스나 라이브러리를 Vue의 반응성 시스템에 쉽게 통합할 수 있는 깔끔한 메커니즘을 제공합니다.
 
 <a id="guide-extras-composition-api-faq-more-flexible-code-organization"></a>
 
 #### 더 유연한 코드 구성
-많은 사용자는 옵션 API로 기본적으로 정리된 코드를 작성할 수 있다는 점을 좋아합니다. 모든 것이 해당 옵션에 따라 제자리에 위치합니다. 하지만 옵션 API는 단일 컴포넌트의 로직이 일정 복잡성 임계값을 넘어서면 심각한 한계를 드러냅니다. 이 한계는 여러 **논리적 관심사**를 다루어야 하는 컴포넌트에서 특히 두드러지며, 실제로 많은 프로덕션 Vue 2 앱에서 직접 목격해 온 현상입니다.
+많은 사용자는 옵션 API로 작성한 코드가 기본적으로 정리된다는 점을 좋아합니다. 모든 코드가 해당 옵션에 따라 제자리에 놓이기 때문입니다. 하지만 옵션 API는 단일 컴포넌트의 로직이 일정 수준 이상 복잡해지면 심각한 한계를 드러냅니다. 이 한계는 여러 **논리적 관심사**를 다루어야 하는 컴포넌트에서 특히 두드러지며, 실제로 많은 프로덕션 Vue 2 앱에서 직접 목격해 온 현상입니다.
 
-Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트를 예로 들어보겠습니다. 이 컴포넌트는 다음과 같은 논리적 관심사를 담당합니다:
+예를 들어 Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트는 다음과 같은 논리적 관심사를 담당합니다:
 
 - 현재 폴더 상태를 추적하고 내용을 표시
 - 폴더 탐색 처리(열기, 닫기, 새로고침 등)
@@ -109,16 +109,16 @@ Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트를 예로 들어보겠습
 <a id="guide-extras-composition-api-faq-better-type-inference"></a>
 
 #### 더 나은 타입 추론
-최근 몇 년간, 더 많은 프론트엔드 개발자들이 [TypeScript](https://www.typescriptlang.org/)를 채택하고 있습니다. TypeScript를 사용하면 더 견고한 코드를 작성하고 더 자신 있게 변경할 수 있으며, IDE 지원 덕분에 훌륭한 개발 경험도 누릴 수 있습니다. 하지만 옵션 API는 2013년에 고안될 당시 타입 추론을 염두에 두지 않았습니다. 우리는 옵션 API에서 타입 추론이 동작하도록 [매우 복잡한 타입 체조](https://github.com/vuejs/core/blob/44b95276f5c086e1d88fa3c686a5f39eb5bb7821/packages/runtime-core/src/componentPublicInstance.ts#L132-L165)를 구현해야 했습니다. 그럼에도 불구하고, 믹스인과 의존성 주입에서는 옵션 API의 타입 추론이 여전히 깨질 수 있습니다.
+최근 몇 년간 더 많은 프론트엔드 개발자가 [TypeScript](https://www.typescriptlang.org/)를 채택하고 있습니다. TypeScript를 사용하면 더 견고한 코드를 작성하고 더 자신 있게 변경할 수 있으며, IDE 지원 덕분에 개발 경험도 좋아집니다. 하지만 옵션 API는 2013년에 고안될 당시 타입 추론을 염두에 두지 않았습니다. 우리는 옵션 API에서 타입 추론이 동작하도록 [매우 복잡한 타입 체조](https://github.com/vuejs/core/blob/44b95276f5c086e1d88fa3c686a5f39eb5bb7821/packages/runtime-core/src/componentPublicInstance.ts#L132-L165)를 구현해야 했습니다. 그런데도 믹스인과 의존성 주입에서는 옵션 API의 타입 추론이 여전히 깨질 수 있습니다.
 
-이로 인해 Vue를 TS와 함께 사용하고자 하는 많은 개발자들이 `vue-class-component` 기반의 Class API로 기울었습니다. 하지만 클래스 기반 API는 ES 데코레이터에 크게 의존하는데, 이는 Vue 3가 개발되던 2019년 당시에는 아직 2단계 제안에 불과한 언어 기능이었습니다. 우리는 공식 API를 불안정한 제안에 기반하는 것이 너무 위험하다고 느꼈습니다. 이후 데코레이터 제안은 또 한 번 완전히 개편되었고, 2022년에야 3단계에 도달했습니다. 또한 클래스 기반 API는 옵션 API와 유사한 로직 재사용 및 코드 구성의 한계를 겪습니다.
+이 때문에 Vue를 TS와 함께 사용하려는 많은 개발자가 `vue-class-component` 기반의 Class API로 기울었습니다. 하지만 클래스 기반 API는 ES 데코레이터에 크게 의존하는데, 이는 Vue 3가 개발되던 2019년 당시에는 아직 2단계 제안에 불과한 언어 기능이었습니다. 우리는 불안정한 제안을 공식 API의 기반으로 삼는 것이 너무 위험하다고 느꼈습니다. 이후 데코레이터 제안은 또 한 번 완전히 개편되었고, 2022년에야 3단계에 도달했습니다. 또한 클래스 기반 API는 로직 재사용과 코드 구성에서 옵션 API와 비슷한 한계가 있습니다.
 
-이에 비해 컴포지션 API는 대부분 평범한 변수와 함수를 활용하므로 자연스럽게 타입 친화적입니다. 컴포지션 API로 작성된 코드는 수동 타입 힌트가 거의 없어도 완전한 타입 추론을 누릴 수 있습니다. 대부분의 경우, 컴포지션 API 코드는 TypeScript와 일반 JavaScript에서 거의 동일하게 보입니다. 이는 일반 JavaScript 사용자도 부분적인 타입 추론의 이점을 누릴 수 있게 해줍니다.
+이에 비해 컴포지션 API는 대부분 평범한 변수와 함수를 활용하므로 자연스럽게 타입 친화적입니다. 컴포지션 API로 작성한 코드는 수동 타입 힌트가 거의 없어도 타입이 완전히 추론됩니다. 대부분의 경우 컴포지션 API 코드는 TypeScript와 일반 JavaScript에서 거의 동일하게 보이므로, 일반 JavaScript 사용자도 부분적인 타입 추론의 이점을 누릴 수 있습니다.
 
 <a id="guide-extras-composition-api-faq-smaller-production-bundle-and-less-overhead"></a>
 
 #### 더 작은 프로덕션 번들 및 오버헤드 감소
-컴포지션 API와 `<script setup>`으로 작성된 코드는 옵션 API에 비해 더 효율적이고, 난독화(최소화)에 더 적합합니다. 이는 `<script setup>` 컴포넌트의 템플릿(template)이 `<script setup>` 코드와 동일한 스코프에 인라인된 함수로 컴파일되기 때문입니다. `this`에서 프로퍼티(property)에 접근하는 것과 달리, 컴파일된 템플릿 코드는 인스턴스(instance) 프록시(proxy) 없이 `<script setup>` 내부에 선언된 변수에 직접 접근할 수 있습니다. 또한 모든 변수명이 안전하게 짧아질 수 있으므로 난독화 효과도 더 좋습니다.
+컴포지션 API와 `<script setup>`으로 작성한 코드는 옵션 API에 비해 더 효율적이고, 난독화(최소화)에 더 적합합니다. `<script setup>` 컴포넌트의 템플릿(template)이 `<script setup>` 코드와 동일한 스코프에 인라인된 함수로 컴파일되기 때문입니다. `this`에서 프로퍼티(property)에 접근하는 것과 달리, 컴파일된 템플릿 코드는 인스턴스(instance) 프록시(proxy) 없이 `<script setup>` 내부에 선언된 변수에 직접 접근할 수 있습니다. 또한 모든 변수명을 안전하게 줄일 수 있으므로 난독화 효과도 더 좋습니다.
 
 <a id="guide-extras-composition-api-faq-relationship-with-options-api"></a>
 
@@ -128,9 +128,9 @@ Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트를 예로 들어보겠습
 #### 트레이드오프
 옵션 API에서 옮겨온 일부 사용자는 컴포지션 API 코드가 덜 정돈되어 있다고 느끼고, 코드 구성 측면에서 컴포지션 API가 "더 나쁘다"고 결론짓기도 합니다. 이런 의견을 가진 사용자라면, 그 문제를 다른 관점에서 바라보길 권장합니다.
 
-컴포지션 API는 더 이상 코드를 각 버킷에 넣도록 안내하는 "가드레일"을 제공하지 않는 것이 사실입니다. 대신, 일반 JavaScript를 작성하듯이 컴포넌트 코드를 작성할 수 있습니다. 즉, **일반 JavaScript를 작성할 때 적용하는 모든 코드 구성 모범 사례를 컴포지션 API 코드에도 적용할 수 있고, 그래야 합니다**. 잘 정돈된 JavaScript를 작성할 수 있다면, 잘 정돈된 컴포지션 API 코드도 작성할 수 있습니다.
+컴포지션 API가 코드를 정해진 자리에 넣도록 안내하는 "가드레일"을 더 이상 제공하지 않는 것은 사실입니다. 대신 일반 JavaScript를 작성하듯이 컴포넌트 코드를 작성할 수 있습니다. 즉, **일반 JavaScript를 작성할 때 적용하는 모든 코드 구성 모범 사례를 컴포지션 API 코드에도 적용할 수 있고, 그래야 합니다**. 잘 정돈된 JavaScript를 작성할 수 있다면, 잘 정돈된 컴포지션 API 코드도 작성할 수 있습니다.
 
-옵션 API는 컴포넌트 코드를 작성할 때 "덜 생각하게" 해주므로 많은 사용자가 이를 좋아합니다. 하지만 정신적 부담을 줄이는 대신, 탈출구 없는 정해진 코드 구성 패턴에 갇히게 되어, 대규모 프로젝트에서 리팩터링이나 코드 품질 개선이 어려워질 수 있습니다. 이런 점에서 컴포지션 API는 장기적으로 더 나은 확장성을 제공합니다.
+옵션 API는 컴포넌트 코드를 작성할 때 "덜 생각하게" 해주므로 많은 사용자가 이를 좋아합니다. 하지만 정신적 부담을 줄이는 대신 정해진 코드 구성 패턴에서 벗어날 방법이 없어, 대규모 프로젝트에서 리팩터링이나 코드 품질 개선이 어려워질 수 있습니다. 이런 점에서 컴포지션 API는 장기적으로 더 나은 확장성을 제공합니다.
 
 <a id="guide-extras-composition-api-faq-does-composition-api-cover-all-use-cases"></a>
 
@@ -154,7 +154,7 @@ Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트를 예로 들어보겠습
 <a id="guide-extras-composition-api-faq-will-options-api-be-deprecated"></a>
 
 #### Options API가 폐지될 예정인가요?
-아니요, 그럴 계획이 전혀 없습니다. 옵션 API는 Vue의 핵심적인 부분이며, 많은 개발자가 이를 사랑하는 이유이기도 합니다. 또한 컴포지션 API의 많은 이점은 대규모 프로젝트에서만 두드러지므로, 옵션 API는 여전히 저~중간 복잡도 시나리오에서 훌륭한 선택지로 남아 있습니다.
+아니요, 그럴 계획이 전혀 없습니다. 옵션 API는 Vue의 핵심적인 부분이며, 많은 개발자가 Vue를 사랑하는 이유이기도 합니다. 또한 컴포지션 API의 많은 이점은 대규모 프로젝트에서만 두드러지므로, 복잡도가 낮거나 중간 정도인 시나리오에서는 옵션 API가 여전히 좋은 선택지입니다.
 
 <a id="guide-extras-composition-api-faq-relationship-with-class-api"></a>
 
@@ -166,11 +166,11 @@ Vue CLI의 GUI에 있는 폴더 탐색기 컴포넌트를 예로 들어보겠습
 ### React Hooks와의 비교
 컴포지션 API는 React Hooks와 동일한 수준의 로직 조합 기능을 제공하지만, 몇 가지 중요한 차이점이 있습니다.
 
-React Hooks는 컴포넌트가 업데이트될 때마다 반복적으로 호출됩니다. 이 때문에 숙련된 React 개발자조차 혼란을 겪을 수 있는 여러 주의사항이 생깁니다. 또한 개발 경험에 심각한 영향을 줄 수 있는 성능 최적화 문제로 이어집니다. 예시는 다음과 같습니다:
+React Hooks는 컴포넌트가 업데이트될 때마다 반복적으로 호출됩니다. 이 때문에 숙련된 React 개발자조차 혼란을 겪을 수 있는 주의사항과, 개발 경험에 심각한 영향을 줄 수 있는 성능 최적화 문제가 생깁니다. 예시는 다음과 같습니다:
 
 - 훅은 호출 순서에 민감하며 조건부로 사용할 수 없습니다.
 
-- React 컴포넌트에서 선언된 변수는 훅 클로저에 캡처되어, 개발자가 올바른 의존성 배열을 전달하지 않으면 "오래된(stale)" 값이 될 수 있습니다. 이로 인해 React 개발자는 올바른 의존성이 전달되었는지 확인하기 위해 ESLint 규칙에 의존하게 됩니다. 하지만 이 규칙은 종종 충분히 똑똑하지 않아, 정확성을 과도하게 보장하려다 불필요한 무효화와 예외 상황에서의 골칫거리를 유발합니다.
+- React 컴포넌트에서 선언된 변수는 훅 클로저에 캡처되어, 개발자가 올바른 의존성 배열을 전달하지 않으면 "오래된(stale)" 값이 될 수 있습니다. 그래서 React 개발자는 올바른 의존성을 전달했는지 확인하기 위해 ESLint 규칙에 의존하게 됩니다. 하지만 이 규칙은 종종 충분히 똑똑하지 않아, 정확성을 과도하게 보장하려다 불필요한 무효화를 일으키고 예외 상황에서 골칫거리가 됩니다.
 
 - 비용이 많이 드는 계산에는 `useMemo`를 사용해야 하며, 이 역시 올바른 의존성 배열을 수동으로 전달해야 합니다.
 
@@ -182,13 +182,13 @@ React Hooks는 컴포넌트가 업데이트될 때마다 반복적으로 호출�
 
 이에 비해 Vue 컴포지션 API는:
 
-- `setup()` 또는 `<script setup>` 코드를 한 번만 호출합니다. 이로 인해 오래된 클로저를 걱정할 필요가 없으므로, 코드가 관용적인 JavaScript 사용 방식에 대한 직관과 더 잘 맞습니다. 컴포지션 API 호출은 호출 순서에 민감하지 않으며, 조건부로 사용할 수 있습니다.
+- `setup()` 또는 `<script setup>` 코드를 한 번만 호출합니다. 오래된 클로저를 걱정할 필요가 없으므로, 코드가 관용적인 JavaScript 사용 방식에 대한 직관과 더 잘 맞습니다. 컴포지션 API 호출은 호출 순서에 민감하지 않으며, 조건부로 사용할 수 있습니다.
 
 - Vue의 런타임 반응성 시스템은 계산된 속성(computed property)과 감시자에서 사용된 반응형 의존성을 자동으로 수집하므로, 수동으로 의존성을 선언할 필요가 없습니다.
 
-- 불필요한 자식 업데이트를 방지하기 위해 콜백(callback) 함수를 수동으로 캐시할 필요가 없습니다. 일반적으로 Vue의 세밀한 반응성 시스템은 자식 컴포넌트가 필요할 때만 업데이트되도록 보장합니다. 자식 업데이트를 수동으로 최적화하는 일은 Vue 개발자에게 거의 걱정거리가 되지 않습니다.
+- 불필요한 자식 업데이트를 방지하기 위해 콜백(callback) 함수를 수동으로 캐시할 필요가 없습니다. 일반적으로 Vue의 세밀한 반응성 시스템은 자식 컴포넌트가 필요할 때만 업데이트되도록 보장합니다. Vue 개발자가 자식 업데이트를 수동으로 최적화해야 하는 경우는 거의 없습니다.
 
-우리는 React Hooks의 창의성을 인정하며, 이는 컴포지션 API의 주요 영감 중 하나입니다. 하지만 위에서 언급한 문제들은 실제로 존재하며, Vue의 반응성 모델이 이를 우회할 방법을 제공한다는 점을 발견했습니다.
+우리는 React Hooks의 창의성을 인정하며, 컴포지션 API도 React Hooks에서 큰 영감을 받았습니다. 하지만 위에서 언급한 문제들은 실제로 존재하며, Vue의 반응성 모델로 이를 우회할 수 있다는 점을 발견했습니다.
 
 ---
 
@@ -211,7 +211,7 @@ import SpreadSheet from './demos/SpreadSheet.vue'
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/extras/reactivity-in-depth.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/extras/reactivity-in-depth.md
 
-Vue에서는 컴포넌트(component)의 반응형 JavaScript 객체를 수정하면 뷰가 업데이트됩니다. 반응성(reactivity) 시스템이 상태 변경과 화면 갱신을 연결해주기 때문입니다. 객체를 어떻게 읽고 수정하느냐에 따라 이 연결이 달라질 수 있으므로, 의존성을 추적하는 내부 동작부터 살펴보겠습니다.
+Vue에서는 컴포넌트(component)의 반응형 JavaScript 객체를 수정하면 뷰가 업데이트됩니다. 반응성(reactivity) 시스템이 상태 변경과 화면 갱신을 연결해주기 때문입니다. 객체를 어떻게 읽고 수정하느냐에 따라 이 연결이 달라질 수 있습니다.
 
 <a id="guide-extras-reactivity-in-depth-what-is-reactivity"></a>
 
@@ -224,7 +224,7 @@ Vue에서는 컴포넌트(component)의 반응형 JavaScript 객체를 수정하
 
 데모에서 셀 A2는 `= A0 + A1`이라는 수식으로 정의되어 있으며, 계산 결과인 3을 보여줍니다(A2를 클릭하면 수식을 보고 수정할 수 있습니다). A0나 A1을 바꾸면 수식을 다시 입력하지 않아도 A2가 자동으로 업데이트됩니다.
 
-JavaScript는 보통 이렇게 동작하지 않습니다. 만약 JavaScript로 비슷한 것을 작성한다면:
+JavaScript는 보통 이렇게 동작하지 않습니다. JavaScript로 비슷하게 작성하면 다음과 같습니다:
 
 ```js
 let A0 = 1
@@ -239,7 +239,7 @@ console.log(A2) // 여전히 3
 
 `A0`를 변경해도 `A2`는 자동으로 바뀌지 않습니다.
 
-그렇다면 JavaScript에서는 어떻게 해야 할까요? 먼저, `A2`를 업데이트하는 코드를 다시 실행할 수 있도록 함수로 감싸봅시다:
+JavaScript에서 이를 구현하려면 먼저 `A2`를 업데이트하는 코드를 다시 실행할 수 있도록 함수로 감쌉니다:
 
 ```js
 let A2
@@ -249,7 +249,7 @@ function update() {
 }
 ```
 
-그리고 몇 가지 용어를 정의해야 합니다:
+여기에 몇 가지 용어를 정의합니다:
 
 - `update()` 함수는 프로그램의 상태를 변경하므로 **부수 효과** 또는 줄여서 **이펙트**를 발생시킵니다.
 
@@ -309,11 +309,11 @@ function ref(value) {
 여기와 아래의 코드 스니펫은 핵심 개념을 최대한 단순하게 설명하기 위한 것이므로, 많은 세부 사항이 생략되어 있고, 예외적인 경우도 무시되어 있습니다.
 
 
-이것은 우리가 기본 섹션에서 논의했던 [반응형 객체의 몇 가지 제한 사항](02_essentials.md#guide-essentials-reactivity-fundamentals-limitations-of-reactive)을 설명해줍니다:
+기본 섹션에서 다룬 [반응형 객체의 몇 가지 제한 사항](02_essentials.md#guide-essentials-reactivity-fundamentals-limitations-of-reactive)은 이 동작 방식 때문에 생깁니다:
 
-- 반응형 객체의 속성을 지역 변수에 할당하거나 구조 분해 할당하면 반응성이 사라집니다. 그 변수에 접근하거나 값을 할당해도 더 이상 원본 객체의 get / set 프록시(proxy) 트랩을 트리거하지 않기 때문입니다. 이 "연결 해제"는 변수 바인딩(binding)에만 영향을 미치며, 만약 변수가 객체와 같은 비원시 값을 가리킨다면, 그 객체를 변경하는 것은 여전히 반응형입니다.
+- 반응형 객체의 속성을 지역 변수에 할당하거나 구조 분해 할당하면 반응성이 사라집니다. 그 변수에 접근하거나 값을 할당해도 더 이상 원본 객체의 get / set 프록시(proxy) 트랩을 트리거하지 않기 때문입니다. 이 "연결 해제"는 변수 바인딩(binding)에만 영향을 미칩니다. 변수가 객체와 같은 비원시 값을 가리킨다면, 그 객체를 변경하는 것은 여전히 반응형입니다.
 
-- `reactive()`에서 반환된 프록시는 원본과 거의 동일하게 동작하지만, `===` 연산자로 비교하면 원본과는 다른 정체성을 가집니다.
+- `reactive()`에서 반환된 프록시는 원본과 거의 동일하게 동작하지만, `===` 연산자로 비교하면 원본과 다른 객체로 판정됩니다.
 
 `track()` 내부에서는 현재 실행 중인 이펙트가 있는지 확인합니다. 있다면, 추적 중인 속성의 구독자 이펙트들(집합에 저장됨)을 찾아서, 현재 실행 중인 이펙트를 그 집합에 추가합니다:
 
@@ -330,9 +330,9 @@ function track(target, key) {
 }
 ```
 
-이펙트 구독은 전역 `WeakMap<target, Map<key, Set<effect>>>` 데이터 구조에 저장됩니다. 속성에 대한 구독자 이펙트 집합이 없다면(처음 추적되는 경우), 새로 생성됩니다. 이것이 `getSubscribersForProperty()` 함수가 하는 일입니다. 단순화를 위해 세부 구현은 생략합니다.
+이펙트 구독은 전역 `WeakMap<target, Map<key, Set<effect>>>` 데이터 구조에 저장됩니다. `getSubscribersForProperty()` 함수는 속성에 대한 구독자 이펙트 집합을 찾고, 집합이 없다면(처음 추적되는 경우) 새로 생성합니다. 단순화를 위해 세부 구현은 생략합니다.
 
-`trigger()` 내부에서는 다시 한 번 해당 속성의 구독자 이펙트를 찾습니다. 하지만 이번에는 그것들을 호출합니다:
+`trigger()` 내부에서도 해당 속성의 구독자 이펙트를 찾지만, 이번에는 그 이펙트들을 호출합니다:
 
 ```js
 function trigger(target, key) {
@@ -341,7 +341,7 @@ function trigger(target, key) {
 }
 ```
 
-이제 다시 `whenDepsChange()` 함수로 돌아가 봅시다:
+`whenDepsChange()` 함수는 다음과 같이 구현할 수 있습니다:
 
 ```js
 function whenDepsChange(update) {
@@ -354,11 +354,11 @@ function whenDepsChange(update) {
 }
 ```
 
-이 함수는 실제 `update` 함수를 이펙트로 감싸서, 실행 전에 자신을 현재 활성 이펙트로 설정합니다. 이렇게 하면 업데이트 중에 `track()` 호출이 현재 활성 이펙트를 찾을 수 있습니다.
+이 함수는 실제 `update` 함수를 이펙트로 감쌉니다. 이 이펙트는 업데이트를 실행하기 전에 자신을 현재 활성 이펙트로 설정하므로, 업데이트 중에 `track()` 호출이 현재 활성 이펙트를 찾을 수 있습니다.
 
 이제 이펙트가 의존성을 스스로 추적하고, 의존성이 바뀔 때마다 다시 실행됩니다. 이렇게 동작하는 이펙트를 **반응형 이펙트**라고 부릅니다.
 
-Vue는 반응형 이펙트를 생성할 수 있는 API를 제공합니다: [`watchEffect()`](07_composition_and_reactivity_apis.md#api-reactivity-core-watcheffect). 사실, 이것이 예제의 마법 같은 `whenDepsChange()`와 매우 비슷하게 동작한다는 것을 눈치챘을 수도 있습니다. 이제 실제 Vue API를 사용하여 원래 예제를 다시 작성해볼 수 있습니다:
+Vue에서는 [`watchEffect()`](07_composition_and_reactivity_apis.md#api-reactivity-core-watcheffect) API로 반응형 이펙트를 생성할 수 있습니다. 이 API는 예제의 `whenDepsChange()`와 매우 비슷하게 동작합니다. 원래 예제를 실제 Vue API로 다시 작성하면 다음과 같습니다:
 
 ```js
 import { ref, watchEffect } from 'vue'
@@ -376,7 +376,7 @@ watchEffect(() => {
 A0.value = 2
 ```
 
-반응형 이펙트를 사용해 ref를 변경하는 것은 그다지 흥미로운 사용 사례는 아닙니다. 사실, 계산된 속성(computed property)을 사용하는 것이 더 선언적입니다:
+ref를 변경하는 용도라면 반응형 이펙트보다 계산된 속성(computed property)을 사용하는 것이 더 선언적입니다:
 
 ```js
 import { ref, computed } from 'vue'
@@ -390,7 +390,7 @@ A0.value = 2
 
 내부적으로, `computed`는 반응형 이펙트를 사용해 무효화와 재계산을 관리합니다.
 
-그렇다면 일반적이고 유용한 반응형 이펙트의 예시는 무엇일까요? 바로 DOM 업데이트입니다! 다음과 같이 간단한 "반응형 렌더링(rendering)"을 구현할 수 있습니다:
+반응형 이펙트를 유용하게 쓰는 일반적인 예는 DOM 업데이트입니다. 다음과 같이 간단한 "반응형 렌더링(rendering)"을 구현할 수 있습니다:
 
 ```js
 import { ref, watchEffect } from 'vue'
@@ -405,13 +405,13 @@ watchEffect(() => {
 count.value++
 ```
 
-실제로, 이것은 Vue 컴포넌트가 상태와 DOM을 동기화하는 방식과 매우 유사합니다. 각 컴포넌트 인스턴스(instance)는 렌더링과 DOM 업데이트를 위해 반응형 이펙트를 생성합니다. 물론, Vue 컴포넌트는 `innerHTML`보다 훨씬 효율적인 방법으로 DOM을 업데이트합니다. 이에 대해서는 [렌더링 메커니즘](06_reactivity_and_rendering_in_depth.md#guide-extras-rendering-mechanism)에서 다룹니다.
+이는 Vue 컴포넌트가 상태와 DOM을 동기화하는 방식과 매우 유사합니다. 각 컴포넌트 인스턴스(instance)는 렌더링과 DOM 업데이트를 위해 반응형 이펙트를 생성합니다. 다만 Vue 컴포넌트는 `innerHTML`보다 훨씬 효율적인 방법으로 DOM을 업데이트합니다. 이에 대해서는 [렌더링 메커니즘](06_reactivity_and_rendering_in_depth.md#guide-extras-rendering-mechanism)에서 다룹니다.
 
 
 **옵션 API**
 
 
-`ref()`, `computed()`, `watchEffect()` API는 모두 컴포지션 API의 일부입니다. 지금까지 Vue에서 옵션 API만 사용해왔다면, 컴포지션 API가 Vue의 반응성 시스템이 내부적으로 동작하는 방식에 더 가깝다는 것을 알 수 있습니다. 실제로 Vue 3에서는 옵션 API가 컴포지션 API 위에 구현되어 있습니다. 컴포넌트 인스턴스(`this`)의 모든 속성 접근은 반응성 추적을 위한 getter / setter를 트리거하며, `watch`와 `computed` 같은 옵션도 내부적으로 컴포지션 API의 동등한 기능을 호출합니다.
+`ref()`, `computed()`, `watchEffect()` API는 모두 컴포지션 API의 일부입니다. 컴포지션 API는 옵션 API보다 Vue의 반응성 시스템이 내부적으로 동작하는 방식에 더 가깝습니다. 실제로 Vue 3에서는 옵션 API가 컴포지션 API 위에 구현되어 있습니다. 컴포넌트 인스턴스(`this`)의 모든 속성 접근은 반응성 추적을 위한 getter / setter를 트리거하며, `watch`와 `computed` 같은 옵션도 내부적으로 컴포지션 API의 동등한 기능을 호출합니다.
 
 
 <a id="guide-extras-reactivity-in-depth-runtime-vs-compile-time-reactivity"></a>
@@ -419,7 +419,7 @@ count.value++
 ### 런타임 vs. 컴파일타임 반응성
 Vue의 반응성 시스템은 주로 런타임 기반입니다: 추적과 트리거링이 모두 브라우저에서 코드가 실행되는 동안 수행됩니다. 런타임 반응성의 장점은 빌드 단계 없이도 동작할 수 있고, 예외적인 경우가 적다는 점입니다. 반면, 런타임 반응성은 JavaScript의 문법적 한계에 제약을 받기 때문에, Vue ref와 같은 값 컨테이너가 필요해집니다.
 
-[Svelte](https://svelte.dev/)와 같은 일부 프레임워크는 컴파일 시점에 반응성을 구현하여 이러한 한계를 극복합니다. 코드를 분석하고 변환하여 반응성을 시뮬레이션합니다. 컴파일 단계에서는 프레임워크가 JavaScript 자체의 의미를 변경할 수 있습니다. 예를 들어, 지역 변수 접근 시 의존성 분석과 이펙트 트리거링을 수행하는 코드를 암묵적으로 삽입할 수 있습니다. 단점도 있습니다. 이러한 변환에는 빌드 단계가 필요하며, JavaScript의 의미를 변경하는 것은 본질적으로 JavaScript처럼 보이지만 실제로는 다른 것으로 컴파일되는 언어를 만드는 것과 같습니다.
+[Svelte](https://svelte.dev/)와 같은 일부 프레임워크는 컴파일 시점에 반응성을 구현하여 이러한 한계를 극복합니다. 코드를 분석하고 변환하여 반응성을 시뮬레이션합니다. 컴파일 단계에서는 프레임워크가 JavaScript 자체의 의미를 변경할 수 있습니다. 예를 들어, 지역 변수 접근 시 의존성 분석과 이펙트 트리거링을 수행하는 코드를 암묵적으로 삽입할 수 있습니다. 단점도 있습니다. 이러한 변환에는 빌드 단계가 필요하며, JavaScript의 의미를 변경하면 본질적으로 JavaScript처럼 보이지만 실제로는 다른 것으로 컴파일되는 언어를 만드는 셈입니다.
 
 Vue 팀도 [Reactivity Transform](06_reactivity_and_rendering_in_depth.md#guide-extras-reactivity-transform)이라는 실험적 기능을 통해 이 방향을 탐구했지만, [여기서 설명한 이유](https://github.com/vuejs/rfcs/discussions/369#discussioncomment-5059028)로 인해 프로젝트에 적합하지 않다고 판단했습니다.
 
@@ -604,7 +604,7 @@ Vue의 반응성 시스템을 외부 상태 관리 솔루션과 통합하는 일
 <a id="guide-extras-reactivity-in-depth-immutable-data"></a>
 
 #### 불변 데이터
-실행 취소 / 다시 실행 기능을 구현하려면, 사용자가 편집할 때마다 애플리케이션의 상태 스냅샷을 저장하고 싶을 것입니다. 하지만 Vue의 변경 가능한 반응성 시스템은 상태 트리가 크면 적합하지 않습니다. 매번 전체 상태 객체를 직렬화하는 것은 CPU와 메모리 비용이 많이 들 수 있기 때문입니다.
+실행 취소 / 다시 실행 기능을 구현하려면, 사용자가 편집할 때마다 애플리케이션의 상태 스냅샷을 저장해야 합니다. 하지만 Vue의 변경 가능한 반응성 시스템은 상태 트리가 크면 이런 용도에 적합하지 않습니다. 매번 전체 상태 객체를 직렬화하면 CPU와 메모리 비용이 많이 들 수 있기 때문입니다.
 
 [불변 데이터 구조](https://ko.wikipedia.org/wiki/%EC%A7%84%ED%96%89_%EB%8D%B0%EC%9D%B4%ED%84%B0_%EA%B5%AC%EC%A1%B0)는 상태 객체를 절대 변경하지 않고, 대신 변경되지 않은 부분을 이전 객체와 공유하는 새 객체를 만듭니다. JavaScript에서 불변 데이터를 다루는 방법은 여러 가지가 있지만, [Immer](https://immerjs.github.io/immer/)를 Vue와 함께 사용하는 것을 추천합니다. Immer를 이용하면 더 편리한 변경 가능한 문법을 유지하면서 불변 데이터를 다룰 수 있습니다.
 
@@ -666,14 +666,14 @@ export function useMachine(options) {
 - [Preact Signals](https://preactjs.com/guide/v10/signals/)
 - [Qwik Signals](https://qwik.builder.io/docs/components/state/#usesignal)
 
-근본적으로, 시그널은 Vue ref와 동일한 종류의 반응성 프리미티브입니다. 값 컨테이너로서 접근 시 의존성 추적을 제공하고, 변경 시 부수 효과를 트리거합니다. 이러한 반응성 프리미티브 기반 패러다임은 프론트엔드 세계에서 특별히 새로운 개념이 아닙니다. 10년이 넘은 [Knockout observables](https://knockoutjs.com/documentation/observables.html)과 [Meteor Tracker](https://docs.meteor.com/api/tracker.html)와 같은 구현까지 거슬러 올라갑니다. Vue 옵션 API와 React 상태 관리 라이브러리 [MobX](https://mobx.js.org/)도 동일한 원리에 기반하지만, 프리미티브를 객체 속성 뒤에 숨깁니다.
+근본적으로 시그널은 Vue ref와 동일한 종류의 반응성 프리미티브입니다. 접근할 때 의존성을 추적하고 변경할 때 부수 효과를 트리거하는 값 컨테이너입니다. 이러한 반응성 프리미티브 기반 패러다임은 프론트엔드에서 특별히 새로운 개념이 아니며, 10년이 넘은 [Knockout observables](https://knockoutjs.com/documentation/observables.html)과 [Meteor Tracker](https://docs.meteor.com/api/tracker.html)와 같은 구현까지 거슬러 올라갑니다. Vue 옵션 API와 React 상태 관리 라이브러리 [MobX](https://mobx.js.org/)도 동일한 원리에 기반하지만, 프리미티브를 객체 속성 뒤에 숨깁니다.
 
-시그널로 분류되기 위해 반드시 필요한 특성은 아니지만, 오늘날 이 개념은 종종 미세한 구독을 통해 업데이트가 수행되는 렌더링 모델과 함께 논의됩니다. Virtual DOM을 사용하는 Vue는 현재 [컴파일러를 통해 유사한 최적화를 달성](06_reactivity_and_rendering_in_depth.md#guide-extras-rendering-mechanism-compiler-informed-virtual-dom)합니다. 하지만 Vue는 Solid에서 영감을 받은 [Vapor Mode](https://github.com/vuejs/core-vapor)라는 새로운 컴파일 전략도 탐구하고 있습니다. Vapor Mode는 Virtual DOM에 의존하지 않고 Vue의 내장 반응성 시스템을 더 많이 활용합니다.
+시그널의 필수 특성은 아니지만, 오늘날 시그널은 세밀한 구독을 통해 업데이트를 수행하는 렌더링 모델과 함께 논의되는 경우가 많습니다. Virtual DOM을 사용하는 Vue는 현재 [컴파일러를 통해 유사한 최적화를 달성](06_reactivity_and_rendering_in_depth.md#guide-extras-rendering-mechanism-compiler-informed-virtual-dom)합니다. 하지만 Vue는 Solid에서 영감을 받은 [Vapor Mode](https://github.com/vuejs/core-vapor)라는 새로운 컴파일 전략도 탐구하고 있습니다. Vapor Mode는 Virtual DOM에 의존하지 않고 Vue의 내장 반응성 시스템을 더 많이 활용합니다.
 
 <a id="guide-extras-reactivity-in-depth-api-design-trade-offs"></a>
 
 #### API 설계의 트레이드오프
-Preact와 Qwik의 시그널 설계는 Vue의 [shallowRef](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowref)와 매우 유사합니다. 세 가지 모두 `.value` 속성을 통한 변경 가능한 인터페이스를 제공합니다. 여기서는 Solid와 Angular 시그널에 초점을 맞추겠습니다.
+Preact와 Qwik의 시그널 설계는 Vue의 [shallowRef](07_composition_and_reactivity_apis.md#api-reactivity-advanced-shallowref)와 매우 유사합니다. 세 가지 모두 `.value` 속성을 통한 변경 가능한 인터페이스를 제공합니다. 아래에서는 설계가 다른 Solid와 Angular 시그널을 비교합니다.
 
 <a id="guide-extras-reactivity-in-depth-solid-signals"></a>
 
@@ -687,7 +687,7 @@ count() // 값에 접근
 setCount(1) // 값 업데이트
 ```
 
-`count` 시그널을 setter 없이 하위로 전달할 수 있다는 점에 주목하세요. 이렇게 하면 setter를 명시적으로 노출하지 않는 한 상태를 절대 변경할 수 없습니다. 이 안전성 보장이 더 장황한 문법을 정당화하는지는 프로젝트 요구사항과 개인 취향에 따라 다를 수 있습니다. 만약 이 API 스타일을 선호한다면, Vue에서도 쉽게 구현할 수 있습니다:
+`count` 시그널은 setter 없이 하위로 전달할 수 있습니다. 이렇게 하면 setter를 명시적으로 노출하지 않는 한 상태를 절대 변경할 수 없습니다. 이런 안전성을 위해 더 장황한 문법을 감수할 만한지는 프로젝트 요구사항과 개인 취향에 따라 다를 수 있습니다. 이 API 스타일을 선호한다면, Vue에서도 쉽게 구현할 수 있습니다:
 
 ```js
 import { shallowRef, triggerRef } from 'vue'
@@ -738,12 +738,12 @@ export function signal(initialValue) {
 
 [플레이그라운드에서 직접 사용해보기](https://play.vuejs.org/#eNp9Ul1v0zAU/SuWX9ZCSRh7m9IKGHuAB0AD8WQJZclt6s2xLX+ESlH+O9d2krbr1Df7nnPu17k9/aR11nmgt7SwleHaEQvO6w2TvNXKONITyxtZihWpVKu9g5oMZGtUS66yvJSNF6V5lyjZk71ikslKSeuQ7qUj61G+eL+cgFr5RwGITAkXiyVZb5IAn2/IB+QWeeoHO8GPg1aL0gH+CCl215u7mJ3bW9L3s3IYihyxifMlFRpJqewL1qN3TknysRK8el4zGjNlXtdYa9GFrjryllwvGY18QrisDLQgXZTnSX8pF64zzD7pDWDghbbI5/Hoip7tFL05eLErhVD/HmB75Edpyd8zc9DUaAbso3TrZeU4tjfawSV3vBR/SuFhSfrQUXLHBMvmKqe8A8siK7lmsi5gAbJhWARiIGD9hM7BIfHSgjGaHljzlDyGF2MEPQs6g5dpcAIm8Xs+2XxODTgUn0xVYdJ5RxPhKOd4gdMsA/rgLEq3vEEHlEQPYrbgaqu5APNDh6KWUTyuZC2jcWvfYswZD6spXu2gen4l/mT3Icboz3AWpgNGZ8yVBttM8P2v77DH9wy2qvYC2RfAB7BK+NBjon32ssa2j3ix26/xsrhsftv7vQNpp6FCo4E5RD6jeE93F0Y/tHuT3URd2OLwHyXleRY=)
 
-Vue ref와 비교할 때, Solid와 Angular의 getter 기반 API 스타일은 Vue 컴포넌트에서 다음과 같은 흥미로운 트레이드오프를 제공합니다:
+Vue ref와 비교할 때, Solid와 Angular의 getter 기반 API 스타일은 Vue 컴포넌트에서 다음과 같은 트레이드오프가 있습니다:
 
 - `()`는 `.value`보다 약간 덜 장황하지만, 값을 업데이트하는 것은 더 장황합니다.
-- ref 언래핑이 없습니다: 값에 접근할 때 항상 `()`가 필요합니다. 이는 어디서나 값 접근이 일관됨을 의미합니다. 또한, 원시 시그널을 컴포넌트 props로 그대로 전달할 수 있습니다.
+- ref 언래핑이 없습니다: 값에 접근할 때 항상 `()`가 필요합니다. 따라서 어디서나 같은 방식으로 값에 접근합니다. 또한, 원시 시그널을 컴포넌트 props로 그대로 전달할 수 있습니다.
 
-이러한 API 스타일이 본인에게 맞는지는 어느 정도 주관적입니다. 여기서의 목표는 다양한 API 설계 간의 근본적인 유사성과 트레이드오프를 보여주는 것입니다. 또한 Vue가 유연하다는 점도 보여주고자 합니다. 기존 API에 얽매이지 않고, 필요하다면 더 구체적인 요구에 맞는 자체 반응성 프리미티브 API를 만들 수도 있습니다.
+이러한 API 스타일이 본인에게 맞는지는 어느 정도 주관적입니다. 위 예시처럼 API 설계가 달라도 근본적으로는 유사하며, Vue에서는 기존 API에 얽매이지 않고 더 구체적인 요구에 맞는 자체 반응성 프리미티브 API를 만들 수도 있습니다.
 
 ---
 
@@ -756,16 +756,16 @@ Vue ref와 비교할 때, Solid와 Angular의 getter 기반 API 스타일은 Vue
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/extras/rendering-mechanism.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/extras/rendering-mechanism.md
 
-Vue는 템플릿(template)을 실제 DOM 노드로 바꾸고, 상태가 달라지면 필요한 부분을 업데이트합니다. 이 절에서는 그 과정이 내부에서 어떻게 이루어지는지 살펴봅니다.
+Vue는 템플릿(template)을 실제 DOM 노드로 바꾸고, 상태가 달라지면 필요한 부분을 업데이트합니다. 이 절에서는 그 내부 과정을 설명합니다.
 
 <a id="guide-extras-rendering-mechanism-virtual-dom"></a>
 
 ### 가상 DOM
-Vue의 렌더링 시스템이 기반하고 있는 "가상 DOM"이라는 용어를 들어보셨을 것입니다.
+Vue의 렌더링 시스템은 "가상 DOM"을 기반으로 합니다.
 
-가상 DOM(VDOM)은 UI의 이상적이거나 "가상"인 표현을 메모리에 보관하고, 이를 "실제" DOM과 동기화하는 프로그래밍 개념입니다. 이 개념은 [React](https://react.dev/)에서 처음 도입되었으며, Vue를 포함한 많은 다른 프레임워크에서 다양한 방식으로 채택되었습니다.
+가상 DOM(VDOM)은 UI의 이상적이거나 "가상"인 표현을 메모리에 보관하고, 이를 "실제" DOM과 동기화하는 프로그래밍 개념입니다. 이 개념은 [React](https://react.dev/)가 처음 도입했으며, Vue를 포함한 많은 다른 프레임워크가 다양한 방식으로 채택했습니다.
 
-가상 DOM은 특정 기술이 아니라 패턴에 가깝기 때문에, 하나의 정해진 구현 방식이 있는 것은 아닙니다. 간단한 예시로 이 개념을 설명할 수 있습니다:
+가상 DOM은 특정 기술이라기보다 패턴에 가까워 정해진 구현 방식이 없습니다. 간단한 예시는 다음과 같습니다:
 
 ```js
 const vnode = {
@@ -785,7 +785,7 @@ const vnode = {
 
 가상 DOM 트리의 복사본이 두 개 있다면, 렌더러는 두 트리를 순회하고 비교하여 차이점을 찾아 실제 DOM에 변경 사항을 적용할 수 있습니다. 이 과정을 **패치**라고 하며, "디프(diffing)" 또는 "조정(reconciliation)"이라고도 합니다.
 
-가상 DOM의 주요 이점은 개발자가 원하는 UI 구조를 선언적인 방식으로 프로그래밍하여 생성, 검사, 조합할 수 있게 해주며, 직접적인 DOM 조작은 렌더러에 맡길 수 있다는 점입니다.
+가상 DOM의 주요 이점은 개발자가 원하는 UI 구조를 코드에서 선언적인 방식으로 생성, 검사, 조합하고, 직접적인 DOM 조작은 렌더러에 맡길 수 있다는 점입니다.
 
 <a id="guide-extras-rendering-mechanism-render-pipeline"></a>
 
@@ -805,24 +805,24 @@ const vnode = {
 <a id="guide-extras-rendering-mechanism-templates-vs-render-functions"></a>
 
 ### 템플릿 vs. 렌더 함수
-Vue 템플릿은 가상 DOM 렌더 함수로 컴파일됩니다. Vue는 또한 템플릿 컴파일 단계를 건너뛰고 직접 렌더 함수를 작성할 수 있는 API도 제공합니다. 렌더 함수는 매우 동적인 로직을 다룰 때 템플릿보다 더 유연합니다. 왜냐하면 JavaScript의 모든 기능을 사용해 vnode를 조작할 수 있기 때문입니다.
+Vue 템플릿은 가상 DOM 렌더 함수로 컴파일됩니다. Vue는 템플릿 컴파일 단계를 건너뛰고 직접 렌더 함수를 작성할 수 있는 API도 제공합니다. 렌더 함수에서는 JavaScript의 모든 기능을 사용해 vnode를 조작할 수 있으므로, 매우 동적인 로직을 다룰 때 템플릿보다 더 유연합니다.
 
-그렇다면 왜 Vue는 기본적으로 템플릿 사용을 권장할까요? 여러 가지 이유가 있습니다:
+그럼에도 Vue가 기본적으로 템플릿 사용을 권장하는 이유는 다음과 같습니다:
 
-1. 템플릿은 실제 HTML과 더 가깝습니다. 이로 인해 기존 HTML 조각을 재사용하거나, 접근성 모범 사례를 적용하거나, CSS로 스타일링하거나, 디자이너가 이해하고 수정하기가 더 쉽습니다.
+1. 템플릿은 실제 HTML과 더 가깝습니다. 그래서 기존 HTML 조각을 재사용하거나, 접근성 모범 사례를 적용하거나, CSS로 스타일링하거나, 디자이너가 이해하고 수정하기가 더 쉽습니다.
 
-2. 템플릿은 더 결정적인 문법 덕분에 정적 분석이 더 쉽습니다. 이 점을 활용해 Vue의 템플릿 컴파일러는 가상 DOM의 성능을 향상시키기 위한 다양한 컴파일 타임 최적화를 적용할 수 있습니다(아래에서 자세히 설명합니다).
+2. 템플릿은 문법이 더 결정적이어서 정적 분석이 더 쉽습니다. 이 점을 활용해 Vue의 템플릿 컴파일러는 가상 DOM의 성능을 높이는 다양한 컴파일 타임 최적화를 적용할 수 있습니다(아래에서 자세히 설명합니다).
 
-실제로, 템플릿은 대부분의 애플리케이션에서 충분합니다. 렌더 함수는 주로 매우 동적인 렌더링 로직이 필요한 재사용 가능한 컴포넌트에서만 사용됩니다. 렌더 함수 사용에 대해서는 [렌더 함수 & JSX](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function)에서 더 자세히 다룹니다.
+실제로 대부분의 애플리케이션에서는 템플릿으로 충분합니다. 렌더 함수는 주로 매우 동적인 렌더링 로직이 필요한 재사용 가능한 컴포넌트에서만 사용됩니다. 렌더 함수 사용에 대해서는 [렌더 함수 & JSX](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function)에서 더 자세히 다룹니다.
 
 <a id="guide-extras-rendering-mechanism-compiler-informed-virtual-dom"></a>
 
 ### 컴파일러 기반 가상 DOM
-React를 비롯한 대부분의 가상 DOM 구현은 순수 런타임 방식입니다. 조정 알고리즘은 들어오는 가상 DOM 트리에 대해 어떤 가정도 할 수 없으므로, 트리를 완전히 순회하고 모든 vnode의 props를 비교해야 정확성을 보장할 수 있습니다. 또한, 트리의 일부가 전혀 변하지 않더라도, 리렌더링할 때마다 항상 새로운 vnode가 생성되어 불필요한 메모리 사용이 발생합니다. 이것이 가상 DOM의 가장 많이 비판받는 부분 중 하나입니다. 즉, 다소 무식한 조정 과정이 선언적이고 정확한 코드를 위해 효율성을 희생한다는 점입니다.
+React를 비롯한 대부분의 가상 DOM 구현은 순수 런타임 방식입니다. 조정 알고리즘은 들어오는 가상 DOM 트리에 대해 어떤 가정도 할 수 없으므로, 트리를 완전히 순회하고 모든 vnode의 props를 비교해야 정확성을 보장할 수 있습니다. 또한, 트리의 일부가 전혀 변하지 않더라도, 리렌더링할 때마다 항상 새로운 vnode가 생성되어 메모리를 불필요하게 사용합니다. 다소 무식한 조정 과정이 선언적이고 정확한 코드를 위해 효율성을 희생한다는 점은 가상 DOM에서 가장 많이 비판받는 부분 중 하나입니다.
 
-하지만 꼭 그럴 필요는 없습니다. Vue에서는 프레임워크가 컴파일러와 런타임을 모두 제어합니다. 이를 통해 긴밀하게 결합된 렌더러만이 활용할 수 있는 다양한 컴파일 타임 최적화를 구현할 수 있습니다. 컴파일러는 템플릿을 정적으로 분석하여 생성된 코드에 힌트를 남길 수 있고, 런타임은 가능한 경우 이러한 힌트를 활용해 빠른 경로를 사용할 수 있습니다. 동시에, 사용자가 더 직접적인 제어가 필요한 경우 렌더 함수 계층으로 내려갈 수 있는 능력도 보존합니다. 이러한 하이브리드 방식을 **컴파일러 기반 가상 DOM**이라고 부릅니다.
+하지만 꼭 그럴 필요는 없습니다. Vue에서는 프레임워크가 컴파일러와 런타임을 모두 제어하므로, 긴밀하게 결합된 렌더러만이 활용할 수 있는 다양한 컴파일 타임 최적화를 구현할 수 있습니다. 컴파일러는 템플릿을 정적으로 분석하여 생성된 코드에 힌트를 남길 수 있고, 런타임은 가능한 경우 이러한 힌트를 활용해 빠른 경로를 사용할 수 있습니다. 더 직접적인 제어가 필요하면 사용자는 여전히 렌더 함수 계층으로 내려갈 수 있습니다. 이러한 하이브리드 방식을 **컴파일러 기반 가상 DOM**이라고 부릅니다.
 
-아래에서는 Vue 템플릿 컴파일러가 가상 DOM의 런타임 성능을 향상시키기 위해 수행하는 주요 최적화 몇 가지를 살펴보겠습니다.
+Vue 템플릿 컴파일러가 가상 DOM의 런타임 성능을 높이기 위해 수행하는 주요 최적화는 다음과 같습니다.
 
 <a id="guide-extras-rendering-mechanism-cache-static"></a>
 
@@ -839,9 +839,9 @@ React를 비롯한 대부분의 가상 DOM 구현은 순수 런타임 방식입�
 
 [템플릿 탐색기에서 확인하기](https://template-explorer.vuejs.org/#eyJzcmMiOiI8ZGl2PlxuICA8ZGl2PmZvbzwvZGl2PiA8IS0tIGNhY2hlZCAtLT5cbiAgPGRpdj5iYXI8L2Rpdj4gPCEtLSBjYWNoZWQgLS0+XG4gIDxkaXY+e3sgZHluYW1pYyB9fTwvZGl2PlxuPC9kaXY+XG4iLCJvcHRpb25zIjp7ImhvaXN0U3RhdGljIjp0cnVlfX0=)
 
-`foo`와 `bar` div는 정적입니다. 매번 리렌더링할 때 vnode를 새로 만들고 디프하는 것은 불필요합니다. 렌더러는 초기 렌더링 시 이 vnode들을 생성하여 캐시하고, 이후 리렌더링에서는 동일한 vnode를 재사용합니다. 또한, 이전 vnode와 새 vnode가 동일한 경우 디프 과정도 완전히 건너뛸 수 있습니다.
+`foo`와 `bar` div는 정적이므로 리렌더링할 때마다 vnode를 새로 만들고 디프할 필요가 없습니다. 렌더러는 초기 렌더링 시 이 vnode들을 생성하여 캐시하고, 이후 리렌더링에서는 동일한 vnode를 재사용합니다. 또한, 이전 vnode와 새 vnode가 동일한 경우 디프 과정도 완전히 건너뛸 수 있습니다.
 
-더 나아가, 연속된 정적 요소가 충분히 많을 경우, 이들은 모든 노드의 순수 HTML 문자열을 담은 하나의 "정적 vnode"로 압축됩니다([예시](https://template-explorer.vuejs.org/#eyJzcmMiOiI8ZGl2PlxuICA8ZGl2IGNsYXNzPVwiZm9vXCI+Zm9vPC9kaXY+XG4gIDxkaXYgY2xhc3M9XCJmb29cIj5mb288L2Rpdj5cbiAgPGRpdiBjbGFzcz1cImZvb1wiPmZvbzwvZGl2PlxuICA8ZGl2IGNsYXNzPVwiZm9vXCI+Zm9vPC9kaXY+XG4gIDxkaXYgY2xhc3M9XCJmb29cIj5mb288L2Rpdj5cbiAgPGRpdj57eyBkeW5hbWljIH19PC9kaXY+XG48L2Rpdj4iLCJzc3IiOmZhbHNlLCJvcHRpb25zIjp7ImhvaXN0U3RhdGljIjp0cnVlfX0=)). 이러한 정적 vnode는 `innerHTML`을 직접 설정하여 마운트됩니다.
+연속된 정적 요소가 충분히 많으면, 이들은 모든 노드의 순수 HTML 문자열을 담은 하나의 "정적 vnode"로 압축됩니다([예시](https://template-explorer.vuejs.org/#eyJzcmMiOiI8ZGl2PlxuICA8ZGl2IGNsYXNzPVwiZm9vXCI+Zm9vPC9kaXY+XG4gIDxkaXYgY2xhc3M9XCJmb29cIj5mb288L2Rpdj5cbiAgPGRpdiBjbGFzcz1cImZvb1wiPmZvbzwvZGl2PlxuICA8ZGl2IGNsYXNzPVwiZm9vXCI+Zm9vPC9kaXY+XG4gIDxkaXYgY2xhc3M9XCJmb29cIj5mb288L2Rpdj5cbiAgPGRpdj57eyBkeW5hbWljIH19PC9kaXY+XG48L2Rpdj4iLCJzc3IiOmZhbHNlLCJvcHRpb25zIjp7ImhvaXN0U3RhdGljIjp0cnVlfX0=)). 이러한 정적 vnode는 `innerHTML`을 직접 설정하여 마운트됩니다.
 
 <a id="guide-extras-rendering-mechanism-patch-flags"></a>
 
@@ -877,9 +877,9 @@ if (vnode.patchFlag & PatchFlags.CLASS /* 2 */) {
 }
 ```
 
-비트 연산 검사는 매우 빠릅니다. 패치 플래그를 통해 Vue는 동적 바인딩이 있는 요소를 업데이트할 때 최소한의 작업만 수행할 수 있습니다.
+비트 연산 검사는 매우 빠릅니다. 패치 플래그 덕분에 Vue는 동적 바인딩이 있는 요소를 업데이트할 때 최소한의 작업만 수행할 수 있습니다.
 
-Vue는 또한 vnode의 자식 타입도 인코딩합니다. 예를 들어, 여러 루트 노드를 가진 템플릿은 프래그먼트(fragment)로 표현됩니다. 대부분의 경우, 이러한 루트 노드의 순서는 절대 바뀌지 않는다는 것을 확실히 알 수 있으므로, 이 정보도 패치 플래그로 런타임에 제공할 수 있습니다:
+Vue는 vnode의 자식 타입도 인코딩합니다. 예를 들어, 여러 루트 노드를 가진 템플릿은 프래그먼트(fragment)로 표현됩니다. 대부분의 경우 이러한 루트 노드의 순서가 절대 바뀌지 않는다는 것을 확실히 알 수 있으므로, 이 정보도 패치 플래그로 런타임에 제공할 수 있습니다:
 
 ```js{4}
 export function render() {
@@ -889,12 +889,12 @@ export function render() {
 }
 ```
 
-런타임은 루트 프래그먼트에 대해 자식 순서 조정 과정을 완전히 건너뛸 수 있습니다.
+따라서 런타임은 루트 프래그먼트의 자식 순서 조정 과정을 완전히 건너뛸 수 있습니다.
 
 <a id="guide-extras-rendering-mechanism-tree-flattening"></a>
 
 #### 트리 평탄화
-이전 예시의 생성된 코드를 다시 보면, 반환된 가상 DOM 트리의 루트가 특별한 `createElementBlock()` 호출로 생성된다는 것을 알 수 있습니다:
+이전 예시에서 생성된 코드를 보면, 반환된 가상 DOM 트리의 루트는 특별한 `createElementBlock()` 호출로 생성됩니다:
 
 ```js{2}
 export function render() {
@@ -926,7 +926,7 @@ div (블록 루트)
 - {{ bar }} 바인딩이 있는 div
 ```
 
-이 컴포넌트가 리렌더링되어야 할 때, 전체 트리를 순회하는 대신 평탄화된 트리만 순회하면 됩니다. 이를 **트리 평탄화**(Tree Flattening)라고 하며, 가상 DOM 조정 시 순회해야 하는 노드 수를 크게 줄여줍니다. 템플릿의 정적 부분은 사실상 건너뛰게 됩니다.
+이 컴포넌트가 리렌더링되어야 할 때, 전체 트리를 순회하는 대신 평탄화된 트리만 순회하면 됩니다. 이를 **트리 평탄화**(Tree Flattening)라고 합니다. 템플릿의 정적 부분을 사실상 건너뛰므로 가상 DOM 조정 시 순회해야 하는 노드 수가 크게 줄어듭니다.
 
 `v-if`와 `v-for` 디렉티브는 새로운 블록 노드를 생성합니다:
 
@@ -940,7 +940,7 @@ div (블록 루트)
 </div>
 ```
 
-자식 블록은 부모 블록의 동적 하위 노드 배열에서 추적됩니다. 이를 통해 부모 블록의 구조가 안정적으로 유지됩니다.
+자식 블록은 부모 블록의 동적 하위 노드 배열에서 추적되므로, 부모 블록의 구조가 안정적으로 유지됩니다.
 
 <a id="guide-extras-rendering-mechanism-impact-on-ssr-hydration"></a>
 
@@ -949,7 +949,7 @@ div (블록 루트)
 
 - 단일 요소 하이드레이션은 해당 vnode의 패치 플래그를 기반으로 빠른 경로를 사용할 수 있습니다.
 
-- 하이드레이션 시 블록 노드와 그 동적 하위 노드만 순회하면 되므로, 템플릿 수준에서 부분 하이드레이션을 효과적으로 달성할 수 있습니다.
+- 하이드레이션 시 블록 노드와 그 동적 하위 노드만 순회하면 되므로, 사실상 템플릿 수준의 부분 하이드레이션이 이루어집니다.
 
 ---
 
@@ -986,9 +986,9 @@ const vnode = h(
 )
 ```
 
-`h()`는 **hyperscript**의 약자입니다. 이는 "HTML(하이퍼텍스트 마크업 언어)을 생성하는 JavaScript"를 의미합니다. 이 이름은 많은 가상 DOM 구현에서 공유되는 관례에서 유래했습니다. 더 설명적인 이름은 `createVNode()`일 수 있지만, 렌더 함수에서 이 함수를 여러 번 호출해야 하므로 짧은 이름이 도움이 됩니다.
+`h()`는 "HTML(하이퍼텍스트 마크업 언어)을 생성하는 JavaScript"를 뜻하는 **hyperscript**의 약자로, 많은 가상 DOM 구현이 공유하는 관례에서 유래한 이름입니다. 더 설명적인 이름은 `createVNode()`일 수 있지만, 렌더 함수에서 이 함수를 여러 번 호출해야 하므로 짧은 이름이 도움이 됩니다.
 
-`h()` 함수는 매우 유연하게 설계되어 있습니다:
+`h()` 함수는 다양한 형태의 인자를 받습니다:
 
 ```js
 // 타입을 제외한 모든 인자는 선택 사항입니다
@@ -1043,7 +1043,7 @@ vnode.key // null
 **컴포지션 API**
 
 
-컴포지션 API에서 템플릿을 사용할 때는 `setup()` 훅(hook)의 반환값으로 템플릿에 데이터를 노출합니다. 하지만 렌더 함수를 쓸 때는, 렌더 함수를 직접 반환할 수 있습니다:
+컴포지션 API에서 템플릿을 사용할 때는 `setup()` 훅(hook)의 반환값으로 템플릿에 데이터를 노출합니다. 하지만 렌더 함수를 쓸 때는 데이터 대신 렌더 함수를 직접 반환할 수 있습니다:
 
 ```js
 import { ref, h } from 'vue'
@@ -1089,7 +1089,7 @@ export default {
 ```
 
 **참고**
-값을 직접 반환하는 대신 반드시 함수를 반환해야 합니다! `setup()` 함수는 컴포넌트(component)당 한 번만 호출되지만, 반환된 렌더 함수는 여러 번 호출됩니다.
+값을 직접 반환하는 대신 반드시 함수를 반환해야 합니다. `setup()` 함수는 컴포넌트(component)당 한 번만 호출되지만, 반환된 렌더 함수는 여러 번 호출됩니다.
 
 
 **옵션 API**
@@ -1149,7 +1149,7 @@ function Hello() {
 }
 ```
 
-맞습니다, 이것도 유효한 Vue 컴포넌트입니다! 이 문법에 대한 자세한 내용은 [함수형 컴포넌트](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function-functional-components)를 참고하세요.
+이 함수도 유효한 Vue 컴포넌트입니다. 이 문법에 대한 자세한 내용은 [함수형 컴포넌트](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function-functional-components)를 참고하세요.
 
 <a id="guide-extras-render-function-vnodes-must-be-unique"></a>
 
@@ -1167,7 +1167,7 @@ function render() {
 }
 ```
 
-동일한 요소/컴포넌트를 여러 번 복제하고 싶다면, 팩토리 함수를 사용하면 됩니다. 예를 들어, 다음 렌더 함수는 동일한 단락 20개를 렌더링하는 완전히 유효한 방법입니다:
+동일한 요소/컴포넌트를 여러 번 복제하고 싶다면, 팩토리 함수를 사용하면 됩니다. 예를 들어, 동일한 단락 20개를 렌더링하는 다음 렌더 함수는 유효합니다:
 
 ```js
 function render() {
@@ -1212,7 +1212,7 @@ vnode는 컴포넌트 정의가 아니라 이미 생성된 렌더링 출력을 �
 <a id="guide-extras-render-function-jsx-tsx"></a>
 
 ### JSX / TSX
-[JSX](https://react.dev/learn/writing-markup-with-jsx)는 JavaScript에 XML과 유사한 확장 문법을 제공하여 다음과 같은 코드를 작성할 수 있게 해줍니다:
+[JSX](https://react.dev/learn/writing-markup-with-jsx)는 XML과 유사한 JavaScript 확장 문법으로, 다음과 같은 코드를 작성할 수 있습니다:
 
 ```jsx
 const vnode = <div>hello</div>
@@ -1226,7 +1226,7 @@ const vnode = <div id={dynamicId}>hello, {userName}</div>
 
 `create-vue`와 Vue CLI 모두 사전 구성된 JSX 지원 옵션을 제공합니다. JSX를 수동으로 구성하는 경우, [`@vue/babel-plugin-jsx`](https://github.com/vuejs/jsx-next) 문서를 참고하세요.
 
-JSX는 React에서 처음 도입되었지만, 실제로는 정의된 런타임 의미가 없으며 다양한 출력으로 컴파일될 수 있습니다. JSX를 사용해본 경험이 있다면, **Vue의 JSX 변환은 React의 JSX 변환과 다르다는 점**에 유의하세요. 따라서 React의 JSX 변환을 Vue 애플리케이션에서 사용할 수 없습니다. React JSX와의 주요 차이점은 다음과 같습니다:
+JSX는 React가 처음 도입했지만, 실제로는 정의된 런타임 의미가 없으며 다양한 출력으로 컴파일될 수 있습니다. **Vue의 JSX 변환은 React의 JSX 변환과 다르므로** React의 JSX 변환을 Vue 애플리케이션에서 사용할 수 없습니다. React JSX와의 주요 차이점은 다음과 같습니다:
 
 - `class`와 `for`와 같은 HTML 속성을 props로 사용할 수 있습니다. `className`이나 `htmlFor`를 사용할 필요가 없습니다.
 - 컴포넌트에 자식(즉, 슬롯(slot))을 전달하는 방식이 [다릅니다](06_reactivity_and_rendering_in_depth.md#guide-extras-render-function-passing-slots).
@@ -1257,7 +1257,7 @@ Vue 3.4부터는 더 이상 전역 `JSX` 네임스페이스를 암시적으로 �
 <a id="guide-extras-render-function-render-function-recipes"></a>
 
 ### 렌더 함수 레시피
-아래에서는 템플릿 기능을 렌더 함수/JSX로 구현하는 일반적인 레시피를 제공합니다.
+다음은 템플릿 기능을 렌더 함수/JSX로 구현하는 일반적인 레시피입니다.
 
 <a id="guide-extras-render-function-v-if"></a>
 
@@ -1456,7 +1456,7 @@ function render() {
 }
 ```
 
-보시다시피, `h`는 유효한 Vue 컴포넌트라면 어떤 파일 형식에서 import하든 사용할 수 있습니다.
+`h`는 유효한 Vue 컴포넌트라면 어떤 파일 형식에서 import하든 사용할 수 있습니다.
 
 동적 컴포넌트도 렌더 함수에서 간단하게 처리할 수 있습니다:
 
@@ -1475,7 +1475,7 @@ function render() {
 }
 ```
 
-컴포넌트가 이름으로 등록되어 직접 import할 수 없는 경우(예: 라이브러리에서 전역 등록된 경우), [`resolveComponent()`](08_component_and_advanced_apis.md#api-render-function-resolvecomponent) 헬퍼를 사용하여 프로그래밍적으로 해결할 수 있습니다.
+컴포넌트가 이름으로 등록되어 직접 import할 수 없는 경우(예: 라이브러리에서 전역 등록된 경우), [`resolveComponent()`](08_component_and_advanced_apis.md#api-render-function-resolvecomponent) 헬퍼를 사용하여 코드에서 컴포넌트를 찾을 수 있습니다.
 
 <a id="guide-extras-render-function-rendering-slots"></a>
 
@@ -1595,7 +1595,7 @@ JSX 동등 코드:
 <a id="guide-extras-render-function-scoped-slots"></a>
 
 #### 스코프 슬롯
-부모 컴포넌트에서 스코프 슬롯(scoped slots)을 렌더링하려면, 슬롯을 자식에게 전달합니다. 이번에는 슬롯이 `text`라는 매개변수를 받는다는 점에 주목하세요. 슬롯은 자식 컴포넌트에서 호출되며, 자식 컴포넌트의 데이터가 부모 컴포넌트로 전달됩니다.
+부모 컴포넌트에서 스코프 슬롯(scoped slots)을 렌더링하려면, 슬롯을 자식에게 전달합니다. 아래 예시의 슬롯은 `text`라는 매개변수를 받습니다. 슬롯은 자식 컴포넌트에서 호출되며, 자식 컴포넌트의 데이터가 부모 컴포넌트로 전달됩니다.
 
 ```js
 // 부모 컴포넌트
@@ -1608,7 +1608,7 @@ export default {
 }
 ```
 
-슬롯이 props로 처리되지 않도록 `null`을 전달하는 것을 잊지 마세요.
+슬롯이 props로 처리되지 않도록 반드시 `null`을 전달하세요.
 
 ```js
 // 자식 컴포넌트
@@ -1727,7 +1727,7 @@ const vnode = withDirectives(h('div'), [
 ])
 ```
 
-디렉티브가 이름으로 등록되어 직접 import할 수 없는 경우, [`resolveDirective`](08_component_and_advanced_apis.md#api-render-function-resolvedirective) 헬퍼를 사용하여 해결할 수 있습니다.
+디렉티브가 이름으로 등록되어 직접 import할 수 없는 경우, [`resolveDirective`](08_component_and_advanced_apis.md#api-render-function-resolvedirective) 헬퍼를 사용하여 디렉티브를 찾을 수 있습니다.
 
 <a id="guide-extras-render-function-template-refs"></a>
 
@@ -1790,7 +1790,7 @@ export default {
 <a id="guide-extras-render-function-functional-components"></a>
 
 ### 함수형 컴포넌트
-함수형 컴포넌트는 자체 상태가 없는 컴포넌트의 대안 형태입니다. 순수 함수처럼 동작하여, props를 입력받아 vnode를 출력합니다. 컴포넌트 인스턴스를 생성하지 않고(즉, `this`가 없음), 일반적인 컴포넌트 라이프사이클(lifecycle) 훅도 없습니다.
+함수형 컴포넌트는 자체 상태가 없는 또 다른 형태의 컴포넌트입니다. 순수 함수처럼 동작하여, props를 입력받아 vnode를 출력합니다. 컴포넌트 인스턴스를 생성하지 않고(즉, `this`가 없음), 일반적인 컴포넌트 라이프사이클(lifecycle) 훅도 없습니다.
 
 함수형 컴포넌트를 만들려면 옵션 객체 대신 일반 함수를 사용합니다. 이 함수는 사실상 컴포넌트의 `render` 함수입니다.
 
@@ -1926,19 +1926,19 @@ FComponent.emits = {
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/extras/web-components.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/extras/web-components.md
 
-[웹 컴포넌트](https://developer.mozilla.org/ko/docs/Web/Web_Components)는 개발자가 재사용 가능한 커스텀 엘리먼트를 만들 수 있도록 해주는 웹 네이티브 API 집합을 일컫는 용어입니다.
+[웹 컴포넌트](https://developer.mozilla.org/ko/docs/Web/Web_Components)는 개발자가 재사용 가능한 커스텀 엘리먼트를 만들 수 있는 웹 네이티브 API 집합을 일컫는 용어입니다.
 
-Vue와 웹 컴포넌트는 주로 상호 보완적인 기술로 간주됩니다. Vue는 커스텀 엘리먼트를 소비하는 것과 생성하는 것 모두를 훌륭하게 지원합니다. 기존 Vue 애플리케이션에 커스텀 엘리먼트를 통합하든, Vue를 사용해 커스텀 엘리먼트를 빌드하고 배포하든, Vue는 좋은 선택입니다.
+Vue와 웹 컴포넌트는 주로 상호 보완적인 기술로 간주됩니다. Vue는 기존 Vue 애플리케이션에 커스텀 엘리먼트를 통합하는 것과, Vue를 사용해 커스텀 엘리먼트를 빌드하고 배포하는 것을 모두 잘 지원합니다.
 
 <a id="guide-extras-web-components-using-custom-elements-in-vue"></a>
 
 ### Vue에서 커스텀 엘리먼트 사용하기
-Vue는 [Custom Elements Everywhere 테스트에서 100% 만점을 기록](https://custom-elements-everywhere.com/libraries/vue/results/results.html)합니다. Vue 애플리케이션 내에서 커스텀 엘리먼트를 사용하는 것은 기본 HTML 엘리먼트를 사용하는 것과 거의 동일하게 동작하지만, 몇 가지 유의할 점이 있습니다:
+Vue는 [Custom Elements Everywhere 테스트에서 100% 만점을 기록](https://custom-elements-everywhere.com/libraries/vue/results/results.html)합니다. Vue 애플리케이션 내에서 커스텀 엘리먼트는 기본 HTML 엘리먼트와 거의 동일하게 동작하지만, 몇 가지 유의할 점이 있습니다:
 
 <a id="guide-extras-web-components-skipping-component-resolution"></a>
 
 #### 컴포넌트 해석 건너뛰기
-기본적으로 Vue는 네이티브 HTML 태그가 아닌 태그를 등록된 Vue 컴포넌트(component)로 해석하려 시도한 후, 실패하면 커스텀 엘리먼트로 렌더링(rendering)합니다. 이로 인해 개발 중에 "컴포넌트 해석 실패" 경고가 발생할 수 있습니다. 특정 엘리먼트를 커스텀 엘리먼트로 처리하고 컴포넌트 해석을 건너뛰도록 Vue에 알리려면 [`compilerOptions.isCustomElement` 옵션](07_composition_and_reactivity_apis.md#api-application-app-config-compileroptions)을 지정하면 됩니다.
+기본적으로 Vue는 네이티브 HTML 태그가 아닌 태그를 등록된 Vue 컴포넌트(component)로 해석하려 시도한 후, 실패하면 커스텀 엘리먼트로 렌더링(rendering)합니다. 이 때문에 개발 중에 "컴포넌트 해석 실패" 경고가 발생할 수 있습니다. 특정 엘리먼트를 커스텀 엘리먼트로 처리하고 컴포넌트 해석을 건너뛰도록 Vue에 알리려면 [`compilerOptions.isCustomElement` 옵션](07_composition_and_reactivity_apis.md#api-application-app-config-compileroptions)을 지정하면 됩니다.
 
 Vue를 빌드 환경에서 사용할 경우, 이 옵션은 컴파일 타임 옵션이므로 빌드 설정을 통해 전달해야 합니다.
 
@@ -2011,12 +2011,12 @@ DOM 속성(attribute)은 문자열만 허용하므로, 복잡한 데이터를 �
 <a id="guide-extras-web-components-building-custom-elements-with-vue"></a>
 
 ### Vue로 커스텀 엘리먼트 빌드하기
-커스텀 엘리먼트의 주요 장점은 어떤 프레임워크와도, 심지어 프레임워크 없이도 사용할 수 있다는 점입니다. 이는 최종 사용자가 동일한 프론트엔드 스택을 사용하지 않을 수도 있는 상황에서 컴포넌트를 배포하거나, 최종 애플리케이션을 컴포넌트의 구현 세부사항으로부터 격리하고 싶을 때 이상적입니다.
+커스텀 엘리먼트의 주요 장점은 어떤 프레임워크와도, 심지어 프레임워크 없이도 사용할 수 있다는 점입니다. 따라서 최종 사용자가 동일한 프론트엔드 스택을 사용하지 않을 수도 있는 상황에서 컴포넌트를 배포하거나, 최종 애플리케이션을 컴포넌트의 구현 세부사항으로부터 격리하고 싶을 때 이상적입니다.
 
 <a id="guide-extras-web-components-definecustomelement"></a>
 
 #### defineCustomElement
-Vue는 [`defineCustomElement`](08_component_and_advanced_apis.md#api-custom-elements-definecustomelement) 메서드를 통해 기존 Vue 컴포넌트 API와 동일하게 커스텀 엘리먼트를 생성할 수 있습니다. 이 메서드는 [`defineComponent`](07_composition_and_reactivity_apis.md#api-general-definecomponent)와 동일한 인자를 받지만, 대신 `HTMLElement`를 확장하는 커스텀 엘리먼트 생성자를 반환합니다:
+[`defineCustomElement`](08_component_and_advanced_apis.md#api-custom-elements-definecustomelement) 메서드를 사용하면 기존 Vue 컴포넌트 API와 동일하게 커스텀 엘리먼트를 생성할 수 있습니다. 이 메서드는 [`defineComponent`](07_composition_and_reactivity_apis.md#api-general-definecomponent)와 동일한 인자를 받지만, 대신 `HTMLElement`를 확장하는 커스텀 엘리먼트 생성자를 반환합니다:
 
 ```vue-html
 <my-vue-element></my-vue-element>
@@ -2069,7 +2069,7 @@ document.body.appendChild(
 
   - 원시값(`string`, `boolean`, `number`)을 가진 속성(property)은 속성(attribute)으로 반영됩니다.
 
-- Vue는 또한 `Boolean` 또는 `Number` 타입으로 선언된 prop이 속성(attribute)으로 설정될 때(항상 문자열임) 원하는 타입으로 자동 변환합니다. 예를 들어, 다음과 같이 props를 선언하면:
+- `Boolean` 또는 `Number` 타입으로 선언된 prop이 속성(attribute)으로 설정되면(항상 문자열임), Vue는 값을 원하는 타입으로 자동 변환합니다. 예를 들어, 다음과 같이 props를 선언하면:
 
   ```js
   props: {
@@ -2109,7 +2109,7 @@ document.body.appendChild(
 <a id="guide-extras-web-components-provide-inject"></a>
 
 ##### Provide / Inject
-[Provide / Inject API](03_components_and_reusability.md#guide-components-provide-inject-provide-inject)와 [컴포지션 API 버전](07_composition_and_reactivity_apis.md#api-composition-api-dependency-injection-provide)도 Vue로 정의된 커스텀 엘리먼트 간에 동작합니다. 단, **커스텀 엘리먼트 간에만** 동작한다는 점에 유의하세요. 즉, Vue로 정의된 커스텀 엘리먼트는 커스텀 엘리먼트가 아닌 Vue 컴포넌트가 제공한 속성을 주입받을 수 없습니다.
+[Provide / Inject API](03_components_and_reusability.md#guide-components-provide-inject-provide-inject)와 [컴포지션 API 버전](07_composition_and_reactivity_apis.md#api-composition-api-dependency-injection-provide)도 Vue로 정의된 커스텀 엘리먼트 간에 동작합니다. 단, **커스텀 엘리먼트 간에만** 동작합니다. 즉, Vue로 정의된 커스텀 엘리먼트는 커스텀 엘리먼트가 아닌 Vue 컴포넌트가 제공한 속성을 주입받을 수 없습니다.
 
 <a id="guide-extras-web-components-app-level-config"></a>
 
@@ -2131,7 +2131,7 @@ defineCustomElement(MyComponent, {
 #### SFC를 커스텀 엘리먼트로 사용하기
 `defineCustomElement`는 Vue 싱글 파일 컴포넌트(SFC)와도 함께 동작합니다. 하지만 기본 툴링 설정에서는 SFC 내부의 `<style>`이 프로덕션 빌드 시 여전히 추출되어 하나의 CSS 파일로 병합됩니다. SFC를 커스텀 엘리먼트로 사용할 때는 `<style>` 태그를 커스텀 엘리먼트의 shadow root에 주입하는 것이 바람직할 수 있습니다.
 
-공식 SFC 툴링은 "커스텀 엘리먼트 모드"로 SFC를 임포트하는 것을 지원합니다(`@vitejs/plugin-vue@^1.4.0` 또는 `vue-loader@^16.5.0` 필요). 커스텀 엘리먼트 모드로 로드된 SFC는 `<style>` 태그를 CSS 문자열로 인라인 처리하고, 이를 컴포넌트의 `styles` 옵션에 노출합니다. 이는 `defineCustomElement`에서 감지되어 인스턴스화 시 엘리먼트의 shadow root에 주입됩니다.
+공식 SFC 툴링은 "커스텀 엘리먼트 모드"로 SFC를 임포트하는 것을 지원합니다(`@vitejs/plugin-vue@^1.4.0` 또는 `vue-loader@^16.5.0` 필요). 커스텀 엘리먼트 모드로 로드된 SFC는 `<style>` 태그를 CSS 문자열로 인라인 처리하고, 이를 컴포넌트의 `styles` 옵션에 노출합니다. `defineCustomElement`는 이 옵션을 감지해 인스턴스화 시 엘리먼트의 shadow root에 스타일을 주입합니다.
 
 이 모드를 사용하려면 컴포넌트 파일명을 `.ce.vue`로 끝나게 하면 됩니다:
 
@@ -2156,7 +2156,7 @@ customElements.define('my-example', ExampleElement)
 <a id="guide-extras-web-components-tips-for-a-vue-custom-elements-library"></a>
 
 #### Vue 커스텀 엘리먼트 라이브러리 제작 팁
-Vue로 커스텀 엘리먼트를 빌드할 때, 엘리먼트는 Vue 런타임에 의존하게 됩니다. 사용되는 기능에 따라 약 16kb의 기본 크기 비용이 발생합니다. 즉, 단일 커스텀 엘리먼트만 배포한다면 Vue를 사용하는 것이 이상적이지 않을 수 있습니다. 이 경우 바닐라 JavaScript, [petite-vue](https://github.com/vuejs/petite-vue), 또는 작은 런타임 크기에 특화된 프레임워크를 고려할 수 있습니다. 하지만 복잡한 로직을 가진 여러 커스텀 엘리먼트를 함께 배포한다면, Vue를 사용하면 각 컴포넌트를 훨씬 적은 코드로 작성할 수 있으므로 기본 크기 비용은 충분히 정당화됩니다. 더 많은 엘리먼트를 함께 배포할수록 이점이 커집니다.
+Vue로 빌드한 커스텀 엘리먼트는 Vue 런타임에 의존하므로, 사용되는 기능에 따라 약 16kb의 기본 크기 비용이 발생합니다. 따라서 단일 커스텀 엘리먼트만 배포한다면 Vue가 이상적이지 않을 수 있습니다. 이 경우 바닐라 JavaScript, [petite-vue](https://github.com/vuejs/petite-vue), 또는 작은 런타임 크기에 특화된 프레임워크를 고려할 수 있습니다. 하지만 복잡한 로직을 가진 여러 커스텀 엘리먼트를 함께 배포한다면, Vue로 각 컴포넌트를 훨씬 적은 코드로 작성할 수 있으므로 기본 크기 비용을 충분히 감수할 만합니다. 더 많은 엘리먼트를 함께 배포할수록 이점이 커집니다.
 
 Vue를 사용하는 애플리케이션에서 커스텀 엘리먼트를 사용한다면, 빌드된 번들에서 Vue를 외부화하여 엘리먼트가 호스트 애플리케이션의 Vue 복사본을 쓰도록 만들 수 있습니다.
 
@@ -2217,7 +2217,7 @@ export function MyComponent() {
 #### Vue 기반 웹 컴포넌트와 TypeScript
 Vue SFC 템플릿(template)을 작성할 때, 커스텀 엘리먼트로 정의된 컴포넌트를 포함해 [타입 체크](05_scaling_typescript_and_best_practices.md#guide-scaling-up-tooling-typescript)를 하고 싶을 수 있습니다.
 
-커스텀 엘리먼트는 브라우저의 내장 API를 통해 전역적으로 등록되며, 기본적으로 Vue 템플릿에서 사용할 때 타입 추론이 되지 않습니다. Vue에서 커스텀 엘리먼트로 등록된 컴포넌트에 타입 지원을 제공하려면, Vue 템플릿에서 타입 체크를 위해 [`GlobalComponents` 인터페이스](https://github.com/vuejs/language-tools/wiki/Global-Component-Types)를 보강(augment)하여 전역 컴포넌트 타입을 등록하면 됩니다(JSX 사용자는 [JSX.IntrinsicElements](https://www.typescriptlang.org/docs/handbook/jsx.html#intrinsic-elements) 타입을 보강할 수 있습니다. 여기서는 다루지 않습니다).
+커스텀 엘리먼트는 브라우저의 내장 API를 통해 전역적으로 등록되며, 기본적으로 Vue 템플릿에서 사용할 때 타입 추론이 되지 않습니다. Vue에서 커스텀 엘리먼트로 등록된 컴포넌트에 타입 지원을 제공하려면, [`GlobalComponents` 인터페이스](https://github.com/vuejs/language-tools/wiki/Global-Component-Types)를 보강(augment)하여 전역 컴포넌트 타입을 등록하면 됩니다(JSX 사용자는 [JSX.IntrinsicElements](https://www.typescriptlang.org/docs/handbook/jsx.html#intrinsic-elements) 타입을 보강할 수 있습니다. 여기서는 다루지 않습니다).
 
 다음은 Vue로 만든 커스텀 엘리먼트의 타입을 정의하는 방법입니다:
 
@@ -2254,7 +2254,7 @@ Vue로 빌드되지 않은 커스텀 엘리먼트의 SFC 템플릿에서 타입 
 이는 가능한 방법 중 하나일 뿐이며, 커스텀 엘리먼트를 생성하는 프레임워크에 따라 다를 수 있습니다.
 
 
-JS 속성과 이벤트가 정의된 커스텀 엘리먼트가 있고, `some-lib`라는 라이브러리로 배포된다고 가정해봅시다:
+JS 속성과 이벤트가 정의된 커스텀 엘리먼트가 있고, `some-lib`라는 라이브러리로 배포된다고 가정합니다:
 
 ```ts [some-lib/src/SomeElement.ts]
 // 타입이 지정된 JS 속성을 가진 클래스를 정의
@@ -2290,9 +2290,9 @@ export class AppleFellEvent extends Event {
 }
 ```
 
-구현 세부사항은 생략했지만, 중요한 점은 prop과 이벤트의 타입 정의가 있다는 것입니다.
+구현 세부사항은 생략했지만, 이 코드에는 prop과 이벤트의 타입 정의가 있습니다.
 
-Vue에서 커스텀 엘리먼트 타입 정의를 쉽게 등록할 수 있는 타입 헬퍼를 만들어봅시다:
+다음은 Vue에서 커스텀 엘리먼트 타입 정의를 쉽게 등록할 수 있는 타입 헬퍼입니다:
 
 ```ts [some-lib/src/DefineCustomElement.ts]
 // 각 엘리먼트마다 재사용할 수 있는 타입 헬퍼입니다.
@@ -2330,7 +2330,7 @@ type VueEmit<T extends EventMap> = EmitFn<{
 ```
 
 **참고**
-`$props`와 `$emit`에 deprecated를 표시한 이유는, 커스텀 엘리먼트의 ref를 사용할 때 이 속성을 실제로 사용하지 않도록 하기 위함입니다. 이 속성들은 커스텀 엘리먼트의 타입 체크 용도로만 존재하며, 실제 인스턴스에는 존재하지 않습니다.
+커스텀 엘리먼트의 ref를 사용할 때 `$props`와 `$emit`을 실제로 사용하지 않도록 두 속성에 deprecated를 표시했습니다. 이 속성들은 커스텀 엘리먼트의 타입 체크 용도로만 존재하며, 실제 인스턴스에는 존재하지 않습니다.
 
 
 이 타입 헬퍼를 사용해 Vue 템플릿에서 타입 체크에 노출할 JS 속성을 선택할 수 있습니다:
@@ -2356,7 +2356,7 @@ declare module 'vue' {
 }
 ```
 
-`some-lib`가 소스 TypeScript 파일을 `dist/` 폴더로 빌드한다고 가정합시다. `some-lib`의 사용자는 다음과 같이 `SomeElement`를 임포트해 Vue SFC에서 사용할 수 있습니다:
+`some-lib`가 소스 TypeScript 파일을 `dist/` 폴더로 빌드한다고 가정하면, `some-lib`의 사용자는 다음과 같이 `SomeElement`를 임포트해 Vue SFC에서 사용할 수 있습니다:
 
 ```vue [SomeElementImpl.vue]
 <script setup lang="ts">
@@ -2442,9 +2442,9 @@ declare module 'vue' {
 <a id="guide-extras-web-components-web-components-vs-vue-components"></a>
 
 ### 웹 컴포넌트 vs. Vue 컴포넌트
-일부 개발자는 프레임워크 고유의 컴포넌트 모델을 피하고, 오직 커스텀 엘리먼트만 사용하면 애플리케이션이 "미래 지향적"이 된다고 믿습니다. 여기서는 왜 이것이 지나치게 단순화된 시각인지 설명하고자 합니다.
+일부 개발자는 프레임워크 고유의 컴포넌트 모델을 피하고, 오직 커스텀 엘리먼트만 사용하면 애플리케이션이 "미래 지향적"이 된다고 믿습니다. 하지만 이는 지나치게 단순화된 시각입니다.
 
-실제로 커스텀 엘리먼트와 Vue 컴포넌트 사이에는 일정 수준의 기능 중복이 있습니다. 둘 다 데이터 전달, 이벤트 발생, 라이프사이클 관리가 가능한 재사용 가능한 컴포넌트를 정의할 수 있습니다. 하지만 웹 컴포넌트 API는 상대적으로 저수준이고 기본적인 기능만 제공합니다. 실제 애플리케이션을 만들려면 플랫폼에서 제공하지 않는 추가 기능이 많이 필요합니다:
+실제로 커스텀 엘리먼트와 Vue 컴포넌트는 기능이 어느 정도 겹칩니다. 둘 다 데이터 전달, 이벤트 발생, 라이프사이클 관리가 가능한 재사용 가능한 컴포넌트를 정의할 수 있습니다. 하지만 웹 컴포넌트 API는 상대적으로 저수준이고 기본적인 기능만 제공합니다. 실제 애플리케이션을 만들려면 플랫폼에서 제공하지 않는 추가 기능이 많이 필요합니다:
 
 - 선언적이고 효율적인 템플릿 시스템
 
@@ -2454,17 +2454,17 @@ declare module 'vue' {
 
 Vue의 컴포넌트 모델은 이러한 요구를 염두에 두고 일관된 시스템으로 설계되었습니다.
 
-유능한 엔지니어링 팀이라면 네이티브 커스텀 엘리먼트 위에 이와 동등한 시스템을 구축할 수도 있겠지만, 이는 곧 사내 프레임워크의 장기 유지보수 부담을 떠안는 것이며, Vue와 같은 성숙한 프레임워크의 생태계 및 커뮤니티 혜택을 잃게 됩니다.
+유능한 엔지니어링 팀이라면 네이티브 커스텀 엘리먼트 위에 이와 동등한 시스템을 구축할 수도 있겠지만, 그러면 사내 프레임워크의 장기 유지보수 부담을 떠안고 Vue와 같은 성숙한 프레임워크의 생태계 및 커뮤니티 혜택을 잃게 됩니다.
 
-커스텀 엘리먼트를 컴포넌트 모델의 기반으로 삼는 프레임워크도 있지만, 이들 역시 위에서 언급한 문제를 해결하기 위해 고유의 솔루션을 도입할 수밖에 없습니다. 이러한 프레임워크를 사용한다는 것은, 이 문제를 어떻게 해결할지에 대한 그들의 기술적 결정을 받아들이는 것이며, 이는 홍보 문구와 달리 미래의 변화로부터 자동으로 보호받는다는 의미는 아닙니다.
+커스텀 엘리먼트를 컴포넌트 모델의 기반으로 삼는 프레임워크도 있지만, 이들 역시 위에서 언급한 문제를 해결하기 위해 고유의 솔루션을 도입할 수밖에 없습니다. 이러한 프레임워크를 사용하면 이 문제의 해결 방식에 대한 그들의 기술적 결정을 받아들이게 되며, 홍보 문구와 달리 미래의 변화로부터 자동으로 보호받는 것은 아닙니다.
 
 또한 커스텀 엘리먼트에 한계가 있는 영역도 있습니다:
 
 - 즉시 평가되는 슬롯은 컴포넌트 조합을 방해합니다. Vue의 [스코프 슬롯](03_components_and_reusability.md#guide-components-slots-scoped-slots)은 강력한 컴포넌트 조합 메커니즘이지만, 네이티브 슬롯의 즉시 평가 특성 때문에 커스텀 엘리먼트에서는 지원할 수 없습니다. 또한 즉시 평가 슬롯에서는, 슬롯을 받는 컴포넌트가 슬롯 콘텐츠를 언제 렌더링할지, 또는 렌더링할지 여부를 제어할 수 없습니다.
 
-- 오늘날 shadow DOM 범위 CSS와 함께 커스텀 엘리먼트를 배포하려면 CSS를 JavaScript에 임베드해 런타임에 shadow root에 주입해야 합니다. SSR 시에는 마크업에 중복된 스타일이 발생합니다. 이 영역에서 [플랫폼 기능](https://github.com/whatwg/html/pull/4898/)이 개발 중이지만, 아직 보편적으로 지원되지 않고, 프로덕션 성능/SSR 문제도 남아 있습니다. 그전까지는 Vue SFC가 스타일을 일반 CSS 파일로 추출할 수 있는 [CSS 범위 메커니즘](08_component_and_advanced_apis.md#api-sfc-css-features)을 제공합니다.
+- 오늘날 shadow DOM 범위 CSS와 함께 커스텀 엘리먼트를 배포하려면 CSS를 JavaScript에 임베드해 런타임에 shadow root에 주입해야 합니다. SSR 시에는 마크업에 스타일이 중복됩니다. 이 영역에서 [플랫폼 기능](https://github.com/whatwg/html/pull/4898/)이 개발 중이지만, 아직 보편적으로 지원되지 않고, 프로덕션 성능/SSR 문제도 남아 있습니다. 그전까지는 Vue SFC가 스타일을 일반 CSS 파일로 추출할 수 있는 [CSS 범위 메커니즘](08_component_and_advanced_apis.md#api-sfc-css-features)을 제공합니다.
 
-Vue는 항상 웹 플랫폼의 최신 표준을 따라가며, 플랫폼이 우리의 작업을 더 쉽게 해준다면 기꺼이 이를 활용할 것입니다. 하지만 우리의 목표는 오늘 당장 잘 동작하는 솔루션을 제공하는 것입니다. 즉, 새로운 플랫폼 기능은 비판적인 시각으로 받아들이고, 표준이 부족한 부분은 그때까지 직접 보완해야 한다는 뜻입니다.
+Vue는 항상 웹 플랫폼의 최신 표준을 따라가며, 플랫폼이 우리의 작업을 더 쉽게 해준다면 기꺼이 이를 활용할 것입니다. 하지만 우리의 목표는 오늘 당장 잘 동작하는 솔루션을 제공하는 것이므로, 새로운 플랫폼 기능은 비판적인 시각으로 받아들이고 표준이 부족한 부분은 그때까지 직접 보완해야 합니다.
 
 ---
 
@@ -2490,9 +2490,9 @@ Vue는 항상 웹 플랫폼의 최신 표준을 따라가며, 플랫폼이 우�
 <a id="guide-extras-reactivity-transform-refs-vs-reactive-variables"></a>
 
 ### ref와 반응형 변수
-컴포지션 API가 도입된 이후로, 해결되지 않은 주요 질문 중 하나는 ref와 반응형 객체의 사용입니다. 반응형 객체를 구조 분해 할당할 때 반응성을 잃기 쉽고, ref를 사용할 때는 `.value`를 여기저기서 써야 해서 번거롭습니다. 또한, 타입 시스템을 사용하지 않으면 `.value`를 빼먹기 쉽습니다.
+컴포지션 API가 도입된 이후 해결되지 않은 주요 문제 중 하나는 ref와 반응형 객체 중 무엇을 사용할지입니다. 반응형 객체를 구조 분해 할당할 때 반응성을 잃기 쉽고, ref를 사용할 때는 `.value`를 여기저기서 써야 해서 번거롭습니다. 또한, 타입 시스템을 사용하지 않으면 `.value`를 빼먹기 쉽습니다.
 
-[Vue 반응성 변환](https://github.com/vuejs/core/tree/main/packages/reactivity-transform)은 컴파일 타임 변환으로, 다음과 같이 코드를 작성할 수 있게 해줍니다:
+[Vue 반응성 변환](https://github.com/vuejs/core/tree/main/packages/reactivity-transform)은 컴파일 타임 변환으로, 이를 사용하면 다음과 같이 코드를 작성할 수 있습니다:
 
 ```vue
 <script setup>
@@ -2510,7 +2510,7 @@ function increment() {
 </template>
 ```
 
-여기서 `$ref()` 메서드는 **컴파일 타임 매크로**입니다. 런타임에 실제로 호출되는 메서드가 아닙니다. 대신 Vue 컴파일러가 이를 힌트로 사용하여, 선언 결과인 `count` 변수를 **반응형 변수**로 처리합니다.
+여기서 `$ref()` 메서드는 **컴파일 타임 매크로**로, 런타임에 실제로 호출되는 메서드가 아닙니다. Vue 컴파일러는 이를 힌트로 사용하여, 선언 결과인 `count` 변수를 **반응형 변수**로 처리합니다.
 
 반응형 변수는 일반 변수처럼 접근하고 재할당할 수 있지만, 이러한 연산들은 `.value`가 붙은 ref로 컴파일됩니다. 예를 들어, 위 컴포넌트(component)의 `<script>` 부분은 다음과 같이 컴파일됩니다:
 
@@ -2575,7 +2575,7 @@ console.log(x.value, y.value)
 <a id="guide-extras-reactivity-transform-convert-existing-refs-to-reactive-variables-with"></a>
 
 ### 기존 ref를 반응형 변수로 변환하기 - `$()`
-때로는 ref를 반환하는 래핑 함수가 있을 수 있습니다. 하지만 Vue 컴파일러는 함수가 ref를 반환할지 미리 알 수 없습니다. 이런 경우, `$()` 매크로를 사용해 기존 ref를 반응형 변수로 변환할 수 있습니다:
+때로는 ref를 반환하는 래핑 함수가 있을 수 있지만, Vue 컴파일러는 함수가 ref를 반환할지 미리 알 수 없습니다. 이런 경우, `$()` 매크로를 사용해 기존 ref를 반응형 변수로 변환할 수 있습니다:
 
 ```js
 function myCreateRef() {
@@ -2594,7 +2594,7 @@ let count = $(myCreateRef())
 
 2. [타입 전용 props 선언](08_component_and_advanced_apis.md#api-sfc-script-setup-type-only-props-emit-declarations)을 사용할 때, props의 기본값을 선언하는 쉬운 방법이 없습니다. 이를 위해 `withDefaults()` API를 도입했지만, 여전히 사용이 번거롭습니다.
 
-이 문제들은 `defineProps`를 구조 분해 할당과 함께 사용할 때 컴파일 타임 변환을 적용함으로써 해결할 수 있습니다. 이는 앞서 본 `$()`와 유사합니다:
+이 문제들은 앞서 본 `$()`와 유사하게, `defineProps`를 구조 분해 할당과 함께 사용할 때 컴파일 타임 변환을 적용하여 해결할 수 있습니다:
 
 ```html
 <script setup lang="ts">
@@ -2640,12 +2640,12 @@ export default {
 <a id="guide-extras-reactivity-transform-retaining-reactivity-across-function-boundaries"></a>
 
 ### 함수 경계를 넘는 반응성 유지
-반응형 변수를 사용하면 `.value`를 여기저기서 쓰지 않아도 되지만, 함수 경계를 넘어 전달할 때는 "반응성 손실" 문제가 생길 수 있습니다. 이는 다음 두 가지 경우에 발생할 수 있습니다:
+반응형 변수를 사용하면 `.value`를 여기저기서 쓰지 않아도 되지만, 함수 경계를 넘어 전달할 때는 다음 두 가지 경우에 "반응성 손실" 문제가 생길 수 있습니다:
 
 <a id="guide-extras-reactivity-transform-passing-into-function-as-argument"></a>
 
 #### 인자로 함수에 전달할 때
-ref를 인자로 받는 함수가 있다고 가정해봅시다. 예를 들면 다음과 같습니다:
+다음과 같이 ref를 인자로 받는 함수가 있다고 가정합니다:
 
 ```ts
 function trackChange(x: Ref<number>) {
@@ -2682,7 +2682,7 @@ let count = ref(0)
 trackChange(count)
 ```
 
-보시다시피, `$$()`는 **이스케이프 힌트** 역할을 하는 매크로입니다. `$$()` 안의 반응형 변수는 `.value`가 붙지 않습니다.
+`$$()`는 **이스케이프 힌트** 역할을 하는 매크로입니다. `$$()` 안의 반응형 변수는 `.value`가 붙지 않습니다.
 
 <a id="guide-extras-reactivity-transform-returning-inside-function-scope"></a>
 

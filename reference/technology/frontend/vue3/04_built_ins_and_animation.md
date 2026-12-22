@@ -1,6 +1,6 @@
 # Vue 3 내장 컴포넌트와 애니메이션
 
-컴포넌트의 구조가 잡히면 화면 전환과 상태 보존 같은 동작을 추가할 수 있습니다. Vue의 내장 컴포넌트가 각각 어떤 문제를 해결하는지, 애니메이션과 비동기 렌더링에는 어떤 조건이 필요한지 살펴봅니다.
+컴포넌트의 구조가 잡히면 화면 전환과 상태 보존 같은 동작을 추가할 수 있습니다. 이 문서는 Vue의 각 내장 컴포넌트가 해결하는 문제와, 애니메이션과 비동기 렌더링에 필요한 조건을 다룹니다.
 
 ## 목차
 
@@ -38,18 +38,18 @@ import BetweenComponents from './transition-demos/BetweenComponents.vue'
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/built-ins/transition.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/built-ins/transition.md
 
-Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 도움이 되는 두 개의 내장 컴포넌트(component)를 제공합니다:
+Vue는 상태 변화에 따른 트랜지션과 애니메이션을 다루는 두 개의 내장 컴포넌트(component)를 제공합니다:
 
 - `<Transition>`: 요소나 컴포넌트가 DOM에 진입하거나 퇴장할 때 애니메이션을 적용합니다. 이 페이지에서 다룹니다.
 
 - `<TransitionGroup>`: `v-for` 리스트에서 요소나 컴포넌트가 삽입, 제거, 이동될 때 애니메이션을 적용합니다. [다음 장](04_built_ins_and_animation.md#guide-built-ins-transition-group)에서 다룹니다.
 
-이 두 컴포넌트 외에도, CSS 클래스 토글이나 스타일 바인딩(binding)을 통한 상태 기반 애니메이션 등 다른 기법을 사용하여 Vue에서 애니메이션을 적용할 수 있습니다. 이러한 추가 기법들은 [애니메이션 기법](04_built_ins_and_animation.md#guide-extras-animation) 장에서 다룹니다.
+이 두 컴포넌트 외에도 CSS 클래스 토글이나 스타일 바인딩(binding)을 통한 상태 기반 애니메이션 등 다른 기법으로 애니메이션을 적용할 수 있습니다. 이러한 추가 기법들은 [애니메이션 기법](04_built_ins_and_animation.md#guide-extras-animation) 장에서 다룹니다.
 
 <a id="guide-built-ins-transition-the-transition-component"></a>
 
 ### `<Transition>` 컴포넌트
-`<Transition>`은 내장 컴포넌트입니다. 즉, 어떤 컴포넌트의 템플릿(template)에서도 별도의 등록 없이 사용할 수 있습니다. 기본 슬롯(slot)을 통해 전달된 요소나 컴포넌트에 진입 및 퇴장 애니메이션을 적용할 수 있습니다. 진입 또는 퇴장은 다음 중 하나에 의해 트리거될 수 있습니다:
+`<Transition>`은 내장 컴포넌트이므로, 어떤 컴포넌트의 템플릿(template)에서도 별도의 등록 없이 사용할 수 있습니다. 기본 슬롯(slot)으로 전달된 요소나 컴포넌트에 진입 및 퇴장 애니메이션을 적용합니다. 진입 또는 퇴장은 다음 중 하나로 트리거할 수 있습니다:
 
 - `v-if`를 통한 조건부 렌더링(rendering)
 - `v-show`를 통한 조건부 표시
@@ -130,12 +130,12 @@ Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 
 
 6. `v-leave-to`: 퇴장의 종료 상태. 퇴장 트랜지션이 트리거된 한 프레임 후(`v-leave-from`이 제거되는 시점) 추가되고, 트랜지션/애니메이션이 끝나면 제거됩니다.
 
-`v-enter-active`와 `v-leave-active`를 사용하면 진입/퇴장 트랜지션에 서로 다른 이징 곡선을 지정할 수 있습니다. 다음 섹션에서 예시를 확인할 수 있습니다.
+`v-enter-active`와 `v-leave-active`를 사용하면 진입/퇴장 트랜지션에 서로 다른 이징 곡선을 지정할 수 있습니다. 예시는 다음 섹션에 있습니다.
 
 <a id="guide-built-ins-transition-named-transitions"></a>
 
 #### 네임드 트랜지션
-트랜지션은 `name` prop을 통해 이름을 지정할 수 있습니다:
+`name` prop으로 트랜지션의 이름을 지정할 수 있습니다:
 
 ```vue-html
 <Transition name="fade">
@@ -160,7 +160,7 @@ Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 
 <a id="guide-built-ins-transition-css-transitions"></a>
 
 #### CSS 트랜지션
-위의 기본 예시에서 보았듯이, `<Transition>`은 [네이티브 CSS 트랜지션](https://developer.mozilla.org/ko/docs/Web/CSS/CSS_Transitions/Using_CSS_transitions)과 함께 가장 자주 사용됩니다. `transition` CSS 속성은 트랜지션의 여러 측면(애니메이션할 속성, 트랜지션 지속 시간, [이징 곡선](https://developer.mozilla.org/ko/docs/Web/CSS/easing-function) 등)을 지정할 수 있는 단축 속성입니다.
+`<Transition>`은 위의 기본 예시처럼 [네이티브 CSS 트랜지션](https://developer.mozilla.org/ko/docs/Web/CSS/CSS_Transitions/Using_CSS_transitions)과 함께 가장 자주 사용됩니다. `transition` CSS 속성은 트랜지션의 여러 측면(애니메이션할 속성, 트랜지션 지속 시간, [이징 곡선](https://developer.mozilla.org/ko/docs/Web/CSS/easing-function) 등)을 지정할 수 있는 단축 속성입니다.
 
 다음은 여러 속성을 트랜지션하고, 진입과 퇴장에 서로 다른 지속 시간과 이징 곡선을 사용하는 좀 더 고급 예시입니다:
 
@@ -209,7 +209,7 @@ Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 
 <a id="guide-built-ins-transition-css-animations"></a>
 
 #### CSS 애니메이션
-[네이티브 CSS 애니메이션](https://developer.mozilla.org/ko/docs/Web/CSS/CSS_Animations/Using_CSS_animations)은 CSS 트랜지션과 동일한 방식으로 적용되지만, `*-enter-from`이 요소가 삽입된 직후 바로 제거되는 것이 아니라 `animationend` 이벤트에서 제거된다는 차이점이 있습니다.
+[네이티브 CSS 애니메이션](https://developer.mozilla.org/ko/docs/Web/CSS/CSS_Animations/Using_CSS_animations)은 CSS 트랜지션과 동일한 방식으로 적용되지만, `*-enter-from`이 요소가 삽입된 직후가 아니라 `animationend` 이벤트에서 제거된다는 차이가 있습니다.
 
 대부분의 CSS 애니메이션은 `*-enter-active`와 `*-leave-active` 클래스 아래에 선언하기만 하면 됩니다. 예시는 다음과 같습니다:
 
@@ -269,7 +269,7 @@ Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 
 - `leave-active-class`
 - `leave-to-class`
 
-이 prop들은 관례적인 클래스 이름을 덮어씁니다. 이는 [Animate.css](https://daneden.github.io/animate.css/)와 같은 기존 CSS 애니메이션 라이브러리와 Vue의 트랜지션 시스템을 결합하고 싶을 때 특히 유용합니다:
+이 prop들은 관례적인 클래스 이름을 덮어씁니다. [Animate.css](https://daneden.github.io/animate.css/)와 같은 기존 CSS 애니메이션 라이브러리와 Vue의 트랜지션 시스템을 결합하고 싶을 때 특히 유용합니다:
 
 ```vue-html
 <!-- Animate.css가 페이지에 포함되어 있다고 가정 -->
@@ -300,7 +300,7 @@ Vue는 상태 변화에 따라 트랜지션과 애니메이션을 다루는 데 
 #### 트랜지션과 애니메이션을 함께 사용하기
 Vue는 트랜지션이 끝났는지 알기 위해 이벤트 리스너를 등록해야 합니다. 리스닝할 이벤트는 적용된 CSS 규칙의 종류에 따라 `transitionend` 또는 `animationend`가 될 수 있습니다. 둘 중 하나만 사용하는 경우, Vue가 자동으로 올바른 타입을 감지할 수 있습니다.
 
-하지만, 같은 요소에 둘 다 사용하고 싶을 때가 있습니다. 예를 들어, Vue가 트리거하는 CSS 애니메이션과 hover 시의 CSS 트랜지션 효과를 함께 쓰는 경우가 그렇습니다. 이런 경우, Vue가 신경 써야 할 타입을 `type` prop을 통해 명시적으로 선언해야 하며, 값은 `animation` 또는 `transition` 중 하나입니다:
+하지만 Vue가 트리거하는 CSS 애니메이션과 hover 시의 CSS 트랜지션 효과를 함께 쓰는 경우처럼, 같은 요소에 둘 다 사용하고 싶을 때가 있습니다. 이런 경우 Vue가 감지할 타입을 `type` prop으로 명시적으로 선언해야 하며, 값은 `animation` 또는 `transition` 중 하나입니다:
 
 ```vue-html
 <Transition type="animation">...</Transition>
@@ -337,7 +337,7 @@ Vue는 트랜지션이 끝났는지 알기 위해 이벤트 리스너를 등록�
 /* ... 필요한 다른 CSS는 생략 */
 ```
 
-진입 시 중첩 요소에 트랜지션 지연을 추가하여, 계단식 진입 애니메이션 시퀀스를 만들 수도 있습니다:
+진입 시 중첩 요소의 트랜지션을 지연시켜 계단식 진입 애니메이션 시퀀스를 만들 수도 있습니다:
 
 ```css{3}
 /* 계단식 효과를 위해 중첩 요소의 진입을 지연 */
@@ -346,7 +346,7 @@ Vue는 트랜지션이 끝났는지 알기 위해 이벤트 리스너를 등록�
 }
 ```
 
-하지만, 이로 인해 작은 문제가 발생합니다. 기본적으로 `<Transition>` 컴포넌트는 루트 트랜지션 요소에서 **첫 번째** `transitionend` 또는 `animationend` 이벤트를 감지하여 트랜지션이 끝났는지 자동으로 판단합니다. 중첩 트랜지션의 경우, 모든 내부 요소의 트랜지션이 끝날 때까지 기다리는 것이 바람직합니다.
+하지만 기본적으로 `<Transition>` 컴포넌트는 루트 트랜지션 요소에서 **첫 번째** `transitionend` 또는 `animationend` 이벤트를 감지하여 트랜지션이 끝났는지 자동으로 판단합니다. 중첩 트랜지션에서는 모든 내부 요소의 트랜지션이 끝날 때까지 기다리는 것이 바람직하므로 문제가 됩니다.
 
 이런 경우 `<Transition>` 컴포넌트의 `duration` prop을 사용하여 명시적으로 트랜지션 지속 시간(밀리초 단위)을 지정할 수 있습니다. 전체 지속 시간은 내부 요소의 지연 시간과 트랜지션 지속 시간을 합한 값이어야 합니다:
 
@@ -369,7 +369,7 @@ Vue는 트랜지션이 끝났는지 알기 위해 이벤트 리스너를 등록�
 <a id="guide-built-ins-transition-performance-considerations"></a>
 
 #### 성능 고려사항
-위에서 보여준 애니메이션들은 주로 `transform`과 `opacity`와 같은 속성을 사용합니다. 이 속성들은 애니메이션에 효율적인데, 그 이유는 다음과 같습니다:
+위에서 보여준 애니메이션들은 주로 `transform`과 `opacity` 같은 속성을 사용합니다. 이 속성들은 다음과 같은 이유로 애니메이션에 효율적입니다:
 
 1. 애니메이션 중 문서 레이아웃에 영향을 주지 않으므로, 매 프레임마다 비싼 CSS 레이아웃 계산이 발생하지 않습니다.
 
@@ -493,7 +493,7 @@ export default {
 
 이 훅들은 CSS 트랜지션/애니메이션과 함께 또는 단독으로 사용할 수 있습니다.
 
-JavaScript 전용 트랜지션을 사용할 때는 `:css="false"` prop을 추가하는 것이 좋습니다. 이는 Vue에게 자동 CSS 트랜지션 감지를 건너뛰라고 명시적으로 알립니다. 이렇게 하면 성능이 약간 더 좋아질 뿐만 아니라, CSS 규칙이 트랜지션에 실수로 간섭하는 것도 방지할 수 있습니다:
+JavaScript 전용 트랜지션을 사용할 때는 `:css="false"` prop을 추가하는 것이 좋습니다. 그러면 Vue가 자동 CSS 트랜지션 감지를 건너뛰므로 성능이 약간 더 좋아지고, CSS 규칙이 트랜지션에 실수로 간섭하는 것도 방지할 수 있습니다:
 
 ```vue-html{3}
 <Transition
@@ -504,9 +504,9 @@ JavaScript 전용 트랜지션을 사용할 때는 `:css="false"` prop을 추가
 </Transition>
 ```
 
-`:css="false"`를 사용하면 트랜지션 종료 시점을 완전히 직접 제어해야 합니다. 이 경우, `@enter`와 `@leave` 훅에서 `done` 콜백(callback)이 필수입니다. 그렇지 않으면 훅이 동기적으로 호출되어 트랜지션이 즉시 끝나게 됩니다.
+`:css="false"`를 사용하면 트랜지션 종료 시점을 완전히 직접 제어해야 합니다. 이 경우, `@enter`와 `@leave` 훅에서 `done` 콜백(callback)이 필수입니다. 그렇지 않으면 훅이 동기적으로 호출되어 트랜지션이 즉시 끝납니다.
 
-아래는 [GSAP 라이브러리](https://gsap.com/)를 사용하여 애니메이션을 수행하는 데모입니다. 물론 [Anime.js](https://animejs.com/)나 [Motion One](https://motion.dev/) 등 다른 애니메이션 라이브러리도 사용할 수 있습니다:
+아래는 [GSAP 라이브러리](https://gsap.com/)를 사용하여 애니메이션을 수행하는 데모입니다. [Anime.js](https://animejs.com/)나 [Motion One](https://motion.dev/) 등 다른 애니메이션 라이브러리도 사용할 수 있습니다:
 
 
 [데모 소스](assets/guide/built-ins/transition-demos/JsHooks.vue)
@@ -594,9 +594,9 @@ JavaScript 전용 트랜지션을 사용할 때는 `:css="false"` prop을 추가
 <a id="guide-built-ins-transition-transition-modes"></a>
 
 ### 트랜지션 모드
-이전 예시에서는 진입 및 퇴장 요소가 동시에 애니메이션되었고, 두 요소가 DOM에 동시에 존재할 때 레이아웃 문제를 피하기 위해 `position: absolute`를 사용해야 했습니다.
+이전 예시에서는 진입 요소와 퇴장 요소가 동시에 애니메이션되므로, 두 요소가 DOM에 함께 있을 때 생기는 레이아웃 문제를 피하기 위해 `position: absolute`를 사용해야 했습니다.
 
-하지만, 어떤 경우에는 이것이 불가능하거나 원하지 않는 동작일 수 있습니다. 퇴장 요소가 먼저 애니메이션되고, 진입 요소는 퇴장 애니메이션이 끝난 **후**에만 삽입되길 원할 수 있습니다. 이런 애니메이션을 수동으로 조율하는 것은 매우 복잡하지만, `<Transition>`에 `mode` prop을 전달하여 이 동작을 쉽게 활성화할 수 있습니다:
+하지만 이 방식을 쓸 수 없거나, 퇴장 요소가 먼저 애니메이션되고 진입 요소는 퇴장 애니메이션이 끝난 **후**에만 삽입되길 원할 수도 있습니다. 이런 애니메이션을 수동으로 조율하는 것은 매우 복잡하지만, `<Transition>`에 `mode` prop을 전달하면 쉽게 적용할 수 있습니다:
 
 ```vue-html
 <Transition mode="out-in">
@@ -642,7 +642,7 @@ JavaScript 전용 트랜지션을 사용할 때는 `:css="false"` prop을 추가
 <a id="guide-built-ins-transition-dynamic-transitions"></a>
 
 ### 동적 트랜지션
-`<Transition>`의 `name`과 같은 prop도 동적으로 지정할 수 있습니다! 이를 통해 상태 변화에 따라 서로 다른 트랜지션을 동적으로 적용할 수 있습니다:
+`<Transition>`의 `name`과 같은 prop도 동적으로 지정할 수 있으므로, 상태 변화에 따라 서로 다른 트랜지션을 적용할 수 있습니다:
 
 ```vue-html
 <Transition :name="transitionName">
@@ -657,9 +657,9 @@ CSS 클래스 전환만으로 부족하다면 JavaScript 트랜지션 훅에서 
 <a id="guide-built-ins-transition-transitions-with-the-key-attribute"></a>
 
 ### key 속성을 사용한 트랜지션
-때로는 트랜지션이 발생하도록 DOM 요소를 강제로 리렌더링해야 할 때가 있습니다.
+트랜지션이 발생하도록 DOM 요소를 강제로 리렌더링해야 할 때가 있습니다.
 
-예를 들어, 다음 카운터 컴포넌트를 보세요:
+다음 카운터 컴포넌트가 그 예입니다:
 
 
 **컴포지션 API**
@@ -714,7 +714,7 @@ export default {
 
 
 
-`key` 속성을 생략했다면, 텍스트 노드만 업데이트되어 트랜지션이 발생하지 않습니다. 하지만 `key` 속성이 있으면, `count`가 변경될 때마다 Vue는 새로운 `span` 요소를 생성하므로 `Transition` 컴포넌트가 트랜지션할 두 개의 서로 다른 요소를 갖게 됩니다.
+`key` 속성을 생략하면 텍스트 노드만 업데이트되어 트랜지션이 발생하지 않습니다. 하지만 `key` 속성이 있으면 `count`가 변경될 때마다 Vue가 새로운 `span` 요소를 생성하므로, `Transition` 컴포넌트가 서로 다른 두 요소 사이에서 트랜지션할 수 있습니다.
 
 
 **컴포지션 API**
@@ -758,7 +758,7 @@ import ListStagger from './transition-demos/ListStagger.vue'
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/built-ins/transition-group.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/built-ins/transition-group.md
 
-`<TransitionGroup>`은 리스트로 렌더링(rendering)되는 요소 또는 컴포넌트(component)의 삽입, 제거, 순서 변경에 애니메이션을 적용하도록 설계된 내장 컴포넌트입니다.
+`<TransitionGroup>`은 리스트로 렌더링(rendering)되는 요소 또는 컴포넌트(component)의 삽입, 제거, 순서 변경에 애니메이션을 적용하는 내장 컴포넌트입니다.
 
 <a id="guide-built-ins-transition-group-differences-from-transition"></a>
 
@@ -809,7 +809,7 @@ import ListStagger from './transition-demos/ListStagger.vue'
 <a id="guide-built-ins-transition-group-move-transitions"></a>
 
 ### 이동 트랜지션
-위의 데모에는 몇 가지 명백한 결함이 있습니다: 항목이 삽입되거나 제거될 때, 주변 항목들이 부드럽게 이동하지 않고 즉시 "점프"합니다. CSS 규칙을 몇 개 더 추가하면 이를 개선할 수 있습니다:
+위의 데모에서는 항목이 삽입되거나 제거될 때 주변 항목들이 부드럽게 이동하지 않고 즉시 "점프"합니다. CSS 규칙을 몇 개 더 추가하면 이를 개선할 수 있습니다:
 
 ```css{1,13-17}
 .list-move, /* 이동하는 요소에 트랜지션 적용 */
@@ -831,7 +831,7 @@ import ListStagger from './transition-demos/ListStagger.vue'
 }
 ```
 
-이제 훨씬 더 부드럽게 보입니다. 전체 리스트가 섞일 때도 자연스럽게 애니메이션이 적용됩니다:
+이제 항목이 부드럽게 이동하고, 전체 리스트가 섞일 때도 자연스럽게 애니메이션이 적용됩니다:
 
 
 [데모 소스](assets/guide/built-ins/transition-demos/ListMove.vue)
@@ -842,12 +842,12 @@ import ListStagger from './transition-demos/ListStagger.vue'
 <a id="guide-built-ins-transition-group-custom-transitiongroup-classes"></a>
 
 #### 커스텀 TransitionGroup 클래스
-`<TransitionGroup>`에 `moveClass` prop을 전달하여 이동하는 요소에 대한 커스텀 트랜지션 클래스를 지정할 수도 있습니다. 이는 [`<Transition>`에서의 커스텀 트랜지션 클래스](04_built_ins_and_animation.md#guide-built-ins-transition-custom-transition-classes)와 동일한 방식입니다.
+[`<Transition>`에서의 커스텀 트랜지션 클래스](04_built_ins_and_animation.md#guide-built-ins-transition-custom-transition-classes)와 마찬가지로, `<TransitionGroup>`에 `moveClass` prop을 전달하여 이동하는 요소의 커스텀 트랜지션 클래스를 지정할 수도 있습니다.
 
 <a id="guide-built-ins-transition-group-staggering-list-transitions"></a>
 
 ### 리스트 트랜지션의 스태거링
-데이터 속성을 통해 JavaScript 트랜지션과 통신하면, 리스트 내 트랜지션을 스태거(순차적으로 지연)할 수도 있습니다. 먼저, 항목의 인덱스를 DOM 요소의 데이터 속성으로 렌더링합니다:
+데이터 속성으로 JavaScript 트랜지션에 값을 전달하면, 리스트 내 트랜지션을 스태거(순차적으로 지연)할 수도 있습니다. 먼저, 항목의 인덱스를 DOM 요소의 데이터 속성으로 렌더링합니다:
 
 ```vue-html{11}
 <TransitionGroup
@@ -923,12 +923,12 @@ import SwitchComponent from './keep-alive-demos/SwitchComponent.vue'
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/built-ins/keep-alive.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/built-ins/keep-alive.md
 
-`<KeepAlive>`는 여러 컴포넌트(component) 사이를 동적으로 전환할 때 컴포넌트 인스턴스(instance)를 조건부로 캐시할 수 있게 해주는 내장 컴포넌트입니다.
+`<KeepAlive>`는 여러 컴포넌트(component) 사이를 동적으로 전환할 때 컴포넌트 인스턴스(instance)를 조건부로 캐시하는 내장 컴포넌트입니다.
 
 <a id="guide-built-ins-keep-alive-basic-usage"></a>
 
 ### 기본 사용법
-컴포넌트 기본 챕터에서 [동적 컴포넌트](02_essentials.md#guide-essentials-component-basics-dynamic-components)에 대한 문법을 소개한 바 있습니다. `<component>` 특수 엘리먼트를 사용하는 방식입니다:
+컴포넌트 기본 챕터에서 소개한 [동적 컴포넌트](02_essentials.md#guide-essentials-component-basics-dynamic-components)는 `<component>` 특수 엘리먼트를 사용합니다:
 
 ```vue-html
 <component :is="activeComponent" />
@@ -936,15 +936,13 @@ import SwitchComponent from './keep-alive-demos/SwitchComponent.vue'
 
 기본적으로 다른 컴포넌트로 전환하면 기존 인스턴스는 언마운트(unmount)되며, 그 안에서 변경한 상태도 사라집니다. 다시 같은 컴포넌트를 표시해도 새 인스턴스를 생성하므로 초기 상태부터 시작합니다.
 
-아래 예제에서 컴포넌트 A는 카운터를, B는 `v-model`로 입력값과 동기화하는 메시지를 관리합니다. 둘 중 하나의 값을 바꾼 다음 다른 컴포넌트로 전환했다가 돌아오면 상태가 어떻게 되는지 확인할 수 있습니다:
+아래 예제에서 컴포넌트 A는 카운터를, B는 `v-model`로 입력값과 동기화하는 메시지를 관리합니다. 둘 중 하나의 값을 바꾼 다음 다른 컴포넌트로 전환했다가 돌아오면 변경했던 상태가 초기화됩니다:
 
 
 [데모 소스](assets/guide/built-ins/keep-alive-demos/SwitchComponent.vue)
 
 
-다시 전환해 돌아오면, 이전에 변경했던 상태가 초기화된 것을 확인할 수 있습니다.
-
-전환 시마다 새로운 컴포넌트 인스턴스를 생성하는 것은 일반적으로 유용한 동작이지만, 이 경우에는 두 컴포넌트 인스턴스를 비활성 상태에서도 보존하고 싶을 수 있습니다. 이 문제를 해결하려면 동적 컴포넌트를 `<KeepAlive>` 내장 컴포넌트로 감싸주면 됩니다:
+전환 시마다 새로운 컴포넌트 인스턴스를 생성하는 것은 일반적으로 유용한 동작이지만, 이 경우에는 두 컴포넌트 인스턴스를 비활성 상태에서도 보존하고 싶을 수 있습니다. 그러려면 동적 컴포넌트를 `<KeepAlive>` 내장 컴포넌트로 감쌉니다:
 
 ```vue-html
 <!-- 비활성 컴포넌트가 캐시됩니다! -->
@@ -978,7 +976,7 @@ import SwitchComponent from './keep-alive-demos/SwitchComponent.vue'
 <a id="guide-built-ins-keep-alive-include-exclude"></a>
 
 ### 포함 / 제외
-기본적으로 `<KeepAlive>`는 내부의 모든 컴포넌트 인스턴스를 캐시합니다. `include`와 `exclude` prop을 통해 이 동작을 커스터마이즈할 수 있습니다. 두 prop 모두 쉼표로 구분된 문자열, `RegExp`, 또는 이 타입들을 포함하는 배열이 될 수 있습니다:
+기본적으로 `<KeepAlive>`는 내부의 모든 컴포넌트 인스턴스를 캐시합니다. 이 동작은 `include`와 `exclude` prop으로 커스터마이즈할 수 있습니다. 두 prop 모두 쉼표로 구분된 문자열, `RegExp`, 또는 이 타입들을 포함하는 배열을 받습니다:
 
 ```vue-html
 <!-- 쉼표로 구분된 문자열 -->
@@ -997,7 +995,7 @@ import SwitchComponent from './keep-alive-demos/SwitchComponent.vue'
 </KeepAlive>
 ```
 
-매칭은 컴포넌트의 [`name`](08_component_and_advanced_apis.md#api-options-misc-name) 옵션을 기준으로 이루어지므로, `KeepAlive`로 조건부 캐시가 필요한 컴포넌트는 반드시 `name` 옵션을 명시적으로 선언해야 합니다.
+컴포넌트의 [`name`](08_component_and_advanced_apis.md#api-options-misc-name) 옵션을 기준으로 매칭하므로, `KeepAlive`로 조건부 캐시가 필요한 컴포넌트는 반드시 `name` 옵션을 명시적으로 선언해야 합니다.
 
 **참고**
 3.2.34 버전부터는 `<script setup>`을 사용하는 단일 파일 컴포넌트의 경우 파일명을 기반으로 `name` 옵션이 자동으로 추론되므로, 직접 이름을 선언할 필요가 없습니다.
@@ -1006,7 +1004,7 @@ import SwitchComponent from './keep-alive-demos/SwitchComponent.vue'
 <a id="guide-built-ins-keep-alive-max-cached-instances"></a>
 
 ### 최대 캐시 인스턴스 수
-`max` prop을 통해 캐시할 수 있는 컴포넌트 인스턴스의 최대 개수를 제한할 수 있습니다. `max`가 지정되면, `<KeepAlive>`는 [LRU 캐시](<https://ko.wikipedia.org/wiki/%EC%BA%90%EC%8B%9C_%EA%B5%90%EC%B2%B4_%EC%A0%95%EC%B1%85#%EC%B5%9C%EA%B7%BC_%EC%B5%9C%EC%86%8C_%EC%82%AC%EC%9A%A9_(LRU)>)처럼 동작합니다. 캐시된 인스턴스의 수가 지정한 최대 개수를 초과하려고 하면, 가장 오랫동안 접근하지 않은 캐시 인스턴스가 파괴되어 새로운 인스턴스를 위한 공간이 확보됩니다.
+`max` prop으로 캐시할 수 있는 컴포넌트 인스턴스의 최대 개수를 제한할 수 있습니다. `max`를 지정하면, `<KeepAlive>`는 [LRU 캐시](<https://ko.wikipedia.org/wiki/%EC%BA%90%EC%8B%9C_%EA%B5%90%EC%B2%B4_%EC%A0%95%EC%B1%85#%EC%B5%9C%EA%B7%BC_%EC%B5%9C%EC%86%8C_%EC%82%AC%EC%9A%A9_(LRU)>)처럼 동작합니다. 캐시된 인스턴스의 수가 지정한 최대 개수를 초과하려고 하면, 가장 오랫동안 접근하지 않은 캐시 인스턴스를 파괴해 새로운 인스턴스를 위한 공간을 확보합니다.
 
 ```vue-html
 <KeepAlive :max="10">
@@ -1085,16 +1083,16 @@ export default {
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/built-ins/teleport.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/built-ins/teleport.md
 
-`<Teleport>`는 컴포넌트(component)의 템플릿(template) 일부를 해당 컴포넌트의 DOM 계층 외부에 존재하는 DOM 노드로 "텔레포트"할 수 있게 해주는 내장 컴포넌트입니다.
+`<Teleport>`는 컴포넌트(component)의 템플릿(template) 일부를 해당 컴포넌트의 DOM 계층 외부에 있는 DOM 노드로 "텔레포트"하는 내장 컴포넌트입니다.
 
 <a id="guide-built-ins-teleport-basic-usage"></a>
 
 ### 기본 사용법
 컴포넌트의 템플릿 일부가 논리적으로는 해당 컴포넌트에 속하지만, 시각적으로는 DOM의 다른 위치, 심지어 Vue 애플리케이션 외부에 표시되어야 할 때가 있습니다.
 
-이런 경우의 가장 일반적인 예는 전체 화면 모달을 만들 때입니다. 이상적으로는 모달의 버튼과 모달 자체의 코드를 동일한 싱글 파일 컴포넌트 내에 작성하고 싶습니다. 둘 다 모달의 열림/닫힘 상태와 관련이 있기 때문입니다. 하지만 이렇게 하면 모달이 버튼과 함께 렌더링(rendering)되어 애플리케이션의 DOM 계층에 깊이 중첩됩니다. 이는 CSS로 모달의 위치를 지정할 때 까다로운 문제를 일으킬 수 있습니다.
+가장 일반적인 예는 전체 화면 모달입니다. 모달의 버튼과 모달 자체의 코드는 둘 다 모달의 열림/닫힘 상태와 관련이 있으므로, 동일한 싱글 파일 컴포넌트 내에 작성하는 것이 이상적입니다. 하지만 이렇게 하면 모달이 버튼과 함께 렌더링(rendering)되어 애플리케이션의 DOM 계층에 깊이 중첩됩니다. 그러면 CSS로 모달의 위치를 지정할 때 까다로운 문제가 생길 수 있습니다.
 
-다음 HTML 구조를 살펴보세요.
+예를 들어, HTML 구조가 다음과 같다고 가정합니다.
 
 ```vue-html
 <div class="outer">
@@ -1105,7 +1103,7 @@ export default {
 </div>
 ```
 
-그리고 `<MyModal>`의 구현은 다음과 같습니다:
+`<MyModal>`의 구현은 다음과 같습니다:
 
 
 **컴포지션 API**
@@ -1180,13 +1178,13 @@ export default {
 
 이 컴포넌트에는 모달을 여는 `<button>`이 있고, `.modal` 클래스를 가진 `<div>`에는 모달의 내용과 모달을 닫는 버튼이 들어 있습니다.
 
-이 컴포넌트를 초기 HTML 구조 내에서 사용할 때 다음과 같은 잠재적 문제가 있습니다:
+이 컴포넌트를 앞의 HTML 구조 내에서 사용하면 다음과 같은 문제가 생길 수 있습니다:
 
-- `position: fixed`는 조상 요소 중에 `transform`, `perspective` 또는 `filter` 속성이 설정되어 있지 않을 때만 뷰포트 기준으로 요소를 배치합니다. 예를 들어, 조상 `<div class="outer">`에 CSS transform으로 애니메이션을 주려고 한다면, 모달 레이아웃이 깨질 수 있습니다!
+- `position: fixed`는 조상 요소 중에 `transform`, `perspective` 또는 `filter` 속성이 설정되어 있지 않을 때만 뷰포트 기준으로 요소를 배치합니다. 예를 들어, 조상 `<div class="outer">`에 CSS transform으로 애니메이션을 주려고 한다면, 모달 레이아웃이 깨질 수 있습니다.
 
-- 모달의 `z-index`는 포함하는 요소에 의해 제한됩니다. `<div class="outer">`를 덮는 다른 요소가 더 높은 `z-index`를 가지고 있다면, 그 요소가 모달을 가릴 수 있습니다.
+- 모달의 `z-index`는 모달을 포함하는 요소의 범위로 제한됩니다. `<div class="outer">`를 덮는 다른 요소의 `z-index`가 더 높다면, 그 요소가 모달을 가릴 수 있습니다.
 
-`<Teleport>`는 중첩된 DOM 구조에서 벗어날 수 있는 깔끔한 방법을 제공합니다. `<MyModal>`을 `<Teleport>`를 사용하도록 수정해봅시다:
+`<Teleport>`를 사용하면 중첩된 DOM 구조에서 벗어날 수 있습니다. 다음은 `<Teleport>`를 사용하도록 수정한 `<MyModal>`입니다:
 
 ```vue-html{3,8}
 <button @click="open = true">모달 열기</button>
@@ -1199,9 +1197,9 @@ export default {
 </Teleport>
 ```
 
-`<Teleport>`의 `to` 대상으로는 CSS 선택자 문자열이나 실제 DOM 노드를 지정할 수 있습니다. 여기서는 Vue에게 "**이 템플릿 조각을 `body` 태그로 텔레포트하라**"라고 말하는 셈입니다.
+`<Teleport>`의 `to` 대상으로는 CSS 선택자 문자열이나 실제 DOM 노드를 지정할 수 있습니다. 여기서는 Vue에 "**이 템플릿 조각을 `body` 태그로 텔레포트하라**"라고 지시합니다.
 
-아래 버튼을 클릭하고 브라우저의 개발자 도구로 `<body>` 태그를 확인해보세요:
+아래 버튼을 클릭한 뒤 브라우저의 개발자 도구로 `<body>` 태그를 보면 결과를 확인할 수 있습니다:
 
 
 **문서 데모 설정 코드**
@@ -1253,20 +1251,20 @@ const open = ref(false)
 `<Teleport>`와 [`<Transition>`](04_built_ins_and_animation.md#guide-built-ins-transition)을 결합하면 애니메이션 모달을 만들 수 있습니다([예제 보기](09_style_guide_examples_and_reference.md#examples-index-modal)).
 
 **참고**
-텔레포트의 `to` 대상은 `<Teleport>` 컴포넌트가 마운트(mount)될 때 이미 DOM에 존재해야 합니다. 이상적으로는 전체 Vue 애플리케이션 외부의 요소여야 합니다. 만약 Vue가 렌더링한 다른 요소를 대상으로 한다면, 해당 요소가 `<Teleport>`보다 먼저 마운트되었는지 확인해야 합니다. SSR을 사용하고 있다면 [SSR에서 텔레포트 다루기](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-teleports)를 참고하세요.
+텔레포트의 `to` 대상은 `<Teleport>` 컴포넌트가 마운트(mount)될 때 이미 DOM에 존재해야 합니다. 이상적으로는 전체 Vue 애플리케이션 외부의 요소여야 합니다. Vue가 렌더링한 다른 요소를 대상으로 한다면, 해당 요소가 `<Teleport>`보다 먼저 마운트되었는지 확인해야 합니다. SSR을 사용하고 있다면 [SSR에서 텔레포트 다루기](05_scaling_typescript_and_best_practices.md#guide-scaling-up-ssr-teleports)를 참고하세요.
 
 
 <a id="guide-built-ins-teleport-using-with-components"></a>
 
 ### 컴포넌트와 함께 사용하기
-`<Teleport>`는 렌더링된 DOM 구조만 변경할 뿐, 컴포넌트의 논리적 계층에는 영향을 주지 않습니다. 즉, `<Teleport>`가 컴포넌트를 포함하고 있다면, 그 컴포넌트는 여전히 `<Teleport>`를 포함한 부모 컴포넌트의 논리적 자식으로 남아 있습니다. props 전달과 이벤트 발생은 동일하게 동작합니다.
+`<Teleport>`는 렌더링된 DOM 구조만 변경할 뿐, 컴포넌트의 논리적 계층에는 영향을 주지 않습니다. 즉, `<Teleport>` 안의 컴포넌트는 여전히 `<Teleport>`를 포함한 부모 컴포넌트의 논리적 자식입니다. props 전달과 이벤트 발생은 동일하게 동작합니다.
 
-또한 부모 컴포넌트로부터의 주입도 정상적으로 동작하며, 자식 컴포넌트는 Vue Devtools에서 실제 내용이 이동된 위치가 아니라 부모 컴포넌트 아래에 중첩되어 표시됩니다.
+부모 컴포넌트로부터의 주입도 정상적으로 동작하며, 자식 컴포넌트는 Vue Devtools에서 실제 내용이 이동된 위치가 아니라 부모 컴포넌트 아래에 중첩되어 표시됩니다.
 
 <a id="guide-built-ins-teleport-disabling-teleport"></a>
 
 ### 텔레포트 비활성화하기
-경우에 따라 `<Teleport>`를 조건부로 비활성화하고 싶을 수 있습니다. 예를 들어, 데스크톱에서는 오버레이로, 모바일에서는 인라인으로 컴포넌트를 렌더링하는 경우가 그렇습니다. `<Teleport>`는 동적으로 토글할 수 있는 `disabled` prop을 지원합니다:
+데스크톱에서는 오버레이로, 모바일에서는 인라인으로 컴포넌트를 렌더링하는 경우처럼 `<Teleport>`를 조건부로 비활성화하고 싶을 수 있습니다. `<Teleport>`는 동적으로 토글할 수 있는 `disabled` prop을 지원합니다:
 
 ```vue-html
 <Teleport :disabled="isMobile">
@@ -1279,7 +1277,7 @@ const open = ref(false)
 <a id="guide-built-ins-teleport-multiple-teleports-on-the-same-target"></a>
 
 ### 동일한 대상에 여러 텔레포트 사용하기
-일반적인 사용 사례는 재사용 가능한 `<Modal>` 컴포넌트처럼, 여러 인스턴스(instance)가 동시에 활성화될 수 있는 경우입니다. 이런 시나리오에서는 여러 `<Teleport>` 컴포넌트가 동일한 대상 요소에 콘텐츠를 마운트할 수 있습니다. 순서는 단순히 append 방식으로, 나중에 마운트된 것이 앞선 것 뒤에 위치하지만 모두 대상 요소 내에 있게 됩니다.
+재사용 가능한 `<Modal>` 컴포넌트처럼 여러 인스턴스(instance)가 동시에 활성화될 수 있는 경우, 여러 `<Teleport>` 컴포넌트가 동일한 대상 요소에 콘텐츠를 마운트할 수 있습니다. 순서는 append 방식입니다. 모두 대상 요소 안에 놓이며, 나중에 마운트된 것이 앞선 것 뒤에 위치합니다.
 
 다음과 같이 사용하면:
 
@@ -1304,7 +1302,7 @@ const open = ref(false)
 <a id="guide-built-ins-teleport-deferred-teleport"></a>
 
 ### 지연된 텔레포트  (3.5+)
-Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해석을 애플리케이션의 다른 부분이 마운트될 때까지 지연할 수 있습니다. 이를 통해, Vue가 렌더링하지만 컴포넌트 트리에서 더 뒤쪽에 위치한 컨테이너 요소를 텔레포트의 대상으로 삼을 수 있습니다:
+Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해석을 애플리케이션의 다른 부분이 마운트될 때까지 지연할 수 있습니다. 그러면 Vue가 렌더링하지만 컴포넌트 트리에서 더 뒤쪽에 위치한 컨테이너 요소도 텔레포트의 대상으로 삼을 수 있습니다:
 
 ```vue-html
 <Teleport defer to="#late-div">...</Teleport>
@@ -1313,7 +1311,7 @@ Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해�
 <div id="late-div"></div>
 ```
 
-대상 요소는 텔레포트와 동일한 마운트/업데이트 틱 내에 렌더링되어야 한다는 점에 유의하세요. 즉, `<div>`가 1초 뒤에야 마운트된다면 텔레포트는 여전히 오류를 보고합니다. defer는 `mounted` 라이프사이클(lifecycle) 훅(hook)과 유사하게 동작합니다.
+대상 요소는 텔레포트와 동일한 마운트/업데이트 틱 내에 렌더링되어야 합니다. 즉, `<div>`가 1초 뒤에야 마운트된다면 텔레포트는 여전히 오류를 보고합니다. defer는 `mounted` 라이프사이클(lifecycle) 훅(hook)과 유사하게 동작합니다.
 
 ---
 
@@ -1334,7 +1332,7 @@ Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해�
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/built-ins/suspense.md
 
 **실험적 기능**
-`<Suspense>`는 실험적 기능입니다. 안정적인 상태에 도달할 것이라는 보장이 없으며, 그 전에 API가 변경될 수 있습니다.
+`<Suspense>`는 실험적 기능입니다. 안정화된다는 보장이 없으며, 그 전에 API가 변경될 수 있습니다.
 
 
 `<Suspense>`는 컴포넌트 트리에서 비동기 의존성을 조율하기 위한 내장 컴포넌트(component)입니다. 컴포넌트 트리 아래에 중첩된 여러 비동기 의존성이 해결될 때까지 로딩 상태를 렌더링(rendering)할 수 있습니다.
@@ -1342,7 +1340,7 @@ Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해�
 <a id="guide-built-ins-suspense-async-dependencies"></a>
 
 ### 비동기 의존성
-`<Suspense>`가 해결하려는 문제가 무엇이고 `<Suspense>`가 이러한 비동기 의존성과 어떻게 상호작용하는지 설명하기 위해, 다음과 같은 컴포넌트 계층 구조를 상상해봅시다:
+다음 컴포넌트 계층 구조를 예로 들어, `<Suspense>`가 해결하려는 문제가 무엇이고 비동기 의존성과 어떻게 상호작용하는지 설명합니다:
 
 ```
 <Suspense>
@@ -1354,7 +1352,7 @@ Vue 3.5 이상에서는 `defer` prop을 사용하여 텔레포트의 대상 해�
       └─ <Stats> (비동기 컴포넌트)
 ```
 
-컴포넌트 트리에는, 렌더링하려면 비동기 리소스가 먼저 해결되어야 하는 중첩 컴포넌트가 여럿 있습니다. `<Suspense>` 없이 각 컴포넌트는 자체적으로 로딩/에러 및 로드 완료 상태를 처리해야 합니다. 최악의 경우, 페이지에 세 개의 로딩 스피너가 표시되고, 콘텐츠가 서로 다른 시점에 표시될 수 있습니다.
+이 컴포넌트 트리에는 비동기 리소스가 먼저 해결되어야 렌더링할 수 있는 중첩 컴포넌트가 여럿 있습니다. `<Suspense>`가 없으면 각 컴포넌트가 자체적으로 로딩/에러 및 로드 완료 상태를 처리해야 합니다. 최악의 경우, 페이지에 세 개의 로딩 스피너가 표시되고, 콘텐츠가 서로 다른 시점에 표시될 수 있습니다.
 
 `<Suspense>` 컴포넌트를 사용하면 이러한 중첩된 비동기 의존성이 해결될 때까지 상위 수준의 로딩/에러 상태를 표시할 수 있습니다.
 
@@ -1404,7 +1402,7 @@ const posts = await res.json()
 <a id="guide-built-ins-suspense-loading-state"></a>
 
 ### 로딩 상태
-`<Suspense>` 컴포넌트에는 `#default`와 `#fallback`이라는 두 개의 슬롯(slot)이 있습니다. 두 슬롯 모두 **하나의** 직계 자식 노드만 허용합니다. 기본 슬롯의 노드는 가능하다면 표시됩니다. 그렇지 않으면 fallback 슬롯의 노드가 대신 표시됩니다.
+`<Suspense>` 컴포넌트에는 `#default`와 `#fallback`이라는 두 개의 슬롯(slot)이 있습니다. 두 슬롯 모두 **하나의** 직계 자식 노드만 허용합니다. 가능하면 기본 슬롯의 노드를 표시하고, 그렇지 않으면 fallback 슬롯의 노드를 대신 표시합니다.
 
 ```vue-html
 <Suspense>
@@ -1424,19 +1422,19 @@ const posts = await res.json()
 
 한 번 해결 상태에 들어가면, `<Suspense>`는 `#default` 슬롯의 루트 노드가 교체될 때만 다시 대기 상태로 돌아갑니다. 트리에서 더 깊이 중첩된 새로운 비동기 의존성은 `<Suspense>`가 다시 대기 상태로 돌아가게 하지 **않습니다**.
 
-되돌림이 발생하면, fallback 콘텐츠가 즉시 표시되지 않습니다. 대신, `<Suspense>`는 새 콘텐츠와 그 비동기 의존성이 해결될 때까지 이전 `#default` 콘텐츠를 표시합니다. 이 동작은 `timeout` prop으로 설정할 수 있습니다: 새 기본 콘텐츠 렌더링에 `timeout` 밀리초보다 오래 걸리면 `<Suspense>`는 fallback 콘텐츠로 전환합니다. `timeout` 값이 `0`이면 기본 콘텐츠가 교체될 때 fallback 콘텐츠가 즉시 표시됩니다.
+이렇게 대기 상태로 되돌아갈 때는 fallback 콘텐츠가 즉시 표시되지 않습니다. 대신, `<Suspense>`는 새 콘텐츠와 그 비동기 의존성이 해결될 때까지 이전 `#default` 콘텐츠를 표시합니다. 이 동작은 `timeout` prop으로 설정할 수 있습니다. 새 기본 콘텐츠 렌더링에 `timeout` 밀리초보다 오래 걸리면 `<Suspense>`는 fallback 콘텐츠로 전환합니다. `timeout` 값이 `0`이면 기본 콘텐츠가 교체될 때 fallback 콘텐츠가 즉시 표시됩니다.
 
 <a id="guide-built-ins-suspense-events"></a>
 
 ### 이벤트
 `<Suspense>` 컴포넌트는 3개의 이벤트를 발생시킵니다: `pending`, `resolve`, `fallback`. `pending` 이벤트는 대기 상태로 진입할 때, `resolve` 이벤트는 `default` 슬롯의 새 콘텐츠가 해결되었을 때, `fallback` 이벤트는 fallback 슬롯의 내용이 표시될 때 발생합니다.
 
-이 이벤트들은 예를 들어, 새 컴포넌트가 로드되는 동안 이전 DOM 앞에 로딩 인디케이터를 표시하는 데 사용할 수 있습니다.
+예를 들어, 새 컴포넌트가 로드되는 동안 이전 DOM 앞에 로딩 인디케이터를 표시하는 데 이 이벤트들을 사용할 수 있습니다.
 
 <a id="guide-built-ins-suspense-error-handling"></a>
 
 ### 에러 처리
-`<Suspense>`는 현재로서는 컴포넌트 자체를 통한 에러 처리를 제공하지 않습니다. 하지만, [`errorCaptured`](08_component_and_advanced_apis.md#api-options-lifecycle-errorcaptured) 옵션이나 [`onErrorCaptured()`](07_composition_and_reactivity_apis.md#api-composition-api-lifecycle-onerrorcaptured) 훅을 사용하여 `<Suspense>`의 부모 컴포넌트에서 비동기 에러를 포착하고 처리할 수 있습니다.
+`<Suspense>` 컴포넌트 자체는 현재 에러 처리를 제공하지 않습니다. 하지만 [`errorCaptured`](08_component_and_advanced_apis.md#api-options-lifecycle-errorcaptured) 옵션이나 [`onErrorCaptured()`](07_composition_and_reactivity_apis.md#api-composition-api-lifecycle-onerrorcaptured) 훅을 사용하여 `<Suspense>`의 부모 컴포넌트에서 비동기 에러를 포착하고 처리할 수 있습니다.
 
 <a id="guide-built-ins-suspense-combining-with-other-components"></a>
 
@@ -1445,7 +1443,7 @@ const posts = await res.json()
 
 또한, 이 컴포넌트들은 [Vue Router](https://router.vuejs.org/)의 `<RouterView>` 컴포넌트와 함께 자주 사용됩니다.
 
-다음 예시는 이 컴포넌트들을 중첩하여 모두 기대한 대로 동작하도록 하는 방법을 보여줍니다. 더 간단한 조합을 원한다면, 쓰지 않는 컴포넌트는 제거할 수 있습니다:
+다음과 같이 중첩하면 이 컴포넌트들이 모두 기대한 대로 동작합니다. 더 간단한 조합을 원한다면, 쓰지 않는 컴포넌트는 제거할 수 있습니다:
 
 ```vue-html
 <RouterView v-slot="{ Component }">
@@ -1467,7 +1465,7 @@ const posts = await res.json()
 </RouterView>
 ```
 
-Vue Router는 동적 import를 사용하여 [컴포넌트 지연 로딩(lazy loading)](https://router.vuejs.org/guide/advanced/lazy-loading.html)을 기본적으로 지원합니다. 이는 비동기 컴포넌트와는 다르며, 현재로서는 `<Suspense>`를 트리거하지 않습니다. 하지만, 이렇게 지연 로딩되는 컴포넌트도 하위에 비동기 컴포넌트를 가질 수 있고, 이 경우에는 평소와 같이 `<Suspense>`를 트리거할 수 있습니다.
+Vue Router는 동적 import를 사용하여 [컴포넌트 지연 로딩(lazy loading)](https://router.vuejs.org/guide/advanced/lazy-loading.html)을 기본적으로 지원합니다. 이렇게 지연 로딩되는 컴포넌트는 비동기 컴포넌트와는 다르며, 현재로서는 `<Suspense>`를 트리거하지 않습니다. 하지만 하위에 비동기 컴포넌트가 있으면 그 컴포넌트는 평소와 같이 `<Suspense>`를 트리거할 수 있습니다.
 
 <a id="guide-built-ins-suspense-nested-suspense"></a>
 
@@ -1484,9 +1482,9 @@ Vue Router는 동적 import를 사용하여 [컴포넌트 지연 로딩(lazy loa
 </Suspense>
 ```
 
-`<Suspense>`는 예상대로 트리 아래의 모든 비동기 컴포넌트를 해결하는 경계를 만듭니다. 그런데 `DynamicAsyncOuter`를 변경하면 `<Suspense>`가 올바르게 대기하지만, `DynamicAsyncInner`를 변경하면 중첩된 `DynamicAsyncInner`가 해결될 때까지 빈 노드를 렌더링합니다(이전 노드나 fallback 슬롯 대신).
+`<Suspense>`는 예상대로 트리 아래의 모든 비동기 컴포넌트를 해결하는 경계를 만듭니다. `DynamicAsyncOuter`를 변경하면 `<Suspense>`가 올바르게 대기합니다. 하지만 `DynamicAsyncInner`를 변경하면 중첩된 `DynamicAsyncInner`가 해결될 때까지 이전 노드나 fallback 슬롯 대신 빈 노드를 렌더링합니다.
 
-이를 해결하기 위해, 중첩된 컴포넌트의 패치를 처리할 중첩 suspense를 둘 수 있습니다. 예를 들면:
+이를 해결하려면 다음과 같이 중첩된 컴포넌트의 패치를 처리할 중첩 suspense를 둘 수 있습니다:
 
 ```vue-html
 <Suspense>
@@ -1498,7 +1496,7 @@ Vue Router는 동적 import를 사용하여 [컴포넌트 지연 로딩(lazy loa
 </Suspense>
 ```
 
-`suspensible` prop을 설정하지 않으면, 내부 `<Suspense>`는 부모 `<Suspense>`에 의해 동기 컴포넌트로 처리됩니다. 즉, 자체 fallback 슬롯이 있으며, 두 `Dynamic` 컴포넌트가 동시에 변경되면 자식 `<Suspense>`가 자체 의존성 트리를 로딩하는 동안 빈 노드와 여러 패치 사이클이 발생할 수 있습니다. 이는 바람직하지 않을 수 있습니다. `suspensible`을 설정하면, 모든 비동기 의존성 처리는 부모 `<Suspense>`에 위임되고(이벤트 발생 포함), 내부 `<Suspense>`는 의존성 해결 및 패칭을 위한 또 다른 경계 역할만 하게 됩니다.
+`suspensible` prop을 설정하지 않으면, 부모 `<Suspense>`는 내부 `<Suspense>`를 동기 컴포넌트로 처리합니다. 즉, 내부 `<Suspense>`에는 자체 fallback 슬롯이 있으며, 두 `Dynamic` 컴포넌트가 동시에 변경되면 자식 `<Suspense>`가 자체 의존성 트리를 로딩하는 동안 빈 노드와 여러 패치 사이클이 발생할 수 있습니다. 이런 동작은 바람직하지 않을 수 있습니다. `suspensible`을 설정하면, 이벤트 발생을 포함한 모든 비동기 의존성 처리를 부모 `<Suspense>`에 위임하고, 내부 `<Suspense>`는 의존성 해결 및 패칭을 위한 또 다른 경계 역할만 합니다.
 
 ---
 
@@ -1530,7 +1528,7 @@ import AnimateWatcher from './demos/AnimateWatcher.vue'
 > 원문: https://github.com/vuejs/docs/blob/40aa88af0094f7bab4aaf786e55c748a6a251d88/src/guide/extras/animation.md
 > 한국어 번역 기반: https://github.com/vuejs-translations/docs-ko/blob/6e646acb5687510feda533281faa546b26ea243c/src/guide/extras/animation.md
 
-Vue는 진입/퇴장 및 리스트 전환을 처리하기 위해 [`<Transition>`](04_built_ins_and_animation.md#guide-built-ins-transition) 및 [`<TransitionGroup>`](04_built_ins_and_animation.md#guide-built-ins-transition-group) 컴포넌트(component)를 제공합니다. 하지만 웹에서 애니메이션을 활용하는 다른 방법들도 많으며, Vue 애플리케이션에서도 사용할 수 있습니다. 여기에서는 몇 가지 추가적인 기법을 살펴보겠습니다.
+Vue는 진입/퇴장 및 리스트 전환을 처리하기 위해 [`<Transition>`](04_built_ins_and_animation.md#guide-built-ins-transition) 및 [`<TransitionGroup>`](04_built_ins_and_animation.md#guide-built-ins-transition-group) 컴포넌트(component)를 제공합니다. 이 밖에도 웹에서 애니메이션을 활용하는 방법은 많으며, Vue 애플리케이션에서도 사용할 수 있습니다. 다음은 그중 몇 가지 기법입니다.
 
 <a id="guide-extras-animation-class-based-animations"></a>
 
@@ -1621,7 +1619,7 @@ export default {
 <a id="guide-extras-animation-state-driven-animations"></a>
 
 ### 상태 기반 애니메이션
-일부 전환 효과는 값을 보간(interpolation)하여 적용할 수 있습니다. 예를 들어, 상호작용이 발생하는 동안 스타일을 요소에 바인딩(binding)하는 방식입니다. 다음 예시를 보겠습니다:
+일부 전환 효과는 값을 보간(interpolation)하여 적용할 수 있습니다. 예를 들어, 다음과 같이 상호작용이 발생하는 동안 스타일을 요소에 바인딩(binding)할 수 있습니다:
 
 
 **컴포지션 API**
@@ -1678,7 +1676,7 @@ export default {
 [데모 소스](assets/guide/extras/demos/Colors.vue)
 
 
-색상 외에도 스타일 바인딩을 사용하여 transform, width, height 등을 애니메이션할 수 있습니다. 심지어 스프링 물리 효과를 사용해 SVG 경로를 애니메이션하는 것도 가능합니다. 결국 이들 모두는 속성 데이터 바인딩이기 때문입니다:
+색상 외에도 스타일 바인딩을 사용하여 transform, width, height 등을 애니메이션할 수 있습니다. 모두 속성에 데이터를 바인딩하는 방식이므로, 스프링 물리 효과를 사용해 SVG 경로를 애니메이션하는 것도 가능합니다:
 
 
 [데모 소스](assets/guide/extras/demos/ElasticHeader.vue)

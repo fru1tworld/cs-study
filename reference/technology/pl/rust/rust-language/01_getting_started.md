@@ -4,7 +4,7 @@
 
 > 원문: https://doc.rust-lang.org/book/ch01-00-getting-started.html
 
-Linux, macOS, Windows에 Rust를 설치하고 `Hello, world!`를 출력하는 프로그램을 작성한다. 직접 컴파일하고 실행하는 과정을 확인한 뒤, 패키지 관리자이자 빌드 시스템인 `cargo`로 프로젝트를 관리하는 방법을 살펴본다.
+Linux, macOS, Windows에 Rust를 설치하고 `Hello, world!`를 출력하는 프로그램을 작성한다. 직접 컴파일하고 실행해 본 뒤에는 패키지 관리자이자 빌드 시스템인 `cargo`로 프로젝트를 관리한다.
 
 ## 설치
 
@@ -18,7 +18,6 @@ Linux, macOS, Windows에 Rust를 설치하고 `Hello, world!`를 출력하는 �
 - 다음 단계는 Rust 컴파일러의 최신 안정 버전을 설치
 - Rust의 안정성 보장 → 이 책의 모든 예제가 최신 Rust 버전에서도 계속 컴파일됨
 - Rust는 오류 메시지와 경고를 자주 개선 → 출력이 버전마다 약간 다를 수 있음
-- 즉, 이 단계로 설치한 최신 안정 버전 Rust는 이 책의 내용과 예상대로 작동해야 함
 
 #### 커맨드 라인 표기법
 
@@ -143,18 +142,17 @@ $ cargo add rand@0.8.5 trpl@0.2.0
 
 > 원문: https://doc.rust-lang.org/book/ch01-02-hello-world.html
 
-- Rust를 설치했으니 첫 번째 Rust 프로그램 작성
-  - 새로운 언어를 배울 때 `Hello, world!`를 화면에 출력하는 작은 프로그램을 작성하는 것이 전통 → 동일하게 진행
+- 첫 번째 Rust 프로그램으로, 새로운 언어를 배울 때 전통적으로 작성하는 `Hello, world!` 출력 프로그램을 작성
 
-- 참고: 이 책은 커맨드 라인에 대한 기본적인 친숙함을 가정
+- 참고: 이 책은 독자가 커맨드 라인에 기본적으로 익숙하다고 가정
 - Rust는 편집, 도구, 코드 위치에 특정한 요구 없음 → 커맨드 라인 대신 IDE 사용 가능
 - 많은 IDE가 어느 정도 Rust 지원 제공 → 자세한 내용은 IDE 문서 확인
 - Rust 팀은 `rust-analyzer`를 통한 IDE 지원에 집중 → 자세한 내용은 부록 D 참조
 
 ### 프로젝트 디렉토리 설정
 
-- Rust 코드를 저장할 디렉토리 생성부터 시작
-- Rust는 코드 위치를 신경 쓰지 않음 → 이 책의 연습, 프로젝트를 위해 홈 디렉토리에 projects 디렉토리를 만들고 모든 프로젝트를 그 안에 보관하는 것을 권장
+- 먼저 Rust 코드를 저장할 디렉토리 생성
+- Rust 코드는 어디에 두어도 되지만, 이 책의 연습, 프로젝트를 위해 홈 디렉토리에 projects 디렉토리를 만들고 모든 프로젝트를 그 안에 보관하는 것을 권장
 
 - 터미널을 열고 다음 명령으로 projects 디렉토리와 "Hello, world!" 프로젝트용 디렉토리 생성
 
@@ -178,7 +176,7 @@ $ cd hello_world
 
 ### Rust 프로그램 기초
 
-- 새 소스 파일을 만들고 main.rs로 명명
+- main.rs라는 새 소스 파일 생성
 - Rust 파일은 항상 .rs 확장자로 끝남
 - 파일 이름에 둘 이상의 단어를 사용하는 경우 → 밑줄로 단어 구분하는 것이 규칙 (예: helloworld.rs 대신 hello_world.rs)
 
@@ -214,7 +212,6 @@ Hello, world!
 
 - 운영체제와 관계없이 `Hello, world!` 문자열이 터미널에 출력돼야 함
 - 출력이 보이지 않으면 → 설치 섹션의 "문제 해결" 부분 참조
-- `Hello, world!`가 출력됐다면 공식적으로 Rust 프로그램 작성 완료 → Rust 프로그래머가 된 것
 
 ### Rust 프로그램 해부하기
 
@@ -227,7 +224,7 @@ fn main() {
 ```
 
 - 이 줄들은 `main`이라는 함수를 정의
-- `main` 함수는 특별함 → 모든 실행 가능한 Rust 프로그램에서 항상 가장 먼저 실행되는 코드
+- `main` 함수는 모든 실행 가능한 Rust 프로그램에서 항상 가장 먼저 실행되는 코드
 - 첫 번째 줄은 매개변수가 없고 아무것도 반환하지 않는 `main` 함수를 선언 → 매개변수가 있다면 괄호 `()` 안에 위치
 
 - 함수 본문은 `{}`로 감쌈 → Rust는 모든 함수 본문 주위에 중괄호 필요
@@ -256,15 +253,13 @@ fn main() {
 
 ### 컴파일과 실행
 
-- 새로 만든 프로그램을 실행했으므로 프로세스의 각 단계 확인
-
 - Rust 프로그램을 실행하기 전에 Rust 컴파일러로 컴파일 필요 → `rustc` 명령에 소스 파일 이름을 전달:
 
 ```console
 $ rustc main.rs
 ```
 
-- C나 C++ 배경이 있다면 `gcc`나 `clang`과 유사함을 알 수 있음
+- C나 C++에서 `gcc`나 `clang`으로 컴파일하는 것과 유사
 - 성공적으로 컴파일한 후 Rust는 바이너리 실행 파일을 출력
 
 - Linux, macOS, Windows PowerShell에서 셸에 `ls` 명령을 입력하면 실행 파일 확인 가능:
@@ -304,7 +299,7 @@ $ ./main # Windows에서는 .\main
   - .rb, .py, .js 파일을 주면 → 그 사람은 각각 Ruby, Python, JavaScript 구현이 설치되어 있어야 함
   - 다만 그런 언어는 컴파일과 실행에 하나의 명령만 필요 → 모든 것은 언어 설계의 트레이드오프
 
-단순한 프로그램에서는 `rustc`로 소스 파일을 컴파일하는 것만으로 충분하다. 프로젝트가 커지면 빌드 옵션과 의존성을 함께 관리하고 코드를 공유해야 하므로, 다음으로 이 작업을 맡는 Cargo를 살펴본다.
+단순한 프로그램에서는 `rustc`로 소스 파일을 컴파일하는 것만으로 충분하다. 프로젝트가 커지면 빌드 옵션과 의존성을 함께 관리하고 코드를 공유해야 하는데, 이 작업은 Cargo가 맡는다.
 
 ## Hello, Cargo!
 
@@ -380,7 +375,7 @@ $ cargo build
     Finished dev [unoptimized + debuginfo] target(s) in 2.85 secs
 ```
 
-- 이것은 `target/debug/hello_cargo` (Windows에서는 `target\debug\hello_cargo.exe`)에 실행 파일 생성
+- 이 명령은 `target/debug/hello_cargo` (Windows에서는 `target\debug\hello_cargo.exe`)에 실행 파일 생성
 
 - 실행 파일 실행:
 
@@ -389,7 +384,7 @@ $ ./target/debug/hello_cargo
 Hello, world!
 ```
 
-- 이 명령은 최상위 레벨에 의존성의 정확한 버전을 추적하는 `Cargo.lock` 파일도 생성
+- 빌드할 때 의존성의 정확한 버전을 추적하는 `Cargo.lock` 파일도 최상위 레벨에 생성됨
 
 #### `cargo run`으로 실행하기
 
@@ -443,14 +438,14 @@ $ cargo check
 $ cargo build --release
 ```
 
-- 이것은 최적화와 함께 컴파일하여 `target/debug` 대신 `target/release`에 실행 파일 생성
+- 이 명령은 최적화를 적용해 컴파일하고 `target/debug` 대신 `target/release`에 실행 파일 생성
 - 최적화는 코드를 더 빠르게 실행하지만 컴파일 시간이 늘어남 → 사용자에게 제공할 최종 프로그램에 사용
 
 - 코드의 실행 시간을 벤치마킹할 때는 항상 `cargo build --release` 사용
 
 ### Cargo의 규칙 활용하기
 
-- 단순한 프로젝트에서는 Cargo가 `rustc`보다 큰 가치를 제공하지 않음 → 프로그램이 여러 파일과 의존성으로 복잡해지면 필수적이 됨
+- 단순한 프로젝트에서는 Cargo가 `rustc`보다 크게 나을 것이 없지만, 프로그램이 여러 파일과 의존성으로 복잡해지면 필수가 됨
 
 - 기존 Rust 프로젝트에서 작업하려면:
 
@@ -470,7 +465,7 @@ $ cargo build
 
 ### 개요
 
-완전한 추리 게임 프로그램을 만들면서 Rust의 기본 개념을 살펴본다. 게임은 1과 100 사이의 난수를 생성한 뒤 플레이어에게 추측을 입력받고, 입력한 숫자가 너무 작은지, 너무 큰지, 정확한지 알려준다.
+완전한 추리 게임 프로그램을 만들면서 Rust의 기본 개념을 다룬다. 게임은 1과 100 사이의 난수를 생성한 뒤 플레이어에게 추측을 입력받고, 입력한 숫자가 너무 작은지, 너무 큰지, 정확한지 알려준다.
 
 ### 새 프로젝트 설정
 
@@ -479,7 +474,7 @@ $ cargo new guessing_game
 $ cd guessing_game
 ```
 
-- 이것은 `Cargo.toml`과 `src/main.rs`를 포함하는 초기 프로젝트 구조를 생성
+- 이 명령은 `Cargo.toml`과 `src/main.rs`를 포함하는 초기 프로젝트 구조를 생성
 
 - Cargo.toml:
 

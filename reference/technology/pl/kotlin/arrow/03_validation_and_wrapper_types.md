@@ -20,7 +20,7 @@
 
 > 원문: [typed-errors/validation](https://arrow-kt.io/learn/typed-errors/validation/)
 
-Arrow의 타입화된 에러로 도메인 값을 검증할 때는 "유효성 검사하지 말고 파싱하라(parse, don't validate)" 원칙을 적용할 수 있습니다. 검증 결과를 단순한 성공 여부로 끝내지 않고, 조건을 통과한 도메인 값으로 반환하는 방식입니다.
+Arrow의 타입화된 에러로 도메인 값을 검증할 때는 "유효성 검사하지 말고 파싱하라(parse, don't validate)" 원칙을 적용할 수 있습니다. 검증에 성공했는지만 알려 주는 대신, 조건을 통과한 도메인 값을 반환하는 방식입니다.
 
 > 잠재적으로 잘못된 클래스 인스턴스를 먼저 생성하는 대신, 컴포넌트가 모든 제약 조건을 충족할 때만 인스턴스를 구축해야 합니다.
 
@@ -52,11 +52,11 @@ data class Author private constructor(val name: String) {
 }
 ```
 
-이렇게 하면 성공 또는 특정 에러를 전달하는 타입화된 `Either` 결과를 반환하면서 구현 세부사항을 숨깁니다.
+이렇게 하면 구현 세부사항을 숨기면서, 성공 값이나 특정 에러를 담은 `Either`를 반환할 수 있습니다.
 
 ### 에러 타입
 
-유효성 검사 에러는 계층적으로 구성됩니다:
+유효성 검사 에러는 계층으로 정의합니다:
 
 ```kotlin
 sealed interface BookValidationError
@@ -67,7 +67,7 @@ data class EmptyAuthor(val index: Int): BookValidationError
 
 ### zipOrAccumulate를 사용한 에러 누적
 
-첫 번째 에러에서 실패하는 대신, `zipOrAccumulate`는 여러 유효성 검사 실패를 수집합니다:
+`zipOrAccumulate`는 첫 번째 에러에서 멈추지 않고 여러 유효성 검사의 실패를 수집합니다:
 
 ```kotlin
 Either<NonEmptyList<BookValidationError>, Book> = either {
@@ -122,7 +122,7 @@ val validatedAuthors = authors.withIndex().map { nameAndIx ->
 
 > 원문: [typed-errors/wrappers](https://arrow-kt.io/learn/typed-errors/wrappers/)
 
-Arrow는 함수형 프로그래밍에서 실패를 표현하기 위한 여러 래퍼 타입을 제공합니다.
+함수형 프로그래밍에서 실패를 표현하는 래퍼 타입은 여러 가지이며, 표준 라이브러리와 Arrow, 다른 라이브러리가 나누어 제공합니다.
 
 ### 래퍼 타입 비교
 
@@ -198,13 +198,13 @@ suspend fun example() {
 
 - `raise`: 에러 신호
 - `ensure`: 조건 유효성 검사
-- `bind()`: 잠재적으로 에러가 있는 값 언래핑; 에러가 위로 버블링됨
+- `bind()`: 에러일 수 있는 값 언래핑. 에러이면 바깥으로 전파됨
 
-Ior 블록의 경우: 여러 `Both` 에러를 결합하는 방법을 지정하는 추가 매개변수가 있습니다.
+`ior` 블록은 여러 `Both` 에러를 결합하는 방법을 추가 매개변수로 받습니다.
 
 #### 빌더 없이 사용
 
-더 간단한 경우에는 직접 함수를 사용합니다:
+더 간단한 경우에는 빌더 없이 함수로 값을 직접 만듭니다:
 
 ```kotlin
 @JvmInline value class Age(val age: Int)
@@ -230,8 +230,6 @@ fun validAdult(age: Int): Either<AgeProblem, Age> = when {
 
 #### 유효성 검사를 위한 Either
 
-두 가지 구별되는 패턴이 있습니다:
-
 빠른 실패(Fail-fast): 첫 번째 에러에서 중지 (기본 `either` 블록 동작). 단계가 서로 의존할 때 사용합니다.
 
 ```kotlin
@@ -252,20 +250,20 @@ zipOrAccumulate(
 mapOrAccumulate(itemList) { item -> validateItem(item) }
 ```
 
-유효성 검사를 위한 일반적인 패턴:
+유효성 검사에는 다음 타입 별칭을 흔히 사용합니다:
 
 ```kotlin
 public typealias EitherNel<E, A> = Either<NonEmptyList<E>, A>
 ```
 
-이렇게 하면 에러 목록에 적어도 하나의 에러가 있음을 보장하므로, 에러가 없는 빈 컬렉션을 `Left`에 담는 상황을 방지합니다.
+에러 목록에 에러가 하나 이상 있음을 타입으로 보장하므로, 빈 컬렉션을 `Left`에 담는 상황을 막을 수 있습니다.
 
 #### 각 타입을 언제 사용할 것인가
 
-- Either: 단계 의존적 작업; 빠른 실패 에러 처리; 성공/실패 상태 모델링
-- Ior: 성공과 함께 경고를 허용하는 작업; 부분적 성공이 필요한 드문 사용 사례
-- Result: 예외 기반 레거시 코드; `Throwable` 에러와의 코루틴 통합
-- EitherNel: 종합적인 에러 누적이 필요한 입력 유효성 검사
+- Either: 앞 단계에 의존하는 작업, 빠른 실패 방식의 에러 처리, 성공/실패 상태 모델링
+- Ior: 성공과 함께 경고를 허용하는 작업, 부분적 성공이 필요한 드문 경우
+- Result: 예외 기반 레거시 코드, `Throwable` 에러를 쓰는 코루틴 통합
+- EitherNel: 모든 에러를 누적해야 하는 입력 유효성 검사
 
 ---
 
@@ -290,7 +288,7 @@ fun <A> List<A>.firstOrElse(default: () -> A): A =
 
 #### 해결책
 
-`firstOrNone()`과 함께 `Option`을 사용하면 이러한 경우를 명확하게 구분합니다:
+`Option`을 반환하는 `firstOrNone()`을 사용하면 두 경우를 구분할 수 있습니다:
 
 ```kotlin
 fun <A> List<A>.firstOrElse(default: () -> A): A =
@@ -300,15 +298,15 @@ fun <A> List<A>.firstOrElse(default: () -> A): A =
     }
 ```
 
-이 구현에서는 목록이 비었을 때만 `None` 분기에서 기본값을 반환합니다. 첫 요소가 null이면 `Some` 안의 null을 그대로 반환하므로 두 경우를 구분할 수 있습니다.
+이 구현에서는 목록이 비었을 때만 `None` 분기에서 기본값을 반환합니다. 첫 요소가 null이면 `Some` 안의 null을 그대로 반환합니다.
 
 #### Option을 사용해야 할 때
 
-문서에서 `Option`을 주로 다음과 같은 경우에 권장합니다:
+공식 문서는 주로 다음과 같은 경우에 `Option`을 권장합니다:
 
-- 중첩된 널러빌리티가 발생할 수 있는 제네릭 코드 작성 시
-- null 사용을 제한하는 라이브러리(RxJava, Project Reactor)와 통합 시
-- 부재 대 null 값의 명시적인 타입 안전 처리가 필요할 때
+- 널러빌리티가 중첩될 수 있는 제네릭 코드를 작성할 때
+- null 사용을 제한하는 라이브러리(RxJava, Project Reactor)와 통합할 때
+- 값의 부재와 null 값을 타입으로 구분해 안전하게 처리해야 할 때
 
 #### Option 작업하기
 
@@ -349,7 +347,7 @@ Some(1).onSome { println(it) }     // 부수 효과 실행
 
 > "일반적으로 Kotlin에서 작업할 때, 더 관용적이므로 `Option`보다 널러블 타입으로 작업하는 것을 선호해야 합니다."
 
-제네릭 코드와 라이브러리 통합 시나리오에서 선택적으로 `Option`을 사용하세요.
+`Option`은 제네릭 코드와 라이브러리 통합처럼 필요한 곳에만 사용하세요.
 
 ---
 
@@ -361,9 +359,9 @@ Some(1).onSome { println(it) }     // 부수 효과 실행
 
 Arrow는 [Quiver](https://block.github.io/quiver/)와 통합되며, 세 가지 상태를 구분하는 `Outcome` 타입을 제공합니다.
 
-- Present: 성공적인 값을 나타냄
+- Present: 성공한 값을 나타냄
 - Failure: 에러가 발생했음을 나타냄
-- Absent: 부재를 실패로 취급하지 않고 누락된 값을 나타냄
+- Absent: 값이 없음을 나타내며, 실패로 취급하지 않음
 
 성공과 실패만 표현하는 `Either`에 비해, `Outcome`은 실패가 아닌 값의 부재를 `Absent`로 따로 표현할 수 있습니다:
 
@@ -375,7 +373,7 @@ val whoKnows = Absent
 
 #### 진행 중 추적을 위한 Progressive Outcome
 
-[Pedestal State](https://opensavvy.gitlab.io/groundwork/pedestal/)는 계산 상태와 진행 정보를 결합하는 `ProgressiveOutcome`을 도입합니다. 이 타입은 두 가지 구성 요소를 유지합니다:
+[Pedestal State](https://opensavvy.gitlab.io/groundwork/pedestal/)는 계산 상태와 진행 정보를 결합한 `ProgressiveOutcome`을 제공합니다. 이 타입은 두 가지 요소로 구성됩니다:
 
 상태 구성 요소 (`Outcome`과 유사):
 
@@ -423,11 +421,11 @@ fun <E, A> printProgress(po: ProgressiveOutcome<E, A>) {
 
 #### 개요
 
-Arrow의 `Raise` 메커니즘을 통해 개발자는 특정 도메인에 맞춤화된 사용자 정의 에러 처리 DSL을 구축할 수 있습니다. 문서에서는 이를 `Lce`(Loading-Content-Failure) 예제를 통해 보여줍니다.
+Arrow의 `Raise`를 사용하면 특정 도메인에 맞는 에러 처리 DSL을 직접 만들 수 있습니다. 아래는 공식 문서의 `Lce`(Loading-Content-Failure) 예제입니다.
 
 #### LCE 타입
 
-프레임워크는 세 가지 상태를 나타내는 sealed interface를 사용합니다:
+세 가지 상태를 sealed interface로 나타냅니다:
 
 ```kotlin
 sealed interface Lce<out E, out A> {
@@ -474,7 +472,7 @@ lce {
 
 #### 핵심 설계 통찰
 
-에러 상태에 `Lce<E, Nothing>`을 사용하면 여러 에러 시나리오와 `Either`와 같은 다른 Arrow 타입과의 상호운용성을 가능하게 하여 에러 누적 패턴을 지원합니다.
+에러 상태에 `Lce<E, Nothing>`을 사용하면 여러 에러 상황을 다룰 수 있고, `Either`와 같은 다른 Arrow 타입과도 함께 쓸 수 있어 에러 누적 패턴을 지원합니다.
 
 ## 오류 누적과 UI 상태를 선택하는 기준
 

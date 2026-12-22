@@ -1,6 +1,6 @@
 # gRPC Scala 클라이언트 (ScalaPB + ZIO gRPC)
 
-Scala에서 gRPC 클라이언트를 사용하는 방법을 `RouteGuide` 예제로 살펴본다.
+Scala에서 gRPC 클라이언트를 사용하는 방법을 `RouteGuide` 예제로 설명한다.
 
 > 원본 참고: https://scalapb.github.io/docs/grpc , https://scalapb.github.io/zio-grpc/
 
@@ -16,7 +16,7 @@ Scala에서 gRPC를 호출할 때는 결과를 `Future`로 받을지, ZIO 이펙
   - 스텁 반환 타입: `zio.IO[StatusException, T]` / `zio.stream.Stream`
   - 특징: ZIO 이펙트로 감싸 자원, 취소, 에러 채널을 타입으로 표현
 
-두 방식 모두 내부적으로 grpc-java의 `io.grpc.ManagedChannel`과 ScalaPB가 생성한 메시지 케이스 클래스를 사용한다. 공통 기반 위에서 호출 결과를 다루는 방식이 어떻게 달라지는지, 아래 `RouteGuide`의 네 가지 RPC를 기준으로 살펴본다.
+두 방식 모두 내부적으로 grpc-java의 `io.grpc.ManagedChannel`과 ScalaPB가 생성한 메시지 케이스 클래스를 사용하지만, 호출 결과를 다루는 방식은 다르다. 이 문서의 예제는 다음 `RouteGuide`의 네 가지 RPC를 기준으로 한다.
 
 ```proto
 syntax = "proto3";

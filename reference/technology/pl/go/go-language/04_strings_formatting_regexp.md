@@ -248,7 +248,7 @@ func (c Celsius) String() string {
 
 ### 개요
 
-`strings`는 UTF-8로 인코딩된 문자열을 다루는 함수 모음이다. 문자열은 불변이므로 대부분의 함수가 원본을 수정하지 않고 새 문자열을 반환한다. 여기서는 자주 사용하는 함수를 중심으로 살펴본다.
+`strings`는 UTF-8로 인코딩된 문자열을 다루는 함수 모음이다. 문자열은 불변이므로 대부분의 함수가 원본을 수정하지 않고 새 문자열을 반환한다. 이 문서는 자주 사용하는 함수를 중심으로 정리한다.
 
 ### 포함 여부 확인
 
@@ -586,12 +586,12 @@ len(s)                       // 13 (바이트 수)
 utf8.RuneCountInString(s)    // 9  (문자 수)
 ```
 
-- 문자열의 "길이"가 필요할 때 `len()`과 `utf8.RuneCountInString()`을 혼동하면 멀티바이트 문자(한글, 한자, 이모지 등)에서 버그가 생기기 쉬움 → 용도에 맞게 구분해서 사용 필요
+- 문자열의 "길이"가 필요할 때 `len()`과 `utf8.RuneCountInString()`을 혼동하면 멀티바이트 문자(한글, 한자, 이모지 등)에서 버그가 생기기 쉬움
 
 ### RuneStart
 
 - `RuneStart(b byte) bool`: 어떤 바이트가 rune 인코딩의 시작 바이트일 수 있는지 판정
-  - UTF-8 바이트 스트림을 임의 위치에서 잘랐을 때, 문자 경계를 찾아 안전하게 자르는 위치를 재조정하는 데 사용
+  - UTF-8 바이트 스트림을 임의 위치에서 잘라야 할 때, 자를 위치를 문자 경계에 맞추는 데 사용
 
 ## 정규표현식 (regexp)
 
@@ -746,7 +746,7 @@ regexp.MustCompile(`\s+`).Split("one  two\tthree", -1)
 - `QuoteMeta(s string) string`: 문자열에 포함된 정규식 메타문자를 이스케이프해, `s`를 리터럴 그대로 매칭하는 패턴으로 변환(사용자 입력을 패턴 일부로 끼워 넣을 때 유용)
 - `(re *Regexp) String() string`: 컴파일에 사용한 원본 패턴 문자열 반환
 - `(re *Regexp) LiteralPrefix() (prefix string, complete bool)`: 패턴이 반드시 가져야 하는 리터럴 접두사와, 그 접두사가 패턴 전체와 같은지 여부
-- `(re *Regexp) Longest()`: 이 인스턴스를 leftmost-longest 매칭으로 전환(POSIX와 동일한 방식). 호출 자체가 동시성 안전하지 않음 → 다른 고루틴이 아직 쓰기 전에 호출해야 함
+- `(re *Regexp) Longest()`: 이 인스턴스를 leftmost-longest 매칭으로 전환(POSIX와 동일한 방식). 호출 자체가 동시성 안전하지 않음 → 다른 고루틴이 이 인스턴스를 사용하기 전에 호출해야 함
 - Go 1.21부터 `MarshalText` / `UnmarshalText`, Go 1.24부터 `AppendText`를 지원 → `encoding.TextMarshaler` 등으로 직렬화 가능
 
 ```go

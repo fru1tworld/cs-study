@@ -23,10 +23,10 @@
 
 ### 패키지(Packages)
 
-- CakePHP는 패키지 개념으로 구성됨 → 각 클래스는 다른 클래스들이 있는 패키지(폴더)에 속함
+- CakePHP는 패키지 단위로 구성됨 → 각 클래스는 다른 클래스들과 함께 패키지(폴더)에 속함
 - `App::build('APackage/SubPackage', $paths)`로 각 패키지의 위치를 지정할 수 있음
 - 프레임워크의 거의 모든 클래스는 호환되는 직접 구현으로 교체 가능
-  - 프레임워크가 기대하는 디렉터리 위치를 흉내 내서 libs 폴더에 클래스를 두면 됨
+  - 프레임워크가 기대하는 디렉터리 위치에 맞춰 libs 폴더에 클래스를 두면 됨
   - 예: 직접 만든 HttpSocket 클래스는 `app/Lib/Network/Http/HttpSocket.php`에 둠 → App이 CakePHP 내부 파일 대신 이 파일을 로드함
 
 ### App::uses() - 클래스 로딩
@@ -103,7 +103,7 @@ App::build(array(
 ));
 ```
 
-- reset을 true로 설정하면 로드된 모든 플러그인이 잊혀지므로 다시 로드해야 함
+- reset을 true로 설정하면 로드된 플러그인 정보가 모두 사라지므로 다시 로드해야 함
 - 1.x 스타일 키는 2.x 패키지명으로 바뀜: `'controllers'` → `'Controller'`, `'helpers'` → `'View/Helper'`
 - 2.0에서 변경: app 경로와 core 경로를 더 이상 병합하지 않음
 - 새 패키지 등록 (2.1에서 추가)
@@ -166,7 +166,7 @@ $Users->constructClasses();
 ### 코어 클래스 오버라이드
 
 - `App`, `Configure`를 제외한 거의 모든 프레임워크 클래스를 오버라이드 가능
-- 프레임워크 내부 구조를 흉내 내서 `app/Lib`에 클래스 추가
+- 프레임워크 내부와 같은 디렉터리 구조로 `app/Lib`에 클래스 추가
   - `Dispatcher`: `app/Lib/Routing/Dispatcher.php`
   - `CakeRoute`: `app/Lib/Routing/Route/CakeRoute.php`
   - `Model`: `app/Lib/Model/Model.php`
@@ -769,7 +769,7 @@ $options = array(
 `static` CakeText::**wrap**($text, $options = array())
 
 - 텍스트 블록을 지정한 너비로 줄바꿈하고 들여쓰기도 가능
-- 단어가 줄 사이에서 잘리지 않도록 지능적으로 줄바꿈 가능
+- 단어가 줄 사이에서 잘리지 않도록 줄바꿈 가능
 
 ```php
 $text = 'This is the song that never ends.';
@@ -820,7 +820,7 @@ the $options['format'] string specified  or a default string.
 
 - `$text`가 `$length`자보다 길면 `$length`에서 자르고 `'ellipsis'` 접미사를 붙임
 - `'exact'`가 false이면 `$length`를 넘은 지점 이후의 첫 공백에서 자름
-- `'html'`이 true이면 HTML 태그를 존중해 잘라내지 않음
+- `'html'`이 true이면 HTML 태그를 인식해 잘라내지 않음
 - `$options` 기본값 (모두 선택 사항)
 
 ```php
@@ -1604,7 +1604,6 @@ $email->emailPattern($newPattern);
 CakeEmail::deliver('you@example.com', 'Subject', 'Message', array('from' => 'me@example.com'));
 ```
 
-- 위 코드는 me@example.com에서 you@example.com으로 제목 Subject, 내용 Message인 메일을 발송
 - 반환값: 모든 설정이 적용된 `CakeEmail` 인스턴스
 - 즉시 보내지 않고 추가 설정 후 보내려면 5번째 인자로 false 전달
 - 3번째 인자: 메시지 내용, 또는 렌더링 콘텐츠 사용 시 변수 배열
@@ -1971,7 +1970,7 @@ $decrypted = Security::rijndael($encrypted, Configure::read('Security.key'), 'de
   - `$key`: 256비트/32바이트 암호 키
   - `$hmacSalt`: HMAC 처리에 쓸 salt. null이면 Security.salt 사용
 - AES-256으로 `$text` 암호화
-- `$key`는 좋은 비밀번호처럼 데이터 변동성이 큰 값이어야 함
+- `$key`는 좋은 비밀번호처럼 다양한 문자가 섞인 값이어야 함
 - 반환값: HMAC 체크섬이 포함된 암호화 값
 - 비밀번호 저장에는 **절대** 사용 금지 → `Security::hash()` 사용
 

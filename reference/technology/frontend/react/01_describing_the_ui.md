@@ -259,7 +259,7 @@ export default function Gallery() {
 
 ### 같은 파일에서 여러 컴포넌트 내보내기와 가져오기
 
-한 파일에는 default export를 하나만 둘 수 있으므로, 이미 `Gallery`를 default export로 내보내는 `Gallery.js`에서는 `Profile`을 named export로 내보낸다. named export는 한 파일에 여러 개를 둘 수 있다.
+한 파일에는 default export를 하나만 둘 수 있으므로, 이미 `Gallery`를 default export로 내보내는 `Gallery.js`에서는 `Profile`을 named export로 내보낸다.
 
 ```js
 // App.js
@@ -296,7 +296,7 @@ export default function Gallery() {
 }
 ```
 
-`Gallery.js`는 `Profile`을 named export로, `Gallery`를 default export로 내보내고, `App.js`는 `Profile`을 named import로, `Gallery`를 default import로 가져온다. default export와 named export를 혼동하지 않도록 일부 팀은 한 가지 스타일만 사용하거나 한 파일 안에서 두 방식을 섞지 않는다.
+`App.js`는 `Profile`을 named import로, `Gallery`를 default import로 가져온다. default export와 named export를 혼동하지 않도록 일부 팀은 한 가지 스타일만 사용하거나 한 파일 안에서 두 방식을 섞지 않는다.
 
 ## JSX로 마크업 작성하기 (Writing Markup with JSX)
 
@@ -1137,7 +1137,7 @@ const listItems = chemists.map(person => { // 중괄호
 });
 ```
 
-`=> {`로 시작하는 화살표 함수는 "블록 본문"을 가지므로 명시적인 `return` 문이 필요하다. `return`을 빠뜨리면 아무것도 반환되지 않는다.
+이런 본문을 "블록 본문"이라고 하며, `return`을 빠뜨리면 아무것도 반환되지 않는다.
 
 ### key로 리스트 항목 순서 유지하기
 
@@ -1564,7 +1564,7 @@ React 역시 컴포넌트로부터 UI 트리를 만든다. 이 트리는 React �
 
 컴포넌트의 주요 기능 중 하나는 다른 컴포넌트를 조합할 수 있다는 점이다. 컴포넌트를 중첩하면 부모 컴포넌트와 자식 컴포넌트라는 개념이 생기며, 각 부모 컴포넌트도 다른 컴포넌트의 자식일 수 있다. React 앱을 렌더링할 때 이 관계를 트리로 모델링할 수 있는데, 이를 렌더 트리라고 한다.
 
-다음 예제 앱으로 렌더 트리를 살펴보자.
+아래 설명은 다음 예제 앱을 기준으로 한다.
 
 ```js
 // App.js
@@ -1696,9 +1696,9 @@ export default [
 ];
 ```
 
-이 예제는 `inspiration.type`에 따라 `<FancyText>` 또는 `<Color>`를 렌더링하므로, 렌더 패스마다 렌더 트리가 달라질 수 있다.
+이 예제는 `inspiration.type`에 따라 `<FancyText>` 또는 `<Color>`를 렌더링한다.
 
-그래도 이 트리들은 대체로 React 앱의 최상위(top-level) 컴포넌트와 리프(leaf) 컴포넌트를 식별하는 데 유용하다.
+렌더 패스마다 트리가 달라질 수 있어도 이 트리들은 대체로 React 앱의 최상위(top-level) 컴포넌트와 리프(leaf) 컴포넌트를 식별하는 데 유용하다.
 
 - 최상위 컴포넌트: 루트 컴포넌트에 가장 가까운 컴포넌트로, 그 아래 모든 컴포넌트의 렌더링 성능에 영향을 미치며 가장 복잡한 경우가 많음
 - 리프 컴포넌트: 트리 하단에 위치하며 자식 컴포넌트가 없고 자주 재렌더링됨

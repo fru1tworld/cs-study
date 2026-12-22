@@ -10,7 +10,7 @@
 #### 인덱스 스토어
 
 - `tsdb`: 상태 안정 → 권장(허용)
-- `boltdb-shipper`: 상태 Deprecated → 마이그레이션 권장(금지, 마이그레이션 필요)
+- `boltdb-shipper`: 상태 Deprecated → 금지, 마이그레이션 필요
 - `boltdb`: 상태 매우 오래됨 → 금지
 - `cassandra`: 상태 Deprecated → 금지
 - `bigtable`: 상태 Deprecated → 금지
@@ -68,7 +68,7 @@ schema_config:
 #### 주의사항
 
 - 1\. `from` 날짜는 반드시 미래 → 과거 날짜 사용 시 데이터 손실 위험
-- 2\. 여유 시간 확보 필요 → 최소 24시간 이후 날짜 권장(모든 인스턴스가 새 설정을 수신할 시간 확보 목적)
+- 2\. 모든 인스턴스가 새 설정을 받을 시간 필요 → 최소 24시간 이후 날짜 권장
 - 3\. 모든 컴포넌트 동시 업데이트 필요 → Ingester, Querier, Compactor 전체 적용
 
 #### TSDB Shipper 구성
@@ -313,7 +313,7 @@ storage_config:
 - 일부 구성 옵션 제거
 - ingester WAL 형식 호환성 (재시작 시 비워질 수 있음)
 
-- 각 버전별 [업그레이드 가이드](https://grafana.com/docs/loki/latest/setup/upgrade/) 반드시 참고 필요
+- 버전별 [업그레이드 가이드](https://grafana.com/docs/loki/latest/setup/upgrade/) 확인 필수
 
 <a id="클러스터-간-데이터-이동"></a>
 
@@ -478,10 +478,10 @@ storage_config:
 <a id="개요"></a>
 ### 개요
 
-Loki에 저장한 로그는 Grafana에서 조회하고 시각화한다. 일회성 탐색에는 Explore를, 반복해서 확인할 화면에는 Dashboards를 사용하며, 알림과 다른 시그널로의 연결도 구성할 수 있다.
+Loki에 저장한 로그는 Grafana에서 조회하고 시각화한다. 용도에 따라 다음 기능을 사용한다.
 
-- Explore: 임시 쿼리 및 탐색
-- Dashboards: 패널과 변수로 구성된 대시보드
+- Explore: 일회성 쿼리 및 탐색
+- Dashboards: 반복해서 확인할 화면을 패널과 변수로 구성
 - Alerting: LogQL 기반 알림
 - Drilldown: 메트릭 → 트레이스 → 로그 연결
 
@@ -575,7 +575,7 @@ secureJsonData:
 
 #### 쿼리 빌더
 
-쿼리 빌더에서는 라벨, 필터, 파서, 연산자를 UI에서 선택해 쿼리를 작성한다. LogQL 문법을 몰라도 이 선택 과정을 통해 쿼리를 만들 수 있다.
+쿼리 빌더에서는 라벨, 필터, 파서, 연산자를 UI에서 선택하므로 LogQL 문법을 몰라도 쿼리를 만들 수 있다.
 
 #### Logs 패널 기능
 
@@ -772,7 +772,7 @@ sum by (le) (
 {{labels.app}} 배포 완료
 ```
 
-- 이렇게 설정 → 모든 패널에 배포 시점이 세로선으로 표시됨
+- 설정하면 모든 패널에 배포 시점이 세로선으로 표시됨
 
 #### 활용 예
 

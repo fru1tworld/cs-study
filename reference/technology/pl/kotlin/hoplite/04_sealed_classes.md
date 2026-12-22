@@ -16,7 +16,7 @@
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#sealed-classes
 
-Hoplite는 사용 가능한 설정 키를 sealed class 구현 중 하나의 파라미터와 맞춰 볼 수 있는 경우 sealed class를 지원한다. 예를 들어 sealed class의 구현으로 설정 계층을 만들어 보자.
+Hoplite는 사용 가능한 설정 키를 sealed class 구현 중 하나의 파라미터와 맞춰 볼 수 있는 경우 sealed class를 지원한다. 다음은 sealed class의 구현으로 설정 계층을 만든 예다.
 
 ```kotlin
 sealed class Database {
@@ -27,7 +27,7 @@ sealed class Database {
 data class TestConfig(val databases: List<Database>)
 ```
 
-이 정의에서 Hoplite가 `host`, `port`, `index`를 만나면 `Elasticsearch` 인스턴스를 만들어야 한다는 것이 분명하다. 마찬가지로 설정 키가 `host`, `port`, `schema`, `table`이라면 `Postgres` 구현을 써야 한다. 키가 어떤 구현과도 맞지 않으면 설정 로딩이 실패한다. 키가 여러 구현과 맞으면 처음 맞는 구현을 쓴다.
+이 정의에서 설정 키가 `host`, `port`, `index`이면 Hoplite는 `Elasticsearch` 인스턴스를 만들고, `host`, `port`, `schema`, `table`이면 `Postgres` 구현을 쓴다. 키가 어떤 구현과도 맞지 않으면 설정 로딩이 실패한다. 키가 여러 구현과 맞으면 처음 맞는 구현을 쓴다.
 
 예를 들어 다음 YAML 설정 파일을 쓸 수 있다.
 
@@ -61,7 +61,7 @@ TestConfig(
 
 > 원문: https://github.com/sksamuel/hoplite/blob/v3.0.7/README.md#objects-in-sealed-classes
 
-Hoplite는 sealed class 안의 object도 지원한다. 데이터베이스 정의에 `Embedded`라는 object 하위 타입을 추가해 보자.
+Hoplite는 sealed class 안의 object도 지원한다. 다음은 데이터베이스 정의에 `Embedded`라는 object 하위 타입을 추가한 것이다.
 
 ```kotlin
 sealed class Database {

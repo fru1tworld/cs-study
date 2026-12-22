@@ -13,7 +13,7 @@ Shardcake는 여러 서버에 엔티티(entity)를 분산하고, 각 엔티티�
 
 ## 2. 간단한 사용 사례
 
-사용자(user)가 길드(guild)에 가입하는 멀티플레이어 게임을 만든다고 가정하자. 게임이 성공하면 부하도 늘어날 테니 여러 서버로 확장(scale out)할 수 있어야 한다. 그런데 정원이 30명인 길드에 이미 29명이 있고, 두 사용자가 동시에 가입을 시도하면 어떻게 될까?
+사용자(user)가 길드(guild)에 가입하는 멀티플레이어 게임을 만든다고 가정하자. 게임이 성공하면 부하도 늘어날 테니 여러 서버로 확장(scale out)할 수 있어야 한다. 그런데 정원이 30명인 길드에 이미 29명이 있을 때 두 사용자가 동시에 가입을 시도하면 문제가 생길 수 있다.
 
 - ![naive diagram](https://devsisters.github.io/shardcake/usecase1.png)
 
@@ -50,12 +50,10 @@ def joinGuild(guildId: GuildId): ZIO[Context, Throwable, GuildState] =
 
 ## 3. 용어(Terminology)
 
-- 더 나아가기 전에 몇 가지 용어를 정의
-
 - 엔티티(entity): ID로 지정할 수 있는 작은 메시지 핸들러
   - 예를 들어 `User A`나 `Guild B`가 엔티티이며, 이때 `User`와 `Guild`는 엔티티 타입(entity type)이라 함
 - 파드(pod): 엔티티를 호스팅할 수 있는 애플리케이션 서버
-  - 엔티티는 보통 여러 파드에서 실행되지만 하나의 엔티티는 한 시점에 하나의 파드에서만 실행 → 같은 엔티티가 서로 다른 두 파드에서 동시에 실행되는 일은 없음
+  - 엔티티는 보통 여러 파드에서 실행되지만 하나의 엔티티는 한 시점에 하나의 파드에서만 실행
 - 샤드(shard): 항상 같은 파드에 위치하는 엔티티의 논리적 그룹
   - 엔티티는 수백만 개가 될 수 있음 → 엔티티-파드 매핑을 수백만 개 유지하는 대신 엔티티를 샤드로 묶어 적당한 크기의 샤드-파드 매핑만 유지
 
@@ -65,7 +63,7 @@ def joinGuild(guildId: GuildId): ZIO[Context, Throwable, GuildState] =
 
 ## 4. 핵심 구성 요소(Key Components)
 
-- Shardcake는 두 가지 주요 구성 요소로 구성
+- Shardcake는 두 가지 주요 구성 요소로 이루어짐
 
 - Shard Manager: 인스턴스 하나만 실행되면 되는 독립 구성 요소 → 샤드를 파드에 할당하는 일을 담당
 - 엔티티(Entities): 애플리케이션 서버에서 실행되며 자신에게 전달된 메시지를 처리
@@ -129,7 +127,7 @@ object ShardManagerApp extends ZIOAppDefault {
 
 ### 엔티티 동작(Entity Behavior)
 
-Shard Manager가 준비됐으니 이제 엔티티가 받을 메시지와 그 메시지를 처리할 동작을 정의한다. 앞의 길드(Guild)를 모델로 삼아 가입과 탈퇴를 구현한다.
+Shard Manager를 준비한 다음에는 엔티티가 받을 메시지와 그 메시지를 처리할 동작을 정의한다. 앞의 길드(Guild)를 모델로 삼아 가입과 탈퇴를 구현한다.
 
 - 먼저 다음 의존성 필요
 
@@ -183,7 +181,7 @@ def handleMessage(state: Ref[Set[String]], message: GuildMessage): RIO[Sharding,
   }
 ```
 
-- 이제 엔티티가 생성될 때 빈 상태에서 출발하는 동작을 만들 준비 완료
+- 이 함수를 사용해 엔티티가 생성될 때 빈 상태에서 출발하는 동작을 정의
 
 ```scala
 def behavior(entityId: String, messages: Queue[GuildMessage]): RIO[Sharding, Nothing] =
@@ -236,8 +234,7 @@ def run: Task[Unit] =
   )
 ```
 
-- 이제 프로그램 실행 가능
-  - 길드에 `Join` 메시지 6개를 차례로 전송하고 결과를 출력
+- 프로그램을 실행하면 길드에 `Join` 메시지 6개를 차례로 전송하고 결과를 출력
 
 ```
 Success(Set(user1))
@@ -290,7 +287,7 @@ Failure(java.lang.Exception: Guild is already full!)
 
 > - Akka에서는 모든 애플리케이션 서버가 **클러스터의 일부여야** 함 → 설정이 까다롭고 온갖 종류의 장애에 민감. Shardcake에서는 Shard Manager가 외부 구성 요소이고 파드 상태 감시를 Kubernetes 같은 시스템에 위임 → 이런 문제 없음.
 
-> - Akka는 단순한 샤딩 라이브러리를 훨씬 넘어서는 사실상 기능이 아주 많은 프레임워크 전체. 반면 Shardcake는 훨씬 **단순하고 모듈화**되어 있어 파드 간 메시징 프로토콜을 비롯한 여러 요소를 직접 커스터마이징 가능.
+> - Akka는 샤딩 라이브러리에 그치지 않고 기능이 아주 많은 프레임워크 전체에 해당. 반면 Shardcake는 훨씬 **단순하고 모듈화**되어 있어 파드 간 메시징 프로토콜을 비롯한 여러 요소를 직접 커스터마이징 가능.
 
 > - Akka는 **상용 지원**(commercial support)을 제공하는 [Lightbend](https://www.lightbend.com)가 뒷받침하는 반면, Shardcake는 [Devsisters](https://www.devsisters.com)와 **ZIO 커뮤니티**가 뒷받침.
 

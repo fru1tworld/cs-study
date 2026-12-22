@@ -14,7 +14,7 @@
 
 > 원문: https://rocq-prover.org/doc/v9.1/refman/addendum/type-classes.html
 
-이 문서는 사용자가 작성하는 풍부한 표면 언어가 핵심 CIC term으로 변환되는 과정을 정리한다.
+이 문서는 사용자가 작성하는 표면 언어가 핵심 CIC term으로 변환되는 과정을 정리한다.
 
 ## command 처리 단계
 
@@ -99,7 +99,7 @@ Definition head_or {A} (d : A) (xs : list A) : A :=
 
 ## notation
 
-notation은 기존 term을 읽기 쉬운 custom syntax로 연결한다. notation을 정의할 때 다루는 핵심 요소는 다음과 같다.
+notation은 기존 term을 읽기 쉬운 custom syntax로 연결한다. notation을 정의할 때는 다음 요소를 다룬다.
 
 - precedence level
 - associativity

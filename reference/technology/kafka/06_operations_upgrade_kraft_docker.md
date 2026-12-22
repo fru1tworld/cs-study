@@ -11,7 +11,7 @@
 
 - 토픽 생성
 
-  - `kafka-topics.sh`를 사용하여 파티션과 복제 계수를 지정하여 토픽을 생성함:
+  - `kafka-topics.sh`에 파티션 수와 복제 계수를 지정하여 토픽을 생성함:
 
   ```bash
   bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic my_topic_name \
@@ -22,7 +22,7 @@
   - 복제 계수(Replication factor): 데이터 중복성을 제어함
     - 복제 계수 3은 데이터 손실 없이 브로커 2개의 동시 장애를 허용함
   - 파티션 수: 데이터 샤딩과 컨슈머 병렬성을 결정함
-    - 폴더 이름의 최대 길이(255자) 제약으로 인해 토픽 이름은 최대 249자로 제한됨
+    - 폴더 이름이 최대 255자이므로 토픽 이름은 최대 249자로 제한됨
 
 - 토픽 수정
 
@@ -92,7 +92,7 @@
   broker.rack=my-rack-id
   ```
 
-  - 이를 통해 개별 브로커 장애뿐 아니라 전체 랙 장애에 대한 내결함성도 확보할 수 있음
+  - 개별 브로커 장애뿐 아니라 랙 전체의 장애도 견딜 수 있음
 
 #### 1.3 컨슈머 그룹 관리
 
@@ -309,7 +309,7 @@ bin/kafka-configs.sh --describe --bootstrap-server localhost:9092 --entity-type 
 
   - 1\. 완료 후 즉시 스로틀 제거 (`--verify` 통해)
   - 2\. ConsumerLag 메트릭으로 복제 진행 상황 모니터링
-  - 3\. 진행 유지를 위해 스로틀이 들어오는 쓰기 속도를 초과하도록 보장
+  - 3\. 복제가 계속 진행되도록 스로틀을 들어오는 쓰기 속도보다 높게 유지
 
 #### 1.8 쿼터 설정
 
@@ -412,13 +412,13 @@ bin/kafka-configs.sh --describe --bootstrap-server localhost:9092 --entity-type 
 #### 2.3 높은 지연 시간 WAN 연결
 
 - 원격 클러스터를 대상으로 읽기/쓰기를 수행할 수 있지만 추가 지연이 발생함
-  - Kafka의 프로듀서, 컨슈머 배치 메커니즘은 "높은 지연 시간 연결에서도 높은 처리량"을 달성할 수 있게 해줌
+  - Kafka의 프로듀서와 컨슈머는 배치로 처리하므로 "높은 지연 시간 연결에서도 높은 처리량"을 달성할 수 있음
 
-- WAN 링크에서 성능을 최적화하려면 `socket.send.buffer.bytes`와 `socket.receive.buffer.bytes` 설정을 사용하여 프로듀서, 컨슈머, 브로커의 TCP 소켓 버퍼 크기를 늘려야 함
+- WAN 링크에서 성능을 최적화하려면 `socket.send.buffer.bytes`와 `socket.receive.buffer.bytes`로 프로듀서, 컨슈머, 브로커의 TCP 소켓 버퍼 크기를 늘려야 함
 
 #### 2.4 안티패턴 경고
 
-- "높은 지연 시간 WAN 링크로 연결된 여러 데이터센터에 걸친 단일 Kafka 클러스터" 구성은 복제 지연 및 가용성 문제로 인해 명시적으로 권장하지 않음
+- "높은 지연 시간 WAN 링크로 연결된 여러 데이터센터에 걸친 단일 Kafka 클러스터" 구성은 복제 지연과 가용성 문제가 있어 명시적으로 권장하지 않음
 
 <a id="3-지리적-복제-클러스터-간-데이터-미러링"></a>
 
@@ -426,7 +426,7 @@ bin/kafka-configs.sh --describe --bootstrap-server localhost:9092 --entity-type 
 
 #### 3.1 개요
 
-Kafka의 지리적 복제 기능은 "개별 Kafka 클러스터, 데이터센터, 지리적 지역의 경계를 넘는 데이터 흐름"을 정의할 수 있게 한다. 이 복제를 담당하는 MirrorMaker 2는 Kafka Connect 프레임워크 위에 구축된 도구로, 서로 다른 Kafka 환경 사이에서 데이터를 스트리밍 방식으로 복제한다.
+Kafka의 지리적 복제 기능으로 "개별 Kafka 클러스터, 데이터센터, 지리적 지역의 경계를 넘는 데이터 흐름"을 정의할 수 있다. 이 복제를 담당하는 MirrorMaker 2는 Kafka Connect 프레임워크 위에 구축된 도구로, 서로 다른 Kafka 환경 사이에서 데이터를 스트리밍 방식으로 복제한다.
 
 #### 3.2 주요 기능
 
@@ -619,11 +619,11 @@ kill <MirrorMaker pid>
 
 #### 3.11 중요한 모범 사례
 
-- 원격에서 소비, 로컬에서 생산: Kafka 프로듀서는 일반적으로 Kafka 컨슈머보다 불안정하거나 지연이 높은 네트워크 연결에서 더 큰 어려움을 겪으므로, 지연 시간을 최소화하기 위해 MirrorMaker 프로세스를 대상 클러스터 가까이에 배치함
+- 원격에서 소비, 로컬에서 생산: 네트워크 연결이 불안정하거나 지연이 높으면 일반적으로 Kafka 컨슈머보다 프로듀서가 더 큰 어려움을 겪으므로, 지연 시간을 최소화하기 위해 MirrorMaker 프로세스를 대상 클러스터 가까이에 배치함
 
-- 설정 일관성: 동일한 클러스터를 대상으로 하는 복제 흐름 간에 MirrorMaker 설정을 일관되게 유지하여 충돌을 방지함
+- 설정 일관성: 동일한 클러스터를 대상으로 하는 복제 흐름끼리는 MirrorMaker 설정을 일관되게 유지하여 충돌을 방지함
 
-- 컨슈머 그룹 테스트: 콘솔 컨슈머 그룹은 기본적으로 복제 대상에서 제외되므로, 이 그룹으로 복제를 테스트하려면 `groups.exclude`를 수정해야 한다.
+- 컨슈머 그룹 테스트: 콘솔 컨슈머 그룹은 기본적으로 복제 대상에서 제외되므로, 이 그룹으로 복제를 테스트하려면 `groups.exclude`를 수정해야 함
 
 #### 3.12 모니터링
 
@@ -657,7 +657,7 @@ kill <MirrorMaker pid>
 
 - "고도로 확장 가능한 이벤트 스트리밍 플랫폼인 Kafka는 다수의 조직에서 중추 시스템으로 활용되며, 다양한 팀과 사업 부문의 수많은 시스템 및 애플리케이션을 실시간으로 연결함."
 
-- 멀티 테넌시는 6가지 핵심 영역을 포함함:
+- 멀티 테넌시는 6가지 영역으로 나뉨:
 - 1\. 사용자 공간 생성
 - 2\. 토픽 설정
 - 3\. 클러스터/토픽 보안
@@ -667,8 +667,8 @@ kill <MirrorMaker pid>
 
 #### 4.2 토픽 명명을 통한 사용자 공간 생성
 
-- Kafka 관리자는 보안 제어와 결합된 계층적 토픽 명명 체계를 통해 격리된 테넌트 환경을 구축함
-  - 일반적으로 사용되는 두 가지 명명 방식은 다음과 같음:
+- Kafka 관리자는 계층적 토픽 명명 체계와 보안 제어를 함께 사용해 격리된 테넌트 환경을 구축함
+  - 일반적인 명명 방식은 두 가지임:
 
 - 팀/조직 단위별:
 - 패턴: `<organization>.<team>.<dataset>.<event-name>`
@@ -689,11 +689,11 @@ kill <MirrorMaker pid>
 
 - "관리자는 종종 `retention.bytes`(크기) 및 `retention.ms`(시간)와 같은 설정으로 토픽에 데이터가 저장되는 양과 기간을 제어하는 데이터 보존 정책을 정의해야 함."
 
-- 이 접근 방식은 스토리지 소비를 제한하고 법적 규정 준수(GDPR)를 지원함
+- 보존 정책은 스토리지 사용량을 제한하고 법적 규정(GDPR) 준수를 지원함
 
 #### 4.4 보안: 인증, 권한 부여, 암호화
 
-- 세 가지 핵심 보안 범주가 적용됨:
+- 보안은 세 가지 범주로 나뉨:
 
 - 1\. 암호화
 - 브로커-클라이언트 간, 브로커 간, 선택적 도구 간 데이터 보호
@@ -736,11 +736,11 @@ kill <MirrorMaker pid>
 
 - "Kafka는 실패한 인증 시도 속도, 요청 지연 시간, 컨슈머 지연, 총 컨슈머 그룹 수, 이전 섹션에서 설명한 쿼터에 대한 메트릭 등 광범위한 메트릭을 지원함."
 
-- 주요 메트릭 예시: JMX 메트릭 `kafka.log.Log.Size.<TOPIC-NAME>`을 사용하여 토픽-파티션 크기를 추적하고 스토리지 초과에 대해 알림을 설정함
+- 주요 메트릭 예시: JMX 메트릭 `kafka.log.Log.Size.<TOPIC-NAME>`을 사용하여 토픽-파티션 크기를 추적하고 스토리지 초과 알림을 설정함
 
 #### 4.7 멀티 테넌시와 지리적 복제
 
-- Kafka는 재해 복구 및 테넌트 간 시나리오를 위한 클러스터 간 데이터 공유를 가능하게 함
+- 재해 복구나 테넌트 간 시나리오를 위해 클러스터 간에 데이터를 공유할 수 있음
   - 구현 세부 사항은 지리적 복제 문서 참조
 
 #### 4.8 추가 고려사항: 데이터 계약
@@ -763,8 +763,7 @@ kill <MirrorMaker pid>
 #### 5.2 권장 사항
 
 - "성능, 효율성 및 지원 측면에서 가장 최근의 LTS 릴리스(작성 시점 기준 Java 21)"가 선호됨
-  - 또한 보안을 위해 최신 패치 버전을 실행해야 함
-  - 이전 버전은 종종 공개된 취약점을 포함하고 있음
+  - 이전 버전에는 공개된 취약점이 있는 경우가 많으므로 보안을 위해 최신 패치 버전을 실행해야 함
 
 #### 5.3 권장 JVM 인수
 
@@ -777,7 +776,7 @@ kill <MirrorMaker pid>
 -XX:MaxMetaspaceFreeRatio=80 -XX:+ExplicitGCInvokesConcurrent
 ```
 
-- 이러한 인수는 프로덕션 클러스터에서 초당 1회 미만의 Young GC와 함께 약 21ms GC 일시 중지 시간(90번째 백분위수)을 달성함
+- 이 인수를 사용한 프로덕션 클러스터에서는 Young GC가 초당 1회 미만으로 발생하고, GC 일시 중지 시간(90번째 백분위수)은 약 21ms임
 
 <a id="6-하드웨어-및-os"></a>
 
@@ -795,8 +794,8 @@ kill <MirrorMaker pid>
 #### 6.2 운영 체제 지원
 
 - Kafka는 Linux 및 Solaris를 포함한 Unix 계열 시스템에서 안정적으로 동작함
-  - Windows는 개선 가능성이 있으나 아직 완전한 지원이 부족함
-  - 몇 가지 핵심 설정을 제외하면 OS 수준의 튜닝은 최소한으로 충분함
+  - Windows는 개선 가능성이 있으나 아직 완전히 지원되지 않음
+  - 아래의 몇 가지 설정을 제외하면 OS 수준의 튜닝은 거의 필요하지 않음
 
 #### 6.3 OS 수준 설정
 
@@ -804,7 +803,7 @@ kill <MirrorMaker pid>
   - Kafka는 로그 세그먼트와 네트워크 연결에 파일 디스크립터를 사용함
   - 파티션이 많은 브로커는 "(파티션 수) × (파티션 크기 / 세그먼트 크기)" + 연결 수만큼의 디스크립터가 필요함
 
-- 소켓 버퍼 크기: 데이터센터 간 고성능 데이터 전송을 가능하게 하려면 최대 소켓 버퍼 크기를 늘림
+- 소켓 버퍼 크기: 데이터센터 간 데이터 전송 성능을 높이려면 최대 소켓 버퍼 크기를 늘림
 
 - 메모리 매핑 (vm.max_map_count): Linux 기본값은 약 65,535로, 파티션 수가 많은 환경에는 부족함
   - 각 로그 세그먼트는 맵 영역 2개를 필요로 하므로, 파티션 50,000개는 맵 영역 100,000개 이상을 요구하며 이를 초과하면 OutOfMemoryError가 발생함
@@ -816,7 +815,7 @@ kill <MirrorMaker pid>
   - 파티션은 디렉토리 간에 라운드 로빈 방식으로 분산됨
 
 - RAID는 부하 분산 효과가 있지만 쓰기 처리량과 사용 가능한 공간을 줄임
-  - RAID 재구축은 I/O를 집중적으로 사용하므로 사실상 서버를 일시적으로 비활성화하여 실제 가용성 이점을 제한함
+  - RAID 재구축은 I/O를 집중적으로 사용해 그동안 서버가 사실상 비활성화되므로 실제 가용성 이점은 제한적임
 
 #### 6.5 플러시 관리
 
@@ -833,19 +832,19 @@ kill <MirrorMaker pid>
   - XFS는 최적화된 EXT4 구성 대비 "160ms 대 250ms+"로 우수한 성능을 보이며 디스크 성능 변동도 적음
 
 - 마운트 옵션 (모든 파일시스템):
-- `noatime`: 액세스 시간 업데이트를 비활성화하여 Kafka 작업에 영향을 주지 않으면서 불필요한 쓰기를 제거
+- `noatime`: 액세스 시간 업데이트를 비활성화하여 불필요한 쓰기를 제거하며 Kafka 작업에는 영향을 주지 않음
 
 - XFS:
-- 기본 튜닝이 필요 없음; 자동 튜닝이 대부분의 최적화 처리
-- 선택 사항: `largeio`(최소한의 실용적 효과) 및 `nobarrier`(배터리 지원 캐시용)
+- 자동 튜닝이 대부분의 최적화를 처리하므로 기본 튜닝이 필요 없음
+- 선택 사항: `largeio`(실제 효과는 미미함) 및 `nobarrier`(배터리 지원 캐시용)
 
 - EXT4 (성능을 위해 튜닝 필요):
-- `data=writeback`: 지연 시간을 크게 줄이기 위해 순서 제약 제거
-- 저널링 비활성화로 쓰기 지연 시간 급증 감소 (재부팅이 느려질 수 있음)
+- `data=writeback`: 순서 제약을 제거하여 지연 시간을 크게 줄임
+- 저널링 비활성화: 쓰기 지연 시간의 급증을 줄임 (재부팅이 느려질 수 있음)
 - `commit=num_secs`: 높은 값은 처리량 향상; 낮은 값은 충돌 시 데이터 손실 감소
 - `nobh`: 처리량과 지연 시간 향상
 - `delalloc`: 순차 쓰기와 처리량 최적화
-- `fast_commit`: Linux 5.10+에서 사용 가능, 지연 시간이 감소된 경량 저널링 제공
+- `fast_commit`: Linux 5.10+에서 사용 가능, 지연 시간이 더 짧은 경량 저널링 제공
 
 <a id="7-모니터링"></a>
 
@@ -855,7 +854,7 @@ kill <MirrorMaker pid>
 
 - Kafka는 서버 측에 Yammer Metrics, 클라이언트 측에 Kafka Metrics를 사용하며, 두 방식 모두 JMX를 통해 메트릭을 노출하고 외부 모니터링 시스템용 플러그인 리포터를 지원함
 
-- 핵심 원칙: "모든 Kafka 속도 메트릭에는 접미사 `-total`이 있는 해당 누적 카운트 메트릭이 있음."
+- 명명 규칙: "모든 Kafka 속도 메트릭에는 접미사 `-total`이 있는 해당 누적 카운트 메트릭이 있음."
 
 #### 7.2 중요 모니터링 메트릭
 
@@ -921,7 +920,7 @@ kill <MirrorMaker pid>
 - KRaft 클러스터: 쿼럼 상태, 메타데이터 버전, 컨트롤러 메트릭
 - Streams 애플리케이션: 스레드 상태, 태스크 메트릭, 프로세서 노드 지연 시간, 상태 저장소 작업
 
-- JMX 메트릭 이름은 `kafka.server:type=BrokerTopicMetrics,name=MessagesInPerSec`와 같은 패턴을 따라 표준 모니터링 플랫폼과의 통합을 가능하게 함
+- JMX 메트릭 이름은 `kafka.server:type=BrokerTopicMetrics,name=MessagesInPerSec`와 같은 패턴을 따르므로 표준 모니터링 플랫폼과 통합할 수 있음
 
 <a id="8-kraft"></a>
 
@@ -933,24 +932,24 @@ KRaft(Kafka Raft)는 ZooKeeper를 대신해 Kafka 클러스터의 메타데이�
 
 #### 8.2 프로세스 역할 설정
 
-- KRaft 모드의 Kafka 서버는 세 가지 구별되는 역할로 구성할 수 있음:
+- KRaft 모드의 Kafka 서버는 세 가지 역할 중 하나로 구성할 수 있음:
 
 - 브로커 전용: `process.roles=broker` - 메시지 생산 및 소비 처리
 - 컨트롤러 전용: `process.roles=controller` - 클러스터 메타데이터 관리
 - 결합: `process.roles=broker,controller` - 두 기능 모두 수행
 
-> "결합 서버는 개발 환경과 같은 소규모 사용 사례에 대해 운영하기가 더 간단"하지만 컨트롤러 격리 감소로 인해 "중요한 배포 환경에서는 결합 모드가 권장되지 않음."
+> "결합 서버는 개발 환경과 같은 소규모 사용 사례에 대해 운영하기가 더 간단"하지만 컨트롤러가 덜 격리되므로 "중요한 배포 환경에서는 결합 모드가 권장되지 않음."
 
 #### 8.3 컨트롤러 아키텍처
 
 - 쿼럼 설정
 
   - 컨트롤러는 메타데이터 쿼럼에 참여함
-    - 권장 구성은 3개 또는 5개의 컨트롤러를 사용함:
+    - 컨트롤러는 3개 또는 5개를 권장함:
   - 3개의 컨트롤러: 1개의 동시 장애 허용
   - 5개의 컨트롤러: 2개의 동시 장애 허용
 
-  - 모든 서버는 `controller.quorum.bootstrap.servers` 속성을 통해 활성 컨트롤러를 발견해야 함:
+  - 모든 서버는 `controller.quorum.bootstrap.servers` 속성으로 활성 컨트롤러를 찾아야 함:
 
   ```properties
   controller.quorum.bootstrap.servers=host1:port1,host2:port2,host3:port3
@@ -971,12 +970,12 @@ KRaft(Kafka Raft)는 ZooKeeper를 대신해 Kafka 클러스터의 메타데이�
 
 - 정적 쿼럼 (레거시):
 - `controller.quorum.voters` 설정 필요
-- 모든 컨트롤러 세부 정보가 모든 노드 설정에 하드코딩됨
-- `kraft.version=0`과 연관
+- 모든 컨트롤러의 세부 정보를 모든 노드의 설정에 하드코딩함
+- `kraft.version=0`에 해당
 
 - 동적 쿼럼 (권장):
-- 대신 `controller.quorum.bootstrap.servers` 사용
-- 설정 파일 업데이트 없이 컨트롤러 멤버십 변경 허용
+- `controller.quorum.voters` 대신 `controller.quorum.bootstrap.servers` 사용
+- 설정 파일을 업데이트하지 않고 컨트롤러 멤버십 변경 가능
 - `kraft.version=1` 필요 (Kafka 4.1+)
 
 - 쿼럼 유형 확인:
@@ -1000,7 +999,7 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
     --standalone --config config/controller.properties
   ```
 
-  - 이 명령은 meta.properties 파일과 해당 노드를 유일한 쿼럼 투표자로 설정하는 제어 레코드가 포함된 초기 스냅샷을 생성함
+  - 이 명령은 meta.properties 파일과 초기 스냅샷을 생성하며, 스냅샷에는 해당 노드를 유일한 쿼럼 투표자로 설정하는 제어 레코드가 포함됨
 
 - 다중 컨트롤러 부트스트랩
 
@@ -1046,7 +1045,7 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
     upgrade --release-version 4.1
   ```
 
-  - 또는 KRaft만 특별히 업그레이드:
+  - 또는 KRaft 버전만 업그레이드:
 
   ```bash
   bin/kafka-features.sh --bootstrap-server localhost:9092 \
@@ -1077,7 +1076,7 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
   bin/kafka-metadata-quorum.sh describe --replication
   ```
 
-  - 따라잡으면 추가함:
+  - 새 노드가 복제를 따라잡으면 컨트롤러로 추가함:
 
   ```bash
   bin/kafka-metadata-quorum.sh --command-config config/controller.properties \
@@ -1145,8 +1144,8 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
 
 #### 8.9 배포 모범 사례
 
-- 1\. 역할 분리: `process.roles`를 `broker` 또는 `controller` 중 하나로 설정, 둘 다 아님 (개발 제외)
-- 2\. 중복성: 3개 이상의 컨트롤러 사용; `N`개의 장애 허용을 위해 `2N + 1`개의 컨트롤러 배포
+- 1\. 역할 분리: `process.roles`를 `broker` 또는 `controller` 중 하나로만 설정하고 둘을 함께 지정하지 않음 (개발 환경 제외)
+- 2\. 중복성: 3개 이상의 컨트롤러 사용; `N`개의 장애를 허용하려면 `2N + 1`개의 컨트롤러 배포
 - 3\. 리소스 할당: 각 컨트롤러의 메타데이터 로그 디렉토리에 5GB 메모리와 5GB 디스크 공간 할당
 - 4\. 하드웨어: 최적의 구성을 위해 하드웨어 및 OS 문서 참조
 
@@ -1157,10 +1156,10 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
 
 #### 8.11 ZooKeeper 대비 주요 개선 사항
 
-- ZooKeeper에 대한 외부 의존성 제거
-- 설정 변경 없이 동적 컨트롤러 확장 가능
-- Raft 합의를 통한 개선된 메타데이터 관리
-- Kafka 클러스터를 위한 더 간단한 운영 모델
+- 외부 시스템인 ZooKeeper에 대한 의존성 제거
+- 설정 변경 없이 컨트롤러를 동적으로 확장 가능
+- Raft 합의로 메타데이터 관리 개선
+- Kafka 클러스터 운영 모델 단순화
 
 <a id="9-계층형-스토리지"></a>
 
@@ -1168,9 +1167,9 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
 
 #### 9.1 아키텍처 및 개요
 
-- Kafka 계층형 스토리지는 데이터 액세스 패턴을 최적화하는 2계층 스토리지 시스템을 구현함
-  - 이 설계는 "Kafka 데이터가 대부분 OS 페이지 캐시를 활용하는 테일 읽기 방식으로 스트리밍 소비된다"는 점을 반영하며, 오래된 데이터는 디스크 액세스가 드물게 발생함
-  - 시스템은 다음 두 계층을 분리함:
+- Kafka 계층형 스토리지는 데이터 액세스 패턴에 맞춰 스토리지를 두 계층으로 나눔
+  - 이 설계는 "Kafka 데이터가 대부분 OS 페이지 캐시를 활용하는 테일 읽기 방식으로 스트리밍 소비된다"는 점을 반영하며, 오래된 데이터를 읽기 위한 디스크 액세스는 드물게 발생함
+  - 두 계층은 다음과 같음:
 
 - 로컬 계층: 로컬 디스크의 전통적인 브로커 기반 스토리지
 - 원격 계층: 완료된 로그 세그먼트를 위한 외부 시스템(HDFS, S3)
@@ -1187,15 +1186,15 @@ bin/kafka-features.sh --bootstrap-controller localhost:9093 describe
 
 #### 9.3 토픽 수준 설정
 
-- 토픽은 `remote.storage.enable=true`를 통해 명시적 활성화가 필요함
-  - 시스템은 보존 제어를 도입함:
+- 토픽마다 `remote.storage.enable=true`로 명시적으로 활성화해야 함
+  - 보존 설정:
 
 - `local.retention.ms/bytes` - 세그먼트가 원격 스토리지로 이동하기 전 기간/크기
 - `retention.ms/bytes` - 전체 보존 기간 (로컬 값이 설정되지 않은 경우 기본값으로 사용)
 
 #### 9.4 실용적 구현
 
-- 문서에서는 테스트용으로 LocalTieredStorage를 사용하는 빠른 시작을 제공하며, 이는 로컬 디렉토리에서 원격 스토리지를 시뮬레이션함
+- 공식 문서의 빠른 시작은 로컬 디렉토리로 원격 스토리지를 시뮬레이션하는 테스트용 LocalTieredStorage를 사용함
   - 예시:
 
 ```properties
@@ -1211,9 +1210,9 @@ segment.bytes=1048576
 
 - 현재 제약 사항:
 - 압축된 토픽 지원 없음
-- 원격 스토리지에서 페치 요청당 단일 파티션
+- 원격 스토리지에서는 페치 요청당 파티션 하나만 읽음
 - 관리 작업에 클라이언트 버전 3.0+ 필요
-- 프로듀서 스냅샷이 없는 v2.8.0 이전에 생성된 토픽과 호환되지 않음
+- v2.8.0 이전에 생성되어 프로듀서 스냅샷이 없는 토픽과 호환되지 않음
 
 <a id="10-컨슈머-리밸런스-프로토콜"></a>
 
@@ -1224,7 +1223,7 @@ segment.bytes=1048576
 - Apache Kafka 4.0은 차세대 컨슈머 리밸런스 프로토콜(KIP-848)을 정식(GA)으로 도입했음
   - 이 프로토콜은 "완전히 증분적인 설계 덕분에 리밸런스 시간을 줄이면서" 컨슈머 그룹 확장성을 향상시킴
 
-- 두 가지 그룹 유형이 존재함:
+- 그룹 유형은 두 가지임:
 - 컨슈머 그룹: 새 프로토콜 사용
 - 클래식 그룹: 레거시 프로토콜 사용
 
@@ -1243,9 +1242,9 @@ segment.bytes=1048576
 #### 10.3 컨슈머 설정
 
 - 클라이언트는 `group.protocol=consumer`를 사용하여 새 프로토콜을 명시적으로 활성화해야 함
-  - 선택적 `group.remote.assignor` 설정은 서버 측 기본값을 재정의할 수 있음
+  - 선택 설정인 `group.remote.assignor`로 서버 측 기본값을 재정의할 수 있음
 
-- 새로운 구독 방법은 정규식 패턴을 지원함: `subscribe(SubscriptionPattern)` 및 `subscribe(SubscriptionPattern, ConsumerRebalanceListener)`는 RE2J 형식을 사용하여 서버 측에서 패턴을 평가함
+- 새로운 구독 방법은 정규식 패턴을 지원함: `subscribe(SubscriptionPattern)` 및 `subscribe(SubscriptionPattern, ConsumerRebalanceListener)`에 RE2J 형식의 패턴을 전달하면 서버 측에서 평가함
 
 #### 10.4 업그레이드 및 다운그레이드
 
@@ -1253,7 +1252,7 @@ segment.bytes=1048576
   - 그룹이 빌 때 자동으로 프로토콜이 전환됨
 
 - 온라인 방식: 롤링 배포로 무중단 전환이 가능함
-  - 모든 컨슈머가 업데이트(또는 다운그레이드)될 때까지 그룹은 두 프로토콜을 상호 운용함
+  - 모든 컨슈머가 업데이트(또는 다운그레이드)될 때까지 그룹 안에서 두 프로토콜이 상호 운용됨
 
 #### 10.5 제한 사항
 
@@ -1267,7 +1266,7 @@ segment.bytes=1048576
 #### 11.1 개요
 
 - Apache Kafka 4.0은 트랜잭션 프로토콜을 강화하는 트랜잭션 서버 측 방어(KIP-890)를 도입했음
-  - 핵심 개선 사항은 "프로듀서 에포크가 모든 트랜잭션마다 증가하여 각 트랜잭션이 의도한 메시지만 포함하고 중복 메시지가 다음 트랜잭션에 포함되지 않도록 보장"한다는 점임
+  - "프로듀서 에포크가 모든 트랜잭션마다 증가하여 각 트랜잭션이 의도한 메시지만 포함하고 중복 메시지가 다음 트랜잭션에 포함되지 않도록 보장"함
 
 - 이 프로토콜은 `transaction.version` 기능 플래그를 통해 기본적으로 활성화되며, 클러스터 생성 시 또는 기능 도구를 통해 동적으로 구성할 수 있음
 
@@ -1282,10 +1281,9 @@ segment.bytes=1048576
 
 #### 11.3 성능 영향
 
-- 재설계된 프로토콜은 파티션 추가를 단일 서버 측 작업으로 통합하여 오버헤드를 줄이고 기존의 클라이언트-검증 왕복을 제거함
-  - 다만 트레이드오프가 있음
+- 재설계된 프로토콜은 파티션 추가를 단일 서버 측 작업으로 통합하여 오버헤드를 줄이고 기존의 클라이언트-검증 왕복을 제거하지만, 프로듀서가 보고하는 지연 시간은 늘어날 수 있음
 
-기존에는 클라이언트가 `CONCURRENT_TRANSACTIONS` 오류를 받으면 하드코딩된 20ms 백오프 후 재시도했다. 새 프로토콜에서는 서버가 재시도를 내부적으로 처리하므로 프로듀서가 보고하는 지연 시간이 늘어날 수 있다. 대기 시간이 클라이언트 백오프에서 서버 처리 시간으로 옮겨진 것이어서, 커밋까지 걸리는 종단 간 트랜잭션 지연 시간은 변하지 않는다.
+기존에는 클라이언트가 `CONCURRENT_TRANSACTIONS` 오류를 받으면 하드코딩된 20ms 백오프 후 재시도했다. 새 프로토콜에서는 서버가 재시도를 내부적으로 처리한다. 대기 시간이 클라이언트 백오프에서 서버 처리 시간으로 옮겨진 것이어서, 커밋까지 걸리는 종단 간 트랜잭션 지연 시간은 변하지 않는다.
 
 - 구성 가능한 재시도 매개변수:
 - `add.partitions.to.txn.retry.backoff.ms`
@@ -1300,7 +1298,6 @@ segment.bytes=1048576
 - ELR(Eligible Leader Replicas)은 Apache Kafka 4.0에 도입되었으며(4.1에서 기본 활성화) 리더로 승격하기에 안전한 레플리카를 식별하여 복제 신뢰성을 높임
   - 이 기능은 ISR이 `min.insync.replicas` 미만으로 떨어질 때 하이 워터마크 진행을 차단하는 Kafka의 "엄격한 최소 ISR" 규칙을 활용함
 
-- 리더 선택 우선순위:
 - KRaft 컨트롤러는 다음 순서로 리더를 선택함:
 - 1\. 사용 가능한 경우 In-Sync Replica(ISR) 집합에서
 - 2\. ISR이 비어 있으면 적격 리더 레플리카(ELR)에서
@@ -1339,7 +1336,7 @@ segment.bytes=1048576
 
 ### 개요
 
-- 롤링 업그레이드(Rolling Upgrade)를 통해 클러스터 가용성을 유지하면서 새로운 버전으로 업그레이드할 수 있음
+- 롤링 업그레이드(Rolling Upgrade)로 클러스터 가용성을 유지하면서 새 버전으로 업그레이드할 수 있음
 
 ### 1. 업그레이드 경로 개요
 
@@ -1354,7 +1351,7 @@ segment.bytes=1048576
 
 ### 2. 일반 롤링 업그레이드 절차
 
-대부분의 업그레이드에서 표준 절차는 다음과 같다.
+대부분의 업그레이드는 다음 표준 절차를 따른다.
 
 #### 2.1 ZooKeeper 기반 클러스터 (3.x 이하)
 
@@ -1406,7 +1403,7 @@ bin/kafka-features.sh upgrade --metadata 3.9
 
   - 새로운 기능: Queues for Kafka (Share Groups)
 
-  - 4.1.0은 "Queues for Kafka"를 도입하여 Share Groups를 Consumer Groups의 대안으로 제공함
+  - Share Groups를 Consumer Groups의 대안으로 제공함
     - 파티션 할당 없이 협력적으로 레코드를 소비할 수 있음
 
 #### 3.2 4.0.x로 업그레이드
@@ -1533,7 +1530,7 @@ Kafka 2.4.0의 기본 파티셔너는 스티키 할당 전략을 사용하므로
 
 #### 4.1 롤링 클라이언트 업그레이드
 
-- 클라이언트를 개별적으로 종료하고, 코드를 업데이트한 후 재시작하는 방식으로 진행함
+- 클라이언트를 하나씩 종료하고 코드를 업데이트한 후 재시작함
 
 ```bash
 # 1. 클라이언트 종료
@@ -1560,7 +1557,7 @@ Kafka 2.4.0의 기본 파티셔너는 스티키 할당 전략을 사용하므로
 - 0.10.0.0에서 업그레이드하면 메시지마다 타임스탬프 필드가 추가됨
   - 메시지 형식 변환이 대규모로 실행되면 CPU 사용률이 업그레이드 전 20%에서 100%까지 치솟을 수 있음
 
-- Consumer 업그레이드가 완료될 때까지 `log.message.format.version` 업데이트를 늦추면 브로커 측의 비용이 큰 변환을 방지할 수 있음
+- Consumer 업그레이드가 완료될 때까지 `log.message.format.version` 업데이트를 늦추면 브로커에서 비용이 큰 변환이 일어나는 것을 막을 수 있음
 
 #### 5.2 압축 메시지
 
@@ -1571,7 +1568,7 @@ Kafka 2.4.0의 기본 파티셔너는 스티키 할당 전략을 사용하므로
 
 #### 6.1 일반적인 제한
 
-- 대부분의 주요 버전 업그레이드는 프로토콜 버전 업데이트가 완료되면 다운그레이드가 차단됨
+- 대부분의 주요 버전 업그레이드에서는 프로토콜 버전 업데이트를 완료하면 다운그레이드할 수 없음
 
 #### 6.2 KRaft 클러스터 제한
 
@@ -1642,8 +1639,6 @@ Kafka 2.4.0의 기본 파티셔너는 스티키 할당 전략을 사용하므로
 ### 개요
 
 KRaft는 ZooKeeper를 대체하는 Apache Kafka의 메타데이터 관리 시스템이다. 외부 의존성을 없애 운영 복잡성을 줄이고 Kafka 자체의 보안 모델로 관리할 수 있다. 더 많은 파티션을 지원하도록 확장성을 높이며, 컨트롤러 장애 조치 시간도 단축한다.
-
-아래에서는 KRaft의 설정과 업그레이드, 노드 프로비저닝과 운영 방법을 살펴본 뒤 ZooKeeper에서 이전하는 절차를 다룬다.
 
 ### 1. 설정 (Configuration)
 
@@ -1797,7 +1792,7 @@ bin/kafka-metadata-shell.sh --snapshot metadata_log_dir/__cluster_metadata-0/000
 
 - KRaft 모드로 클러스터를 배포할 때 고려할 사항:
 
-- `process.roles`를 `broker` 또는 `controller`로 설정 (프로덕션에서는 둘 다 아님)
+- `process.roles`를 `broker` 또는 `controller` 중 하나로 설정 (프로덕션에서는 둘을 함께 지정하지 않음)
 - 고가용성을 위해 3개 이상의 컨트롤러 권장
 - N개 장애 허용 시 2N+1개 컨트롤러 필요
 - 각 컨트롤러: 약 5GB 메모리, 5GB 메타데이터 로그 디스크 공간 권장
@@ -1814,7 +1809,7 @@ bin/kafka-metadata-shell.sh --snapshot metadata_log_dir/__cluster_metadata-0/000
 
 #### 마이그레이션 단계
 
-- 마이그레이션은 5가지 주요 단계를 거침:
+- 마이그레이션은 5단계를 거침:
 
 - 1\. 초기 단계: 모든 브로커가 ZK 모드, ZK 기반 컨트롤러 운영
 - 2\. 메타데이터 로드: KRaft 쿼럼이 ZooKeeper에서 메타데이터 로드
@@ -1946,7 +1941,7 @@ kafka.security.authorizer.AclAuthorizer → org.apache.kafka.metadata.authorizer
 - 브로커를 KRaft로 마이그레이션: 브로커를 ZK 설정으로 복원하여 2회 재시작, `rmr /controller` 실행
 - 마이그레이션 최종화: 복귀 불가능
 
-> 주의: `/controller` 제거 시 빠르게 수행하여 컨트롤러 없는 시간을 최소화해야 함.
+> 주의: 컨트롤러가 없는 시간을 최소화하려면 `/controller`를 빠르게 제거해야 함.
 
 > 권장 사항: 일부 사용자는 ZooKeeper 클러스터를 유지하면서 1-2주 대기 후 최종화하는 것을 권장함.
 
@@ -1963,7 +1958,7 @@ kafka.security.authorizer.AclAuthorizer → org.apache.kafka.metadata.authorizer
 
 ### 개요
 
-- Apache Kafka는 공식 Docker 이미지를 제공하여 컨테이너 환경에서 Kafka를 배포하고 실행할 수 있음
+- Apache Kafka의 공식 Docker 이미지로 컨테이너 환경에서 Kafka를 배포하고 실행할 수 있음
 
 ### 시스템 요구사항
 
@@ -2005,7 +2000,7 @@ docker run -p 9092:9092 apache/kafka:latest
 
 #### 2. 파일 입력 방식 (File Input)
 
-- 속성 파일이 포함된 로컬 폴더를 Docker 볼륨을 통해 컨테이너에 마운트할 수 있음
+- 속성 파일이 있는 로컬 폴더를 Docker 볼륨으로 컨테이너에 마운트할 수 있음
 
 ```bash
 docker run --volume /path/to/property/folder:/mnt/shared/config -p 9092:9092 apache/kafka:latest
@@ -2034,7 +2029,7 @@ docker run --volume /path/to/property/folder:/mnt/shared/config -p 9092:9092 apa
 
 ### 주요 환경 변수
 
-- KRaft 모드에서 Kafka를 구성하는 데 사용되는 주요 환경 변수:
+- KRaft 모드에서 Kafka를 구성할 때 사용하는 환경 변수:
 
 - `KAFKA_NODE_ID`: 노드 식별자
 - `KAFKA_PROCESS_ROLES`: 노드의 역할 (broker, controller, 또는 둘 다)
@@ -2115,7 +2110,7 @@ IMAGE=apache/kafka:latest docker compose -f docker/examples/docker-compose-files
 
 ### 리스너 설정
 
-- Docker 환경에서 Kafka 리스너를 올바르게 구성하는 것이 중요함:
+- Docker 환경에서는 통신 경로에 맞춰 Kafka 리스너를 구성해야 함:
 
 - `PLAINTEXT`: 컨테이너 호스트 이름을 통한 브로커 간 통신
 - `PLAINTEXT_HOST`: localhost를 통한 클라이언트-브로커 통신
@@ -2123,7 +2118,7 @@ IMAGE=apache/kafka:latest docker compose -f docker/examples/docker-compose-files
 
 ### SSL 구성
 
-- SSL을 사용하여 Kafka를 보안하는 권장 방법:
+- SSL로 Kafka를 보호하는 권장 방법:
 
 - 1\. 시크릿을 컨테이너의 `/etc/kafka/secrets`에 마운트함
 - 2\. SSL 자격 증명을 환경 변수로 제공함
@@ -2145,7 +2140,7 @@ IMAGE=apache/kafka:latest docker compose -f docker/examples/docker-compose-files
 
 ### Log4j 구성
 
-- Docker 환경에서 로깅을 구성할 수 있음:
+- 로깅은 다음 환경 변수로 구성함:
 
 - `KAFKA_LOG4J_ROOT_LOGLEVEL`: 루트 로거 레벨 설정
 - `KAFKA_LOG4J_LOGGERS`: 커스텀 로거를 위한 쉼표로 구분된 속성 쌍
@@ -2163,8 +2158,8 @@ docker run -p 9092:9092 \
 
 #### KRaft 모드 (권장)
 
-- 최신 Kafka 버전은 ZooKeeper 없이 클러스터 조율을 내장 처리하는 KRaft 모드를 지원함
-  - KRaft 모드는 다음과 같은 장점을 제공함:
+- 최신 Kafka 버전은 ZooKeeper 없이 Kafka 자체에서 클러스터를 조율하는 KRaft 모드를 지원함
+  - KRaft 모드의 장점:
 
 - 외부 ZooKeeper 의존성 제거
 - 더 간단한 배포 및 운영

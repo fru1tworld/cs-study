@@ -2,7 +2,7 @@
 
 ## 정렬과 제네릭 컬렉션 헬퍼 (sort/slices/maps/cmp)
 
-Go 1.21 전후로 제네릭 기반의 `slices`, `maps`, `cmp`가 표준 라이브러리에 추가되었다. 이전에 `sort`로 처리하던 정렬, 검색, 비교를 더 짧고 타입 안전하게 작성할 수 있게 된 것이다. 여기서는 네 패키지에서 실무에 자주 쓰는 함수를 살펴본다.
+Go 1.21 전후로 제네릭 기반의 `slices`, `maps`, `cmp`가 표준 라이브러리에 추가되었다. 이 패키지들을 쓰면 이전에 `sort`로 처리하던 정렬, 검색, 비교를 더 짧고 타입 안전하게 작성할 수 있다. 이 문서는 네 패키지에서 실무에 자주 쓰는 함수를 정리한다.
 
 ## sort: 인터페이스 기반 정렬
 
@@ -43,7 +43,7 @@ sort.Sort(words) // [fig kiwi banana]
 
 ### Slice / SliceStable
 
-- 구조체마다 `Interface`를 구현하기 번거로울 때 → `less` 함수만 넘기는 편이 간편함
+- 구조체마다 `Interface`를 구현하기 번거로우면 `less` 함수만 넘겨 정렬 가능
 
 - `Slice(x any, less func(i, j int) bool)`
 - `SliceStable(x any, less func(i, j int) bool)`
@@ -72,7 +72,7 @@ sort.Slice(people, func(i, j int) bool {
 - `Float64s(x []float64)` / `Float64sAreSorted(...)`: float64 슬라이스 정렬(NaN은 맨 앞)
 - `IsSorted(data Interface) bool`: `Interface` 기반 정렬 여부 확인
 
-- Go 1.22부터 이 함수들 내부적으로 `slices` 패키지 호출 → 새 코드에서는 `slices.Sort`를 직접 쓰는 편 권장
+- Go 1.22부터 이 함수들은 내부적으로 `slices` 패키지를 호출 → 새 코드에서는 `slices.Sort`를 직접 쓰는 편을 권장
 
 ### 이진 탐색
 
@@ -274,7 +274,7 @@ for k, v := range maps.All(m) {
 }
 ```
 
-맵 자체에는 순서가 없으므로 정렬된 순회가 필요하면 위처럼 `maps.Keys`로 키를 꺼낸 뒤 `slices.Sort`로 정렬한다. 이 과정을 `slices.Sorted(maps.Keys(m))`로 한 번에 작성할 수도 있다.
+정렬된 순회가 필요하면 위처럼 `maps.Keys`로 키를 꺼낸 뒤 `slices.Sort`로 정렬한다. 이 과정을 `slices.Sorted(maps.Keys(m))`로 한 번에 작성할 수도 있다.
 
 ### 비교와 복사
 
@@ -441,7 +441,7 @@ fmt.Println(r.Intn(100))
 ```
 
 - Go 1.20부터는 `Seed`를 호출하지 않아도 프로그램 시작 시 자동으로 무작위 시드가 설정됨 → 재현 가능한 시퀀스가 필요할 때만 명시적으로 `New(NewSource(seed))`를 쓰면 됨
-- 전역 `rand.Seed(seed)`는 deprecated이며 더 이상 권장되지 않음 → 독립된 생성기가 필요하면 `rand.New`로 별도 인스턴스를 만드는 편이 낫음
+- 전역 `rand.Seed(seed)`는 deprecated → 독립된 생성기가 필요하면 `rand.New`로 별도 인스턴스를 만드는 편이 낫음
 
 ### 정수/실수/순열 생성
 
@@ -462,7 +462,7 @@ rand.Shuffle(len(words), func(i, j int) {
 })
 ```
 
-- `Intn`, `Int31n`, `Int63n`은 `n <= 0`이면 panic한다는 점 주의 필요
+- 주의: `Intn`, `Int31n`, `Int63n`은 `n <= 0`이면 panic함
 
 ### Zipf 분포
 
@@ -496,7 +496,7 @@ type Source interface {
 ```
 
 - `PCG`는 128비트 내부 상태를 가진 빠르고 품질 좋은 범용 생성기 → 대부분의 용도에 기본으로 적합
-- `ChaCha8`은 스트림 암호 기반이라 통계적으로 더 강력 → 다만 패키지 문서는 여전히 "보안이 필요한 용도에는 `crypto/rand`를 쓰라"고 명시
+- `ChaCha8`은 스트림 암호 기반이라 통계적 품질이 더 높음 → 다만 패키지 문서는 여전히 "보안이 필요한 용도에는 `crypto/rand`를 쓰라"고 명시
 - 새 `Rand` 타입은 이 `Source`를 받아 생성: `rand.New(rand.NewPCG(1, 2))`
 
 ### 제네릭 N과 경계 있는 정수 생성
@@ -515,7 +515,7 @@ time.Sleep(d)
 ```
 
 - `N`은 타입 매개변수 덕분에 `int`, `int64`, `time.Duration` 등 어떤 정수 계열 타입에도 그대로 쓸 수 있음 → v1에서 타입마다 다른 함수(`Intn`, `Int63n` ...)를 골라 쓰던 번거로움 제거
-  - 모든 `*N` 계열 함수는 `n <= 0`일 때 panic한다는 점은 v1과 동일
+  - v1과 마찬가지로 모든 `*N` 계열 함수는 `n <= 0`일 때 panic함
 
 ### 실수, 순열 함수
 
@@ -655,7 +655,7 @@ func (l *List) Back() *Element       // 마지막 요소, 없으면 nil
 - `PushFrontList(other *List)`: 다른 리스트를 통째로 앞에 복사
 - `PushBackList(other *List)`: 다른 리스트를 통째로 뒤에 복사
 
-- 모두 새로 생긴 `*Element`(또는 void)를 반환하며, `mark`는 반드시 같은 리스트에 속한 요소여야 함
+- 요소를 하나씩 삽입하는 함수는 새로 생긴 `*Element`를 반환하고 리스트를 통째로 복사하는 함수는 반환값이 없으며, `mark`는 반드시 같은 리스트에 속한 요소여야 함
 
 ### 삭제, 이동 계열 함수
 
@@ -707,7 +707,7 @@ type Interface interface {
 
 - `Less(i, j)`가 "i가 j보다 우선순위가 높은가"를 정의 → 이 순서가 힙의 루트를 결정
 - `Push`/`Pop`은 슬라이스의 맨 끝을 다루도록 구현하는 것이 관례(내부적으로 heap 알고리즘이 앞부분 재배치를 담당)
-- 리시버는 슬라이스 자체를 교체해야 하므로 포인터 리시버(`*IntHeap`)로 구현 필요
+- `Push`/`Pop`은 슬라이스 자체를 교체해야 하므로 포인터 리시버(`*IntHeap`)로 구현해야 함
 
 ### 힙 조작 함수
 
@@ -717,7 +717,7 @@ type Interface interface {
 - `Remove(h Interface, i int) any`: 인덱스 i의 요소를 제거 후 반환, O(log n)
 - `Fix(h Interface, i int)`: 인덱스 i의 값이 바뀐 뒤 힙 불변식을 재확립, O(log n)
 
-- `Fix`는 우선순위 큐에서 항목의 우선순위를 바꿀 때, `Remove` 후 `Push`하는 것보다 저렴하게 재정렬하는 용도로 씀
+- 우선순위 큐에서 항목의 우선순위를 바꿀 때 `Fix`를 쓰면 `Remove` 후 `Push`하는 것보다 적은 비용으로 재정렬 가능
 
 ### 최소 힙 예시
 
