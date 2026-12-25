@@ -50,6 +50,10 @@
 - 추천도: 5/5 
 - 난이도: 5/5
 
+- [상태: 완독] [데이터 중심 애플리케이션 설계 2판](https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=408444308)
+- 추천도: 5/5 
+- 난이도: 5/5
+
 - [상태: 완독] [리팩터링 2판](https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=236186172)
 - 추천도: 2/5 
 - 난이도: 3/5
