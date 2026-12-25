@@ -1,0 +1,6 @@
+name = "SoftwareFoundation"
+version = "0.1.0"
+defaultTargets = ["SoftwareFoundation"]
+
+[[lean_lib]]
+name = "SoftwareFoundation"

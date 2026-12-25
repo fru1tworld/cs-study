@@ -1,0 +1,9 @@
+import SoftwareFoundation.«04_QC».ch00_Preface
+import SoftwareFoundation.«04_QC».ch01_Introduction
+import SoftwareFoundation.«04_QC».ch02_Typeclasses
+import SoftwareFoundation.«04_QC».ch03_QC
+import SoftwareFoundation.«04_QC».ch04_TImp
+import SoftwareFoundation.«04_QC».ch05_QuickChickTool
+import SoftwareFoundation.«04_QC».ch06_QuickChickInterface
+import SoftwareFoundation.«04_QC».ch07_Postscript
+import SoftwareFoundation.«04_QC».ch08_Bib
