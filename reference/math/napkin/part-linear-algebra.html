@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제IV부 선형대수학</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="vector-spaces.html">9 벡터 공간</a></span><span>이전 <a href="compactness.html">8 콤팩트성</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 66--><div class="crosslinks">다음 <a href="vector-spaces.html">9 벡터 공간</a>, 이전 <a href="compactness.html">8 콤팩트성</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x17-105000IV"></span><a href="index.html#QQ2-17-107">제IV부 선형대수학</a></h1>
+<!--l. 66--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">9&nbsp;<a href="vector-spaces.html#x18-1060009">벡터 공간</a></span>
+<br>  <span class="sectionToc">9.1&nbsp;&nbsp;<a href="vector-spaces.html#x18-1070009.1">환과 체의 정의</a></span>
+<br>  <span class="sectionToc">9.2&nbsp;&nbsp;<a href="vector-spaces.html#x18-1080009.2">가군과 벡터 공간</a></span>
+<br>  <span class="sectionToc">9.3&nbsp;&nbsp;<a href="vector-spaces.html#x18-1090009.3">직합</a></span>
+<br>  <span class="sectionToc">9.4&nbsp;&nbsp;<a href="vector-spaces.html#x18-1100009.4">선형 독립, 생성 공간과 기저</a></span>
+<br>  <span class="sectionToc">9.5&nbsp;&nbsp;<a href="vector-spaces.html#x18-1110009.5">선형 사상</a></span>
+<br>  <span class="sectionToc">9.6&nbsp;&nbsp;<a href="vector-spaces.html#x18-1120009.6">행렬이란 무엇인가?</a></span>
+<br>  <span class="sectionToc">9.7&nbsp;&nbsp;<a href="vector-spaces.html#x18-1150009.7">부분공간과 편리한 기저 고르기</a></span>
+<br>  <span class="sectionToc">9.8&nbsp;&nbsp;<a href="vector-spaces.html#x18-1160009.8">재미있는 응용, 라그랑주 보간법</a></span>
+<br>  <span class="sectionToc">9.9&nbsp;&nbsp;<a href="vector-spaces.html#x18-1170009.9">교육에 관한 여담, 수의 배열은 악이다</a></span>
+<br>  <span class="sectionToc">9.10&nbsp;&nbsp;<a href="vector-spaces.html#x18-1180009.10">일반적인 가군에 관해 한마디</a></span>
+<br>  <span class="sectionToc">9.11&nbsp;&nbsp;<a href="vector-spaces.html#x18-1190009.11">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">10&nbsp;<a href="eigen-things.html#x19-12000010">고윳값과 고유벡터를 둘러싼 이야기</a></span>
+<br>  <span class="sectionToc">10.1&nbsp;&nbsp;<a href="eigen-things.html#x19-12100010.1">왜 관심을 가져야 할까</a></span>
+<br>  <span class="sectionToc">10.2&nbsp;&nbsp;<a href="eigen-things.html#x19-12200010.2">가정에 관한 주의 사항</a></span>
+<br>  <span class="sectionToc">10.3&nbsp;&nbsp;<a href="eigen-things.html#x19-12300010.3">고유벡터와 고윳값</a></span>
+<br>  <span class="sectionToc">10.4&nbsp;&nbsp;<a href="eigen-things.html#x19-12400010.4">조르당 표준형</a></span>
+<br>  <span class="sectionToc">10.5&nbsp;&nbsp;<a href="eigen-things.html#x19-12500010.5">멱영 사상</a></span>
+<br>  <span class="sectionToc">10.6&nbsp;&nbsp;<a href="eigen-things.html#x19-12600010.6">멱영 사상의 경우로 환원하기</a></span>
+<br>  <span class="sectionToc">10.7&nbsp;&nbsp;<a href="eigen-things.html#x19-12700010.7">(선택) 멱영 사상의 조르당 표준형 증명</a></span>
+<br>  <span class="sectionToc">10.8&nbsp;&nbsp;<a href="eigen-things.html#x19-12800010.8">대수적 중복도와 기하적 중복도</a></span>
+<br>  <span class="sectionToc">10.9&nbsp;&nbsp;<a href="eigen-things.html#x19-12900010.9">좀 더 생각해 볼 어려운 문제들</a></span>
+<br>  <span class="chapterToc">11&nbsp;<a href="dual-space-and-trace.html#x20-13000011">쌍대 공간과 대각합</a></span>
+<br>  <span class="sectionToc">11.1&nbsp;&nbsp;<a href="dual-space-and-trace.html#x20-13100011.1">텐서곱</a></span>
+<br>  <span class="sectionToc">11.2&nbsp;&nbsp;<a href="dual-space-and-trace.html#x20-13200011.2">쌍대 공간</a></span>
+<br>  <span class="sectionToc">11.3&nbsp;&nbsp;<a href="dual-space-and-trace.html#x20-13300011.3"><math display="inline"><msup><mrow><mi>V</mi> </mrow><mrow><mo class="MathClass-bin" stretchy="false">∨</mo></mrow></msup><mo class="MathClass-bin" stretchy="false">⊗</mo><mi>W</mi></math>로 나타내는 <math display="inline"><mi>V</mi> </math> 에서 <math display="inline"><mi>W</mi></math>로 가는 행렬</a></span>
+<br>  <span class="sectionToc">11.4&nbsp;&nbsp;<a href="dual-space-and-trace.html#x20-13400011.4">대각합</a></span>
+<br>  <span class="sectionToc">11.5&nbsp;&nbsp;<a href="dual-space-and-trace.html#x20-13500011.5">좀 더 어려운 생각할 거리 몇 가지</a></span>
+<br>  <span class="chapterToc">12&nbsp;<a href="determinant.html#x21-13600012">행렬식</a></span>
+<br>  <span class="sectionToc">12.1&nbsp;&nbsp;<a href="determinant.html#x21-13700012.1">쐐기곱</a></span>
+<br>  <span class="sectionToc">12.2&nbsp;&nbsp;<a href="determinant.html#x21-13800012.2">행렬식</a></span>
+<br>  <span class="sectionToc">12.3&nbsp;&nbsp;<a href="determinant.html#x21-13900012.3">특성다항식과 케일리·해밀턴 정리</a></span>
+<br>  <span class="sectionToc">12.4&nbsp;&nbsp;<a href="determinant.html#x21-14000012.4">좀 더 어려운 생각해 볼 문제들</a></span>
+<br>  <span class="chapterToc">13&nbsp;<a href="inner-product-spaces.html#x22-14100013">내적 공간</a></span>
+<br>  <span class="sectionToc">13.1&nbsp;&nbsp;<a href="inner-product-spaces.html#x22-14200013.1">내적</a></span>
+<br>  <span class="sectionToc">13.2&nbsp;&nbsp;<a href="inner-product-spaces.html#x22-14600013.2">노름</a></span>
+<br>  <span class="sectionToc">13.3&nbsp;&nbsp;<a href="inner-product-spaces.html#x22-14700013.3">직교</a></span>
+<br>  <span class="sectionToc">13.4&nbsp;&nbsp;<a href="inner-product-spaces.html#x22-14800013.4">힐베르트 공간</a></span>
+<br>  <span class="sectionToc">13.5&nbsp;&nbsp;<a href="inner-product-spaces.html#x22-14900013.5">좀 더 생각해 볼 만한 어려운 문제들</a></span>
+<br>  <span class="chapterToc">14&nbsp;<a href="bonus-fourier-analysis.html#x23-15000014">보너스 편. 푸리에 해석</a></span>
+<br>  <span class="sectionToc">14.1&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15100014.1">개요</a></span>
+<br>  <span class="sectionToc">14.2&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15200014.2">힐베르트 공간 복습</a></span>
+<br>  <span class="sectionToc">14.3&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15300014.3">자주 보는 예</a></span>
+<br>  <span class="sectionToc">14.4&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15700014.4">요약과 또 하나의 예고</a></span>
+<br>  <span class="sectionToc">14.5&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15800014.5">파르세발과 친구들</a></span>
+<br>  <span class="sectionToc">14.6&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-15900014.6">응용. 바젤 문제</a></span>
+<br>  <span class="sectionToc">14.7&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-16000014.7">응용. 애로의 불가능성 정리</a></span>
+                                                                                
+                                                                                
+<br>  <span class="sectionToc">14.8&nbsp;&nbsp;<a href="bonus-fourier-analysis.html#x23-16100014.8">좀 더 어려운 생각거리 몇 가지</a></span>
+<br>  <span class="chapterToc">15&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16200015">쌍대 사상과 수반, 전치</a></span>
+<br>  <span class="sectionToc">15.1&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16300015.1">사상의 쌍대</a></span>
+<br>  <span class="sectionToc">15.2&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16400015.2">(선택) 자연스러운 동형 <math display="inline"><mi>V</mi> <mo>≅</mo><msup><mrow><mi>V</mi> </mrow><mrow><mo class="MathClass-bin" stretchy="false">∨</mo></mrow></msup></math>가 없을 때 생길 수 있는 문제에 관한 경고</a></span>
+<br>  <span class="sectionToc">15.3&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16500015.3">쌍대 공간과 동일시하기</a></span>
+<br>  <span class="sectionToc">15.4&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16600015.4">수반(켤레전치)</a></span>
+<br>  <span class="sectionToc">15.5&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16700015.5">정규 사상의 고윳값</a></span>
+<br>  <span class="sectionToc">15.6&nbsp;&nbsp;<a href="duals-adjoint-and-transposes.html#x24-16800015.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 77--></p><div class="crosslinks">다음 <a href="vector-spaces.html">9 벡터 공간</a>, 이전 <a href="compactness.html">8 콤팩트성</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 77--><p class="indent">  <a id="tailNapkinpa4.html"></a>  
+ 
+</p></body></html>

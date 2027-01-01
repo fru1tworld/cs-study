@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>7장 위상 공간</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="compactness.html">8 콤팩트성</a></span><span>이전 <a href="properties-of-metric-spaces.html">6 거리 공간의 성질</a></span><span>상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a></span><span><a href="contents.html">목차</a></span><hr>
+  <span class="sectionToc">7.1&nbsp;&nbsp;<a href="#x15-860007.1">거리를 잊어버리기</a></span>
+<br>  <span class="sectionToc">7.2&nbsp;&nbsp;<a href="#x15-870007.2">다시 정의하기</a></span>
+<br>  <span class="subsectionToc">7.2.i&nbsp;&nbsp;<a href="#x15-880007.2.i">연속성</a></span>
+<br>  <span class="subsectionToc">7.2.ii&nbsp;&nbsp;<a href="#x15-890007.2.ii">닫힌집합</a></span>
+<br>  <span class="subsectionToc">7.2.iii&nbsp;&nbsp;<a href="#x15-900007.2.iii">그대로 옮겨 오지 못하는 성질들</a></span>
+<br>  <span class="sectionToc">7.3&nbsp;&nbsp;<a href="#x15-910007.3">하우스도르프 공간</a></span>
+<br>  <span class="sectionToc">7.4&nbsp;&nbsp;<a href="#x15-920007.4">부분공간</a></span>
+<br>  <span class="sectionToc">7.5&nbsp;&nbsp;<a href="#x15-930007.5">연결 공간</a></span>
+<br>  <span class="sectionToc">7.6&nbsp;&nbsp;<a href="#x15-940007.6">경로 연결 공간</a></span>
+<br>  <span class="sectionToc">7.7&nbsp;&nbsp;<a href="#x15-950007.7">호모토피와 단일 연결 공간</a></span>
+<br>  <span class="sectionToc">7.8&nbsp;&nbsp;<a href="#x15-960007.8">공간의 기저</a></span>
+<br>  <span class="sectionToc">7.9&nbsp;&nbsp;<a href="#x15-970007.9">좀 더 어려운 생각거리 몇 가지</a></span>
+  </nav>
+  <!--l. 1--><div class="crosslinks">다음 <a href="compactness.html">8 콤팩트성</a>, 이전 <a href="properties-of-metric-spaces.html">6 거리 공간의 성질</a>, 상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a> [<a href="contents.html">목차</a>]</div>
+  <h2 class="chapterHead"><span id="x15-850007"></span><a href="index.html#QQ2-15-86">7 위상 공간</a></h2>
+<!--l. 4--><p class="noindent"><a href="metric-spaces.html#x8-400002">2</a>장에서는 공간에 거리를 정의하면서 공간이라는 개념을 소개했다. 이렇게 하면 예도 많이 들 수 있고 직관도 잘 잡히며 열린집합과 닫힌집합을 어떻게 그려야 할지도 알 수 있다.</p><p class="indent"><span id="fn1x11-bk"></span><span id="x15-85001f1"></span>하지만 앞으로는 열린집합만으로 위상 공간을 생각하는 편이 유용하다. (앞서 좀 수상했던 예 <a href="properties-of-metric-spaces.html#x14-82001r1">6.3.1</a>을 보면 위상동형이라는 개념은 어떤 면에서 거리보다 열린집합으로 표현하는 편이 훨씬 자연스럽다. 이것도 한 가지 동기다.) 앞으로 보겠지만 열린집합은 더 간단하면서도 우리에게 필요한 정보를 거의 다 간직하고 있다.<span class="footnote-mark"><a href="#fn1x11"><sup class="textsuperscript">1</sup></a></span> 이 이야기는 몇 절이면 끝난다. 그 뒤에는 위상 공간에, 따라서 거리 공간에도 붙일 수 있는 형용사를 몇 가지 더 소개한다.</p><p class="indent">이 장에는 위상수학에서 가장 중요한 개념인 콤팩트 공간이 빠져 있다. 워낙 중요해서 이 개념 하나에 따로 한 장을 할애했다.</p><p class="indent">궁금한 독자를 위해 한마디 덧붙이면, ‘하우스도르프인’, ‘연결된’, 그리고 나중에 나올 ‘콤팩트한’은 모두 절대적인 형용사다.</p><div class="sectionTOCS">
+  <span class="sectionToc">7.1&nbsp;&nbsp;<a href="#x15-860007.1">거리를 잊어버리기</a></span>
+<br>  <span class="sectionToc">7.2&nbsp;&nbsp;<a href="#x15-870007.2">다시 정의하기</a></span>
+<br>  <span class="subsectionToc">7.2.i&nbsp;&nbsp;<a href="#x15-880007.2.i" id="QQ2-15-89">연속성</a></span>
+<br>  <span class="subsectionToc">7.2.ii&nbsp;&nbsp;<a href="#x15-890007.2.ii" id="QQ2-15-90">닫힌집합</a></span>
+<br>  <span class="subsectionToc">7.2.iii&nbsp;&nbsp;<a href="#x15-900007.2.iii" id="QQ2-15-91">그대로 옮겨 오지 못하는 성질들</a></span>
+<br>  <span class="sectionToc">7.3&nbsp;&nbsp;<a href="#x15-910007.3">하우스도르프 공간</a></span>
+<br>  <span class="sectionToc">7.4&nbsp;&nbsp;<a href="#x15-920007.4">부분공간</a></span>
+<br>  <span class="sectionToc">7.5&nbsp;&nbsp;<a href="#x15-930007.5">연결 공간</a></span>
+<br>  <span class="sectionToc">7.6&nbsp;&nbsp;<a href="#x15-940007.6">경로 연결 공간</a></span>
+<br>  <span class="sectionToc">7.7&nbsp;&nbsp;<a href="#x15-950007.7">호모토피와 단일 연결 공간</a></span>
+<br>  <span class="sectionToc">7.8&nbsp;&nbsp;<a href="#x15-960007.8">공간의 기저</a></span>
+<br>  <span class="sectionToc">7.9&nbsp;&nbsp;<a href="#x15-970007.9">좀 더 어려운 생각거리 몇 가지</a></span>
+  </div>
+<!--l. 39--><p class="indent">  
+  </p><h3 class="sectionHead"><span id="x15-860007.1"></span><a href="contents.html#QQ2-15-87">7.1 거리를 잊어버리기</a></h3>
+<!--l. 40--><p class="noindent">정리 <a href="metric-spaces.html#x8-46021r11">2.6.11</a>을 떠올려 보자.</p><blockquote class="quote">
+     <!--l. 42--><p class="noindent">거리 공간 사이의 함수 <math display="inline"><mi>f</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>M</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>N</mi></math>가 연속일 필요충분조건은 <math display="inline"><mi>N</mi></math>의 모든 열린집합의 역상이 <math display="inline"><mi>M</mi></math>에서 열려 있는 것이다.</p></blockquote>
+<!--l. 45--><p class="noindent">거리 공간에서 정의한 개념인데도 여기에는 고맙게도 거리가 전혀 등장하지 않고 열린집합만 등장한다. 이 장 첫머리에서 넌지시 말했듯이, 애초에 거리가 주어졌다는 사실을 잊고 열린집합에서 바로 출발해도 되겠다는 생각이 드는 좋은 이유다.</p><div class="thm thm-definition">
+<!--l. 54--><p class="noindent"><span id="x15-86001r1"></span>정의 7.1.1. 위상 공간은 순서쌍 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>𝒯</mi><mo class="MathClass-close" stretchy="false">)</mo></math>이다. 여기서 <math display="inline"><mi>X</mi></math>는 점들의 집합이고 <math display="inline"><mi>𝒯</mi></math>는 위상이다. 위상은 <math display="inline"><mi>X</mi></math>의 부분집합 몇 개로 이루어지며, 이 부분집합들을 <math display="inline"><mi>X</mi></math>의 열린집합이라 부른다. 위상은 다음 공리들을 만족해야 한다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 60--><p class="noindent"><math display="inline"><mo class="MathClass-ord">∅</mo></math>과 <math display="inline"><mi>X</mi></math>가 모두 <math display="inline"><mi>𝒯</mi></math>에 속한다.</p></li>
+     <li class="itemize">
+     <!--l. 61--><p class="noindent">유한 개의 열린집합의 교집합도 <math display="inline"><mi>𝒯</mi></math>에 속한다.</p></li>
+     <li class="itemize">
+     <!--l. 62--><p class="noindent">임의의 개수의 열린집합을 모은 합집합도 <math display="inline"><mi>𝒯</mi></math>에 속한다. 무한 개여도 된다.</p></li></ul>
+  </div>
+<!--l. 64--><p class="indent">그러니까 이번에는 열린집합이 처음부터 주어진다. 거리를 정의해서 거기서 열린집합을 얻는 과정을 건너뛰고 열린집합만 가지고 출발한다.</p><div class="thm thm-abuse">
+<!--l. 69--><p class="noindent"><span id="x15-86002r2"></span>표기의 남용 7.1.2. <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>𝒯</mi><mo class="MathClass-close" stretchy="false">)</mo></math>을 그냥 <math display="inline"><mi>X</mi></math>로 줄여 쓰고 위상 <math display="inline"><mi>𝒯</mi></math>는 따로 적지 않는다. (이제 슬슬 패턴이 보이는가?)</p></div>
+<!--l. 72--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 74--><p class="noindent"><span id="x15-86003r3"></span>예 7.1.3 (위상의 예) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 77--><p class="noindent">거리 공간 <math display="inline"><mi>M</mi></math>이 주어지면 거리로 정의한 열린집합들의 모임을 <math display="inline"><mi>𝒯</mi></math>로 삼을 수 있다. 이 모임이 위의 공리들을 만족한다는 게 요점이다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 80--><p class="noindent">특히 이산 공간은 모든 부분집합이 열린 위상 공간이다. (왜 그럴까?)</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 82--><p class="noindent"><math display="inline"><mi>X</mi></math>이 주어지면 이산 공간과 정반대의 극단으로 가서 <math display="inline"><mi>𝒯</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">{</mo><mrow><mo class="MathClass-ord">∅</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>X</mi></mrow><mo fence="true" form="postfix">}</mo></mrow></math>로 둘 수도 있다.</p></dd></dl>
+  </div>
+<!--l. 85--><p class="indent">
+<!--l. 87--></p><p class="indent">이제 거리 공간에서 쓰던 정의들을 옮겨 올 수 있다.</p><div class="thm thm-definition">
+<!--l. 89--><p class="noindent"><span id="x15-86007r4"></span><span id="fn2x11-bk"></span><span id="x15-86008f2"></span>정의 7.1.4. 점 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>의 열린 근방<span class="footnote-mark"><a href="#fn2x11"><sup class="textsuperscript">2</sup></a></span>은 <math display="inline"><mi>x</mi></math>를 포함하는 열린집합 <math display="inline"><mi>U</mi></math>이다(그림 참조).</p></div>
+<!--l. 95--><p class="indent">
+</p><div class="center">
+<!--l. 96--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7A.svg" style="width:10.36em"></p></div>
+  <div class="thm thm-abuse">
+<!--l. 110--><p class="noindent"><span id="x15-86010r5"></span>표기의 남용 7.1.5. 확실히 해 두자. ‘열린 근방’은 <math display="inline"><mi>x</mi></math>를 포함하는 열린집합이면 무엇이든 가리킨다. 반면 ‘<math display="inline"><mi>r</mi></math>-근방’은 언제나 <math display="inline"><mi>x</mi></math>로부터 거리가 <math display="inline"><mi>r</mi></math>보다 작은 점들의 집합을 뜻하므로 거리 공간에서만 쓸 수 있는 말이다.</p></div>
+<!--l. 115--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x15-870007.2"></span><a href="contents.html#QQ2-15-88">7.2 다시 정의하기</a></h3>
+<!--l. 118--><p class="noindent">위상 공간을 정의했으니 거리 공간에서 다룬 개념은 거의 모두 열린집합만으로 표현한 성질을 그대로 정의로 삼을 수 있다. (물론 거리 공간에서는 예전 정의와 일치한다.)</p><h4 class="subsectionHead"><span id="x15-880007.2.i"></span><a href="#QQ2-15-89">7.2.i 연속성</a></h4>
+<!--l. 125--><p class="noindent">처음에 동기를 제공했던 예가 연속성이었다.</p><div class="thm thm-definition">
+<!--l. 127--><p class="noindent"><span id="x15-88001r1"></span>정의 7.2.1. 위상 공간 사이의 함수 <math display="inline"><mi>f</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>X</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>Y</mi> </math>가 점 <math display="inline"><mi>p</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>에서 연속이라는 것은 <math display="inline"><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi><mo class="MathClass-close" stretchy="false">)</mo></math>의 임의의 열린 근방의 역상이 <math display="inline"><mi>p</mi></math>의 어떤 열린 근방을 포함한다는 뜻이다. 모든 점에서 연속인 함수를 연속 함수라 한다.</p></div>
+<!--l. 131--><p class="indent">
+<!--l. 133--></p><p class="indent">따라서 위상동형의 개념도 그대로 옮겨 온다. 양방향으로 연속인 전단사다.</p><div class="thm thm-definition">
+<!--l. 136--><p class="noindent"><span id="x15-88002r2"></span>정의 7.2.2. 위상 공간 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>τ</mi></mrow><mrow><mi>X</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math>와 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>Y</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>τ</mi></mrow><mrow><mi>Y</mi> </mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math> 사이의 위상동형은 <math display="inline"><msub><mrow><mi>τ</mi></mrow><mrow><mi>X</mi></mrow></msub></math>에서 <math display="inline"><msub><mrow><mi>τ</mi></mrow><mrow><mi>Y</mi> </mrow></msub></math>로 가는 전단사를 유도하는 전단사 <math display="inline"><mi>f</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>X</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>Y</mi> </math>이다. 즉, 이 전단사는 열린집합을 보존한다.</p></div>
+<!--l. 141--><p class="indent">
+  </p><div class="thm thm-ques">
+<!--l. 143--><p class="noindent"><span id="x15-88003r3"></span>질문 7.2.3. 이 조건이 <math display="inline"><mi>f</mi></math>와 그 역함수가 모두 연속이라는 조건과 동치임을 보여라.</p></div>
+<!--l. 145--><p class="indent">따라서 위상동형은 열린집합만으로 정의한 성질을 모두 보존한다. 이런 성질을 위상적 성질이라 한다. 앞으로 정의할 형용사들(‘연결된’, ‘하우스도르프인’, ‘콤팩트한’)도 모두 열린집합만으로 정의할 테니 위상적 성질을 나타낸다.</p><h4 class="subsectionHead"><span id="x15-890007.2.ii"></span><a href="#QQ2-15-90">7.2.ii 닫힌집합</a></h4>
+<!--l. 168--><p class="noindent">지난번에 닫힌집합을 정의하는 두 가지 동치인 방법을 보았다. 그중 하나는 열린집합만 있으면 되니 그쪽을 쓰자.</p><div class="thm thm-definition">
+<!--l. 171--><p class="noindent"><span id="x15-89001r4"></span>정의 7.2.4. 일반적인 위상 공간 <math display="inline"><mi>X</mi></math>에서 부분집합 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>가 <math display="inline"><mi>X</mi></math>에서 닫혀 있다는 것은 여집합 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∖</mo><mi>S</mi></math>가 <math display="inline"><mi>X</mi></math>에서 열려 있다는 뜻이다.</p><p class="indent">임의의 집합 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>에 대해 <math display="inline"><mi>S</mi></math>의 폐포는 <math display="inline"><mi>S</mi></math>를 포함하는 가장 작은 닫힌집합으로 정의하며 <math display="inline"><mover accent="false" class="mml-overline"><mrow><mi>S</mi></mrow><mo accent="true">¯</mo></mover></math>로 쓴다.</p></div>
+<!--l. 178--><p class="indent">따라서 일반적인 위상 공간에서도 열린집합과 닫힌집합이 담고 있는 정보는 같다. 모든 것을 열린집합으로 정의할지 닫힌집합으로 정의할지는 전적으로 취향 문제다. 특히 열린집합에 관한 공리와 성질을 닫힌집합에 관한 말로 옮길 수 있다.</p><div class="thm thm-ques">
+<!--l. 185--><p class="noindent"><span id="x15-89002r5"></span>질문 7.2.5. 닫힌집합은 무한히 많이 교차해도 교집합이 닫혀 있고, 유한 개의 닫힌집합의 합집합도 닫혀 있음을 보여라. (여집합을 생각해 보라.)</p></div>
+<!--l. 188--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 190--><p class="noindent"><span id="x15-89003r6"></span>연습문제 7.2.6. 함수가 연속일 필요충분조건은 모든 닫힌집합의 역상이 닫혀 있는 것임을 보여라.</p></div>
+<!--l. 192--><p class="indent">수학자들은 열린집합이 더 좋다는 데 의견을 모은 듯하다.</p><h4 class="subsectionHead"><span id="x15-900007.2.iii"></span><a href="#QQ2-15-91">7.2.iii 그대로 옮겨 오지 못하는 성질들</a></h4>
+<!--l. 197--><p class="noindent">모든 것이 다 통하는 건 아니다.</p><div class="thm thm-remark">
+<!--l. 200--><p class="noindent"><span id="x15-90001r7"></span>주 7.2.7 (완비성과 (전)유계성은 거리에 관한 성질이다) — 앞에서 본 거리 공간의 두 성질인 ‘완비성’과 ‘(전)유계성’은 위상적 성질이 아니다. 둘 다 거리에 의존하므로 지금 적어 놓은 정의 그대로는 위상 공간에 적용할 수 없다. 어쩌면 ‘연속 함수’의 경우처럼 열린집합만으로 다시 정의할 수 있지 않을까 기대할 수도 있다. 하지만 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo>≅</mo><mi>ℝ</mi></math>임을 보인 예 <a href="properties-of-metric-spaces.html#x14-82001r1">6.3.1</a>을 보면 가망이 없다.</p></div>
+<!--l. 211--><p class="indent">
+                                                                                
+                                                                                
+  </p><div class="thm thm-remark">
+<!--l. 214--><p class="noindent"><span id="x15-90002r8"></span>주 7.2.8 (수열은 잘 통하지 않는다) — 수열과 수렴하는 수열의 개념도 옮겨 보려 할 수 있다. 그런데 그렇게 하면 쓸 만한 성질이 여럿 깨진다. 그래서 굳이 옮기지 않겠다. 앞으로 수열 이야기가 나오면 거리 공간에서 논의한다고 생각하면 된다.</p></div>
+<!--l. 221--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x15-910007.3"></span><a href="contents.html#QQ2-15-92">7.3 하우스도르프 공간</a></h3>
+<!--l. 224--><p class="noindent">이 절의 대표적인 예는 자리스키 위상(한참 뒤에 정의한다)을 준 공간을 뺀 나머지 공간 전부다.</p><p class="indent">짐작했겠지만, 거리 공간으로 실현할 수 없는 위상 공간도 있다. 달리 말하면 거리화할 수 없는 공간이다. 예를 들어 <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">{</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>c</mi><mo class="MathClass-close" stretchy="false">}</mo></math>에 위상 <math display="inline"><msub><mrow><mi>τ</mi></mrow><mrow><mi>X</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">{</mo><mrow><mo class="MathClass-ord">∅</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-open" stretchy="false">{</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>c</mi><mo class="MathClass-close" stretchy="false">}</mo></mrow><mo fence="true" form="postfix">}</mo></mrow></math>를 주기만 하면 된다. 이 위상은 꽤 ‘멍청하다’. 세 점 <math display="inline"><mi>a</mi></math>, <math display="inline"><mi>b</mi></math>, <math display="inline"><mi>c</mi></math> 중 어느 두 점도 구별하지 못한다! 반면 거리 공간에서는 언제나 점들을 구별할 수 있다. (<math display="inline"><mi>x</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mi>y</mi></math>이면 <math display="inline"><mi>d</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></math>이기 때문이다.)</p><p class="indent">나중에는 덜 뻔한 예도 보겠지만, 일단은 공간이 조금 더 상식적으로 행동하도록 조건을 하나 더 붙이고 싶다. 이런 공리들에는 아예 위계가 있어 정수 <math display="inline"><mi>n</mi></math>에 대해 <math display="inline"><msub><mrow><mi>T</mi></mrow><mrow><mi>n</mi></mrow></msub></math>이라는 이름을 붙인다. (<math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></math>일 때가 가장 약하고 <math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>6</mn></math>일 때가 가장 강하다.) 이 공리들을 분리 공리라 한다.</p><p class="indent">그중 단연 가장 자주 가정하는 것은 <math display="inline"><msub><mrow><mi>T</mi></mrow><mrow><mn>2</mn></mrow></msub></math> 공리로, 특별한 이름도 붙어 있다.</p><div class="thm thm-definition">
+<!--l. 244--><p class="noindent"><span id="x15-91001r1"></span>정의 7.3.1. 위상 공간 <math display="inline"><mi>X</mi></math>이 하우스도르프 공간이라는 것은 <math display="inline"><mi>X</mi></math>의 서로 다른 임의의 두 점 <math display="inline"><mi>p</mi></math>와 <math display="inline"><mi>q</mi></math>에 대해 <math display="inline"><mi>p</mi></math>의 열린 근방 <math display="inline"><mi>U</mi></math>와 <math display="inline"><mi>q</mi></math>의 열린 근방 <math display="inline"><mi>V</mi> </math>을 다음 조건이 성립하도록 잡을 수 있다는 뜻이다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 248--><math class="equation" display="block">
+                                   <mi>U</mi> <mo class="MathClass-bin" stretchy="false">∩</mo><mi>V</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-ord">∅</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+  </div>
+<!--l. 249--><p class="indent">
+<!--l. 251--></p><p class="indent">다시 말해 서로 다른 두 점을 아무렇게나 골라도 그 둘레에 서로 만나지 않는 열린 근방을 그릴 수 있어야 한다. 위의 설명에 그림도 하나 곁들인다. 별다른 건 없다.</p><div class="center">
+<!--l. 255--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7B.svg" style="width:12.94em"></p></div>
+  <div class="thm thm-ques">
+<!--l. 268--><p class="noindent"><span id="x15-91002r2"></span>질문 7.3.2. 모든 거리 공간이 하우스도르프 공간임을 보여라.</p></div>
+<!--l. 269--><p class="indent">
+<!--l. 271--></p><p class="indent">여기서는 나중에 이 용어를 쓰려고 미리 정의해 둔 것뿐이다. 어쨌든 앞으로 만날 공간은 자리스키 위상을 준 경우를 제외하면 거의 다 하우스도르프 공간이다.</p><h3 class="sectionHead"><span id="x15-920007.4"></span><a href="contents.html#QQ2-15-93">7.4 부분공간</a></h3>
+<!--l. 277--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 부분공간이다.</p><p class="indent">일반적인 위상 공간에서도 부분공간을 잡을 수 있다.</p><div class="thm thm-definition">
+<!--l. 281--><p class="noindent"><span id="x15-92001r1"></span>정의 7.4.1. 위상 공간 <math display="inline"><mi>X</mi></math>와 부분집합 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>가 주어졌다고 하자. <math display="inline"><mi>S</mi></math>의 열린집합을 열린집합 <math display="inline"><mi>U</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>에 대해 <math display="inline"><mi>U</mi> <mo class="MathClass-bin" stretchy="false">∩</mo><mi>S</mi></math> 꼴로 주어지는 집합들로 정하면 <math display="inline"><mi>S</mi></math>를 위상 공간으로 만들 수 있다. 이 위상을 부분공간 위상이라 한다.</p></div>
+<!--l. 285--><p class="indent">예를 들어 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>을 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 부분공간으로 보면 열린 호는 모두 열린집합이다. 열린 원판과 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 교집합으로 볼 수 있기 때문이다.</p><div class="center">
+<!--l. 289--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7C.svg" style="width:7.77em"></p></div>
+<!--l. 305--><p class="indent">물론 거리 공간이라면 둘 중 어느 정의를 택하든 상관없다. (막상 증명해 보면 의외로 성가셔서 여기서는 하지 않겠다.)</p><h3 class="sectionHead"><span id="x15-930007.5"></span><a href="contents.html#QQ2-15-94">7.5 연결 공간</a></h3>
+<!--l. 310--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 비연결 공간이다.</p><p class="indent">거리 공간에서도 어떤 집합은 열려 있으면서 동시에 닫혀 있을 수 있다.</p><div class="thm thm-definition">
+<!--l. 314--><p class="noindent"><span id="x15-93001r1"></span>정의 7.5.1. 위상 공간 <math display="inline"><mi>X</mi></math>의 부분집합 <math display="inline"><mi>S</mi></math>이 <math display="inline"><mi>X</mi></math>에서 닫혀 있으면서 열려 있으면 이를 열린닫힌집합(clopen set)이라 한다. (<math display="inline"><mi>S</mi></math>와 그 여집합이 모두 열려 있다는 말과 같다.)</p></div>
+<!--l. 317--><p class="indent">예를 들어 <math display="inline"><mo class="MathClass-ord">∅</mo></math>과 전체 공간은 열린닫힌집합이다. 사실 이 둘 외에 자명하지 않은 열린닫힌집합이 존재하면 그 공간이 바로 이른바 비연결 공간이다.</p><div class="thm thm-ques">
+<!--l. 323--><p class="noindent"><span id="x15-93002r2"></span>질문 7.5.2. 공간 <math display="inline"><mi>X</mi></math>에 자명하지 않은 열린닫힌집합(즉, <math display="inline"><mo class="MathClass-ord">∅</mo></math>도 <math display="inline"><mi>X</mi></math>도 아닌 집합)이 존재할 필요충분조건은 <math display="inline"><mi>X</mi></math>를 공집합이 아닌 두 열린집합의 서로소 합집합으로 나타낼 수 있는 것임을 보여라.</p></div>
+<!--l. 325--><p class="indent">
+<!--l. 327--></p><p class="indent">자명하지 않은 열린닫힌집합이 있으면 <math display="inline"><mi>X</mi></math>를 비연결 공간이라 하고, 없으면 연결 공간이라 한다. 이 정의가 왜 그럴듯한지 이해하려면 문제 7A<math display="inline"><mo class="MathClass-bin" form="prefix" stretchy="false">†</mo></math>를 풀어 보는 게 도움이 될 것이다. <a href="#x15-97001r1" class="source-link">참조</a></p><div class="thm thm-example">
+<!--l. 332--><p class="noindent"><span id="x15-93003r3"></span>예 7.5.3 (비연결 공간과 연결 공간) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 335--><p class="noindent">다음 거리 공간은</p><table class="equation-star"><tbody><tr><td>
+    <!--l. 336--><math class="equation" display="block">
+                     <mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">∣</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">∣</mo><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-rel" stretchy="false">⊆</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup>
+</math></td></tr></tbody></table>
+    <!--l. 338--><p class="noindent">비연결 공간이다. (원판 두 개로 이루어져 있다.)</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 340--><p class="noindent">공간 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 비연결 공간이다. 두 선분으로 이루어져 있는데, 각각이 열린닫힌집합이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 344--><p class="noindent">점이 두 개 이상인 이산 공간은 비연결 공간이다. 이산 공간에서는 모든 부분집합이 열린닫힌집합이기 때문이다.</p></dd><dt class="enumerate">
+(d) <span lang="ko" class="translation">(d)</span></dt><dd class="enumerate">
+    <!--l. 347--><p class="noindent">다음 집합이</p><table class="equation-star"><tbody><tr><td>
+    <!--l. 348--><math class="equation" display="block">
+                                              <mrow><mo fence="true" form="prefix">{</mo><mrow><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>ℚ</mi><mo class="MathClass-rel" stretchy="false">∣</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>2</mn><mn>0</mn><mn>1</mn><mn>4</mn></mrow><mo fence="true" form="postfix">}</mo></mrow>
+</math></td></tr></tbody></table>
+    <!--l. 349--><p class="noindent"><math display="inline"><mi>ℚ</mi></math>의 열린닫힌집합임을 스스로 납득해 보라. 따라서 <math display="inline"><mi>ℚ</mi></math>도 비연결 공간이다. 중간중간 틈이 있다.</p></dd><dt class="enumerate">
+(e) <span lang="ko" class="translation">(e)</span></dt><dd class="enumerate">
+    <!--l. 352--><p class="noindent"><math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 연결 공간이다.</p></dd></dl>
+  </div>
+<!--l. 354--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x15-940007.6"></span><a href="contents.html#QQ2-15-95">7.6 경로 연결 공간</a></h3>
+<!--l. 363--><p class="noindent">이 절의 대표적인 예는 <math display="inline"><mi>ℂ</mi></math> 안을 걸어 다니는 것이다.</p><p class="indent">연결 공간보다 조건이 강하면서 어쩌면 더 직관적인 개념이 경로 연결 공간이다. 짧게 말하면 ‘공간 안을 걸어 다닌다’는 이야기다.</p><div class="thm thm-definition">
+<!--l. 376--><p class="noindent"><span id="x15-94001r1"></span>정의 7.6.1. 공간 <math display="inline"><mi>X</mi></math> 안의 경로란 다음과 같은 연속 함수다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 377--><math class="equation" display="block">
+                                  <mi>γ</mi><mo class="MathClass-punc" stretchy="false">:</mo> <mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">→</mo><mi>X</mi><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 378--><p class="indent">경로의 양 끝점은 두 점 <math display="inline"><mi>γ</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></math>과 <math display="inline"><mi>γ</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>이다.</p></div>
+<!--l. 379--><p class="indent">
+<!--l. 381--></p><p class="indent"><math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 ‘시간’을 재는 구간으로 생각할 수 있다. 그래서 <math display="inline"><mi>t</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에 대해 흔히 <math display="inline"><mi>γ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></math>라고 쓴다. (여기서 <math display="inline"><mi>t</mi></math>는 ‘시간’을 나타낸다.) 경로 하나를 그려 보았다.</p><div class="center">
+<!--l. 384--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7D.svg" style="width:15.53em"></p></div>
+                                                                                
+                                                                                
+<div class="thm thm-ques">
+<!--l. 398--><p class="noindent"><span id="x15-94002r2"></span>질문 7.6.2. 이 정의가 여러분이 직관적으로 떠올리는 ‘경로’와 일치하는 이유는 무엇인가?</p></div>
+<!--l. 399--><p class="indent">
+  </p><div class="thm thm-definition">
+<!--l. 402--><p class="noindent"><span id="x15-94003r3"></span>정의 7.6.3. 공간 <math display="inline"><mi>X</mi></math> 안의 임의의 두 점을 어떤 경로로든 이을 수 있으면 이 공간을 경로 연결 공간이라 한다.</p></div>
+<!--l. 404--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 407--><p class="noindent"><span id="x15-94004r4"></span>연습문제 7.6.4 (경로 연결이면 연결이다). <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>U</mi> <mo class="MathClass-bin" stretchy="false">⊔</mo><mi>V</mi> </math>를 비연결 공간이라 하자. <math display="inline"><mi>U</mi></math>의 한 점에서 <math display="inline"><mi>V</mi> </math>의 한 점으로 가는 경로가 없음을 보여라. (<math display="inline"><mi>γ</mi><mo class="MathClass-punc" stretchy="false">:</mo> <mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">→</mo><mi>X</mi></math>라면 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>γ</mi></mrow><mrow><mstyle class="text"><mtext>pre</mtext></mstyle></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>U</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">⊔</mo><msup><mrow><mi>γ</mi></mrow><mrow><mstyle class="text"><mtext>pre</mtext></mstyle></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>V</mi> <mo class="MathClass-close" stretchy="false">)</mo></math>를 얻는데, <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 연결 공간이다.)</p></div>
+<!--l. 414--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 416--><p class="noindent"><span id="x15-94005r5"></span>예 7.6.5 (경로 연결 공간의 예) <math display="inline"></math></p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 419--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>은 경로 연결 공간이다. 어떤 두 점이든 직선으로 ‘이을’ 수 있기 때문이다.</p></li>
+     <li class="itemize">
+     <!--l. 421--><p class="noindent">단위원 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>도 경로 연결 공간이다. 두 점을 잇는 긴 호나 짧은 호를 그리면 그만이다.</p></li></ul>
+  </div>
+<!--l. 424--><p class="indent">
+  
+                                                                                
+                                                                                
+  </p><h3 class="sectionHead"><span id="x15-950007.7"></span><a href="contents.html#QQ2-15-96">7.7 호모토피와 단일 연결 공간</a></h3>
+<!--l. 429--><p class="noindent">이 절의 대표적인 예는 <math display="inline"><mi>ℂ</mi></math>와 <math display="inline"><mi>ℂ</mi> <mo class="MathClass-bin" stretchy="false">∖</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">}</mo></math>이다.</p><p class="indent">이제 호모토피라는 개념이 어디서 나오는지 생각해 보자. 복소평면 <math display="inline"><mi>ℂ</mi></math>(그냥 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>로 생각해도 된다)에 두 점 <math display="inline"><mi>p</mi></math>와 <math display="inline"><mi>q</mi></math>가 있다고 하자. <math display="inline"><mi>p</mi></math>에서 <math display="inline"><mi>q</mi></math>로 가는 경로는 수두룩하지만 왠지 다들 그다지 달라 보이지는 않는다. 내가 “<math display="inline"><mi>p</mi></math>에서 <math display="inline"><mi>q</mi></math>까지 걸어가세요”라고 한다고 해서 별로 물어볼 게 많지는 않을 것이다.</p><div class="center">
+<!--l. 439--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7E.svg" style="width:17.65em"></p></div>
+<!--l. 455--><p class="indent">그렇게 <math display="inline"><mi>ℂ</mi></math>에서 행복하게 살던 어느 날, 운석이 원점에 떨어져 원점이 흔적도 없이 날아가 버린다. 그러자 갑자기 <math display="inline"><mi>p</mi></math>에서 <math display="inline"><mi>q</mi></math>까지 가는 길을 두고 사람마다 말이 달라질 수 있다. “운석 왼쪽으로 돌아가세요”라거나 “운석 오른쪽으로 돌아가세요”라거나.</p><div class="center">
+<!--l. 460--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7F.svg" style="width:20.09em"></p></div>
+<!--l. 475--><p class="indent">무슨 일이 벌어진 걸까? 첫 그림에서는 빨강, 초록, 파랑 세 경로가 어쩐지 다 같아 보였다. 각각을 <math display="inline"><mi>p</mi></math>와 <math display="inline"><mi>q</mi></math>에 양 끝을 핀으로 고정한 고무줄이라고 상상하면, 어느 줄이든 쭉 늘여서 다른 줄과 겹칠 수 있다.</p><p class="indent"><span id="fn3x11-bk"></span><span id="x15-95001f3"></span>하지만 두 번째 그림에서는 빨간 줄을 움직여 파란 줄과 겹칠 수가 없다. 운석이 가로막고 있기 때문이다. 이 경로들은 정말로 서로 다르다.<span class="footnote-mark"><a href="#fn3x11"><sup class="textsuperscript">3</sup></a></span></p><p class="indent">이 차이를 엄밀히 표현하는 데 쓸 개념이 호모토피 동치다. 첫 번째 그림의 세 경로는 모두 서로 호모토픽하고 두 번째 그림의 두 경로는 어찌 된 일인지 서로 호모토픽하지 않도록 정의하고 싶다. 아이디어는 그저 연속적으로 변형하는 것이다.</p><div class="thm thm-definition">
+<!--l. 494--><p class="noindent"><span id="x15-95003r1"></span>정의 7.7.1. <math display="inline"><mi>α</mi></math>와 <math display="inline"><mi>β</mi></math>를 양 끝점이 각각 일치하는 <math display="inline"><mi>X</mi></math> 안의 경로라 하자. <math display="inline"><mi>α</mi></math>에서 <math display="inline"><mi>β</mi></math>로 가는 (경로) 호모토피는 다음 조건들을 만족하는 연속 함수 <math display="inline"><mi>F</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">→</mo><mi>X</mi></math>이다. <math display="inline"><mi>s</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>t</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에 대해 그 함숫값을 <math display="inline"><msub><mrow><mi>F</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></math>라고 쓰겠다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 498--><math class="equation" display="block">
+                   <msub><mrow><mi>F</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext>&nbsp;그리고&nbsp;</mtext></mstyle><msub><mrow><mi>F</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>β</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext>&nbsp;모든&nbsp;</mtext><mstyle class="math"><mi>t</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mstyle><mtext></mtext></mstyle>
+</math></td></tr></tbody></table>
+<!--l. 500--><p class="indent">그리고 다음 조건도 만족해야 한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 501--><math class="equation" display="block">
+           <mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>β</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>F</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext>&nbsp;그리고&nbsp;</mtext></mstyle><mi>α</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>β</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>F</mi></mrow><mrow><mi>s</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext>&nbsp;모든&nbsp;</mtext><mstyle class="math"><mi>s</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mstyle><mtext></mtext></mstyle><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 505--><p class="indent">경로 호모토피가 존재하면 <math display="inline"><mi>α</mi></math>와 <math display="inline"><mi>β</mi></math>가 서로 경로 호모토픽하다고 하고 <math display="inline"><mi>α</mi> <mo class="MathClass-rel" stretchy="false">≃</mo><mi>β</mi></math>로 쓴다.</p></div>
+<!--l. 507--><p class="indent">
+  </p><div class="thm thm-abuse">
+<!--l. 509--><p class="noindent"><span id="x15-95004r2"></span>표기의 남용 7.7.2. 두 경로 사이의 이 관계를 엄밀히 말하려면 ‘경로 호모토피’라고 해야 하지만 그냥 ‘호모토피’로 줄여 부르겠다. 마찬가지로 ‘경로 호모토픽하다’도 ‘호모토픽하다’로 줄이겠다.</p></div>
+<!--l. 512--><p class="indent">움직이는 그림은 <a href="https://commons.wikimedia.org/wiki/File:HomotopySmall.gif">https://commons.wikimedia.org/wiki/File:HomotopySmall.gif</a> 에서 볼 수 있다. 두말할 것도 없이 <math display="inline"> <mo class="MathClass-rel" stretchy="false">≃</mo></math>는 동치 관계다.</p><p class="indent">이 정의가 하는 일은 양 끝점을 고정한 채 <math display="inline"><mi>α</mi></math>를 <math display="inline"><mi>β</mi></math>로 ‘연속적으로 변형하는’ 것이다. <math display="inline"><mi>s</mi></math>를 하나 고정할 때마다 <math display="inline"><msub><mrow><mi>F</mi></mrow><mrow><mi>s</mi></mrow></msub></math> 자체가 함수라는 점에 주목하라. 그러니까 <math display="inline"><mi>s</mi></math>는 <math display="inline"><mi>α</mi></math>를 <math display="inline"><mi>β</mi></math>로 변형하는 동안의 시간을 나타낸다. 시간이 <math display="inline"><mn>0</mn></math>에서 <math display="inline"><mn>1</mn></math>까지 흐르는 동안 경로는 <math display="inline"><mi>α</mi></math>에서 출발해 <math display="inline"><mi>β</mi></math>에 도달한다.</p><div class="center">
+<!--l. 521--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-7G.svg" style="width:23.30em"></p></div>
+  <div class="thm thm-ques">
+<!--l. 545--><p class="noindent"><span id="x15-95005r3"></span>질문 7.7.3. 위의 정의가 우리가 원하던 것임을 스스로 납득해 보라. 운석이 떨어지면 무엇이 잘못되는가?</p></div>
+<!--l. 547--><p class="indent">
+<!--l. 549--></p><p class="indent">이제 <math display="inline"><mi>ℂ</mi></math>가 어떤 점에서 특별한지 말할 수 있다.</p><div class="thm thm-definition">
+<!--l. 551--><p class="noindent"><span id="x15-95006r4"></span>정의 7.7.4. 공간 <math display="inline"><mi>X</mi></math>이 경로 연결이고 임의의 두 점 <math display="inline"><mi>p</mi></math>와 <math display="inline"><mi>q</mi></math>에 대해 <math display="inline"><mi>p</mi></math>에서 <math display="inline"><mi>q</mi></math>로 가는 모든 경로가 서로 호모토픽하면 이 공간을 단일 연결 공간이라 한다.</p></div>
+<!--l. 553--><p class="indent"><math display="inline"><mi>ℂ</mi></math>에서 <math display="inline"><mi>p</mi></math>부터 <math display="inline"><mi>q</mi></math>까지 걸어갈 때 따로 물어볼 게 없는 이유가 이것이다. 실은 걸어가는 방법이 하나뿐인 셈이다. 그래서 ‘단일’ 연결이라고 한다.</p><div class="thm thm-ques">
+                                                                                
+                                                                                
+<!--l. 558--><p class="noindent"><span id="x15-95007r5"></span>질문 7.7.5. 모든 <math display="inline"><mi>n</mi></math>에 대해 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>이 단일 연결 공간임을 스스로 납득해 보라.</p></div>
+<!--l. 559--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x15-960007.8"></span><a href="contents.html#QQ2-15-97">7.8 공간의 기저</a></h3>
+<!--l. 562--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><mi>ℝ</mi></math>에서는 열린 구간들이 기저를 이루고 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>에서는 열린 원판들이 기저를 이룬다.</p><p class="indent"><math display="inline"><mi>ℝ</mi></math>의 열린집합을 설명하기가 조금 성가시다는 사실을 눈치챘을지도 모르겠다. 열린집합의 전형적인 예는 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>이지만 다음과 같은 열린집합도 있다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 567--><math class="equation" display="block">
+                        <mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">∪</mo> <mrow><mo fence="true" form="prefix">(</mo><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo> <mfrac><mrow><mn>3</mn></mrow> 
+<mrow><mn>2</mn></mrow></mfrac> </mrow><mo fence="true" form="postfix">)</mo></mrow> <mo class="MathClass-bin" stretchy="false">∪</mo> <mrow><mo fence="true" form="prefix">(</mo><mrow><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo> <mfrac><mrow><mn>7</mn></mrow> 
+<mrow><mn>3</mn></mrow></mfrac> </mrow><mo fence="true" form="postfix">)</mo></mrow> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mn>0</mn><mn>1</mn><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mn>0</mn><mn>1</mn><mn>5</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+  <div class="thm thm-ques">
+<!--l. 573--><p class="noindent"><span id="x15-96001r1"></span>질문 7.8.1. 이 집합이 열린집합인지 확인하라.</p></div>
+<!--l. 574--><p class="indent">
+<!--l. 576--></p><p class="indent">뭐, 그래도 그렇게 다르지는 않다. 전형적인 예들을 한데 모아 그 사이에 <math display="inline"><mo class="MathClass-bin" form="prefix" stretchy="false">∪</mo></math> 기호를 잔뜩 던져 넣었을 뿐이다. 이게 바로 기저라는 개념의 바탕에 깔린 생각이다.</p><div class="thm thm-definition">
+<!--l. 581--><p class="noindent"><span id="x15-96002r2"></span>정의 7.8.2. 위상 공간 <math display="inline"><mi>X</mi></math>의 열린집합들 중 일부를 모은 집합 <math display="inline"><mi>ℬ</mi></math>가 다음 조건을 만족하면 기저라 한다. <math display="inline"><mi>X</mi></math>의 모든 열린집합을 <math display="inline"><mi>ℬ</mi></math>의 원소 몇 개의 합집합으로 나타낼 수 있어야 한다. 이때 원소를 무한히 많이 써도 된다.</p></div>
+<!--l. 584--><p class="indent">
+<!--l. 586--></p><p class="indent">그러니까 우리가 하는 말은 이것뿐이다.</p><div class="thm thm-example">
+<!--l. 587--><p class="noindent"><span id="x15-96003r3"></span>예 7.8.3 (<math display="inline"><mi>ℝ</mi></math>의 기저) 열린 구간들은 <math display="inline"><mi>ℝ</mi></math>의 기저를 이룬다.</p></div>
+<!--l. 589--><p class="indent">사실 더 일반적으로 다음이 성립한다.</p><div class="thm thm-theorem">
+<!--l. 591--><p class="noindent"><span id="x15-96004r4"></span>정리 7.8.4 (거리 공간의 기저) 임의의 거리 공간 <math display="inline"><mi>M</mi></math>에서 <math display="inline"><mi>r</mi></math>-근방들은 기저를 이룬다.</p></div>
+<!--l. 593--><p class="indent">
+  </p><div class="proof">
+<!--l. 595--><p class="indent">증명. 좀 싱거운 증명이다. 열린집합 <math display="inline"><mi>U</mi></math>이 주어지면 <math display="inline"><mi>U</mi></math> 안의 각 점 <math display="inline"><mi>p</mi></math>를 중심으로 <math display="inline"><mi>U</mi></math> 안에 완전히 들어가는 <math display="inline"><msub><mrow><mi>r</mi></mrow><mrow><mi>p</mi></mrow></msub></math>-근방 <math display="inline"><msub><mrow><mi>U</mi></mrow><mrow><mi>p</mi></mrow></msub></math>를 그린다. 그러면 <math display="inline"><msub><mrow><mi class="MathClass-op">⋃</mi><mo>⁡<!--FUNCTION APPLICATION--></mo>
+ <!--nolimits--></mrow><mrow><mi>p</mi></mrow></msub><msub><mrow><mi>U</mi></mrow><mrow><mi>p</mi></mrow></msub></math>는 <math display="inline"><mi>U</mi></math>에 포함되면서 그 안의 모든 점을 덮는다. □</p></div>
+<!--l. 600--><p class="indent">따라서 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 열린집합이란 그저 열린 원판들을 모은 합집합일 뿐이다. 다른 경우도 마찬가지다. 요컨대 거리 공간에서 정말로 신경을 써야 할 열린집합은 <math display="inline"><mi>r</mi></math>-근방뿐이다.</p><h3 class="sectionHead"><span id="x15-970007.9"></span><a href="contents.html#QQ2-15-98">7.9 좀 더 어려운 생각거리 몇 가지</a></h3>
+  <div class="thm thm-dproblem">
+<!--l. 608--><p class="noindent"><span id="x15-97001r1"></span>문제 7A<math display="inline"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">†</mo></mrow></msup></math>. <math display="inline"><mi>X</mi></math>를 위상 공간이라 하자. 상수 함수가 아닌 연속 함수 <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></math>가 존재할 필요충분조건은 <math display="inline"><mi>X</mi></math>가 비연결 공간인 것임을 보여라. (여기서 <math display="inline"><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></math>에는 이산 위상을 준다.)</p></div>
+<!--l. 612--><p class="indent">
+  </p><div class="thm thm-sproblem">
+<!--l. 615--><p class="noindent"><span id="x15-97002r2"></span>문제 7B<math display="inline"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">⋆</mo></mrow></msup></math>. <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>를 위상 공간이라 하고 <math display="inline"><mi>f</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>X</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>Y</mi> </math>를 연속 함수라 하자.</p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 618--><p class="noindent"><math display="inline"><mi>X</mi></math>가 연결 공간이면 <math display="inline"><msup><mrow><mi>f</mi></mrow><mrow><mstyle class="text"><mtext>img</mtext></mstyle></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">)</mo></math>도 연결 공간임을 보여라.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 619--><p class="noindent"><math display="inline"><mi>X</mi></math>가 경로 연결 공간이면 <math display="inline"><msup><mrow><mi>f</mi></mrow><mrow><mstyle class="text"><mtext>img</mtext></mstyle></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">)</mo></math>도 경로 연결 공간임을 보여라.</p></dd></dl>
+  </div>
+<!--l. 621--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 624--><p class="noindent"><span id="x15-97005r3"></span>문제 7C (하우스도르프 공간은 <math display="inline"><msub><mrow><mi>T</mi></mrow><mrow><mn>1</mn></mrow></msub></math> 공리를 만족한다). <math display="inline"><mi>X</mi></math>를 하우스도르프 위상 공간이라 하자. 임의의 점 <math display="inline"><mi>p</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>에 대해 집합 <math display="inline"><mo class="MathClass-open" stretchy="false">{</mo><mi>p</mi><mo class="MathClass-close" stretchy="false">}</mo></math>가 닫혀 있음을 증명하라.</p></div>
+<!--l. 627--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 630--><p class="noindent"><span id="x15-97006r4"></span><span id="page.291"></span>문제 7D ([<a href="bibliography.html#X0-ref:pugh">Pu02</a>], 연습문제 2.56). <math display="inline"><mi>M</mi></math>을 점이 두 개 이상이고 많아야 가산 무한 개인 거리 공간이라 하자. <math display="inline"><mi>M</mi></math>이 비연결 공간임을 보여라.</p></div>
+<!--l. 639--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 642--><p class="noindent"><span id="x15-97007r5"></span>문제 7E. <math display="inline"><mi>X</mi></math>를 위상 공간이라 하자. 점 <math display="inline"><mi>p</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>의 연결 성분은 <math display="inline"><mi>p</mi></math>를 포함하는 연결된 부분공간 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>를 모두 모은 합집합이다.</p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 646--><p class="noindent">한 점의 연결 성분은 그 자체로 반드시 연결되어 있는가?</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 647--><p class="noindent">한 점의 연결 성분은 반드시 <math display="inline"><mi>X</mi></math>의 열린 부분집합인가?</p></dd></dl>
+  </div>
+<!--l. 671--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 673--><p class="noindent"><span id="x15-97010r6"></span>문제 7F (푸르스텐베르크). <math display="inline"><mi>ℤ</mi></math>의 부분집합이 등차수열 <math display="inline"> <mrow><mo fence="true" form="prefix">{</mo><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>n</mi><mi>d</mi><mo class="MathClass-rel" stretchy="false">∣</mo><mi>n</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>ℤ</mi></mrow><mo fence="true" form="postfix">}</mo></mrow></math>들의 합집합이면 열려 있다고 정하자. 이때 합집합은 빈 합집합이거나 무한 합집합이어도 되며, <math display="inline"><mi>a</mi></math>와 <math display="inline"><mi>d</mi></math>는 양의 정수다.</p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 678--><p class="noindent">이렇게 하면 <math display="inline"><mi>ℤ</mi></math> 위에 위상이 하나 생기는지 확인하라. 이 위상을 등간격 정수 위상이라 한다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 680--><p class="noindent">소수 <math display="inline"><mi>p</mi></math>에 대해 <math display="inline"><msub><mrow><mi class="MathClass-op">⋃</mi><mo>⁡<!--FUNCTION APPLICATION--></mo>
+ <!--nolimits--></mrow><mrow><mi>p</mi></mrow></msub><mi>p</mi><mi>ℤ</mi></math>를 생각하여 소수가 무한히 많음을 증명하라.</p></dd></dl>
+  </div>
+<!--l. 689--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 692--><p class="noindent"><span id="x15-97013r7"></span>문제 7G. <math display="inline"><mi>ℤ</mi></math> 위의 등간격 정수 위상이 거리화 가능함을 증명하라. 다시 말해 거리 <math display="inline"><mi>d</mi><mo class="MathClass-punc" stretchy="false">:</mo> <msup><mrow><mi>ℤ</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">→</mo><mi>ℝ</mi></math>를 적절히 주어 <math display="inline"><mi>ℤ</mi></math>를 거리 공간으로 만들었을 때 열린집합들이 위에서 설명한 것과 정확히 일치하도록 할 수 있음을 보여라.</p></div>
+<!--l. 704--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 716--><p class="noindent"><span id="x15-97014r8"></span><span id="fn4x11-bk"></span><span id="x15-97015f4"></span>문제 7H. 임의의 열린집합 <math display="inline"><mi>U</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>ℝ</mi></math>가 열린 구간들의 합집합임을 우리는 알고 있다. (끝점으로 <math display="inline"> <mo class="MathClass-bin" form="prefix" stretchy="false">±</mo><mi>∞</mi></math>도 허용한다.) 사실 <math display="inline"><mi>U</mi></math>를 서로 두 개씩 겹치지 않는 열린 구간들의 합집합으로 나타낼 수 있음도 보일 수 있다.<span class="footnote-mark"><a href="#fn4x11"><sup class="textsuperscript">4</sup></a></span> 이처럼 서로 겹치지 않게 합집합을 만들 때 구간을 많아야 가산 개만 써도 됨을 증명하라.</p></div>
+<!--l. 731--><p class="indent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="footnotes">   <aside class="footnotetext" role="doc-footnote">
+    <!--l. 17--><p class="noindent"><span id="x15-85002x7"></span><span id="fn1x11"></span><span class="footnote-mark"><a href="#fn1x11-bk"><sup class="textsuperscript">1</sup></a></span>내가 굳이 거리 공간을 먼저 소개하는 이유는 그렇게 하지 않으면 예들이 훨씬 이해하기 어려워진다고 생각하기 때문이다.</p></aside> 
+ <aside class="footnotetext" role="doc-footnote">
+    <!--l. 93--><p class="noindent"><span id="x15-86009x2"></span><span id="fn2x11"></span><span class="footnote-mark"><a href="#fn2x11-bk"><sup class="textsuperscript">2</sup></a></span>문헌에서 ‘근방’은 <math display="inline"><mi>x</mi></math>를 둘러싼 어떤 열린집합을 포함하는 집합을 가리킨다. 여기서는 이 말을 쓰지 않고 ‘열린 근방’이라는 말만 쓰겠다.</p></aside> 
+ <aside class="footnotetext" role="doc-footnote">
+    <!--l. 485--><p class="noindent"><span id="x15-95002x7.7"></span><span id="fn3x11"></span><span class="footnote-mark"><a href="#fn3x11-bk"><sup class="textsuperscript">3</sup></a></span>감김수를 안다면 이 이야기가 낯익을지도 모르겠다. 기본군을 다루는 장에서 더 이야기하겠다.</p></aside> 
+ <aside class="footnotetext" role="doc-footnote">
+    <!--l. 721--><p class="noindent"><span id="x15-97016x4"></span><span id="fn4x11"></span><span class="footnote-mark"><a href="#fn4x11-bk"><sup class="textsuperscript">4</sup></a></span>직접 증명해 보아도 좋지만 개인적으로는 증명이 꽤 지루했다.</p></aside> 
+                      </div>
+<!--l. 1--><div class="crosslinks">다음 <a href="compactness.html">8 콤팩트성</a>, 이전 <a href="properties-of-metric-spaces.html">6 거리 공간의 성질</a>, 상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 1--><p class="indent">  <a id="tailNapkinch10.html"></a>   
+ 
+</p></body></html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>6장 거리 공간의 성질</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="topological-spaces.html">7 위상 공간</a></span><span>이전 <a href="part-basic-topology.html">제III부 위상수학 기초</a></span><span>상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a></span><span><a href="contents.html">목차</a></span><hr>
+  <span class="sectionToc">6.1&nbsp;&nbsp;<a href="#x14-800006.1">유계성</a></span>
+<br>  <span class="sectionToc">6.2&nbsp;&nbsp;<a href="#x14-810006.2">완비성</a></span>
+<br>  <span class="sectionToc">6.3&nbsp;&nbsp;<a href="#x14-820006.3">구매자는 주의하라</a></span>
+<br>  <span class="sectionToc">6.4&nbsp;&nbsp;<a href="#x14-830006.4">부분공간과 (미리 짚어 두는) 헷갈리기 쉬운 표현</a></span>
+<br>  <span class="sectionToc">6.5&nbsp;&nbsp;<a href="#x14-840006.5">좀 더 어려운 생각거리</a></span>
+                                                                                
+                                                                                
+  </nav>
+  <!--l. 1--><div class="crosslinks">다음 <a href="topological-spaces.html">7 위상 공간</a>, 이전 <a href="part-basic-topology.html">제III부 위상수학 기초</a>, 상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a> [<a href="contents.html">목차</a>]</div>
+  <h2 class="chapterHead"><span id="x14-790006"></span><a href="index.html#QQ2-14-80">6 거리 공간의 성질</a></h2>
+<!--l. 3--><p class="noindent">지난번에 거리 공간을 다룬 장의 끝에서 ‘열려 있다’와 ‘닫혀 있다’라는 두 표현을 소개했다. 이 두 표현이 중요한 이유는 거리 공간을 졸업하고 나면 이 개념들이 자라나 일반적인 위상 공간을 정의하는 바탕이 되기 때문이다.</p><p class="indent"><span id="page.257"></span>이번에는 더 큰 공간에 대한 어떤 집합의 성질을 넘어, 거리 공간 전체가 어떤 점에서 좋은지를 나타내는 표현 두 가지를 소개한다. ‘(전)유계이다’와 ‘완비이다’가 그것이다. 둘 다 거리 공간에 특유한 성질이지만, 나중에는 콤팩트성이라는 개념으로 발전한다. [<a href="bibliography.html#X0-ref:pugh">Pu02</a>]의 말을 빌리면 콤팩트성은 “실해석학에서 단연 가장 중요한 개념”이다. 이 장을 마칠 무렵이면 우리가 위상동형을 정의한 방식에 뭔가 석연찮은 구석이 있음을 알아챌 수 있을 것이다. 다음 장에서는 여기서 출발해 가장 일반적인 형태의 위상 공간을 정의한다.</p><div class="sectionTOCS">
+  <span class="sectionToc">6.1&nbsp;&nbsp;<a href="#x14-800006.1">유계성</a></span>
+<br>  <span class="sectionToc">6.2&nbsp;&nbsp;<a href="#x14-810006.2">완비성</a></span>
+<br>  <span class="sectionToc">6.3&nbsp;&nbsp;<a href="#x14-820006.3">구매자는 주의하라</a></span>
+<br>  <span class="sectionToc">6.4&nbsp;&nbsp;<a href="#x14-830006.4">부분공간과 (미리 짚어 두는) 헷갈리기 쉬운 표현</a></span>
+<br>  <span class="sectionToc">6.5&nbsp;&nbsp;<a href="#x14-840006.5">좀 더 어려운 생각거리</a></span>
+                                                                                
+                                                                                
+  </div>
+<!--l. 23--><p class="indent">  
+  </p><h3 class="sectionHead"><span id="x14-800006.1"></span><a href="contents.html#QQ2-14-81">6.1 유계성</a></h3>
+<!--l. 24--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 유계이지만 <math display="inline"><mi>ℝ</mi></math>은 유계가 아니다.</p><p class="indent">거리 공간이 지나치게 커지지 않도록 제한하는 한 가지 방법이 있다.</p><div class="thm thm-definition">
+<!--l. 29--><p class="noindent"><span id="x14-80001r1"></span>정의 6.1.1. 거리 공간 <math display="inline"><mi>M</mi></math>에서 어떤 상수 <math display="inline"><mi>D</mi></math>가 존재하여 모든 <math display="inline"><mi>p</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>q</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>M</mi></math>에 대해 <math display="inline"><mi>d</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>D</mi></math>가 성립하면 이 공간을 유계라고 한다.</p></div>
+<!--l. 32--><p class="indent">한정사의 순서를 바꿔도 된다.</p><div class="thm thm-proposition">
+<!--l. 35--><p class="noindent"><span id="x14-80002r2"></span>명제 6.1.2 (지름 대신 반지름으로 나타낸 유계성) 거리 공간 <math display="inline"><mi>M</mi></math>이 유계일 필요충분조건은 각 점 <math display="inline"><mi>p</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>M</mi></math>에 대해 어떤 반지름 <math display="inline"><mi>R</mi></math>이 존재하여(<math display="inline"><mi>p</mi></math>에 따라 달라도 된다) 모든 <math display="inline"><mi>q</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>M</mi></math>에 대해 <math display="inline"><mi>d</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>R</mi></math>이 성립하는 것이다.</p></div>
+<!--l. 39--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 41--><p class="noindent"><span id="x14-80003r3"></span>연습문제 6.1.3. 삼각 부등식을 이용해 두 조건이 동치임을 보여라. (‘반지름’과 ‘지름’이라는 이름이 아주 큰 힌트다!)</p></div>
+<!--l. 43--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 46--><p class="noindent"><span id="x14-80004r4"></span>예 6.1.4 (유계 공간의 예) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 49--><p class="noindent"><math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>이나 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-close" stretchy="false">)</mo></math>처럼 길이가 유한한 구간은 유계이다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 50--><p class="noindent">단위 정사각형 <math display="inline"><msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mn>2</mn></mrow></msup></math>은 유계이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 51--><p class="noindent">어떤 <math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>1</mn></math>에 대해서도 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>은 유계가 아니다.</p></dd><dt class="enumerate">
+(d) <span lang="ko" class="translation">(d)</span></dt><dd class="enumerate">
+    <!--l. 52--><p class="noindent">무한 집합에 이산 거리를 준 공간은 유계이다.</p></dd><dt class="enumerate">
+(e) <span lang="ko" class="translation">(e)</span></dt><dd class="enumerate">
+    <!--l. 53--><p class="noindent"><math display="inline"><mi>ℕ</mi></math>은 이산 공간과 위상동형인데도 유계가 아니다!</p></dd></dl>
+  </div>
+<!--l. 56--><p class="indent">
+<!--l. 58--></p><p class="indent">무한 집합에 이산 거리를 준 공간이 ‘유계’라는 사실이 영 마음에 들지 않는다면 조금 더 강한 조건을 쓸 수 있다.</p><div class="thm thm-definition">
+<!--l. 63--><p class="noindent"><span id="x14-80010r5"></span>정의 6.1.5. 임의의 <math display="inline"><mi>𝜀</mi> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></math>에 대해 거리 공간 <math display="inline"><mi>M</mi></math>을 유한 개의 <math display="inline"><mi>𝜀</mi></math> 근방으로 덮을 수 있으면 이 공간을 전유계라고 한다.</p></div>
+<!--l. 66--><p class="indent">예를 들어 <math display="inline"><mi>𝜀</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></math>이면 <math display="inline"><msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mn>2</mn></mrow></msup></math>을 <math display="inline"><mi>𝜀</mi></math> 근방들로 덮을 수 있다.</p><div class="center">
+<!--l. 69--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-6A.svg" style="width:10.36em"></p></div>
+<div class="thm thm-exercise">
+<!--l. 82--><p class="noindent"><span id="x14-80011r6"></span>연습문제 6.1.6. ‘전유계’이면 ‘유계’임을 보여라.</p></div>
+<!--l. 83--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 85--><p class="noindent"><span id="x14-80012r7"></span>예 6.1.7 (전유계 공간의 예) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 88--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>의 부분집합이 유계일 필요충분조건은 전유계인 것이다.</p><p class="noindent">이는 유클리드 기하의 성질 때문이다. 예를 들어 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>에서 반지름이 <math display="inline"><mn>2</mn></math>인 원판 하나로 어떤 집합을 덮을 수 있다면, 반지름이 <math display="inline"><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></math>인 원판 유한 개로도 그 집합을 덮을 수 있음이 분명하다. (여기서 엄밀히 증명하지는 않겠다.)</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 98--><p class="noindent">따라서 예를 들어 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>이나 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 모두 전유계이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 101--><p class="noindent">반면 무한 집합에 이산 거리를 준 공간은 전유계가 아니다.</p></dd></dl>
+</div>
+<!--l. 104--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x14-810006.2"></span><a href="contents.html#QQ2-14-82">6.2 완비성</a></h3>
+<!--l. 107--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><mi>ℝ</mi></math>은 완비이지만 <math display="inline"><mi>ℚ</mi></math>와 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>은 완비가 아니다.</p><p class="indent">지금까지는 수열에 극한이 있어야만 수렴을 이야기할 수 있었다. 그런데 다음 수열을 생각해 보자.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 111--><math class="equation" display="block">
+                     <msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thickpace" width="0.28em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thickpace" width="0.28em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thickpace" width="0.28em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn><mn>1</mn><mn>4</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 112--><p class="indent">물론 이 수열은 <math display="inline"><mi>ℝ</mi></math>에서 <math display="inline"><msqrt><mrow><mn>2</mn></mrow></msqrt></math>로 수렴한다. 하지만 <math display="inline"><mi>ℚ</mi></math>에서는 수렴하지 않는다. 이 수열이 수렴하는 유리수가 없기 때문이다. 그러니 만약 <math display="inline"><mi>ℝ</mi></math>의 존재를 몰랐다면 수열 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>n</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math>이 무언가에 ‘다가가고’ 있다는 사실을 전혀 알 길이 없었을 것이다.</p><p class="indent">이건 좀 아쉽다. 공간 안의 특정한 점에 다가가지 않더라도 항들끼리는 서로 가까워지는 이런 수열을 표현할 수 있도록 새로 정의를 내리자. 그러려면 정의에 이미 주어진 점들만 등장해야 한다.</p><div class="thm thm-definition">
+<!--l. 125--><p class="noindent"><span id="x14-81001r1"></span>정의 6.2.1. <math display="inline"><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></math>이 거리 공간 <math display="inline"><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>M</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>d</mi></mrow><mrow><mi>M</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math> 안의 수열이라고 하자. 임의의 <math display="inline"><mi>𝜀</mi> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></math>에 대해 다음 부등식이</p><table class="equation-star"><tbody><tr><td>
+<!--l. 127--><math class="equation" display="block">
+                                 <msub><mrow><mi>d</mi></mrow><mrow><mi>M</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>m</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>n</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mi>𝜀</mi>
+</math></td></tr></tbody></table>
+<!--l. 128--><p class="indent">충분히 큰 모든 <math display="inline"><mi>m</mi></math>과 <math display="inline"><mi>n</mi></math>에 대해 성립하면 이 수열을 코시 수열이라고 한다.</p></div>
+<!--l. 129--><p class="indent">
+  </p><div class="thm thm-ques">
+<!--l. 132--><p class="noindent"><span id="x14-81002r2"></span>질문 6.2.2. 수렴하는 수열은 저절로 코시 수열이 됨을 보여라. (그림을 그려 보라.)</p></div>
+<!--l. 134--><p class="indent">
+<!--l. 136--></p><p class="indent">이제 다음과 같이 정의할 수 있다.</p><div class="thm thm-definition">
+<!--l. 138--><p class="noindent"><span id="x14-81003r3"></span>정의 6.2.3. 거리 공간 <math display="inline"><mi>M</mi></math>에서 모든 코시 수열이 수렴하면 이 공간을 완비라고 한다.</p></div>
+<!--l. 140--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 143--><p class="noindent"><span id="x14-81004r4"></span>예 6.2.4 (완비 공간의 예) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 146--><p class="noindent"><math display="inline"><mi>ℝ</mi></math>은 완비이다. (<math display="inline"><mi>ℝ</mi></math>을 어떻게 정의하느냐에 따라 정의에서 바로 따라오기도 하고, 증명하는 데 다소 수고가 들기도 한다. 여기서는 다루지 않겠다.)</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 150--><p class="noindent">이산 공간에서는 어느 항부터 계속 같은 값을 갖는 수열만이 코시 수열이므로 이산 공간은 완비이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 152--><p class="noindent">닫힌구간 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 완비이다.</p></dd><dt class="enumerate">
+(d) <span lang="ko" class="translation">(d)</span></dt><dd class="enumerate">
+    <!--l. 153--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>도 완비이다. (원한다면 <math display="inline"><mi>n</mi></math>에 대한 귀납법으로 증명해 봐도 좋다.)</p></dd></dl>
+  </div>
+<!--l. 156--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 159--><p class="noindent"><span id="x14-81009r5"></span>예 6.2.5 (완비가 아닌 공간의 예) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 162--><p class="noindent">유리수 집합 <math display="inline"><mi>ℚ</mi></math>는 완비가 아니다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 163--><p class="noindent">열린구간 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>은 완비가 아니다. 수열 <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn><mn>9</mn><mn>9</mn></math>, …이 코시 수열이면서도 수렴하지 않기 때문이다.</p></dd></dl>
+                                                                                
+                                                                                
+  </div>
+<!--l. 167--><p class="indent">
+<!--l. 169--></p><p class="indent">이처럼 <math display="inline"><mi>ℚ</mi></math>에서 보듯 거리 공간이 꼭 완비인 것은 아니다. 그래도 거리 공간이 완비였으면 하는 마음은 굴뚝같은데, 다음 정리를 보면 그리 무리한 바람도 아니다.</p><div class="thm thm-theorem">
+<!--l. 173--><p class="noindent"><span id="x14-81012r6"></span>정리 6.2.6 (완비화) 모든 거리 공간은 ‘완비화’할 수 있다. 즉, 점들을 추가해 완비 공간으로 만들 수 있다.</p></div>
+<!--l. 176--><p class="indent">이 구성은 앞으로 전혀 쓸 일이 없으므로 문제 6C<math display="inline"><mo class="MathClass-bin" form="prefix" stretchy="false">†</mo></math>로 남겨 둔다. <a href="#x14-84005r3" class="source-link">참조</a></p><div class="thm thm-example">
+<!--l. 180--><p class="noindent"><span id="x14-81013r7"></span>예 6.2.7 (<math display="inline"><mi>ℚ</mi></math>를 완비화하면 <math display="inline"><mi>ℝ</mi></math>이 된다) <math display="inline"><mi>ℚ</mi></math>의 완비화는 <math display="inline"><mi>ℝ</mi></math>이다.</p></div>
+<!--l. 182--><p class="indent">(실제로 다른 저자들은 완비화의 정의를 실수에 의존하지 않도록 수정한 뒤, 이 사실을 아예 <math display="inline"><mi>ℝ</mi></math>의 정의로 삼기도 한다.)</p><h3 class="sectionHead"><span id="x14-820006.3"></span><a href="contents.html#QQ2-14-83">6.3 구매자는 주의하라</a></h3>
+<!--l. 188--><p class="noindent">두 개념 모두 뭔가 수상하다. 어느 쪽도 위상동형으로 보존되지 않는다!</p><div class="thm thm-example">
+<!--l. 192--><p class="noindent"><span id="x14-82001r1"></span>예 6.3.1 (뭔가 좀 이상하다) <math display="inline"><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>, <math display="inline"><mi>N</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ℝ</mi></math>이라 하자. 훨씬 앞에서 보았듯이 <math display="inline"><mi>M</mi></math>과 <math display="inline"><mi>N</mi></math>은 위상동형이다. 그런데 다음과 같은 차이가 있다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 198--><p class="noindent"><math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>은 전유계이지만 완비가 아니다.</p></li>
+     <li class="itemize">
+     <!--l. 199--><p class="noindent"><math display="inline"><mi>ℝ</mi></math>은 완비이지만 유계가 아니다.</p></li></ul>
+  </div>
+<!--l. 201--><p class="indent">
+<!--l. 203--></p><p class="indent">거리에 뭔가 문제가 있다는 첫 단서다. 위상수학 공부를 계속하다 보면 사실 나중에 진가를 발휘하는 개념은 열린집합과 닫힌집합임을 알게 된다. (두 개념을 소개할 때도 거리에서 출발했다.) 내가 굳이 거리부터 소개하는 이유는 열린집합과 닫힌집합을 나타내는 익숙한 그림들이 무슨 뜻인지 이해할 수 있게 하려는 것이다. 하지만 언젠가는 자전거의 보조 바퀴를 떼야 한다.</p><h3 class="sectionHead"><span id="x14-830006.4"></span><a href="contents.html#QQ2-14-84">6.4 부분공간과 (미리 짚어 두는) 헷갈리기 쉬운 표현</a></h3>
+<!--l. 229--><p class="noindent">이 절의 대표적인 예로 원은 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 부분공간으로 얻어진다.</p><p class="indent">앞의 예들에서 이미 암묵적으로 써 온 내용을 이제 명시하자.</p><div class="thm thm-definition">
+<!--l. 233--><p class="noindent"><span id="x14-83001r1"></span>정의 6.4.1. 임의의 부분집합 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>M</mi></math>에 <math display="inline"><mi>M</mi></math>의 거리 함수를 그대로 쓰면 그 자체로 거리 공간이 된다. 이때 <math display="inline"><mi>S</mi></math>를 <math display="inline"><mi>M</mi></math>의 부분공간이라고 한다.</p></div>
+<!--l. 236--><p class="indent">예를 들어 앞서 본 원 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>도 그저 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 부분공간이다.</p><p class="indent">따라서 다음 두 부류의 표현을 구별하는 일이 중요하다.</p><dl class="enumerate"><dt class="enumerate">
+  (i) <span lang="ko" class="translation">(i)</span></dt><dd class="enumerate">
+     <!--l. 242--><p class="noindent">‘완비이다’나 ‘유계이다’와 같은 ‘절대적인’ 표현. 두 공간 모두에 쓸 수 있으므로 공간의 부분집합에도 쓸 수 있다(부분공간으로 보면 된다).</p></dd><dt class="enumerate">
+ (ii) <span lang="ko" class="translation">(ii)</span></dt><dd class="enumerate">
+     <!--l. 246--><p class="noindent">‘(<math display="inline"><mi>M</mi></math>에서) 열려 있다’나 ‘(<math display="inline"><mi>M</mi></math>에서) 닫혀 있다’와 같은 ‘상대적인’ 표현. 어느 공간을 기준으로 하는지 밝혀야 의미가 통하지만, 사람들은 흔히 이 부분을 대충 생략한다.</p></dd></dl>
+<!--l. 251--><p class="noindent">그래서 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 완비이다”라는 말은 의미가 통한다. “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 <math display="inline"><mi>ℝ</mi></math>의 완비 부분집합이다”라는 말도 마찬가지다. 이 말은 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 <math display="inline"><mi>ℝ</mi></math>의 완비 부분공간이다”라는 뜻으로 이해한다. ‘완비이다’가 절대적인 표현이기 때문이다.</p><p class="indent">반면 상대적인 표현을 쓸 때는 조금 더 주의해야 한다. 몇 가지 예를 들겠다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 259--><p class="noindent">수열 <math display="inline"><mn>1</mn></math>, <math display="inline"><mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn></math>, <math display="inline"><mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn><mn>1</mn></math>, <math display="inline"><mn>1</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>4</mn><mn>1</mn><mn>4</mn></math>, …을 생각해 보자. <math display="inline"><mi>ℝ</mi></math>의 수열로 보면 <math display="inline"><msqrt><mrow><mn>2</mn></mrow></msqrt></math>로 수렴한다. 하지만 <math display="inline"><mi>ℚ</mi></math>의 수열로 보면 수렴하지 않는다! 마찬가지로 수열 <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn><mn>9</mn></math>, <math display="inline"><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn><mn>9</mn><mn>9</mn></math>은 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>에서는 수렴하지 않지만 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에서는 수렴한다.</p><p class="noindent">이 수열들이 마땅히 수렴해야 할 것 같은데도 수렴하지 않는다는 건 이상하고 달갑지 않은 일이다. 애초에 완비 공간을 정의한 이유도 여기에 있었다.</p></li>
+     <li class="itemize">
+     <!--l. 271--><p class="noindent">일반적으로 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 열려 있는가?”라는 질문은 말이 되지 않는다. 하지만 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 <math display="inline"><mi>ℝ</mi></math>에서 열려 있는가?”와 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에서 열려 있는가?”는 의미 있는 질문이다. 첫 번째 답은 ‘아니요’이고 두 번째 답은 ‘예’이다. 실제로 모든 공간은 자기 자신 안에서 열려 있다. 마찬가지로 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo> <mfrac><mrow><mn>1</mn></mrow> 
+<mrow><mn>2</mn></mrow></mfrac><mo class="MathClass-close" stretchy="false">)</mo></math>은 공간 <math display="inline"><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에서 열린집합이다. <math display="inline"><mi>M</mi></math>에서 반지름이 <math display="inline"><mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>2</mn></mrow></mfrac></math>이고 중심이 <math display="inline"><mn>0</mn></math>인 열린 공이기 때문이다.</p></li>
+     <li class="itemize">
+     <!--l. 282--><p class="noindent">거꾸로 “<math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 닫혀 있는가?”라고 묻는 것도 말이 되지 않는다. 이 집합은 <math display="inline"><mi>ℝ</mi></math>에서도 닫혀 있고 자기 자신 안에서도 닫혀 있다(어차피 모든 공간이 자기 자신 안에서 닫혀 있긴 하다).</p></li></ul>
+<!--l. 299--><p class="indent">앞의 내용을 제대로 이해했는지 확인할 수 있도록 상대적인 표현을 연습하는 문제 두 개를 준비했다.</p><div class="thm thm-exercise">
+<!--l. 303--><p class="noindent"><span id="x14-83004r2"></span>연습문제 6.4.2. <math display="inline"><mi>M</mi></math>이 완비 거리 공간이고 <math display="inline"><mi>S</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>M</mi></math>라 하자. <math display="inline"><mi>S</mi></math>가 완비일 필요충분조건은 <math display="inline"><mi>M</mi></math>에서 닫혀 있는 것임을 증명하라. 특히 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 완비이다.</p></div>
+<!--l. 307--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 309--><p class="noindent"><span id="x14-83005r3"></span>연습문제 6.4.3. <math display="inline"><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo></math>이라 하자. <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>과 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo></math>이 모두 <math display="inline"><mi>M</mi></math>에서 열려 있는 동시에 닫혀 있음을 보여라.</p></div>
+<!--l. 311--><p class="indent">
+<!--l. 313--></p><p class="indent"><span id="fn1x10-bk"></span><span id="x14-83006f1"></span>여기서 세 번째 사실을 알 수 있다. 자명하지 않은 집합도 열려 있는 동시에 닫혀 있을 수 있다.<span class="footnote-mark"><a href="#fn1x10"><sup class="textsuperscript">1</sup></a></span> <a href="topological-spaces.html#x15-850007">7</a>장에서 보겠지만, 이 경우 공간은 비연결이다. 즉, 이런 예는 모두 방금 든 예와 아주 비슷한 모양이다.</p><h3 class="sectionHead"><span id="x14-840006.5"></span><a href="contents.html#QQ2-14-85">6.5 좀 더 어려운 생각거리</a></h3>
+  <div class="thm thm-dproblem">
+<!--l. 320--><p class="noindent"><span id="x14-84001r1"></span>문제 6A<math display="inline"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">†</mo></mrow></msup></math> (바나흐 고정점 정리). 완비 거리 공간 <math display="inline"><mi>M</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>M</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>d</mi><mo class="MathClass-close" stretchy="false">)</mo></math>에서 연속 사상 <math display="inline"><mi>T</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>M</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>M</mi></math>이 임의의 <math display="inline"><mi>p</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>q</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>M</mi></math>에 대해 다음 부등식을 만족한다고 하자.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 324--><math class="equation" display="block">
+                           <mi>d</mi> <mrow><mo fence="true" form="prefix">(</mo><mrow><mi>T</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>T</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mo fence="true" form="postfix">)</mo></mrow> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn><mn>9</mn><mn>9</mn><mi>d</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>q</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+                                                                                
+                                                                                
+<!--l. 325--><p class="indent">(이런 <math display="inline"><mi>T</mi></math>를 축소 사상이라고 한다.) <math display="inline"><mi>T</mi></math>에 고정점이 유일하게 존재함을 보여라.</p></div>
+<!--l. 360--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 364--><p class="noindent"><span id="x14-84002r2"></span>문제 6B (<a href="https://math.stackexchange.com/a/3051746/229197">math.SE</a>의 Henning Makholm). <math display="inline"><mi>ℝ</mi></math>에 다음 두 거리를 각각 주어 얻은 거리 공간을 <math display="inline"><mi>M</mi></math>과 <math display="inline"><mi>N</mi></math>이라 하자. <math display="block"><mtable class="align-star" columnalign="left" displaystyle="true">
+                            <mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>d</mi></mrow><mrow><mi>M</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd>                            <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo><mi class="qopname"> min</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo> <mrow><mo fence="true" form="prefix">{</mo><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo> <mrow><mo fence="true" form="prefix">|</mo><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow><mo fence="true" form="postfix">}</mo></mrow><mspace width="2em"></mspace></mtd>                            <mtd class="align-label" columnalign="right"></mtd>                            <mtd class="align-label">
+                            <mspace width="2em"></mspace></mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><msub><mrow><mi>d</mi></mrow><mrow><mi>N</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></mtd>                            <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">|</mo><mrow><msup><mrow><mi>e</mi></mrow><mrow><mi>x</mi></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>e</mi></mrow><mrow><mi>y</mi></mrow></msup></mrow><mo fence="true" form="postfix">|</mo></mrow> <mo class="MathClass-punc" stretchy="false">.</mo><mspace width="2em"></mspace></mtd>                               <mtd class="align-label" columnalign="right"></mtd>                            <mtd class="align-label">
+  <mspace width="2em"></mspace></mtd></mtr>
+  </mtable></math></p><p class="noindent">
+    </p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 372--><p class="noindent">다음 <math display="inline"><mn>2</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>3</mn></math> 표의 각 칸에 ‘예’ 또는 ‘아니요’를 써넣어라.</p><div class="center">
+<!--l. 374--><p class="noindent">
+</p><div class="tabular"> <table class="tabular" id="TBL-7" rules="groups"><colgroup id="TBL-7-1g"><col id="TBL-7-1"></colgroup><colgroup id="TBL-7-2g"><col id="TBL-7-2"><col id="TBL-7-3"><col id="TBL-7-4"></colgroup><tbody><tr id="TBL-7-1-" style="vertical-align:baseline;"><td class="td11" id="TBL-7-1-1" style="text-align:left; white-space:nowrap;">                                                                          </td><td class="td11" id="TBL-7-1-2" style="text-align:center; white-space:nowrap;">완비인가?</td><td class="td11" id="TBL-7-1-3" style="text-align:center; white-space:nowrap;">유계인가?</td><td class="td11" id="TBL-7-1-4" style="text-align:center; white-space:nowrap;">전유계인가?</td>
+</tr><tr class="array-hline"><td></td><td></td><td></td><td></td></tr><tr id="TBL-7-2-" style="vertical-align:baseline;"><td class="td11" id="TBL-7-2-1" style="text-align:left; white-space:nowrap;"> <!--l. 377--><math display="inline"><mi>M</mi></math> </td>
+</tr><tr id="TBL-7-3-" style="vertical-align:baseline;"><td class="td11" id="TBL-7-3-1" style="text-align:left; white-space:nowrap;"> <!--l. 378--><math display="inline"><mi>N</mi></math> </td>
+</tr><tr id="TBL-7-4-" style="vertical-align:baseline;"><td class="td11" id="TBL-7-4-1" style="text-align:left; white-space:nowrap;">                                                                           </td>
+</tr></tbody></table>                                                                                                                                    </div></div>
+    </dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 381--><p class="noindent"><math display="inline"><mi>M</mi></math>과 <math display="inline"><mi>N</mi></math>은 위상동형인가?</p></dd></dl>
+                                                                                
+                                                                                
+  </div>
+<!--l. 408--><p class="indent">
+  </p><div class="thm thm-dproblem">
+<!--l. 411--><p class="noindent"><span id="x14-84005r3"></span>문제 6C<math display="inline"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">†</mo></mrow></msup></math> (거리 공간의 완비화). <math display="inline"><mi>M</mi></math>을 거리 공간이라 하자. 다음 두 조건을 만족하는 완비 거리 공간 <math display="inline"><mover accent="false" class="mml-overline"><mrow><mi>M</mi></mrow><mo accent="true">¯</mo></mover></math>을 구성하라. <math display="inline"><mi>M</mi></math>이 <math display="inline"><mover accent="false" class="mml-overline"><mrow><mi>M</mi></mrow><mo accent="true">¯</mo></mover></math>의 부분공간이고, <math display="inline"><mover accent="false" class="mml-overline"><mrow><mi>M</mi></mrow><mo accent="true">¯</mo></mover></math>의 공집합이 아닌 모든 열린집합은 <math display="inline"><mi>M</mi></math>의 점을 하나 이상 포함한다(즉, <math display="inline"><mi>M</mi></math>이 <math display="inline"><mover accent="false" class="mml-overline"><mrow><mi>M</mi></mrow><mo accent="true">¯</mo></mover></math>에서 조밀하다).</p></div>
+<!--l. 424--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 427--><p class="noindent"><span id="x14-84006r4"></span>문제 6D. 거리 공간이 전유계일 필요충분조건은 모든 수열이 코시 부분수열을 갖는 것임을 보여라.</p></div>
+<!--l. 432--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 435--><p class="noindent"><span id="x14-84007r5"></span>문제 6E. <math display="inline"><mi>ℚ</mi></math>가 어떤 완비 거리 공간과도 위상동형이 아님을 증명하라.</p></div>
+<!--l. 441--><p class="indent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="footnotes">   <aside class="footnotetext" role="doc-footnote">
+    <!--l. 315--><p class="noindent"><span id="x14-83007x6.4"></span><span id="fn1x10"></span><span class="footnote-mark"><a href="#fn1x10-bk"><sup class="textsuperscript">1</sup></a></span>이 말은 언제나 놀림감이 된다.</p></aside> 
+                                                                                           </div>
+<!--l. 1--><div class="crosslinks">다음 <a href="topological-spaces.html">7 위상 공간</a>, 이전 <a href="part-basic-topology.html">제III부 위상수학 기초</a>, 상위 <a href="part-basic-topology.html">제III부 위상수학 기초</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 1--><p class="indent">  <a id="tailNapkinch9.html"></a>   
+ 
+</p></body></html>

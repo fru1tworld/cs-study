@@ -266,6 +266,16 @@
   - [프로그램 논리와 불변식](./math/basic-math/9_program_logic_and_invariants.md)
 
   </details>
+- <details><summary><b>napkin</b></summary>
+
+  - [무한히 큰 냅킨](./math/napkin/README.md)
+  - [전체 목차](./math/napkin/contents.html)
+  - [독자에게 드리는 조언](./math/napkin/advice-for-the-reader.html)
+  - [0장 각 부의 매력](./math/napkin/sales-pitches.html)
+  - [1장 군](./math/napkin/groups.html)
+  - [2장 거리 공간](./math/napkin/metric-spaces.html)
+
+  </details>
 
 </details>
 

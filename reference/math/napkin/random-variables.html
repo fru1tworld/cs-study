@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>40장 확률변수 (집필 예정)</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="large-number-laws.html">41 큰 수의 법칙 (집필 중)</a></span><span>이전 <a href="part-probability.html">제XI부 확률론(집필 예정)</a></span><span>상위 <a href="part-probability.html">제XI부 확률론(집필 예정)</a></span><span><a href="contents.html">목차</a></span><hr>
+  <span class="sectionToc">40.1&nbsp;&nbsp;<a href="#x56-35600040.1">확률변수</a></span>
+<br>  <span class="sectionToc">40.2&nbsp;&nbsp;<a href="#x56-35700040.2">분포함수</a></span>
+<br>  <span class="sectionToc">40.3&nbsp;&nbsp;<a href="#x56-35800040.3">확률변수의 예</a></span>
+<br>  <span class="sectionToc">40.4&nbsp;&nbsp;<a href="#x56-35900040.4">특성함수</a></span>
+<br>  <span class="sectionToc">40.5&nbsp;&nbsp;<a href="#x56-36000040.5">독립인 확률변수</a></span>
+<br>  <span class="sectionToc">40.6&nbsp;&nbsp;<a href="#x56-36100040.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </nav>
+  <!--l. 1--><div class="crosslinks">다음 <a href="large-number-laws.html">41 큰 수의 법칙 (집필 중)</a>, 이전 <a href="part-probability.html">제XI부 확률론(집필 예정)</a>, 상위 <a href="part-probability.html">제XI부 확률론(집필 예정)</a> [<a href="contents.html">목차</a>]</div>
+  <h2 class="chapterHead"><span id="x56-35500040"></span><a href="index.html#QQ2-56-359">40 확률변수 (집필 예정)</a></h2>
+<!--l. 3--><p class="noindent">이 장 집필하기. 르베그 측도와 그에 대한 적분을 제대로 다루었으니 이제 확률변수를 살펴볼 수 있다.</p><div class="sectionTOCS">
+  <span class="sectionToc">40.1&nbsp;&nbsp;<a href="#x56-35600040.1">확률변수</a></span>
+<br>  <span class="sectionToc">40.2&nbsp;&nbsp;<a href="#x56-35700040.2">분포함수</a></span>
+<br>  <span class="sectionToc">40.3&nbsp;&nbsp;<a href="#x56-35800040.3">확률변수의 예</a></span>
+<br>  <span class="sectionToc">40.4&nbsp;&nbsp;<a href="#x56-35900040.4">특성함수</a></span>
+<br>  <span class="sectionToc">40.5&nbsp;&nbsp;<a href="#x56-36000040.5">독립인 확률변수</a></span>
+<br>  <span class="sectionToc">40.6&nbsp;&nbsp;<a href="#x56-36100040.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </div>
+<!--l. 8--><p class="indent">  
+  </p><h3 class="sectionHead"><span id="x56-35600040.1"></span><a href="contents.html#QQ2-56-360">40.1 확률변수</a></h3>
+<!--l. 9--><p class="noindent">여기까지 준비해 두었으니 확률변수는 금방 정의할 수 있다.</p><div class="thm thm-definition">
+<!--l. 11--><p class="noindent"><span id="x56-356001r1"></span>정의 40.1.1. 확률공간 <math display="inline"><mi mathvariant="normal">Ω</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi mathvariant="normal">Ω</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>𝒜</mi>  <mo class="MathClass-punc" stretchy="false">,</mo><mi>μ</mi><mo class="MathClass-close" stretchy="false">)</mo></math> 위의 (실수값) 확률변수 <math display="inline"><mi>X</mi></math>는 가측함수 <math display="inline"><mi>X</mi><mo class="MathClass-punc" stretchy="false">:</mo> <mi mathvariant="normal">Ω</mi> <mo class="MathClass-rel" stretchy="false">→</mo><mi>ℝ</mi></math>이다. 여기서 <math display="inline"><mi>ℝ</mi></math>에는 보렐 <math display="inline"><mi>σ</mi></math> 대수를 준다.</p></div>
+<!--l. 15--><p class="indent">특히 확률변수도 함수처럼 더하면 되므로 확률변수의 덧셈 같은 연산이 모두 자연스럽게 정의된다. 또 앞 장에서 배운 대로 <math display="inline"><mi mathvariant="normal">Ω</mi></math> 위에서 <math display="inline"><mi>X</mi></math>를 적분할 수도 있다.</p><div class="thm thm-definition">
+<!--l. 21--><p class="noindent"><span id="x56-356002r2"></span>정의 40.1.2 (확률변수의 기본 성질). 확률변수 <math display="inline"><mi>X</mi></math>가 주어졌을 때 <math display="inline"><mi>X</mi></math>의 기댓값을 다음 르베그 적분으로 정의한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 25--><math class="equation" display="block">
+                               <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo>∫
+ <!--nolimits--></mo><!--nolimits--></mrow><mrow><mi mathvariant="normal">Ω</mi></mrow></msub><mi>X</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thickpace" width="0.28em"></mspace><mi>d</mi><mi>μ</mi><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 26--><p class="indent">헷갈리게도 기댓값을 나타낼 때도 흔히 문자 <math display="inline"><mi>μ</mi></math>를 쓴다.</p><p class="indent">각 양의 정수 <math display="inline"><mi>k</mi> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>1</mn></math>에 대해 <math display="inline"><mi>X</mi></math>의 <math display="inline"><mi>k</mi></math>차 모멘트를 <math display="inline"><mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi></mrow></msup><mo class="MathClass-close" stretchy="false">]</mo></math>로 정의한다. 그러면 <math display="inline"><mi>X</mi></math>의 분산은 다음과 같이 정의한다.</p><table class="equation-star"><tbody><tr><td>
+                                                                                
+                                                                                
+<!--l. 31--><math class="equation" display="block">
+                            <mi class="qopname">Var</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>𝔼</mi> <mrow><mo fence="true" form="prefix">[</mo><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow><mo fence="true" form="postfix">]</mo></mrow> <mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+  </div>
+<!--l. 32--><p class="indent">
+  </p><div class="thm thm-ques">
+<!--l. 34--><p class="noindent"><span id="x56-356003r3"></span>질문 40.1.3. <math display="inline"><msub><mrow><mn>𝟏</mn></mrow><mrow><mi>A</mi></mrow></msub></math>가 확률변수이고 그 기댓값이 <math display="inline"><mi>μ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>A</mi><mo class="MathClass-close" stretchy="false">)</mo></math>임을 보여라. (확률변수임을 보이려면 보렐 가측인지만 확인하면 된다.)</p></div>
+<!--l. 37--><p class="indent">
+<!--l. 39--></p><p class="indent">기댓값에는 아마 여러분도 이미 알고 있을 중요한 성질이 하나 있다.</p><div class="thm thm-theorem">
+<!--l. 41--><p class="noindent"><span id="x56-356004r4"></span>정리 40.1.4 (기댓값의 선형성) <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>가 <math display="inline"><mi mathvariant="normal">Ω</mi></math> 위의 확률변수이면 다음이 성립한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 43--><math class="equation" display="block">
+                            <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>Y</mi> <mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>Y</mi> <mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+  </div>
+<!--l. 44--><p class="indent">
+  </p><div class="proof">
+<!--l. 46--><p class="indent">증명. <math display="inline"><mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>Y</mi> <mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mo>∫</mo>
+ <!--nolimits--><!--nolimits--></mrow><mrow><mi mathvariant="normal">Ω</mi></mrow></msub><mi>X</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>Y</mi> <mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thickpace" width="0.28em"></mspace><mi>d</mi><mi>μ</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow><mo>∫
+ <!--nolimits--></mo><!--nolimits--></mrow><mrow><mi mathvariant="normal">Ω</mi></mrow></msub><mi>X</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thickpace" width="0.28em"></mspace><mi>d</mi><mi>μ</mi> <mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mo>∫
+ <!--nolimits--></mo><!--nolimits--></mrow><mrow><mi mathvariant="normal">Ω</mi></mrow></msub><mi>Y</mi> <mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thickpace" width="0.28em"></mspace><mi>d</mi><mi>μ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>Y</mi> <mo class="MathClass-close" stretchy="false">]</mo></math>. □</p></div>
+<!--l. 50--><p class="indent">여기서 <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>가 서로 “독립”일 필요는 없다는 점에 주목하자. 독립이 무엇인지는 잠시 후에 정의한다.</p><h3 class="sectionHead"><span id="x56-35700040.2"></span><a href="contents.html#QQ2-56-361">40.2 분포함수</a></h3>
+  
+  <h3 class="sectionHead"><span id="x56-35800040.3"></span><a href="contents.html#QQ2-56-362">40.3 확률변수의 예</a></h3>
+  
+  <h3 class="sectionHead"><span id="x56-35900040.4"></span><a href="contents.html#QQ2-56-363">40.4 특성함수</a></h3>
+  
+  <h3 class="sectionHead"><span id="x56-36000040.5"></span><a href="contents.html#QQ2-56-364">40.5 독립인 확률변수</a></h3>
+  
+  <h3 class="sectionHead"><span id="x56-36100040.6"></span><a href="contents.html#QQ2-56-365">40.6 생각해 볼 만한 조금 더 어려운 문제들</a></h3>
+  <div class="thm thm-problem">
+<!--l. 63--><p class="noindent"><span id="x56-361001r1"></span>문제 40A (균등분포). <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mn>2</mn></mrow></msub></math>, …가 서로 독립이고 모두 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math> 위의 균등분포를 따르는 확률변수라고 하자. 확률 1로 <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mi>i</mi></mrow></msub></math>들이 고르게 분포함을 보여라. 다시 말해 다음 식이</p><table class="equation-star"><tbody><tr><td>
+<!--l. 67--><math class="equation" display="block">
+           <munder class="msub"><mrow><mi class="qopname">lim</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo> </mrow><mrow><mi>N</mi><mo class="MathClass-rel" stretchy="false">→</mo><mi>∞</mi></mrow></munder><mfrac><mrow><mi>#</mi><mo class="MathClass-open" stretchy="false">{</mo><mn>1</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>i</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>N</mi><mo class="MathClass-rel" stretchy="false">∣</mo><mi>a</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><msub><mrow><mi>X</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mi>ω</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>b</mi><mo class="MathClass-close" stretchy="false">}</mo></mrow> 
+          <mrow><mi>N</mi></mrow></mfrac>                <mo class="MathClass-rel" stretchy="false">=</mo> <mi>b</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>a</mi><mspace class="qquad" width="2em"></mspace><mi class="MathClass-op">∀</mi><mo>⁡<!--FUNCTION APPLICATION--></mo><mn>0</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>a</mi> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mi>b</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn>
+</math></td></tr></tbody></table>
+<!--l. 69--><p class="indent">거의 모든 <math display="inline"><mi>ω</mi></math>에 대해 성립함을 보여라.</p></div>
+<!--l. 70--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 73--><p class="noindent"><span id="x56-361002r2"></span>문제 40B (삼각형의 변의 길이와 중선의 길이의 독립성). <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>Y</mi> </mrow><mrow><mn>1</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mn>2</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>Y</mi> </mrow><mrow><mn>2</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>X</mi></mrow><mrow><mn>3</mn></mrow></msub></math>, <math display="inline"><msub><mrow><mi>Y</mi> </mrow><mrow><mn>3</mn></mrow></msub></math>이 서로 독립인 여섯 개의 표준정규 확률변수라고 하자. 직교좌표평면에서 <math display="inline"><mi>A</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>Y</mi> </mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math>, <math display="inline"><mi>B</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>X</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>Y</mi> </mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math>, <math display="inline"><mi>C</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>X</mi></mrow><mrow><mn>3</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>Y</mi> </mrow><mrow><mn>3</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></math>을 꼭짓점으로 하는 삼각형 <math display="inline"><mi>A</mi><mi>B</mi><mi>C</mi></math>를 잡자. 변 <math display="inline"><mi>B</mi><mi>C</mi></math>의 길이와 꼭짓점 <math display="inline"><mi>A</mi></math>에서 그은 중선의 길이가 서로 독립임을 증명하라.</p></div>
+<!--l. 80--><p class="indent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  <!--l. 1--></p><div class="crosslinks">다음 <a href="large-number-laws.html">41 큰 수의 법칙 (집필 중)</a>, 이전 <a href="part-probability.html">제XI부 확률론(집필 예정)</a>, 상위 <a href="part-probability.html">제XI부 확률론(집필 예정)</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 1--><p class="indent">  <a id="tailNapkinch43.html"></a>   
+ 
+</p></body></html>

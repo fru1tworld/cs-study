@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XX부 대수기하학 II. 아핀 스킴</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="sheaves-and-ringed-spaces.html">82 층과 환 달린 공간</a></span><span>이전 <a href="morphisms-of-varieties.html">81 대수다양체 사이의 사상</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 203--><div class="crosslinks">다음 <a href="sheaves-and-ringed-spaces.html">82 층과 환 달린 공간</a>, 이전 <a href="morphisms-of-varieties.html">81 대수다양체 사이의 사상</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x106-715000XX"></span><a href="index.html#QQ2-106-721">제XX부 대수기하학 II. 아핀 스킴</a></h1>
+<!--l. 203--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">82&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-71600082">층과 환 달린 공간</a></span>
+<br>  <span class="sectionToc">82.1&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-71700082.1">동기와 주의 사항</a></span>
+<br>  <span class="sectionToc">82.2&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-71800082.2">전층</a></span>
+<br>  <span class="sectionToc">82.3&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-72100082.3">줄기와 싹</a></span>
+<br>  <span class="sectionToc">82.4&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-72200082.4">층</a></span>
+<br>  <span class="sectionToc">82.5&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-72300082.5">층에서는 단면이 곧 싹들의 ‘모임’이다</a></span>
+<br>  <span class="sectionToc">82.6&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-72400082.6">층화 (선택 사항)</a></span>
+<br>  <span class="sectionToc">82.7&nbsp;&nbsp;<a href="sheaves-and-ringed-spaces.html#x107-72500082.7">좀 더 어려운 생각해 볼 문제들</a></span>
+<br>  <span class="chapterToc">83&nbsp;<a href="localization.html#x108-72600083">국소화</a></span>
+<br>  <span class="sectionToc">83.1&nbsp;&nbsp;<a href="localization.html#x108-72700083.1">미리 보는 결말</a></span>
+<br>  <span class="sectionToc">83.2&nbsp;&nbsp;<a href="localization.html#x108-72800083.2">정의</a></span>
+<br>  <span class="sectionToc">83.3&nbsp;&nbsp;<a href="localization.html#x108-72900083.3">한 원소를 가역원으로 만드는 국소화</a></span>
+<br>  <span class="sectionToc">83.4&nbsp;&nbsp;<a href="localization.html#x108-73000083.4">소 아이디얼에서의 국소화</a></span>
+<br>  <span class="sectionToc">83.5&nbsp;&nbsp;<a href="localization.html#x108-73100083.5">국소화한 환의 소 아이디얼</a></span>
+<br>  <span class="sectionToc">83.6&nbsp;&nbsp;<a href="localization.html#x108-73200083.6">몫환의 소 아이디얼</a></span>
+<br>  <span class="sectionToc">83.7&nbsp;&nbsp;<a href="localization.html#x108-73300083.7">국소화와 몫을 취하는 순서를 바꾸어도 된다</a></span>
+<br>  <span class="sectionToc">83.8&nbsp;&nbsp;<a href="localization.html#x108-73400083.8">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">84&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-73500084">아핀 스킴과 자리스키 위상</a></span>
+<br>  <span class="sectionToc">84.1&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-73600084.1">홍보를 조금 더 해 보자</a></span>
+<br>  <span class="sectionToc">84.2&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-73700084.2">점들의 집합</a></span>
+<br>  <span class="sectionToc">84.3&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-73800084.3">스펙트럼 위의 자리스키 위상</a></span>
+<br>  <span class="sectionToc">84.4&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-73900084.4">크룰 차원</a></span>
+<br>  <span class="sectionToc">84.5&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-74000084.5">근기에 관하여</a></span>
+<br>  <span class="sectionToc">84.6&nbsp;&nbsp;<a href="affine-schemes-the-zariski-topology.html#x109-74100084.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">85&nbsp;<a href="affine-schemes-the-sheaf.html#x110-74200085">아핀 스킴의 구조층</a></span>
+<br>  <span class="sectionToc">85.1&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-74300085.1">구조층의 쓸모없는 정의</a></span>
+<br>  <span class="sectionToc">85.2&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-74400085.2">기본 열린집합의 가치 (달리 말해, 실제로 단면을 계산하는 법)</a></span>
+<br>  <span class="sectionToc">85.3&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-74900085.3">구조층의 줄기</a></span>
+<br>  <span class="sectionToc">85.4&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-75200085.4">싹과 값을 이어 주는 국소환과 잉여체</a></span>
+<br>  <span class="sectionToc">85.5&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-75500085.5">돌아보기</a></span>
+<br>  <span class="sectionToc">85.6&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-75600085.6">함수는 싹들로 결정되지만 값들만으로는 결정되지 않는다</a></span>
+<br>  <span class="sectionToc">85.7&nbsp;&nbsp;<a href="affine-schemes-the-sheaf.html#x110-75700085.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">86&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-75800086">막간. 아핀 스킴의 열여덟 가지 예</a></span>
+<br>  <span class="sectionToc">86.1&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-75900086.1">예. 점 하나로 이루어진 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi></math></a></span>
+<br>  <span class="sectionToc">86.2&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76000086.2">일차원 직선 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℂ</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></math></a></span>
+<br>  <span class="sectionToc">86.3&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76100086.3">켤레복소수끼리 붙인 일차원 직선 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℝ</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></math> (영점 정리도 무섭지 않다)</a></span>
+<br>  <span class="sectionToc">86.4&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76200086.4">임의의 기초체 위의 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></math></a></span>
+<br>  <span class="sectionToc">86.5&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76300086.5">일차원 스킴 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℤ</mi></math></a></span>
+<br>  <span class="sectionToc">86.6&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76400086.6">두 점으로 이루어진 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>7</mn><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+<br>  <span class="sectionToc">86.7&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76500086.7">이중점 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+<br>  <span class="sectionToc">86.8&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76600086.8">이중점 하나와 보통 점 하나로 이루어진 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+                                                                                
+                                                                                
+<br>  <span class="sectionToc">86.9&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76700086.9">세 점으로 이루어진 스킴 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℤ</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>6</mn><mn>0</mn><mi>ℤ</mi></math></a></span>
+<br>  <span class="sectionToc">86.10&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76800086.10">이차원 평면 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo></math></a></span>
+<br>  <span class="sectionToc">86.11&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-76900086.11">이차원 스킴 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℤ</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></math>과 멈퍼드의 그림</a></span>
+<br>  <span class="sectionToc">86.12&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77000086.12">포물선 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+<br>  <span class="sectionToc">86.13&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77100086.13">가우스 정수 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>ℤ</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>i</mi><mo class="MathClass-close" stretchy="false">]</mo></math> (일차원)</a></span>
+<br>  <span class="sectionToc">86.14&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77200086.14">긴 예. 두 좌표축 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+<br>  <span class="sectionToc">86.15&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77700086.15">한 점을 뺀 직선 또는 쌍곡선 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><msup><mrow><mi>x</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><mo class="MathClass-close" stretchy="false">]</mo></math></a></span>
+<br>  <span class="sectionToc">86.16&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77800086.16">직선의 원점을 확대해 본 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><msub><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub></math></a></span>
+<br>  <span class="sectionToc">86.17&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-77900086.17">평면의 원점을 확대해 본 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><msub><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub></math></a></span>
+<br>  <span class="sectionToc">86.18&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-78000086.18">일반점 위의 줄기 <math display="inline"><mi class="qopname">Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><msub><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mi class="qopname"> Spec</mi><mo>⁡<!--FUNCTION APPLICATION--> </mo><!--nolimits--><mi>k</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></math></a></span>
+<br>  <span class="sectionToc">86.19&nbsp;&nbsp;<a href="interlude-eighteen-examples-of-affine-schemes.html#x111-78100086.19">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">87&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-78200087">국소환 달린 공간 사이의 사상</a></span>
+<br>  <span class="sectionToc">87.1&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-78300087.1">단면으로 보는 환 달린 공간 사이의 사상</a></span>
+<br>  <span class="sectionToc">87.2&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-78400087.2">줄기로 보는 환 달린 공간 사이의 사상</a></span>
+<br>  <span class="sectionToc">87.3&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-78500087.3">국소환 달린 공간 사이의 사상</a></span>
+<br>  <span class="sectionToc">87.4&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-78600087.4">아핀 스킴 사이의 사상 몇 가지</a></span>
+<br>  <span class="sectionToc">87.5&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-79100087.5">큰 정리</a></span>
+<br>  <span class="sectionToc">87.6&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-79200087.6">스킴 사상의 예를 더 살펴보자</a></span>
+<br>  <span class="sectionToc">87.7&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-79300087.7">아핀 스킴이 아닌 스킴에 관해 조금만 더</a></span>
+<br>  <span class="sectionToc">87.8&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-79400087.8">여기서 어디로 갈까</a></span>
+<br>  <span class="sectionToc">87.9&nbsp;&nbsp;<a href="morphisms-of-locally-ringed-spaces.html#x112-79500087.9">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 213--></p><div class="crosslinks">다음 <a href="sheaves-and-ringed-spaces.html">82 층과 환 달린 공간</a>, 이전 <a href="morphisms-of-varieties.html">81 대수다양체 사이의 사상</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 213--><p class="indent">  <a id="tailNapkinpa20.html"></a>  
+ 
+</p></body></html>

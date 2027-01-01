@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XXI부 집합론 I. ZFC, 순서수, 기수</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="interlude-cauchys-functional-equation-and-zorns-lemma.html">88 막간극. 코시 함수방정식과 초른 보조정리</a></span><span>이전 <a href="morphisms-of-locally-ringed-spaces.html">87 국소환 달린 공간 사이의 사상</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 213--><div class="crosslinks">다음 <a href="interlude-cauchys-functional-equation-and-zorns-lemma.html">88 막간극. 코시 함수방정식과 초른 보조정리</a>, 이전 <a href="morphisms-of-locally-ringed-spaces.html">87 국소환 달린 공간 사이의 사상</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x113-796000XXI"></span><a href="index.html#QQ2-113-802">제XXI부 집합론 I. ZFC, 순서수, 기수</a></h1>
+<!--l. 213--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">88&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-79700088">막간극. 코시 함수방정식과 초른 보조정리</a></span>
+<br>  <span class="sectionToc">88.1&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-79800088.1">괴물을 만들어 보자</a></span>
+<br>  <span class="sectionToc">88.2&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-79900088.2">유한 귀납법 복습</a></span>
+<br>  <span class="sectionToc">88.3&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-80000088.3">초한 귀납법</a></span>
+<br>  <span class="sectionToc">88.4&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-80100088.4">함수방정식 마무리</a></span>
+<br>  <span class="sectionToc">88.5&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-80200088.5">초른 보조정리</a></span>
+<br>  <span class="sectionToc">88.6&nbsp;&nbsp;<a href="interlude-cauchys-functional-equation-and-zorns-lemma.html#x114-80300088.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">89&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80400089">선택 공리를 포함한 체르멜로·프렝켈 집합론</a></span>
+<br>  <span class="sectionToc">89.1&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80500089.1">궁극의 함수방정식</a></span>
+<br>  <span class="sectionToc">89.2&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80600089.2">칸토어의 역설</a></span>
+<br>  <span class="sectionToc">89.3&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80700089.3">집합론의 언어</a></span>
+<br>  <span class="sectionToc">89.4&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80800089.4"><math display="inline"><mi>𝖹𝖥𝖢</mi></math>의 공리</a></span>
+<br>  <span class="sectionToc">89.5&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-80900089.5">부호화</a></span>
+<br>  <span class="sectionToc">89.6&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-81000089.6">선택과 정렬 순서</a></span>
+<br>  <span class="sectionToc">89.7&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-81100089.7">집합과 클래스</a></span>
+<br>  <span class="sectionToc">89.8&nbsp;&nbsp;<a href="zermelo-fraenkel-with-choice.html#x115-81200089.8">좀 더 생각해 볼 만한 어려운 문제들</a></span>
+<br>  <span class="chapterToc">90&nbsp;<a href="ordinals.html#x116-81300090">순서수</a></span>
+<br>  <span class="sectionToc">90.1&nbsp;&nbsp;<a href="ordinals.html#x116-81400090.1">유치원생의 수 세기</a></span>
+<br>  <span class="sectionToc">90.2&nbsp;&nbsp;<a href="ordinals.html#x116-81500090.2">집합론자의 수 세기</a></span>
+<br>  <span class="sectionToc">90.3&nbsp;&nbsp;<a href="ordinals.html#x116-81600090.3">순서수의 정의</a></span>
+<br>  <span class="sectionToc">90.4&nbsp;&nbsp;<a href="ordinals.html#x116-81700090.4">순서수는 ‘키가 크다’</a></span>
+<br>  <span class="sectionToc">90.5&nbsp;&nbsp;<a href="ordinals.html#x116-81800090.5">초한 귀납법과 초한 재귀</a></span>
+<br>  <span class="sectionToc">90.6&nbsp;&nbsp;<a href="ordinals.html#x116-81900090.6">순서수의 산술</a></span>
+<br>  <span class="sectionToc">90.7&nbsp;&nbsp;<a href="ordinals.html#x116-82000090.7">집합의 위계</a></span>
+<br>  <span class="sectionToc">90.8&nbsp;&nbsp;<a href="ordinals.html#x116-82100090.8">조금 더 어려운 생각거리</a></span>
+<br>  <span class="chapterToc">91&nbsp;<a href="cardinals.html#x117-82200091">기수</a></span>
+<br>  <span class="sectionToc">91.1&nbsp;&nbsp;<a href="cardinals.html#x117-82300091.1">대등한 집합과 기수</a></span>
+<br>  <span class="sectionToc">91.2&nbsp;&nbsp;<a href="cardinals.html#x117-82400091.2">집합의 크기</a></span>
+<br>  <span class="sectionToc">91.3&nbsp;&nbsp;<a href="cardinals.html#x117-82500091.3">알레프 수</a></span>
+<br>  <span class="sectionToc">91.4&nbsp;&nbsp;<a href="cardinals.html#x117-82600091.4">기수의 산술</a></span>
+<br>  <span class="sectionToc">91.5&nbsp;&nbsp;<a href="cardinals.html#x117-82700091.5">기수의 거듭제곱</a></span>
+<br>  <span class="sectionToc">91.6&nbsp;&nbsp;<a href="cardinals.html#x117-82800091.6">공종도</a></span>
+<br>  <span class="sectionToc">91.7&nbsp;&nbsp;<a href="cardinals.html#x117-82900091.7">도달 불가능한 기수</a></span>
+<br>  <span class="sectionToc">91.8&nbsp;&nbsp;<a href="cardinals.html#x117-83000091.8">조금 더 어려운 문제 몇 가지</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 221--></p><div class="crosslinks">다음 <a href="interlude-cauchys-functional-equation-and-zorns-lemma.html">88 막간극. 코시 함수방정식과 초른 보조정리</a>, 이전 <a href="morphisms-of-locally-ringed-spaces.html">87 국소환 달린 공간 사이의 사상</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 221--><p class="indent">  <a id="tailNapkinpa21.html"></a>  
+ 
+</p></body></html>

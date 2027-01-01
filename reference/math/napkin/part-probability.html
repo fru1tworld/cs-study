@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XI부 확률론(집필 예정)</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="random-variables.html">40 확률변수 (집필 예정)</a></span><span>이전 <a href="bonus-a-hint-of-pontryagin-duality.html">39 보너스. 폰트랴긴 쌍대성 맛보기</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 125--><div class="crosslinks">다음 <a href="random-variables.html">40 확률변수 (집필 예정)</a>, 이전 <a href="bonus-a-hint-of-pontryagin-duality.html">39 보너스. 폰트랴긴 쌍대성 맛보기</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x55-354000XI"></span><a href="index.html#QQ2-55-358">제XI부 확률론(집필 예정)</a></h1>
+<!--l. 125--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">40&nbsp;<a href="random-variables.html#x56-35500040">확률변수 (집필 예정)</a></span>
+<br>  <span class="sectionToc">40.1&nbsp;&nbsp;<a href="random-variables.html#x56-35600040.1">확률변수</a></span>
+<br>  <span class="sectionToc">40.2&nbsp;&nbsp;<a href="random-variables.html#x56-35700040.2">분포함수</a></span>
+<br>  <span class="sectionToc">40.3&nbsp;&nbsp;<a href="random-variables.html#x56-35800040.3">확률변수의 예</a></span>
+<br>  <span class="sectionToc">40.4&nbsp;&nbsp;<a href="random-variables.html#x56-35900040.4">특성함수</a></span>
+<br>  <span class="sectionToc">40.5&nbsp;&nbsp;<a href="random-variables.html#x56-36000040.5">독립인 확률변수</a></span>
+<br>  <span class="sectionToc">40.6&nbsp;&nbsp;<a href="random-variables.html#x56-36100040.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">41&nbsp;<a href="large-number-laws.html#x57-36200041">큰 수의 법칙 (집필 중)</a></span>
+<br>  <span class="sectionToc">41.1&nbsp;&nbsp;<a href="large-number-laws.html#x57-36300041.1">수렴의 여러 개념</a></span>
+<br>  <span class="sectionToc">41.2&nbsp;&nbsp;<a href="large-number-laws.html#x57-36700041.2">큰 수의 약법칙</a></span>
+<br>  <span class="sectionToc">41.3&nbsp;&nbsp;<a href="large-number-laws.html#x57-36900041.3">큰 수의 강법칙</a></span>
+<br>  <span class="sectionToc">41.4&nbsp;&nbsp;<a href="large-number-laws.html#x57-37400041.4">조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">42&nbsp;<a href="stopped-martingales.html#x58-37500042">멈춘 마팅게일 (집필 중)</a></span>
+<br>  <span class="sectionToc">42.1&nbsp;&nbsp;<a href="stopped-martingales.html#x58-37600042.1">거의 확실하게 돈을 버는 법</a></span>
+<br>  <span class="sectionToc">42.2&nbsp;&nbsp;<a href="stopped-martingales.html#x58-37700042.2">부분 <math display="inline"><mi>σ</mi></math>-대수와 여과</a></span>
+<br>  <span class="sectionToc">42.3&nbsp;&nbsp;<a href="stopped-martingales.html#x58-37800042.3">조건부 기댓값</a></span>
+<br>  <span class="sectionToc">42.4&nbsp;&nbsp;<a href="stopped-martingales.html#x58-37900042.4">상마팅게일</a></span>
+<br>  <span class="sectionToc">42.5&nbsp;&nbsp;<a href="stopped-martingales.html#x58-38000042.5">선택 정지</a></span>
+<br>  <span class="sectionToc">42.6&nbsp;&nbsp;<a href="stopped-martingales.html#x58-38100042.6">선택 정지의 재미있는 응용 (집필 중)</a></span>
+<br>  <span class="sectionToc">42.7&nbsp;&nbsp;<a href="stopped-martingales.html#x58-38500042.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 132--></p><div class="crosslinks">다음 <a href="random-variables.html">40 확률변수 (집필 예정)</a>, 이전 <a href="bonus-a-hint-of-pontryagin-duality.html">39 보너스. 폰트랴긴 쌍대성 맛보기</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 132--><p class="indent">  <a id="tailNapkinpa11.html"></a>  
+ 
+</p></body></html>

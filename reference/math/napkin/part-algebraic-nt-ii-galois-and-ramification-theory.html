@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XV부 대수적 수론 II. 갈루아 이론과 분기 이론</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="things-galois.html">59 갈루아 이론 이야기</a></span><span>이전 <a href="bonus-lets-solve-pells-equation.html">58 보너스 문제로 펠 방정식을 풀어 보자!</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 160--><div class="crosslinks">다음 <a href="things-galois.html">59 갈루아 이론 이야기</a>, 이전 <a href="bonus-lets-solve-pells-equation.html">58 보너스 문제로 펠 방정식을 풀어 보자!</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x78-511000XV"></span><a href="index.html#QQ2-78-517">제XV부 대수적 수론 II. 갈루아 이론과 분기 이론</a></h1>
+<!--l. 160--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">59&nbsp;<a href="things-galois.html#x79-51200059">갈루아 이론 이야기</a></span>
+<br>  <span class="sectionToc">59.1&nbsp;&nbsp;<a href="things-galois.html#x79-51300059.1">동기</a></span>
+<br>  <span class="sectionToc">59.2&nbsp;&nbsp;<a href="things-galois.html#x79-51400059.2">체의 확장, 대수적 확장, 분해체</a></span>
+<br>  <span class="sectionToc">59.3&nbsp;&nbsp;<a href="things-galois.html#x79-51500059.3">수체를 대수적 폐포에 매장하기</a></span>
+<br>  <span class="sectionToc">59.4&nbsp;&nbsp;<a href="things-galois.html#x79-51600059.4">누구나 표수 2는 싫어한다. 분리성과 기약성</a></span>
+<br>  <span class="sectionToc">59.5&nbsp;&nbsp;<a href="things-galois.html#x79-51700059.5">자기동형군과 갈루아 확장</a></span>
+<br>  <span class="sectionToc">59.6&nbsp;&nbsp;<a href="things-galois.html#x79-51800059.6">갈루아 이론의 기본정리</a></span>
+<br>  <span class="sectionToc">59.7&nbsp;&nbsp;<a href="things-galois.html#x79-51900059.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="sectionToc">59.8&nbsp;&nbsp;<a href="things-galois.html#x79-52000059.8">(선택) 갈루아 확장이 분해체임을 증명하기</a></span>
+<br>  <span class="chapterToc">60&nbsp;<a href="finite-fields.html#x80-52100060">유한체</a></span>
+<br>  <span class="sectionToc">60.1&nbsp;&nbsp;<a href="finite-fields.html#x80-52200060.1">유한체의 예</a></span>
+<br>  <span class="sectionToc">60.2&nbsp;&nbsp;<a href="finite-fields.html#x80-52300060.2">유한체의 위수는 소수의 거듭제곱이다</a></span>
+<br>  <span class="sectionToc">60.3&nbsp;&nbsp;<a href="finite-fields.html#x80-52400060.3">위수가 같은 유한체는 모두 동형이다</a></span>
+<br>  <span class="sectionToc">60.4&nbsp;&nbsp;<a href="finite-fields.html#x80-52500060.4">유한체의 갈루아 이론</a></span>
+<br>  <span class="sectionToc">60.5&nbsp;&nbsp;<a href="finite-fields.html#x80-52600060.5">덧붙임. 유한체의 곱셈군</a></span>
+<br>  <span class="sectionToc">60.6&nbsp;&nbsp;<a href="finite-fields.html#x80-52700060.6">좀 더 생각해 볼 어려운 문제</a></span>
+<br>  <span class="chapterToc">61&nbsp;<a href="ramification-theory.html#x81-52800061">분기 이론</a></span>
+<br>  <span class="sectionToc">61.1&nbsp;&nbsp;<a href="ramification-theory.html#x81-52900061.1">분기하는 소수, 관성인 소수, 분해되는 소수</a></span>
+<br>  <span class="sectionToc">61.2&nbsp;&nbsp;<a href="ramification-theory.html#x81-53000061.2">소수가 분기할 필요충분조건은 <math display="inline"><msub><mrow><mi>Δ</mi></mrow><mrow><mi>K</mi></mrow></msub></math>를 나누는 것이다</a></span>
+<br>  <span class="sectionToc">61.3&nbsp;&nbsp;<a href="ramification-theory.html#x81-53100061.3">잉여차수</a></span>
+<br>  <span class="sectionToc">61.4&nbsp;&nbsp;<a href="ramification-theory.html#x81-53200061.4">갈루아 확대의 마법</a></span>
+<br>  <span class="sectionToc">61.5&nbsp;&nbsp;<a href="ramification-theory.html#x81-53300061.5">(선택) 분해군과 관성군</a></span>
+<br>  <span class="sectionToc">61.6&nbsp;&nbsp;<a href="ramification-theory.html#x81-53400061.6">여담으로 다루는 더 일반적인 갈루아 확대</a></span>
+<br>  <span class="sectionToc">61.7&nbsp;&nbsp;<a href="ramification-theory.html#x81-53500061.7">조금 더 생각이 필요한 어려운 문제 몇 가지</a></span>
+<br>  <span class="chapterToc">62&nbsp;<a href="the-frobenius-element.html#x82-53600062">프로베니우스 원소</a></span>
+<br>  <span class="sectionToc">62.1&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-53700062.1">프로베니우스 원소</a></span>
+<br>  <span class="sectionToc">62.2&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-53800062.2">켤레류</a></span>
+<br>  <span class="sectionToc">62.3&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-53900062.3">체보타료프 밀도 정리</a></span>
+<br>  <span class="sectionToc">62.4&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54000062.4">예시로 보는 원분체의 프로베니우스 원소</a></span>
+<br>  <span class="sectionToc">62.5&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54100062.5">프로베니우스 원소의 제한</a></span>
+<br>  <span class="sectionToc">62.6&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54200062.6">이차 상호 법칙에의 응용</a></span>
+<br>  <span class="sectionToc">62.7&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54700062.7">프로베니우스 원소가 인수분해를 결정한다</a></span>
+<br>  <span class="sectionToc">62.8&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54800062.8">응용 예시. 2003년 국제수학올림피아드 6번 문제</a></span>
+<br>  <span class="sectionToc">62.9&nbsp;&nbsp;<a href="the-frobenius-element.html#x82-54900062.9">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">63&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55000063">보너스. 아르틴 상호 법칙 맛보기</a></span>
+<br>  <span class="sectionToc">63.1&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55100063.1">개요</a></span>
+<br>  <span class="sectionToc">63.2&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55200063.2">무한 소수</a></span>
+<br>  <span class="sectionToc">63.3&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55300063.3">무한 소수를 포함한 합동 산술</a></span>
+<br>  <span class="sectionToc">63.4&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55400063.4">체의 확장에서 무한 소수의 거동</a></span>
+<br>  <span class="sectionToc">63.5&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55500063.5">프로베니우스 원소와 아르틴 기호</a></span>
+<br>  <span class="sectionToc">63.6&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55600063.6">아르틴 상호 법칙</a></span>
+<br>  <span class="sectionToc">63.7&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55700063.7">응용. 두 제곱수의 합 일반화하기</a></span>
+<br>  <span class="sectionToc">63.8&nbsp;&nbsp;<a href="bonus-a-bit-on-artin-reciprocity.html#x83-55800063.8">좀 더 어려운 문제 몇 가지</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 169--></p><div class="crosslinks">다음 <a href="things-galois.html">59 갈루아 이론 이야기</a>, 이전 <a href="bonus-lets-solve-pells-equation.html">58 보너스 문제로 펠 방정식을 풀어 보자!</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 169--><p class="indent">  <a id="tailNapkinpa15.html"></a>  
+ 
+</p></body></html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>64장 위상 공간을 구성하는 몇 가지 방법</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="fundamental-groups.html">65 기본군</a></span><span>이전 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a></span><span>상위 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a></span><span><a href="contents.html">목차</a></span><hr>
+  <span class="sectionToc">64.1&nbsp;&nbsp;<a href="#x85-56100064.1">구면</a></span>
+<br>  <span class="sectionToc">64.2&nbsp;&nbsp;<a href="#x85-56200064.2">몫위상</a></span>
+<br>  <span class="sectionToc">64.3&nbsp;&nbsp;<a href="#x85-56300064.3">곱위상</a></span>
+<br>  <span class="sectionToc">64.4&nbsp;&nbsp;<a href="#x85-56400064.4">분리합과 쐐기합</a></span>
+<br>  <span class="sectionToc">64.5&nbsp;&nbsp;<a href="#x85-56500064.5">CW 복합체</a></span>
+<br>  <span class="sectionToc">64.6&nbsp;&nbsp;<a href="#x85-56600064.6">원환면, 클라인 병, <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>, <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math></a></span>
+<br>  <span class="subsectionToc">64.6.i&nbsp;&nbsp;<a href="#x85-56700064.6.i">원환면</a></span>
+<br>  <span class="subsectionToc">64.6.ii&nbsp;&nbsp;<a href="#x85-56800064.6.ii">클라인 병</a></span>
+<br>  <span class="subsectionToc">64.6.iii&nbsp;&nbsp;<a href="#x85-56900064.6.iii">실사영공간</a></span>
+                                                                                
+                                                                                
+<br>  <span class="subsectionToc">64.6.iv&nbsp;&nbsp;<a href="#x85-57000064.6.iv">복소사영공간</a></span>
+<br>  <span class="sectionToc">64.7&nbsp;&nbsp;<a href="#x85-57100064.7">좀 더 생각해 볼 만한 어려운 문제 몇 가지</a></span>
+  </nav>
+  <!--l. 1--><div class="crosslinks">다음 <a href="fundamental-groups.html">65 기본군</a>, 이전 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a>, 상위 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a> [<a href="contents.html">목차</a>]</div>
+  <h2 class="chapterHead"><span id="x85-56000064"></span><a href="index.html#QQ2-85-566">64 위상 공간을 구성하는 몇 가지 방법</a></h2>
+<!--l. 3--><p class="noindent">이 짧은 장에서는 위상수학에서 흔히 접하지만 아직 다루지 않은 공간과 그 구성법 몇 가지를 간략히 소개한다.</p><div class="sectionTOCS">
+  <span class="sectionToc">64.1&nbsp;&nbsp;<a href="#x85-56100064.1">구면</a></span>
+<br>  <span class="sectionToc">64.2&nbsp;&nbsp;<a href="#x85-56200064.2">몫위상</a></span>
+<br>  <span class="sectionToc">64.3&nbsp;&nbsp;<a href="#x85-56300064.3">곱위상</a></span>
+<br>  <span class="sectionToc">64.4&nbsp;&nbsp;<a href="#x85-56400064.4">분리합과 쐐기합</a></span>
+<br>  <span class="sectionToc">64.5&nbsp;&nbsp;<a href="#x85-56500064.5">CW 복합체</a></span>
+<br>  <span class="sectionToc">64.6&nbsp;&nbsp;<a href="#x85-56600064.6">원환면, 클라인 병, <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>, <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math></a></span>
+<br>  <span class="subsectionToc">64.6.i&nbsp;&nbsp;<a href="#x85-56700064.6.i" id="QQ2-85-573">원환면</a></span>
+<br>  <span class="subsectionToc">64.6.ii&nbsp;&nbsp;<a href="#x85-56800064.6.ii" id="QQ2-85-574">클라인 병</a></span>
+<br>  <span class="subsectionToc">64.6.iii&nbsp;&nbsp;<a href="#x85-56900064.6.iii" id="QQ2-85-575">실사영공간</a></span>
+                                                                                
+                                                                                
+<br>  <span class="subsectionToc">64.6.iv&nbsp;&nbsp;<a href="#x85-57000064.6.iv" id="QQ2-85-576">복소사영공간</a></span>
+<br>  <span class="sectionToc">64.7&nbsp;&nbsp;<a href="#x85-57100064.7">좀 더 생각해 볼 만한 어려운 문제 몇 가지</a></span>
+  </div>
+<!--l. 6--><p class="indent">  
+  </p><h3 class="sectionHead"><span id="x85-56100064.1"></span><a href="contents.html#QQ2-85-567">64.1 구면</a></h3>
+<!--l. 7--><p class="noindent">다음을 떠올려 보자.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 8--><math class="equation" display="block">
+                    <msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">{</mo><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow>
+<mn>0</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>n</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">∣</mo><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-rel" stretchy="false">⋯</mo> <mo class="MathClass-bin" form="prefix" stretchy="false">+</mo> <msubsup><mrow><mi>x</mi></mrow><mrow>
+<mi>n</mi></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow><mo fence="true" form="postfix">}</mo></mrow> <mo class="MathClass-rel" stretchy="false">⊂</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msup>
+</math></td></tr></tbody></table>
+<!--l. 10--><p class="indent">은 <math display="inline"><mi>n</mi></math>차원 구면이고,</p><table class="equation-star"><tbody><tr><td>
+<!--l. 11--><math class="equation" display="block">
+                   <msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">{</mo><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow>
+<mn>0</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>n</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">∣</mo><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-rel" stretchy="false">⋯</mo> <mo class="MathClass-bin" form="prefix" stretchy="false">+</mo> <msubsup><mrow><mi>x</mi></mrow><mrow>
+<mi>n</mi></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn></mrow><mo fence="true" form="postfix">}</mo></mrow> <mo class="MathClass-rel" stretchy="false">⊂</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msup>
+</math></td></tr></tbody></table>
+<!--l. 13--><p class="indent">은 그에 대응하는 닫힌 공이다. (예를 들어 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>는 평면 위의 원판이고 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 단위원이다.)</p><div class="thm thm-exercise">
+<!--l. 16--><p class="noindent"><span id="x85-561001r1"></span>연습문제 64.1.1. 열린 공 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup> <mo class="MathClass-bin" stretchy="false">∖</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>이 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>과 위상동형임을 보여라.</p></div>
+<!--l. 18--><p class="indent">
+<!--l. 20--></p><p class="indent">특히 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>0</mn></mrow></msup></math>은 두 점으로 이루어져 있고, <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 구간 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>로 생각할 수 있다.</p><div class="center">
+<!--l. 23--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64A.svg" style="width:21.19em"></p></div>
+  
+  <h3 class="sectionHead"><span id="x85-56200064.2"></span><a href="contents.html#QQ2-85-568">64.2 몫위상</a></h3>
+<!--l. 43--><p class="noindent">이 절의 대표적인 예로는 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>이나 원환면이 있다.</p><p class="indent">공간 <math display="inline"><mi>X</mi></math>가 주어지면 임의의 동치관계 <math display="inline"> <mo class="MathClass-rel" stretchy="false">∼</mo></math>에 따라 일부 점들을 서로 동일시할 수 있다. <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>의 동치류를 <math display="inline"><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo></math>로 나타낸다. 기하학적으로 보면 이렇게 얻은 공간은 <math display="inline"> <mo class="MathClass-rel" stretchy="false">∼</mo></math>에 따라 동치인 점들을 서로 붙여 만든 공간이다.</p><p class="indent">엄밀히 정의하면 다음과 같다.</p><div class="thm thm-definition">
+<!--l. 53--><p class="noindent"><span id="x85-562001r1"></span>정의 64.2.1. <math display="inline"><mi>X</mi></math>를 위상 공간이라 하고 <math display="inline"> <mo class="MathClass-rel" stretchy="false">∼</mo></math>를 <math display="inline"><mi>X</mi></math>의 점들 사이의 동치관계라 하자. 그러면 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-rel" stretchy="false">∼</mo></math>는 다음과 같은 공간이다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 57--><p class="noindent">각 점은 <math display="inline"><mi>X</mi></math>의 동치류 하나다.</p></li>
+     <li class="itemize">
+     <!--l. 58--><p class="noindent"><math display="inline"><mi>U</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-rel" stretchy="false">∼</mo></math>가 열린집합일 필요충분조건은 <math display="inline"> <mrow><mo fence="true" form="prefix">{</mo><mrow><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi><mstyle class="text"><mtext>&nbsp;다음 조건을 만족하는&nbsp;</mtext></mstyle><mo class="MathClass-open" stretchy="false">[</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>U</mi> </mrow><mo fence="true" form="postfix">}</mo></mrow></math>가 <math display="inline"><mi>X</mi></math>에서 열린집합인 것이다.</p></li></ul>
+  </div>
+<!--l. 62--><p class="indent">내가 보기엔 이 정의만으로는 직관을 얻기가 거의 불가능하니 예를 몇 가지 살펴보자.</p><div class="thm thm-example">
+<!--l. 66--><p class="noindent"><span id="x85-562002r2"></span>예 64.2.2 (양 끝점을 동일시한 구간) <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>에서 두 끝점 <math display="inline"> <mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn></math>과 <math display="inline"><mn>1</mn></math>을 동일시하는 동치관계로 몫을 취해 보자. (엄밀히 쓰면 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∼</mo><mi>y</mi><mspace class="thickpace" width="0.28em"></mspace><mo class="MathClass-rel" stretchy="false">⟺</mo><mspace class="thickpace" width="0.28em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo><mstyle class="text"><mtext>&nbsp;또는&nbsp;</mtext></mstyle><mo class="MathClass-open" stretchy="false">{</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></math>이다.) 그러면 익숙한 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이 나온다.</p><div class="center">
+<!--l. 72--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64B.svg" style="width:23.06em"></p></div>
+<!--l. 88--><p class="noindent">몫공간에서 <math display="inline"> <mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn> <mo class="MathClass-rel" stretchy="false">∼</mo><mn>1</mn></math>을 둘러싼 작은 열린 근방이 원래 공간 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>1</mn></mrow></msup></math>에서는 <math display="inline"> <mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mn>1</mn></math>과 <math display="inline"><mn>1</mn></math>에 각각 붙어 있는 반열린 구간 두 개에 대응한다는 점에 주목하자. 이걸 보면 앞에서 내린 정의가 적절하다는 생각이 들 것이다.</p></div>
+<!--l. 91--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 93--><p class="noindent"><span id="x85-562003r3"></span>예 64.2.3 (몫공간의 다른 예들) 다음 사실을 스스로 확인해 보자.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 96--><p class="noindent">앞의 예를 일반화하면 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에서 경계 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>를 한 점으로 모은 몫공간은 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>이다.</p></li>
+     <li class="itemize">
+     <!--l. 97--><p class="noindent">정사각형 <math display="inline"><mi>A</mi><mi>B</mi><mi>C</mi><mi>D</mi></math>에서 두 선분 <math display="inline"><mi>A</mi><mi>B</mi></math>와 <math display="inline"><mi>D</mi><mi>C</mi></math>를 동일시해 보자. 그러면 원기둥의 옆면이 생긴다. (초등학교 때 종이를 테이프로 붙여 원기둥을 만들던 일을 떠올려 보자.)</p></li>
+     <li class="itemize">
+     <!--l. 100--><p class="noindent">앞의 예에서 <math display="inline"><mi>B</mi><mi>C</mi></math>와 <math display="inline"><mi>D</mi><mi>A</mi></math>까지 동일시하면 원환면이 생긴다. (원기둥 양 끝에 있는 두 원을 서로 붙인다고 상상해 보자.)</p></li>
+     <li class="itemize">
+     <!--l. 103--><p class="noindent"><math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ℝ</mi></math>라 하고 <math display="inline"><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>ℤ</mi></math>일 때 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∼</mo><mi>y</mi></math>라고 하자. 이때도 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-rel" stretchy="false">∼</mo></math>는 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이다.</p></li></ul>
+  </div>
+<!--l. 106--><p class="indent">
+<!--l. 108--></p><p class="indent">앞에서 다룬 특수한 경우 하나를 따로 적어 두자.</p><div class="thm thm-definition">
+<!--l. 110--><p class="noindent"><span id="x85-562004r4"></span>정의 64.2.4. <math display="inline"><mi>A</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>라 하자. <math display="inline"><mi>A</mi></math>의 모든 점을 서로 동일시하고 나머지 점들은 어느 다른 점과도 동일시하지 않는 동치관계를 생각하자. (다시 말해 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi></math>이거나 <math display="inline"><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>A</mi></math>이면 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∼</mo><mi>y</mi></math>이다.) 이렇게 얻은 몫공간을 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>로 나타낸다.</p></div>
+<!--l. 116--><p class="indent">
+<!--l. 118--></p><p class="indent">따라서 이 표기법을 쓰면 다음과 같다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 118--><math class="equation" display="block">
+                                 <msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+  <div class="thm thm-abuse">
+<!--l. 121--><p class="noindent"><span id="x85-562005r5"></span>표기의 남용 64.2.5. 사실은 “<math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>은 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>과 위상동형이다”라고 해야 할 자리에 내가 일부러 좀 느슨하게 “<math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>”이라거나 “<math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>은 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>이다”라고 쓴다는 점에 유의하자. 수학 전반에서 흔히 볼 수 있는 일이다. 위상동형이거나 동형인 대상 등은 대개 서로 엄밀하게 구별하지 않는다.</p></div>
+<!--l. 127--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 129--><p class="noindent"><span id="x85-562006r6"></span>예 64.2.6 (조금 더 이상한 몫공간) 부분집합 <math display="inline"><mi>A</mi></math>가 <math display="inline"><mi>X</mi></math>에서 닫혀 있지 않으면 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>가 꽤 이상해진다.</p><p class="indent">예를 들어 <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ℝ</mi></math>, <math display="inline"><mi>A</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>이라 하자. 그러면 공간 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>는 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" form="prefix" stretchy="false">−</mo><mi>∞</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>0</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">{</mo><mi>A</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>∞</mi><mo class="MathClass-close" stretchy="false">)</mo></math>의 점들로 이루어진다. 여기서 <math display="inline"><mn>0</mn></math>과 <math display="inline"><mi>A</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>는 서로 다른 점인데도 <math display="inline"><mn>0</mn></math>을 포함하는 열린집합은 모두 <math display="inline"><mi>A</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>도 포함한다.</p><p class="indent">이런 공간 <math display="inline"><mi>X</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>A</mi></math>는 하우스도르프 공간이 아니라고 한다.</p></div>
+<!--l. 139--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x85-56300064.3"></span><a href="contents.html#QQ2-85-569">64.3 곱위상</a></h3>
+<!--l. 142--><p class="noindent">이 절의 대표적인 예를 들면 <math display="inline"><mi>ℝ</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>ℝ</mi></math>은 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>이고 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">×</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 원환면이다.</p><div class="thm thm-definition">
+<!--l. 145--><p class="noindent"><span id="x85-563001r1"></span>정의 64.3.1. 위상 공간 <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>가 주어졌을 때 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>Y</mi> </math>에 곱위상을 준 공간을 다음과 같이 정의한다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 148--><p class="noindent">각 점은 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>, <math display="inline"><mi>y</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>Y</mi> </math>인 순서쌍 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></math>이다.</p></li>
+     <li class="itemize">
+     <!--l. 149--><p class="noindent">위상은 다음과 같이 정한다. 열린집합 <math display="inline"><mi>U</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi></math>와 <math display="inline"><mi>V</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>Y</mi> </math>의 곱 <math display="inline"><mi>U</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>V</mi> </math>들이 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>Y</mi> </math>의 위상의 기저를 이룬다.</p></li></ul>
+  </div>
+<!--l. 153--><p class="indent">
+  </p><div class="thm thm-remark">
+<!--l. 156--><p class="noindent"><span id="x85-563002r2"></span>주 64.3.2. 사실 <math display="inline"><mi>U</mi></math>와 <math display="inline"><mi>V</mi> </math>로 각각 기저 원소만 고려해도 충분함을 어렵지 않게 보일 수 있다. 다시 말해</p><table class="equation-star"><tbody><tr><td>
+<!--l. 159--><math class="equation" display="block">
+                       <mrow><mo fence="true" form="prefix">{</mo><mrow><mi>U</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>V</mi> <mo class="MathClass-rel" stretchy="false">∣</mo><mi>U</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>V</mi> <mstyle class="text"><mtext>&nbsp;다음 공간의 기저 원소&nbsp;</mtext></mstyle><mi>X</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>Y</mi> </mrow><mo fence="true" form="postfix">}</mo></mrow>
+</math></td></tr></tbody></table>
+<!--l. 161--><p class="indent">도 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>Y</mi> </math>의 기저다.</p><p class="indent">여기서 기저를 따지는 데는 다 이유가 있다. <math display="inline"><mi>ℝ</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>ℝ</mi></math>에서 열린 단위원판은 <math display="inline"><mi>U</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>V</mi> </math> 꼴로 쓸 수 없어도 당연히 열린집합이어야 하니까 말이다.</p></div>
+<!--l. 166--><p class="indent">
+<!--l. 168--></p><p class="indent">이렇게 정의하면 예상한 대로 딱 들어맞는다.</p><div class="thm thm-example">
+<!--l. 169--><p class="noindent"><span id="x85-563003r3"></span>예 64.3.3 (단위 정사각형) <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>이라 하고 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>X</mi></math>를 생각하자. 당연히 단위 정사각형이 나올 거라고 기대할 것이다. 아래 그림은 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>X</mi></math>의 기저에 속하는 열린집합 하나를 보여 준다.</p><div class="center">
+<!--l. 173--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64C.svg" style="width:15.53em"></p></div>
+                                                                                
+                                                                                
+  </div>
+<!--l. 198--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 200--><p class="noindent"><span id="x85-563004r4"></span>연습문제 64.3.4. 이 기저가 정하는 위상이 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>X</mi></math> 위의 곱거리로 정한 위상과 같음을 스스로 확인해 보자. 그러니 이게 바로 ‘제대로 된’ 정의다.</p></div>
+<!--l. 203--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 205--><p class="noindent"><span id="x85-563005r5"></span>예 64.3.5 (곱공간의 다른 예들) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 208--><p class="noindent"><math display="inline"><mi>ℝ</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>ℝ</mi></math>은 유클리드 평면이다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 209--><p class="noindent"><math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></math>은 원기둥의 옆면이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 210--><p class="noindent"><math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">×</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 원환면이다! (왜 그럴까?)</p></dd></dl>
+  </div>
+<!--l. 212--><p class="indent">
+  
+  </p><h3 class="sectionHead"><span id="x85-56400064.4"></span><a href="contents.html#QQ2-85-570">64.4 분리합과 쐐기합</a></h3>
+<!--l. 215--><p class="noindent">이 절의 대표적인 예로 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">∨</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 숫자 8 모양이다.</p><p class="indent">두 공간의 분리합은 기하학적으로 말 그대로다. 두 공간을 나란히 놓았다고 생각하면 된다. 빠뜨리는 게 없도록 엄밀한 정의도 적어 두자.</p><div class="thm thm-definition">
+<!--l. 221--><p class="noindent"><span id="x85-564001r1"></span>정의 64.4.1. <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>를 두 위상 공간이라 하자. 분리합은 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∐</mo><mi>Y</mi> </math>로 나타내며 다음과 같이 정의한다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 224--><p class="noindent">점들의 집합은 집합의 분리합 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∐</mo><mi>Y</mi> </math>이다.</p></li>
+     <li class="itemize">
+     <!--l. 225--><p class="noindent">부분집합 <math display="inline"><mi>U</mi> <mo class="MathClass-rel" stretchy="false">⊆</mo><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∐</mo><mi>Y</mi> </math>가 열린집합일 필요충분조건은 <math display="inline"><mi>U</mi> <mo class="MathClass-bin" stretchy="false">∩</mo><mi>X</mi></math>와 <math display="inline"><mi>U</mi> <mo class="MathClass-bin" stretchy="false">∩</mo><mi>Y</mi> </math>가 모두 열린집합인 것이다.</p></li></ul>
+  </div>
+<!--l. 228--><p class="indent">
+  </p><div class="thm thm-exercise">
+<!--l. 230--><p class="noindent"><span id="x85-564002r2"></span>연습문제 64.4.2. 공집합이 아닌 두 공간의 분리합이 비연결임을 보여라.</p></div>
+<!--l. 231--><p class="indent">
+<!--l. 233--></p><p class="indent">좀 더 흥미로운 것은 두 위상 공간 <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>를 기준점 하나에서만 붙이는 쐐기합이다.</p><div class="thm thm-definition">
+<!--l. 236--><p class="noindent"><span id="x85-564003r3"></span>정의 64.4.3. <math display="inline"><mi>X</mi></math>와 <math display="inline"><mi>Y</mi> </math>를 위상 공간이라 하고 두 점 <math display="inline"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>, <math display="inline"><msub><mrow><mi>y</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>Y</mi> </math>를 잡자. 두 점만 <math display="inline"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">∼</mo><msub><mrow><mi>y</mi></mrow><mrow><mn>0</mn></mrow></msub></math>로 동일시하여 동치관계 <math display="inline"> <mo class="MathClass-rel" stretchy="false">∼</mo></math>를 정의한다. 그러면 두 공간의 쐐기합은 다음과 같이 정의한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 240--><math class="equation" display="block">
+                              <mi>X</mi> <mo class="MathClass-bin" stretchy="false">∨</mo><mi>Y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∐</mo><mi>Y</mi> <mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-rel" stretchy="false">∼</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+                                                                                
+                                                                                
+  </div>
+<!--l. 241--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 244--><p class="noindent"><span id="x85-564004r4"></span>예 64.4.4 (<math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">∨</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 8자 모양이다) <math display="inline"><mi>X</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>, <math display="inline"><mi>Y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이라 하고 두 점 <math display="inline"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi></math>, <math display="inline"><msub><mrow><mi>y</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>Y</mi> </math>를 임의로 잡자. 그러면 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">∨</mo><mi>Y</mi> </math>는 ‘8자 모양’이다. 두 원을 한 점에서 붙인 것이다.</p><div class="center">
+<!--l. 249--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64D.svg" style="width:7.77em"></p></div>
+  </div>
+<!--l. 258--><p class="indent">
+  </p><div class="thm thm-abuse">
+<!--l. 260--><p class="noindent"><span id="x85-564005r5"></span>표기의 남용 64.4.5. <math display="inline"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>와 <math display="inline"><msub><mrow><mi>y</mi></mrow><mrow><mn>0</mn></mrow></msub></math>가 문맥상 분명하거나 어느 점인지 중요하지 않을 때는 흔히 언급을 생략한다. 예를 들어 이제부터 8자 모양을 그냥 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">∨</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이라고 쓰겠다.</p></div>
+<!--l. 263--><p class="indent">
+  </p><div class="thm thm-remark">
+<!--l. 266--><p class="noindent"><span id="x85-564006r6"></span>주 64.4.6. 얄궂게도 LaTeX에서 \wedge를 입력하면 <math display="inline"><mo class="MathClass-bin" form="prefix" stretchy="false">∧</mo></math>가 나오고 <math display="inline"><mo class="MathClass-bin" form="prefix" stretchy="false">∨</mo></math>를 얻으려면 \vee를 써야 한다. 그러니 사실 ‘vee 곱’이라고 불렀어야 하는데, 이미 늦었다.</p></div>
+<!--l. 269--><p class="indent">
+  
+                                                                                
+                                                                                
+  </p><h3 class="sectionHead"><span id="x85-56500064.5"></span><a href="contents.html#QQ2-85-571">64.5 CW 복합체</a></h3>
+<!--l. 273--><p class="noindent">이제 이 구성법으로 공간을 몇 가지 만들어 보자. 흔히 쓰는 방법 하나가 이른바 CW 복합체를 이용하는 것이다. 직관적으로 말하면 CW 복합체는 다음과 같이 만든다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 277--><p class="noindent">점들의 집합 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>에서 시작한다.</p></li>
+     <li class="itemize">
+     <!--l. 278--><p class="noindent">선분 몇 개(<math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 복사본들)를 가져와 각 선분의 두 끝점(<math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>0</mn></mrow></msup></math>의 복사본들)을 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>에 붙여 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msup></math>을 정의한다.</p></li>
+     <li class="itemize">
+     <!--l. 280--><p class="noindent"><math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>(원판)의 복사본들을 가져와 각각의 경계(<math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 복사본)를 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msup></math>에 붙여 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 정의한다.</p></li>
+     <li class="itemize">
+     <!--l. 282--><p class="noindent">이 과정을 유한한 단계 <math display="inline"><mi>n</mi></math>까지 귀납적으로 반복한다. 이때 <math display="inline"><mi>X</mi></math>가 <math display="inline"><mi>n</mi></math>차원이라고 한다.</p></li></ul>
+<!--l. 285--><p class="noindent">이렇게 얻은 공간 <math display="inline"><mi>X</mi></math>가 CW 복합체다. 집합 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi></mrow></msup></math>를 <math display="inline"><mi>X</mi></math>의 <math display="inline"><mi>k</mi></math>차원 골격이라 한다. 각각의 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>k</mi></mrow></msup></math>를 <math display="inline"><mi>k</mi></math>차원 세포라 하며, 보통 지표 <math display="inline"><mi>α</mi></math>를 써서 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi></mrow></msubsup></math>로 나타낸다. 세포를 유한 개만 썼으면 <math display="inline"><mi>X</mi></math>가 유한하다고 한다.</p><div class="thm thm-abuse">
+<!--l. 291--><p class="noindent"><span id="x85-565001r1"></span><span id="page.1811"></span>표기의 남용 64.5.1. 엄밀히 말하면 [<a href="bibliography.html#X0-ref:hatcher">Ha02</a>]를 비롯한 대부분의 문헌에서는 무한차원 CW 복합체도 만들 수 있도록 정의한다. 이 책에서는 그런 공간을 다룰 일이 없다.</p></div>
+<!--l. 294--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 297--><p class="noindent"><span id="x85-565002r2"></span>예 64.5.2 (세포 <math display="inline"><mn>2</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></math>개와 <math display="inline"><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></math>개로 각각 만든 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 300--><p class="noindent">먼저 두 점 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>a</mi></mrow><mrow><mn>0</mn></mrow></msubsup></math>와 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>b</mi></mrow><mrow><mn>0</mn></mrow></msubsup></math>로 이루어진 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>에서 시작하자. 두 점을 초록색 <math display="inline"><mn>1</mn></math>차원 세포 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>1</mn></mrow></msup></math> 두 개로 잇고, 이 두 세포를 각각 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>c</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>와 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>d</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>라 하자. 각 <math display="inline"><mn>1</mn></math>차원 세포의 두 끝점(<math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>0</mn></mrow></msup></math>의 복사본)은 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>의 서로 다른 두 점과 동일시되므로 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>1</mn></mrow></msup><mo>≅</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이다. 마지막으로 노란색 <math display="inline"><mn>2</mn></math>차원 세포 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>2</mn></mrow></msup></math> 하나를 가져와 그 경계가 방금 그린 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 복사본과 맞아떨어지도록 붙인다. 그러면 왼쪽 그림이 나온다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 309--><p class="noindent">사실 세포를 <math display="inline"><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></math>개만 써도 된다. 점 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>0</mn></mrow></msup></math> 하나로 이루어진 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>에서 시작한다. 그런 다음 <math display="inline"><mn>1</mn></math>차원 세포 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>1</mn></mrow></msup></math> 하나를 가져와 그 양 끝점을 모두 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>의 유일한 점에 붙인다. 그러면 앞에서처럼 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 복사본에 맞춰 붙여 오른쪽 그림과 같은 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 얻을 수 있다.</p></dd></dl>
+<div class="center">
+<!--l. 316--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64E.svg" style="width:9.95em">     <img alt="diagram" class="diagram" src="asy/Napkin-64F.svg" style="width:7.88em"></p></div>
+  </div>
+<!--l. 340--><p class="indent">
+  </p><div class="thm thm-example">
+<!--l. 343--><p class="noindent"><span id="x85-565005r3"></span>예 64.5.3 (CW 복합체로 본 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 346--><p class="noindent"><math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>1</mn></math>일 때 세포 두 개만으로 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 만들 수 있다. 즉 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mn>0</mn></mrow></msup></math>로 점 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>0</mn></mrow></msup></math> 하나를 택하고, <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 가져와 그 경계 전체를 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>0</mn></mrow></msup></math>에 붙이면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 얻는다.</p><p class="noindent">이 예는 처음에 <math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></math>인 경우에 이미 보았다. 원판 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 경계를 한 점으로 모으면 구면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msup></math>가 되었다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 354--><p class="noindent">다른 방법으로 각 차원마다 세포 두 개를 써서 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 귀납적으로 만드는 ‘반구’ 구성이 있다. 먼저 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>0</mn></mrow></msup></math>은 두 점으로 이루어진다. 이 두 점을 선분 두 개(<math display="inline"><mn>1</mn></math>차원 세포들)로 이으면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이 되고, <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>을 적도로 삼아 두 반구(각각 <math display="inline"><mn>2</mn></math>차원 세포 하나)를 붙이면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msup></math>가 된다.</p></dd></dl>
+  </div>
+<!--l. 361--><p class="indent">
+  </p><div class="thm thm-definition">
+<!--l. 364--><p class="noindent"><span id="x85-565008r4"></span>정의 64.5.4. 엄밀히 말하면 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi></mrow></msup></math>에 추가하려는 각 <math display="inline"><mi>k</mi></math>차원 세포 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi></mrow></msubsup></math>에 대해 그 경계 <math display="inline"><msubsup><mrow><mi>S</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup></math>를 부착 사상 <math display="inline"><msubsup><mrow><mi>S</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">→</mo><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>을 통해 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에 붙인다. 그러면 다음이 성립한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 368--><math class="equation" display="block">
+                            <msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">(</mo><mrow><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">∐</mo> <mrow><mo fence="true" form="prefix">(</mo><mrow><munder class="msub"><mrow><mo>∐</mo></mrow><mrow>
+<mi>α</mi></mrow></munder><msubsup><mrow><mi>e</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi></mrow></msubsup></mrow><mo fence="true" form="postfix">)</mo></mrow></mrow><mo fence="true" form="postfix">)</mo></mrow> <mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-rel" stretchy="false">∼</mo>
+</math></td></tr></tbody></table>
+<!--l. 369--><p class="indent">여기서 <math display="inline"> <mo class="MathClass-rel" stretchy="false">∼</mo></math>는 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>α</mi></mrow><mrow><mi>k</mi></mrow></msubsup></math>의 각 경계점을 <math display="inline"><msup><mrow><mi>X</mi></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에서의 그 상과 동일시한다.</p></div>
+<!--l. 371--><p class="indent">
+  
+                                                                                
+                                                                                
+  </p><h3 class="sectionHead"><span id="x85-56600064.6"></span><a href="contents.html#QQ2-85-572">64.6 원환면, 클라인 병, <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>, <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math></a></h3>
+<!--l. 376--><p class="noindent">이제 CW 복합체의 가장 중요한 예 중 네 가지를 소개한다.</p><h4 class="subsectionHead"><span id="x85-56700064.6.i"></span><a href="#QQ2-85-573">64.6.i 원환면</a></h4>
+<!--l. 379--><p class="noindent">정사각형에서 마주 보는 변들을 같은 방향으로 동일시하면 원환면을 만들 수 있다. 오른쪽 변을 넘어가면 왼쪽 변의 대응하는 지점에 다시 나타나는 식이다. (아타리의 게임 애스터로이드를 떠올려 보자!)</p><div class="center">
+<!--l. 385--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64G.svg" style="width:5.18em"></p></div>
+<!--l. 400--><p class="indent">따라서 원환면은 <math display="inline"><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>ℝ</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>ℤ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo>≅</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">×</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이다.</p><p class="indent">네 꼭짓점이 모두 한 점으로 합쳐진다는 점에 주목하자. 원환면은 <math display="inline"><mn>3</mn></math>차원 공간에서도 만들 수 있다. 정사각형을 종이 한 장이라고 생각하고 좌우의 빨간 변을 테이프로 붙여 원기둥을 만든 다음, 원기둥을 구부려 위아래의 파란 변을 서로 붙이면 원환면이 된다.</p><div class="center">
+<!--l. 407--><p class="noindent">
+<!--l. 408--></p><p class="noindent"><span id="page.1814"></span><img alt="Projection_color_torus" src="media/Projection_color_torus.jpg" style="width:80%;"> 그림 출처 [<a href="image-attributions.html#X0-img:torus">To</a>]</p></div>
+<!--l. 412--><p class="indent">원환면을 다음과 같은 CW 복합체로 만들 수 있다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 414--><p class="noindent">점 하나로 이루어진 <math display="inline"><mn>0</mn></math>차원 골격,</p></li>
+     <li class="itemize">
+     <!--l. 415--><p class="noindent">두 <math display="inline"><mn>1</mn></math>차원 세포 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>, <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>b</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>로 이루어진 <math display="inline"><mn>1</mn></math>차원 골격,</p><div class="center">
+<!--l. 416--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64H.svg" style="width:13.03em"></p></div>
+                                                                                
+                                                                                
+     </li>
+     <li class="itemize">
+     <!--l. 427--><p class="noindent"><math display="inline"><mn>2</mn></math>차원 세포 <math display="inline"><msup><mrow><mi>e</mi></mrow><mrow><mn>2</mn></mrow></msup></math> 하나를 붙여 만든 <math display="inline"><mn>2</mn></math>차원 골격. 이 세포의 둘레를 네 부분으로 나누어 ‘<math display="inline"><mi>a</mi><mi>b</mi><msup><mrow><mi>a</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi>b</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에 따라’ <math display="inline"><mn>1</mn></math>차원 골격에 붙인다. 무슨 뜻이냐면, 둘레의 첫 4분의 1은 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>에 감고 다음 4분의 1은 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>b</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>에 감는다. 세 번째 4분의 1은 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>에 아까와 반대 방향으로 감고, 마지막 4분의 1도 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>b</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>에 역시 아까와 반대 방향으로 감는다.</p><div class="center">
+<!--l. 434--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64I.svg" style="width:8.07em"></p></div>
+     </li></ul>
+<!--l. 447--><p class="noindent">이때 <math display="inline"><mi>a</mi><mi>b</mi><msup><mrow><mi>a</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup><msup><mrow><mi>b</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>을 부착 단어라고 한다. 이 약기법은 나중에 요긴하게 쓰인다.</p><h4 class="subsectionHead"><span id="x85-56800064.6.ii"></span><a href="#QQ2-85-574">64.6.ii 클라인 병</a></h4>
+<!--l. 451--><p class="noindent">클라인 병도 원환면과 비슷하게 정의한다. 다만 그림과 같이 한 쌍의 변을 반대 방향으로 동일시한다.</p><div class="center">
+<!--l. 455--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64J.svg" style="width:5.18em"></p></div>
+<!--l. 470--><p class="indent">원환면과 달리 클라인 병은 <math display="inline"><mn>3</mn></math>차원 공간에서 자기 자신과 교차하지 않게 만들 수 없다. 앞에서처럼 빨간 변끼리 테이프로 붙여 원기둥까지는 만들 수 있지만, 그다음 두 파란 원을 반대 방향으로 붙이는 일은 3차원에서 불가능하다. 그래도 3차원 공간에 그림을 그릴 때는 원기둥이 자기 자신과 교차해도 묵인하곤 한다.</p><div class="center">
+<!--l. 477--><p class="noindent">
+</p><div class="minipage"><!--l. 479--><p class="noindent"><img alt="klein-fold" src="media/klein-fold.png" style="width:100%;">                                        </p></div>    <div class="minipage"><img alt="KleinBottle-01" src="media/KleinBottle-01.png" style="width:100%;">                                  </div>
+<!--l. 485--><p class="noindent"><span id="page.1815"></span>그림 출처 [<a href="image-attributions.html#X0-img:kleinfold">In</a>; <a href="image-attributions.html#X0-img:kleinbottle">Fr</a>]</p></div>
+                                                                                
+                                                                                
+<!--l. 489--><p class="indent">원환면과 마찬가지로 클라인 병도 다음과 같은 CW 복합체로 만들 수 있다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 491--><p class="noindent"><math display="inline"><mn>0</mn></math>차원 세포 하나,</p></li>
+     <li class="itemize">
+     <!--l. 492--><p class="noindent"><math display="inline"><mn>1</mn></math>차원 세포 두 개 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>와 <math display="inline"><msubsup><mrow><mi>e</mi></mrow><mrow><mi>b</mi></mrow><mrow><mn>1</mn></mrow></msubsup></math>,</p></li>
+     <li class="itemize">
+     <!--l. 493--><p class="noindent">이번에는 단어 <math display="inline"><mi>a</mi><mi>b</mi><mi>a</mi><msup><mrow><mi>b</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에 따라 붙인 <math display="inline"><mn>2</mn></math>차원 세포 하나.</p></li></ul>
+  
+  <h4 class="subsectionHead"><span id="x85-56900064.6.iii"></span><a href="#QQ2-85-575">64.6.iii 실사영공간</a></h4>
+<!--l. 497--><p class="noindent"><math display="inline"><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></math>인 경우부터 시작하자. 앞의 정사각형에서 그림과 같이 두 쌍 다 방향을 뒤집어 붙이면 공간 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 얻는다.</p><div class="center">
+<!--l. 501--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64K.svg" style="width:5.18em"></p></div>
+<!--l. 516--><p class="indent">그런데 이렇게 하고 나면 원래 다각형이 정사각형이었다는 사실은 별로 중요하지 않다. 빨간 변 하나와 파란 변 하나를 합쳐 보라색 변 하나로 만들 수 있다. 똑같은 이야기를 달리 표현하면, 원의 둘레를 반으로 나누어 두 절반을 서로 동일시했다고 볼 수 있다.</p><div class="center">
+<!--l. 522--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64L.svg" style="width:7.59em">     <img alt="diagram" class="diagram" src="asy/Napkin-64M.svg" style="width:7.26em"></p></div>
+<!--l. 546--><p class="indent">사영기하학(유클리드 기하학)을 공부한 독자라면 이렇게 얻은 공간이 낯익을 것이다. 실제로 여러 가지 기하학적 해석이 가능하다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 550--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>3</mn></mrow></msup></math>에서 원점을 지나는 직선들의 집합으로 생각할 수 있다. 이때 직선 하나하나가 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 점 하나다.</p><p class="noindent">물론 각 직선을 단위구면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msup></math> 위의 점과 동일시할 수 있다. 다만 정반대에 있는 두 점이 사실은 같은 직선에 대응하므로 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>는 거의 ‘구면의 절반’이라고 생각해도 좋다. 이를 평평하게 펴면 위 그림이 나온다.</p></li>
+     <li class="itemize">
+     <!--l. 558--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>에 ‘무한원점’을 덧붙였다고 상상해 보자. 직선이 취할 수 있는 방향마다 ‘무한히 멀리 떨어진’ 점을 하나씩 추가한다는 뜻이다. 그러면 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>에서는 실제로 어느 두 직선이든 만난다. 평행하지 않으면 유클리드 평면의 한 점에서, 평행하면 무한원점에서 만난다.</p><p class="noindent">이렇게 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 해석하면 경계가 모든 무한원점을 지나는 무한원직선을 나타낸다. 여기서는 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>와 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 내부가 위상동형이라는 사실을 이용했다.</p></li></ul>
+<div class="thm thm-exercise">
+<!--l. 572--><p class="noindent"><span id="x85-569001r1"></span>연습문제 64.6.1. <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>3</mn></mrow></msup></math>에서 평면 <math display="inline"><mi>z</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></math>을 잡고 첫 번째 해석에 나오는 각 직선과 이 평면의 교점을 살펴보면서 두 해석이 동치임을 확인하라.</p></div>
+<!--l. 575--><p class="indent">
+<!--l. 577--></p><p class="indent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 좌표로 나타낼 수도 있다. 실수 세 개로 이루어진 순서삼중항 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>y</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo></math> 중 세 성분이 모두 0인 경우를 제외하고, 세 성분에 같은 0이 아닌 수를 곱해서 얻을 수 있는 것끼리 동일시한 집합이다. 즉</p><table class="equation-star"><tbody><tr><td>
+<!--l. 580--><math class="equation" display="block">
+                            <mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>y</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>λ</mi><mi>x</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>λ</mi><mi>y</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>λ</mi><mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo>
+</math></td></tr></tbody></table>
+<!--l. 581--><p class="indent">이 식은 임의의 <math display="inline"><mi>λ</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mn>0</mn></math>에 대해 성립한다. ‘<math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>3</mn></mrow></msup></math>에서 원점을 지나는 직선들’이라는 해석을 떠올리면 이 좌표계가 왜 우리가 원하는 공간을 주는지 분명해진다. 무한원점은 <math display="inline"><mi>z</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></math>인 점들이고, <math display="inline"><mi>z</mi><mo class="MathClass-rel" stretchy="false">≠</mo><mn>0</mn></math>인 점은 다음 식에 따라 모두 데카르트 좌표로 나타낼 수 있다.</p><table class="equation-star"><tbody><tr><td>
+                                                                                
+                                                                                
+<!--l. 586--><math class="equation" display="block">
+                              <mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>y</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix">(</mo><mrow><mfrac><mrow><mi>x</mi></mrow>
+<mrow><mi>z</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">:</mo> <mfrac><mrow><mi>y</mi></mrow> 
+<mrow><mi>z</mi></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">:</mo> <mn>1</mn></mrow><mo fence="true" form="postfix">)</mo></mrow>
+</math></td></tr></tbody></table>
+<!--l. 587--><p class="indent">따라서 이 점은 데카르트 좌표로 <math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mfrac><mrow><mi>x</mi></mrow>
+<mrow><mi>z</mi></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo> <mfrac><mrow><mi>y</mi></mrow> 
+<mrow><mi>z</mi></mrow></mfrac><mo class="MathClass-close" stretchy="false">)</mo></math>인 점으로 생각하면 된다.</p><p class="indent">이 방법으로 임의의 <math display="inline"><mi>n</mi></math>에 대해 실사영 <math display="inline"><mi>n</mi></math>차원 공간 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 다음 세 가지 방식 중 하나로 정의할 수 있다.</p><dl class="enumerate"><dt class="enumerate">
+  (i) <span lang="ko" class="translation">(i)</span></dt><dd class="enumerate">
+     <!--l. 592--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msup></math>에서 원점을 지나는 직선들의 집합으로,</p></dd><dt class="enumerate">
+ (ii) <span lang="ko" class="translation">(ii)</span></dt><dd class="enumerate">
+     <!--l. 593--><p class="noindent">위와 같이 <math display="inline"><mi>n</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></math>개의 좌표를 써서, 또는</p></dd><dt class="enumerate">
+ (iii) <span lang="ko" class="translation">(iii)</span></dt><dd class="enumerate">
+     <!--l. 594--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에 무한원점들을 덧붙인 공간으로 정의한다. 이 무한원점들은 그 자체로 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>의 복사본을 이룬다.</p></dd></dl>
+<!--l. 598--><p class="indent">이해에 도움이 될 만한 예로 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>를 세 가지 방식으로 모두 그려 보자.</p><div class="thm thm-example">
+<!--l. 600--><p class="noindent"><span id="x85-569005r2"></span>예 64.6.2 (실사영 <math display="inline"><mn>1</mn></math>차원 공간) <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>에서 서로 정반대에 있는 점들을 동일시한 몫공간으로 생각할 수 있다. 접선 위로 사영하면 <math display="inline"><mi>ℝ</mi></math>의 복사본에 무한원점 한 개를 덧붙인 공간이 나온다. 이 무한원점은 접선과 평행한 직선(아래 그림의 청록색 직선)에 대응한다.</p><div class="center">
+<!--l. 606--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64N.svg" style="width:18.12em"></p></div>
+                                                                                
+                                                                                
+<!--l. 630--><p class="indent">따라서 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 점들은 다음 두 가지 형태를 띤다.</p><ul class="itemize1">
+     <li class="itemize">
+     <!--l. 632--><p class="noindent"><math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-punc" stretchy="false">:</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></math>은 <math display="inline"><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>ℝ</mi></math>로 생각한다(위 그림의 짙은 빨간색 부분).</p></li>
+     <li class="itemize">
+     <!--l. 633--><p class="noindent"><math display="inline"><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-punc" stretchy="false">:</mo> <mn>0</mn><mo class="MathClass-close" stretchy="false">)</mo></math>은 <math display="inline"><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>0</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>∞</mi></math>로 생각하며 위 그림의 청록색 직선에 대응한다.</p></li></ul>
+<!--l. 636--><p class="noindent">그러니 말 그대로 다음과 같이 쓸 수 있다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 637--><math class="equation" display="block"><msup><mrow>
+                                <mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ℝ</mi> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">{</mo><mi>∞</mi><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 638--><p class="indent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>의 경계이기도 하다는 점에 주목하자. 사실 위상적으로는 다음도 성립한다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 640--><math class="equation" display="block"><msup><mrow>
+                                    <mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup><mo>≅</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup>
+</math></td></tr></tbody></table>
+<!--l. 641--><p class="indent">‘양 끝을 붙인 실직선’이기 때문이다.</p><div class="center">
+<!--l. 642--><p class="noindent">
+<img alt="diagram" class="diagram" src="asy/Napkin-64O.svg" style="width:3.29em"></p></div>
+                                                                                
+                                                                                
+  </div>
+<!--l. 650--><p class="indent">
+<!--l. 652--></p><p class="indent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>은 그저 ‘<math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>을 경계로 갖는 <math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>(또는 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mi>n</mi></mrow></msup></math>)’이므로 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 귀납적으로 CW 복합체로 만들 수 있다. 따라서 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에는 각 차원마다 세포가 하나씩 있다.</p><div class="thm thm-example">
+<!--l. 656--><p class="noindent"><span id="x85-569006r3"></span>예 64.6.3 (세포 복합체로 본 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 659--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>0</mn></mrow></msup></math>은 점 하나다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 660--><p class="noindent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup><mo>≅</mo><msup><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 원이다. CW 복합체로 보면 <math display="inline"><mn>0</mn></math>차원 세포 하나에 <math display="inline"><mn>1</mn></math>차원 세포 하나를 붙인 것이다.</p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 662--><p class="noindent"><math display="inline"><mn>2</mn></math>차원 세포 하나를 가져와 그 둘레를 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>의 복사본에 두 번 감으면 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>를 만들 수 있다.</p></dd></dl>
+  </div>
+<!--l. 665--><p class="indent">
+  
+  </p><h4 class="subsectionHead"><span id="x85-57000064.6.iv"></span><a href="#QQ2-85-576">64.6.iv 복소사영공간</a></h4>
+<!--l. 668--><p class="noindent">복소사영공간 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>도 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>처럼 좌표를 써서 정의한다. 즉 다음과 같다.</p><table class="equation-star"><tbody><tr><td>
+                                                                                
+                                                                                
+<!--l. 670--><math class="equation" display="block">
+                                 <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>z</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-punc" stretchy="false">:</mo> <msub><mrow><mi>z</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-punc" stretchy="false">:</mo> <mo class="MathClass-rel" stretchy="false">⋯</mo> <mo class="MathClass-punc" stretchy="false">:</mo> <msub><mrow><mi>z</mi></mrow><mrow><mi>n</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo>
+</math></td></tr></tbody></table>
+<!--l. 671--><p class="indent">여기서도 모든 좌표에 같은 0이 아닌 수를 곱한 것끼리 동일시한다. 이번에는 <math display="inline"><msub><mrow><mi>z</mi></mrow><mrow><mi>i</mi></mrow></msub></math>가 복소수다. 앞에서처럼 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>은 <math display="inline"><msup><mrow><mi>ℂ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에 무한원점들(<math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에 대응한다)을 덧붙인 공간으로 생각할 수 있다.</p><div class="thm thm-example">
+<!--l. 675--><p class="noindent"><span id="x85-570001r4"></span>예 64.6.4 (복소사영공간) <math display="inline"></math></p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 678--><p class="noindent"><math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>0</mn></mrow></msup></math>은 점 하나다.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 679--><p class="noindent"><math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>은 <math display="inline"><mi>ℂ</mi></math>에 무한원점 하나를 덧붙인 공간이다(굳이 이름을 붙이자면 ‘복소 무한대’다). 따라서 앞에서처럼 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>을 다음과 같이 생각할 수 있다.</p><table class="equation-star"><tbody><tr><td>
+    <!--l. 682--><math class="equation" display="block"><msup><mrow>
+                                              <mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ℂ</mi> <mo class="MathClass-bin" stretchy="false">∪</mo><mo class="MathClass-open" stretchy="false">{</mo><mi>∞</mi><mo class="MathClass-close" stretchy="false">}</mo><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+    <!--l. 683--><p class="noindent">복소평면을 가져와 경계 전체를 아우르는 점 하나를 덧붙인다고 상상해 보자. 그 결과는 바로 구면 <math display="inline"><msup><mrow><mi>S</mi></mrow><mrow><mn>2</mn></mrow></msup></math>다.</p></dd></dl>
+<!--l. 687--><p class="noindent">아래는 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>에 좌표계까지 그려 넣은 그림이다. 바로 리만 구면이다.</p><div class="center">
+<!--l. 689--><p class="noindent">
+<!--l. 690--></p><p class="noindent"><img alt="diagram" class="diagram" src="media/earth.svg" style="width:35.39em"></p></div>
+                                                                                
+                                                                                
+  </div>
+<!--l. 692--><p class="indent">
+  </p><div class="thm thm-remark">
+<!--l. 695--><p class="noindent"><span id="x85-570004r5"></span>주 64.6.5 (유클리드 기하학을 공부한 독자에게). 사영기하학의 무대는 <math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>이고 원에 대한 반전의 무대는 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mn>1</mn></mrow></msup></math>이라는 사실이 낯익을지도 모르겠다. 일반화된 원을 일반화된 원으로 보내는 반전을 할 때 무한원점은 단 하나다. 그래서 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에서 작업한다.</p></div>
+<!--l. 701--><p class="indent">
+<!--l. 703--></p><p class="indent"><math display="inline"><msup><mrow><mi>ℝ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>과 마찬가지로 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>도 CW 복합체다. <math display="inline"><msup><mrow><mi>ℂ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 가져와 그 경계를 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></math>에 붙이는 과정을 귀납적으로 반복해 만든다. 차이가 있다면 위상 공간으로서 다음이 성립한다는 점이다.</p><table class="equation-star"><tbody><tr><td>
+<!--l. 706--><math class="equation" display="block">
+                                  <msup><mrow><mi>ℂ</mi></mrow><mrow><mi>n</mi></mrow></msup><mo>≅</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mn>2</mn><mi>n</mi></mrow></msup><mo>≅</mo><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn><mi>n</mi></mrow></msup><mo class="MathClass-punc" stretchy="false">.</mo>
+</math></td></tr></tbody></table>
+<!--l. 707--><p class="indent">따라서 <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>0</mn></mrow></msup></math>, <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>2</mn></mrow></msup></math>, <math display="inline"><msup><mrow><mi>D</mi></mrow><mrow><mn>4</mn></mrow></msup></math> 등의 세포를 차례로 붙여 귀납적으로 <math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>을 만든다. 이로부터 다음을 알 수 있다.</p><div class="moral">
+<!--l. 711--><p class="indent"><math display="inline"><msup><mrow><mi>ℂ</mi><mi>ℙ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>에는 짝수 차원마다 세포가 하나씩 있다.</p></div>
+  
+  <h3 class="sectionHead"><span id="x85-57100064.7"></span><a href="contents.html#QQ2-85-577">64.7 좀 더 생각해 볼 만한 어려운 문제 몇 가지</a></h3>
+  <div class="thm thm-problem">
+<!--l. 717--><p class="noindent"><span id="x85-571001r1"></span>문제 64A. 공간 <math display="inline"><mi>X</mi></math>가 하우스도르프 공간일 필요충분조건은 곱공간 <math display="inline"><mi>X</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>X</mi></math>에서 대각선 <math display="inline"><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-rel" stretchy="false">∣</mo><mi>x</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mi>X</mi><mo class="MathClass-close" stretchy="false">}</mo></math>가 닫혀 있는 것임을 보여라.</p></div>
+<!--l. 719--><p class="indent">
+  </p><div class="thm thm-problem">
+<!--l. 721--><p class="noindent"><span id="x85-571002r2"></span>문제 64B. 다음 공간들을 CW 복합체로 나타내라.</p><dl class="enumerate"><dt class="enumerate">
+(a) <span lang="ko" class="translation">(a)</span></dt><dd class="enumerate">
+    <!--l. 723--><p class="noindent">뫼비우스 띠.</p></dd><dt class="enumerate">
+(b) <span lang="ko" class="translation">(b)</span></dt><dd class="enumerate">
+    <!--l. 724--><p class="noindent"><!--l. 724--><math display="inline"><mi>ℝ</mi></math>.
+    </p></dd><dt class="enumerate">
+(c) <span lang="ko" class="translation">(c)</span></dt><dd class="enumerate">
+    <!--l. 725--><p class="noindent"><!--l. 725--><math display="inline"><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>n</mi></mrow></msup></math>.</p></dd></dl>
+  </div>
+<!--l. 727--><p class="indent">
+  </p><div class="thm thm-dproblem">
+<!--l. 729--><p class="noindent"><span id="x85-571006r3"></span>문제 64C<math display="inline"><msup><mrow></mrow><mrow><mo class="MathClass-bin" stretchy="false">†</mo></mrow></msup></math>. 유한 CW 복합체는 콤팩트함을 보여라.</p></div>
+<!--l. 733--><p class="indent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  <!--l. 1--></p><div class="crosslinks">다음 <a href="fundamental-groups.html">65 기본군</a>, 이전 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a>, 상위 <a href="part-algebraic-topology-i-homotopy.html">제XVI부 대수적 위상수학 I. 호모토피</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 1--><p class="indent">  <a id="tailNapkinch67.html"></a>   
+ 
+</p></body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제V부 군을 좀 더 깊이</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="group-actions-overkill-aime-problems.html">16 AIME 문제에 군 작용까지 동원하다니</a></span><span>이전 <a href="duals-adjoint-and-transposes.html">15 쌍대 사상과 수반, 전치</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 77--><div class="crosslinks">다음 <a href="group-actions-overkill-aime-problems.html">16 AIME 문제에 군 작용까지 동원하다니</a>, 이전 <a href="duals-adjoint-and-transposes.html">15 쌍대 사상과 수반, 전치</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x25-169000V"></span><a href="index.html#QQ2-25-172">제V부 군을 좀 더 깊이</a></h1>
+<!--l. 77--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">16&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17000016">AIME 문제에 군 작용까지 동원하다니</a></span>
+<br>  <span class="sectionToc">16.1&nbsp;&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17100016.1">군 작용의 정의</a></span>
+<br>  <span class="sectionToc">16.2&nbsp;&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17200016.2">안정자와 궤도</a></span>
+<br>  <span class="sectionToc">16.3&nbsp;&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17300016.3">번사이드 보조정리</a></span>
+<br>  <span class="sectionToc">16.4&nbsp;&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17400016.4">원소의 켤레 작용</a></span>
+<br>  <span class="sectionToc">16.5&nbsp;&nbsp;<a href="group-actions-overkill-aime-problems.html#x26-17500016.5">좀 더 어려운 문제 몇 가지</a></span>
+<br>  <span class="chapterToc">17&nbsp;<a href="find-all-groups.html#x27-17600017">모든 군을 구하라</a></span>
+<br>  <span class="sectionToc">17.1&nbsp;&nbsp;<a href="find-all-groups.html#x27-17700017.1">실로 정리</a></span>
+<br>  <span class="sectionToc">17.2&nbsp;&nbsp;<a href="find-all-groups.html#x27-17800017.2">(선택) 실로 정리의 증명</a></span>
+<br>  <span class="sectionToc">17.3&nbsp;&nbsp;<a href="find-all-groups.html#x27-18400017.3">(선택) 단순군과 조르당·횔더 정리</a></span>
+<br>  <span class="sectionToc">17.4&nbsp;&nbsp;<a href="find-all-groups.html#x27-18500017.4">좀 더 어려운 생각거리 몇 가지</a></span>
+<br>  <span class="chapterToc">18&nbsp;<a href="the-pid-structure-theorem.html#x28-18600018">주 아이디얼 정역 위의 가군 구조 정리</a></span>
+<br>  <span class="sectionToc">18.1&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-18700018.1">유한 생성 아벨 군</a></span>
+<br>  <span class="sectionToc">18.2&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-18800018.2">미리 알아 둘 환론 지식</a></span>
+<br>  <span class="sectionToc">18.3&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-18900018.3">구조 정리</a></span>
+<br>  <span class="sectionToc">18.4&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-19000018.4">자유 <math display="inline"><mi>R</mi></math> 가군 사이의 사상으로 환원하기</a></span>
+<br>  <span class="sectionToc">18.5&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-19100018.5">일차 분해형의 유일성</a></span>
+<br>  <span class="sectionToc">18.6&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-19200018.6">스미스 표준형</a></span>
+<br>  <span class="sectionToc">18.7&nbsp;&nbsp;<a href="the-pid-structure-theorem.html#x28-19300018.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 84--></p><div class="crosslinks">다음 <a href="group-actions-overkill-aime-problems.html">16 AIME 문제에 군 작용까지 동원하다니</a>, 이전 <a href="duals-adjoint-and-transposes.html">15 쌍대 사상과 수반, 전치</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 84--><p class="indent">  <a id="tailNapkinpa5.html"></a>  
+ 
+</p></body></html>

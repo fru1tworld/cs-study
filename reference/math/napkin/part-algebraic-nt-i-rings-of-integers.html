@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XIV부 대수적 수론 I. 정수환</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="algebraic-integers.html">53 대수적 정수</a></span><span>이전 <a href="line-bundles.html">52 선다발</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 150--><div class="crosslinks">다음 <a href="algebraic-integers.html">53 대수적 정수</a>, 이전 <a href="line-bundles.html">52 선다발</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x71-468000XIV"></span><a href="index.html#QQ2-71-473">제XIV부 대수적 수론 I. 정수환</a></h1>
+<!--l. 150--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">53&nbsp;<a href="algebraic-integers.html#x72-46900053">대수적 정수</a></span>
+<br>  <span class="sectionToc">53.1&nbsp;&nbsp;<a href="algebraic-integers.html#x72-47000053.1">고등학교 대수에서 출발하기</a></span>
+<br>  <span class="sectionToc">53.2&nbsp;&nbsp;<a href="algebraic-integers.html#x72-47100053.2">대수적 수와 대수적 정수</a></span>
+<br>  <span class="sectionToc">53.3&nbsp;&nbsp;<a href="algebraic-integers.html#x72-47200053.3">수체</a></span>
+<br>  <span class="sectionToc">53.4&nbsp;&nbsp;<a href="algebraic-integers.html#x72-47300053.4">원시원 정리와 한 원소로 생성되는 확대체</a></span>
+<br>  <span class="sectionToc">53.5&nbsp;&nbsp;<a href="algebraic-integers.html#x72-47400053.5">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">54&nbsp;<a href="the-ring-of-integers.html#x73-47500054">정수환</a></span>
+<br>  <span class="sectionToc">54.1&nbsp;&nbsp;<a href="the-ring-of-integers.html#x73-47600054.1">노름과 트레이스</a></span>
+<br>  <span class="sectionToc">54.2&nbsp;&nbsp;<a href="the-ring-of-integers.html#x73-47700054.2">정수환</a></span>
+<br>  <span class="sectionToc">54.3&nbsp;&nbsp;<a href="the-ring-of-integers.html#x73-47800054.3">단일 생성 확대에 관하여</a></span>
+<br>  <span class="sectionToc">54.4&nbsp;&nbsp;<a href="the-ring-of-integers.html#x73-47900054.4">조금 더 어려운 생각거리 몇 가지</a></span>
+<br>  <span class="chapterToc">55&nbsp;<a href="unique-factorization.html#x74-48000055">유일 분해(드디어!)</a></span>
+<br>  <span class="sectionToc">55.1&nbsp;&nbsp;<a href="unique-factorization.html#x74-48100055.1">동기</a></span>
+<br>  <span class="sectionToc">55.2&nbsp;&nbsp;<a href="unique-factorization.html#x74-48200055.2">아이디얼의 연산</a></span>
+<br>  <span class="sectionToc">55.3&nbsp;&nbsp;<a href="unique-factorization.html#x74-48300055.3">데데킨트 정역</a></span>
+<br>  <span class="sectionToc">55.4&nbsp;&nbsp;<a href="unique-factorization.html#x74-48400055.4">유일 분해가 성립한다</a></span>
+<br>  <span class="sectionToc">55.5&nbsp;&nbsp;<a href="unique-factorization.html#x74-48500055.5">분해 알고리즘</a></span>
+<br>  <span class="sectionToc">55.6&nbsp;&nbsp;<a href="unique-factorization.html#x74-48600055.6">분수 아이디얼</a></span>
+<br>  <span class="sectionToc">55.7&nbsp;&nbsp;<a href="unique-factorization.html#x74-48700055.7">아이디얼 노름</a></span>
+<br>  <span class="sectionToc">55.8&nbsp;&nbsp;<a href="unique-factorization.html#x74-48800055.8">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">56&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-48900056">민코프스키 상계와 유군</a></span>
+<br>  <span class="sectionToc">56.1&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49000056.1">유군</a></span>
+<br>  <span class="sectionToc">56.2&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49100056.2">수체의 판별식</a></span>
+<br>  <span class="sectionToc">56.3&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49200056.3">수체의 부호수</a></span>
+<br>  <span class="sectionToc">56.4&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49300056.4">민코프스키 정리</a></span>
+<br>  <span class="sectionToc">56.5&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49400056.5">덫으로 쓸 상자</a></span>
+<br>  <span class="sectionToc">56.6&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49500056.6">민코프스키 상계</a></span>
+<br>  <span class="sectionToc">56.7&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49600056.7">유군은 유한하다</a></span>
+<br>  <span class="sectionToc">56.8&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49700056.8">유수 계산</a></span>
+<br>  <span class="sectionToc">56.9&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-49800056.9">선택 사항. <math display="inline"><msub><mrow><mi>𝒪</mi></mrow><mrow><mi>K</mi></mrow></msub></math>가 자유 <math display="inline"><mi>ℤ</mi></math> 가군이라는 사실의 증명</a></span>
+<br>  <span class="sectionToc">56.10&nbsp;&nbsp;<a href="minkowski-bound-and-class-groups.html#x75-50200056.10">좀 더 어려운 생각할 문제 몇 가지</a></span>
+<br>  <span class="chapterToc">57&nbsp;<a href="more-properties-of-the-discriminant.html#x76-50300057">판별식의 또 다른 성질들</a></span>
+<br>  <span class="sectionToc">57.1&nbsp;&nbsp;<a href="more-properties-of-the-discriminant.html#x76-50400057.1">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">58&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-50500058">보너스 문제로 펠 방정식을 풀어 보자!</a></span>
+<br>  <span class="sectionToc">58.1&nbsp;&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-50600058.1">단원</a></span>
+<br>  <span class="sectionToc">58.2&nbsp;&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-50700058.2">디리클레 단원 정리</a></span>
+<br>  <span class="sectionToc">58.3&nbsp;&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-50800058.3">기본 단원 찾기</a></span>
+<br>  <span class="sectionToc">58.4&nbsp;&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-50900058.4">펠 방정식</a></span>
+<br>  <span class="sectionToc">58.5&nbsp;&nbsp;<a href="bonus-lets-solve-pells-equation.html#x77-51000058.5">좀 더 생각해 볼 어려운 문제들</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 160--></p><div class="crosslinks">다음 <a href="algebraic-integers.html">53 대수적 정수</a>, 이전 <a href="line-bundles.html">52 선다발</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 160--><p class="indent">  <a id="tailNapkinpa14.html"></a>  
+ 
+</p></body></html>

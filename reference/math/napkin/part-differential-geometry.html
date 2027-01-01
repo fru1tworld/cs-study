@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제XII부 미분기하학</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="multivariable-calculus-done-correctly.html">43 다변수 미적분 제대로 하기</a></span><span>이전 <a href="stopped-martingales.html">42 멈춘 마팅게일 (집필 중)</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 132--><div class="crosslinks">다음 <a href="multivariable-calculus-done-correctly.html">43 다변수 미적분 제대로 하기</a>, 이전 <a href="stopped-martingales.html">42 멈춘 마팅게일 (집필 중)</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x59-386000XII"></span><a href="index.html#QQ2-59-390">제XII부 미분기하학</a></h1>
+<!--l. 132--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">43&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-38700043">다변수 미적분 제대로 하기</a></span>
+<br>  <span class="sectionToc">43.1&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-38800043.1">전미분</a></span>
+<br>  <span class="sectionToc">43.2&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-38900043.2">사영 원리</a></span>
+<br>  <span class="sectionToc">43.3&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-39000043.3">전미분과 편미분</a></span>
+<br>  <span class="sectionToc">43.4&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-39100043.4">(선택) 고계 미분에 관해 한마디</a></span>
+<br>  <span class="sectionToc">43.5&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-39200043.5">미분 형식으로 가는 길</a></span>
+<br>  <span class="sectionToc">43.6&nbsp;&nbsp;<a href="multivariable-calculus-done-correctly.html#x60-39300043.6">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">44&nbsp;<a href="differential-forms.html#x61-39400044">미분 형식</a></span>
+<br>  <span class="sectionToc">44.1&nbsp;&nbsp;<a href="differential-forms.html#x61-39500044.1">그림으로 보는 미분 형식</a></span>
+<br>  <span class="sectionToc">44.2&nbsp;&nbsp;<a href="differential-forms.html#x61-39600044.2">그림으로 보는 외미분</a></span>
+<br>  <span class="sectionToc">44.3&nbsp;&nbsp;<a href="differential-forms.html#x61-39700044.3">미분 형식</a></span>
+<br>  <span class="sectionToc">44.4&nbsp;&nbsp;<a href="differential-forms.html#x61-39800044.4">외미분</a></span>
+<br>  <span class="sectionToc">44.5&nbsp;&nbsp;<a href="differential-forms.html#x61-39900044.5">잠깐 옆길로 새서 <math display="inline"><msup><mrow><mi class="MathClass-op">∧</mi><mo>⁡<!--FUNCTION APPLICATION--></mo>
+  <!--nolimits--></mrow><mrow><mi>k</mi></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>V</mi> </mrow><mrow><mo class="MathClass-bin" stretchy="false">∨</mo></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></math>와 <math display="inline"><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi class="MathClass-op">∧</mi><mo>⁡<!--FUNCTION APPLICATION--></mo>
+ <!--nolimits--></mrow><mrow><mi>k</mi></mrow></msup><mo class="MathClass-open" stretchy="false">(</mo><mi>V</mi> <mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">∨</mo></mrow></msup></math> 비교하기</a></span>
+<br>  <span class="sectionToc">44.6&nbsp;&nbsp;<a href="differential-forms.html#x61-40000044.6">곁다리 이야기. 호의 길이 요소 <math display="inline"><mi>d</mi><mi>s</mi></math>는 <math display="inline"><mn>1</mn></math>차 형식이 아니다</a></span>
+<br>  <span class="sectionToc">44.7&nbsp;&nbsp;<a href="differential-forms.html#x61-40100044.7">닫힌 형식과 완전 형식</a></span>
+<br>  <span class="sectionToc">44.8&nbsp;&nbsp;<a href="differential-forms.html#x61-40200044.8">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">45&nbsp;<a href="integrating-differential-forms.html#x62-40300045">미분 형식의 적분</a></span>
+<br>  <span class="sectionToc">45.1&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40400045.1">동기 부여를 위한 선적분</a></span>
+<br>  <span class="sectionToc">45.2&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40500045.2">당김</a></span>
+<br>  <span class="sectionToc">45.3&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40600045.3">셀</a></span>
+<br>  <span class="sectionToc">45.4&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40700045.4">경계</a></span>
+<br>  <span class="sectionToc">45.5&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40800045.5">스토크스 정리</a></span>
+<br>  <span class="sectionToc">45.6&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-40900045.6">다시 현실로 돌아와 벡터 미적분학에서 배운 내용과 비교하기</a></span>
+<br>  <span class="sectionToc">45.7&nbsp;&nbsp;<a href="integrating-differential-forms.html#x62-41800045.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">46&nbsp;<a href="a-bit-of-manifolds.html#x63-41900046">다양체 맛보기</a></span>
+<br>  <span class="sectionToc">46.1&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42000046.1">위상 다양체</a></span>
+<br>  <span class="sectionToc">46.2&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42100046.2">매끄러운 다양체</a></span>
+<br>  <span class="sectionToc">46.3&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42200046.3">정칙값 정리</a></span>
+<br>  <span class="sectionToc">46.4&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42300046.4">다양체 위의 미분 형식</a></span>
+<br>  <span class="sectionToc">46.5&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42400046.5">방향</a></span>
+<br>  <span class="sectionToc">46.6&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42500046.6">다양체에 대한 스토크스 정리</a></span>
+<br>  <span class="sectionToc">46.7&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-42600046.7">(선택) 접공간과 여접공간</a></span>
+<br>  <span class="sectionToc">46.8&nbsp;&nbsp;<a href="a-bit-of-manifolds.html#x63-43000046.8">좀 더 어려운 생각할 문제 몇 가지</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 140--></p><div class="crosslinks">다음 <a href="multivariable-calculus-done-correctly.html">43 다변수 미적분 제대로 하기</a>, 이전 <a href="stopped-martingales.html">42 멈춘 마팅게일 (집필 중)</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 140--><p class="indent">  <a id="tailNapkinpa12.html"></a>  
+ 
+</p></body></html>

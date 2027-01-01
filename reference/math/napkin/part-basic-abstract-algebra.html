@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ko" xml:lang="ko"><head><title>제II부 추상대수학 기초</title> 
+<meta charset="utf-8"> 
+<meta content="TeX4ht (https://tug.org/tex4ht/)" name="generator"> 
+<meta content="width=device-width,initial-scale=1" name="viewport"> 
+<link href="Napkin.css" rel="stylesheet" type="text/css"> 
+<meta content="Napkin.tex" name="src"> 
+</head><body>
+<nav class="sidebar"><span>다음 <a href="homomorphisms-and-quotient-groups.html">3 준동형과 몫군</a></span><span>이전 <a href="metric-spaces.html">2 거리 공간</a></span><span>상위 <a href="index.html">무한히 큰 냅킨</a></span><span><a href="contents.html">목차</a></span></nav>
+  <!--l. 52--><div class="crosslinks">다음 <a href="homomorphisms-and-quotient-groups.html">3 준동형과 몫군</a>, 이전 <a href="metric-spaces.html">2 거리 공간</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+  <h1 class="partHead"><span id="x9-49000II"></span><a href="index.html#QQ2-9-50">제II부 추상대수학 기초</a></h1>
+<!--l. 52--><p class="noindent">
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+  </p><div class="chapterTOCS">
+  <span class="chapterToc">3&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-500003">준동형과 몫군</a></span>
+<br>  <span class="sectionToc">3.1&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-510003.1">생성원과 군의 표시</a></span>
+<br>  <span class="sectionToc">3.2&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-520003.2">준동형</a></span>
+<br>  <span class="sectionToc">3.3&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-530003.3">잉여류와 몫 취하기</a></span>
+<br>  <span class="sectionToc">3.4&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-540003.4">(선택) 라그랑주 정리의 증명</a></span>
+<br>  <span class="sectionToc">3.5&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-550003.5">준동형 없애기</a></span>
+<br>  <span class="sectionToc">3.6&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-560003.6">(여담) 제1동형정리</a></span>
+<br>  <span class="sectionToc">3.7&nbsp;&nbsp;<a href="homomorphisms-and-quotient-groups.html#x10-570003.7">생각해 볼 만한 조금 더 어려운 문제들</a></span>
+<br>  <span class="chapterToc">4&nbsp;<a href="rings-and-ideals.html#x11-580004">환과 아이디얼</a></span>
+<br>  <span class="sectionToc">4.1&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-590004.1">군에 빗대어 이해하는 환</a></span>
+<br>  <span class="sectionToc">4.2&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-600004.2">(선택) 이런 식으로 동기를 설명하는 이유</a></span>
+<br>  <span class="sectionToc">4.3&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-610004.3">환의 정의와 예</a></span>
+<br>  <span class="sectionToc">4.4&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-620004.4">체</a></span>
+<br>  <span class="sectionToc">4.5&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-630004.5">준동형</a></span>
+<br>  <span class="sectionToc">4.6&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-640004.6">아이디얼</a></span>
+<br>  <span class="sectionToc">4.7&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-650004.7">아이디얼의 생성</a></span>
+<br>  <span class="sectionToc">4.8&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-660004.8">주 아이디얼 정역</a></span>
+<br>  <span class="sectionToc">4.9&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-670004.9">뇌터 환</a></span>
+<br>  <span class="sectionToc">4.10&nbsp;&nbsp;<a href="rings-and-ideals.html#x11-680004.10">좀 더 어려운 생각거리 몇 가지</a></span>
+<br>  <span class="chapterToc">5&nbsp;<a href="flavors-of-rings.html#x12-690005">환의 종류</a></span>
+<br>  <span class="sectionToc">5.1&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-700005.1">체</a></span>
+<br>  <span class="sectionToc">5.2&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-710005.2">정역</a></span>
+<br>  <span class="sectionToc">5.3&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-720005.3">소 아이디얼</a></span>
+<br>  <span class="sectionToc">5.4&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-730005.4">극대 아이디얼</a></span>
+<br>  <span class="sectionToc">5.5&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-740005.5">분수체</a></span>
+<br>  <span class="sectionToc">5.6&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-750005.6">유일 인수분해 정역(UFD)</a></span>
+<br>  <span class="sectionToc">5.7&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-760005.7">보충. 유클리드 정역</a></span>
+<br>  <span class="sectionToc">5.8&nbsp;&nbsp;<a href="flavors-of-rings.html#x12-770005.8">조금 더 어려운 생각거리</a></span>
+  </div>
+<!--l. 1--><p class="indent">  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+<!--l. 1--></p><p class="indent">
+                                                                                
+                                                                                
+
+                                                                                
+                                                                                
+  <!--l. 59--></p><div class="crosslinks">다음 <a href="homomorphisms-and-quotient-groups.html">3 준동형과 몫군</a>, 이전 <a href="metric-spaces.html">2 거리 공간</a>, 상위 <a href="index.html">무한히 큰 냅킨</a> [<a href="contents.html">목차</a>]</div>
+<!--l. 59--><p class="indent">  <a id="tailNapkinpa2.html"></a>  
+ 
+</p></body></html>
