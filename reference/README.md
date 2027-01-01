@@ -502,6 +502,16 @@
   </details>
 - <details><summary><b>db</b></summary>
 
+  - <details><summary><b>bigquery</b></summary>
+
+    - [BigQuery 시작하기와 실행 구조](./technology/db/bigquery/01_getting_started_and_architecture.md)
+    - [BigQuery 데이터 적재와 갱신](./technology/db/bigquery/02_loading_and_updating_data.md)
+    - [GoogleSQL로 주문 데이터 분석하기](./technology/db/bigquery/03_googlesql_and_analytics.md)
+    - [BigQuery 파티셔닝과 클러스터링](./technology/db/bigquery/04_partitioning_and_clustering.md)
+    - [BigQuery 실행 계획과 쿼리 비용](./technology/db/bigquery/05_performance_and_costs.md)
+    - [BigQuery 접근 권한과 작업 이력](./technology/db/bigquery/06_access_control_and_operations.md)
+
+    </details>
   - <details><summary><b>cassandra</b></summary>
 
     - [Cassandra 시작하기, 아키텍처, 데이터 모델링](./technology/db/cassandra/01_getting_started_architecture_modeling.md)
